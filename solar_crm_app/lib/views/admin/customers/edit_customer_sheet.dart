@@ -1,3 +1,5 @@
+import 'customer_money.dart';
+import '../../../widgets/duplicate_check_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constants/app_colors.dart';
@@ -15,6 +17,9 @@ class EditCustomerSheet extends StatefulWidget {
 }
 
 class _EditCustomerSheetState extends State<EditCustomerSheet> {
+  final _duplicateKey = GlobalKey<DuplicateCheckPanelState>();
+  final _duplicatePhoneFocus = FocusNode();
+  final _duplicateAltFocus = FocusNode();
   final _formKey = GlobalKey<FormState>();
 
   late final TextEditingController _nameController;
@@ -31,6 +36,12 @@ class _EditCustomerSheetState extends State<EditCustomerSheet> {
   late final TextEditingController _gstinController;
   late final TextEditingController _notesController;
 
+  final _loanSanctionedController = TextEditingController();
+  final _loanDisbursedController = TextEditingController();
+  final _refundPaidController = TextEditingController();
+  final _refundDateController = TextEditingController();
+  final _refundModeController = TextEditingController();
+  final _refundRefController = TextEditingController();
   final _sourceController = TextEditingController();
   final _plantController = TextEditingController();
   final _amountController = TextEditingController();
@@ -49,6 +60,16 @@ class _EditCustomerSheetState extends State<EditCustomerSheet> {
   @override
   void initState() {
     super.initState();
+    _duplicatePhoneFocus.addListener(() {
+      if (!_duplicatePhoneFocus.hasFocus) {
+        _duplicateKey.currentState?.checkPhone();
+      }
+    });
+    _duplicateAltFocus.addListener(() {
+      if (!_duplicateAltFocus.hasFocus) {
+        _duplicateKey.currentState?.checkPhone();
+      }
+    });
     _nameController = TextEditingController(text: widget.customer.customerName);
     _mobileController = TextEditingController(
       text: widget.customer.mobileNumber,
@@ -113,6 +134,12 @@ class _EditCustomerSheetState extends State<EditCustomerSheet> {
         _status = c.status;
         _solarRequirement = c.solarRequirement;
       }
+      _loanSanctionedController.text = o?.loanSanctionedAmount.toString() ?? '';
+      _loanDisbursedController.text = o?.loanDisbursedAmount.toString() ?? '';
+      _refundPaidController.text = o?.refundPaidAmount.toString() ?? '';
+      _refundDateController.text = o?.refundDate?.toString() ?? '';
+      _refundModeController.text = o?.refundMode ?? 'Bank Transfer';
+      _refundRefController.text = o?.refundReference?.toString() ?? '';
       _loadingOpening = false;
       _loadFailed = detail == null;
       _errorMessage = detail == null
@@ -126,6 +153,15 @@ class _EditCustomerSheetState extends State<EditCustomerSheet> {
       _paymentDateController.text = (o?.paymentDate ?? '').split('T').first;
       _paymentMode = o?.paymentMode ?? 'Bank Transfer';
       _paymentRefController.text = o?.paymentReference ?? '';
+      _amountController.text = indianMoneyInput(_amountController.text);
+      _paidController.text = indianMoneyInput(_paidController.text);
+      _loanSanctionedController.text = indianMoneyInput(
+        _loanSanctionedController.text,
+      );
+      _loanDisbursedController.text = indianMoneyInput(
+        _loanDisbursedController.text,
+      );
+      _refundPaidController.text = indianMoneyInput(_refundPaidController.text);
     });
   }
 
@@ -145,6 +181,12 @@ class _EditCustomerSheetState extends State<EditCustomerSheet> {
       _sanctionedLoadController,
       _gstinController,
       _notesController,
+      _loanSanctionedController,
+      _loanDisbursedController,
+      _refundPaidController,
+      _refundDateController,
+      _refundModeController,
+      _refundRefController,
       _sourceController,
       _plantController,
       _amountController,
@@ -155,11 +197,41 @@ class _EditCustomerSheetState extends State<EditCustomerSheet> {
     ]) {
       c.dispose();
     }
+    _duplicatePhoneFocus.dispose();
+    _duplicateAltFocus.dispose();
     super.dispose();
   }
 
   void _handleUpdate() async {
     if (!_formKey.currentState!.validate()) return;
+
+    final total = double.tryParse(moneyPayload(_amountController.text)) ?? 0;
+    final received =
+        (double.tryParse(moneyPayload(_paidController.text)) ?? 0) +
+        (double.tryParse(moneyPayload(_loanDisbursedController.text)) ?? 0);
+    final refund =
+        double.tryParse(moneyPayload(_refundPaidController.text)) ?? 0;
+    if (refund > (received - total).clamp(0, double.infinity)) {
+      setState(() => _errorMessage = 'Refund paid exceeds refundable excess.');
+      return;
+    }
+    if (refund > 0 &&
+        (DateTime.tryParse(_refundDateController.text) == null ||
+            ![
+              'Bank Transfer',
+              'UPI',
+              'Cash',
+              'Cheque',
+              'Card',
+              'Other',
+            ].contains(_refundModeController.text))) {
+      setState(
+        () => _errorMessage = 'Enter a valid refund date and payment mode.',
+      );
+      return;
+    }
+    final approval = await _duplicateKey.currentState?.confirm();
+    if (!mounted || approval == null) return;
 
     setState(() {
       _isLoading = true;
@@ -167,10 +239,16 @@ class _EditCustomerSheetState extends State<EditCustomerSheet> {
     });
 
     final data = <String, dynamic>{
+      'loan_sanctioned_amount': moneyPayload(_loanSanctionedController.text),
+      'loan_disbursed_amount': moneyPayload(_loanDisbursedController.text),
+      'refund_paid_amount': moneyPayload(_refundPaidController.text),
+      'refund_date': _refundDateController.text.trim(),
+      'refund_mode': _refundModeController.text.trim(),
+      'refund_reference': _refundRefController.text.trim(),
       'lead_source': _sourceController.text.trim(),
       'plant_size_kw': _plantController.text.trim(),
-      'invoice_amount': _amountController.text.trim(),
-      'payment_amount': _paidController.text.trim(),
+      'invoice_amount': moneyPayload(_amountController.text),
+      'payment_amount': moneyPayload(_paidController.text),
       'invoice_reference': _invoiceRefController.text.trim(),
       'payment_date': _paymentDateController.text.trim(),
       'payment_mode': _paymentMode,
@@ -217,11 +295,18 @@ class _EditCustomerSheetState extends State<EditCustomerSheet> {
     };
 
     final provider = Provider.of<CustomerProvider>(context, listen: false);
+    data.addAll(approval);
+    data['mobile_number'] = normalizeIndianMobile(_mobileController.text);
+    data['alternate_number'] = normalizeIndianMobile(_altMobileController.text);
     final res = await provider.updateCustomer(widget.customer.id, data);
 
     if (!mounted) return;
     setState(() => _isLoading = false);
 
+    if (res['code'] == 'DUPLICATE_RECORD') {
+      await _duplicateKey.currentState?.showConflict(res['duplicates']);
+      if (!mounted) return;
+    }
     if (res['success'] == true) {
       Navigator.pop(context, true);
       ScaffoldMessenger.of(context).showSnackBar(
@@ -308,6 +393,16 @@ class _EditCustomerSheetState extends State<EditCustomerSheet> {
 
               const SizedBox(height: 18),
 
+              DuplicateCheckPanel(
+                key: _duplicateKey,
+                name: _nameController,
+                phone: _mobileController,
+                alternate: _altMobileController,
+                recordType: 'customer',
+                recordId: widget.customer.id,
+                originalPhone: widget.customer.mobileNumber,
+                originalAlternate: widget.customer.alternateNumber,
+              ),
               if (_errorMessage != null) ...[
                 Container(
                   padding: const EdgeInsets.all(12),
@@ -376,6 +471,7 @@ class _EditCustomerSheetState extends State<EditCustomerSheet> {
                         const SizedBox(height: 6),
                         TextFormField(
                           controller: _mobileController,
+                          focusNode: _duplicatePhoneFocus,
                           keyboardType: TextInputType.phone,
                           style: AppTypography.body(color: textPrimary),
                           decoration: InputDecoration(
@@ -407,6 +503,7 @@ class _EditCustomerSheetState extends State<EditCustomerSheet> {
                         const SizedBox(height: 6),
                         TextFormField(
                           controller: _altMobileController,
+                          focusNode: _duplicateAltFocus,
                           keyboardType: TextInputType.phone,
                           style: AppTypography.body(color: textPrimary),
                           decoration: InputDecoration(
@@ -594,35 +691,86 @@ class _EditCustomerSheetState extends State<EditCustomerSheet> {
                 (_gstinController, 'GSTIN', false),
                 (_notesController, 'Customer notes', false),
                 (_plantController, 'Plant size (kW)', true),
-                (_amountController, 'Final amount (Rs.)', true),
-                (_paidController, 'Payment received (Rs.)', true),
+                (_amountController, 'Final amount', true),
+                (_paidController, 'Payment received', true),
+                (_loanSanctionedController, 'Loan sanctioned', true),
+                (_loanDisbursedController, 'Loan disbursed', true),
+                (_refundPaidController, 'Refund paid', true),
+                (_refundDateController, 'Refund date (YYYY-MM-DD)', false),
+                (_refundModeController, 'Refund mode', false),
+                (_refundRefController, 'Refund reference', false),
                 (_invoiceRefController, 'Invoice reference', false),
                 (_paymentDateController, 'Payment date (YYYY-MM-DD)', false),
                 (_paymentRefController, 'Payment reference', false),
               ]) ...[
                 const SizedBox(height: 14),
-                TextFormField(
-                  controller: entry.$1,
-                  enabled: !_loadingOpening && !_loadFailed && !_isLoading,
-                  decoration: InputDecoration(labelText: entry.$2),
-                  keyboardType: entry.$3
-                      ? const TextInputType.numberWithOptions(decimal: true)
-                      : TextInputType.text,
-                  validator: (v) {
-                    if (entry.$3 &&
-                        v != null &&
-                        v.isNotEmpty &&
-                        (double.tryParse(v) == null || double.parse(v) < 0)) {
-                      return 'Enter a valid non-negative number';
-                    }
-                    if (entry.$1 == _paidController &&
-                        (double.tryParse(v ?? '') ?? 0) >
-                            (double.tryParse(_amountController.text) ?? 0)) {
-                      return 'Payment cannot exceed final amount';
-                    }
-                    return null;
-                  },
-                ),
+                if ([
+                  _amountController,
+                  _paidController,
+                  _loanSanctionedController,
+                  _loanDisbursedController,
+                  _refundPaidController,
+                ].contains(entry.$1))
+                  CustomerMoneyField(
+                    controller: entry.$1,
+                    label: entry.$2,
+                    enabled: !_loadingOpening && !_loadFailed && !_isLoading,
+                  )
+                else if (entry.$1 == _refundModeController)
+                  DropdownButtonFormField<String>(
+                    key: ValueKey('refund-mode-$_loadingOpening'),
+                    initialValue:
+                        [
+                          'Bank Transfer',
+                          'UPI',
+                          'Cash',
+                          'Cheque',
+                          'Card',
+                          'Other',
+                        ].contains(_refundModeController.text)
+                        ? _refundModeController.text
+                        : 'Bank Transfer',
+                    decoration: const InputDecoration(labelText: 'Refund mode'),
+                    items:
+                        [
+                              'Bank Transfer',
+                              'UPI',
+                              'Cash',
+                              'Cheque',
+                              'Card',
+                              'Other',
+                            ]
+                            .map(
+                              (mode) => DropdownMenuItem(
+                                value: mode,
+                                child: Text(mode),
+                              ),
+                            )
+                            .toList(),
+                    onChanged: _loadingOpening || _isLoading
+                        ? null
+                        : (v) => _refundModeController.text = v!,
+                  )
+                else
+                  TextFormField(
+                    controller: entry.$1,
+                    enabled: !_loadingOpening && !_loadFailed && !_isLoading,
+                    decoration: InputDecoration(labelText: entry.$2),
+                    keyboardType: entry.$3
+                        ? const TextInputType.numberWithOptions(decimal: true)
+                        : TextInputType.text,
+                    validator: (v) {
+                      if (entry.$3 &&
+                          v != null &&
+                          v.isNotEmpty &&
+                          (double.tryParse(v) == null ||
+                              !double.parse(v).isFinite ||
+                              double.parse(v) < 0)) {
+                        return 'Enter a valid non-negative number';
+                      }
+                      return null;
+                    },
+                  ),
               ],
               const SizedBox(height: 14),
               DropdownButtonFormField<String>(
@@ -636,6 +784,13 @@ class _EditCustomerSheetState extends State<EditCustomerSheet> {
                 onChanged: _loadingOpening || _isLoading
                     ? null
                     : (v) => setState(() => _paymentMode = v!),
+              ),
+              const SizedBox(height: 20),
+              OpeningMoneySummary(
+                contract: _amountController,
+                payment: _paidController,
+                loan: _loanDisbursedController,
+                refund: _refundPaidController,
               ),
               const SizedBox(height: 20),
               // Status Dropdown

@@ -1,3 +1,4 @@
+import 'customer_lifecycle_dialogs.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constants/app_colors.dart';
@@ -33,23 +34,34 @@ class _CustomersListViewState extends State<CustomersListView> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<CustomerProvider>(context, listen: false).fetchCustomers(isRefresh: true);
+      Provider.of<CustomerProvider>(
+        context,
+        listen: false,
+      ).fetchCustomers(isRefresh: true);
     });
   }
 
   void _onSearch(String query) {
-    Provider.of<CustomerProvider>(context, listen: false).fetchCustomers(search: query, isRefresh: true);
+    Provider.of<CustomerProvider>(
+      context,
+      listen: false,
+    ).fetchCustomers(search: query, isRefresh: true);
   }
 
   void _onRequirementSelected(String req) {
-    Provider.of<CustomerProvider>(context, listen: false).fetchCustomers(requirement: req, isRefresh: true);
+    Provider.of<CustomerProvider>(
+      context,
+      listen: false,
+    ).fetchCustomers(requirement: req, isRefresh: true);
   }
 
   void _openAddCustomerSheet() async {
     final user = Provider.of<AuthProvider>(context, listen: false).user;
     if (!RolePermissions.canCreateCustomer(user)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Permission denied: Creating customers is restricted.")),
+        const SnackBar(
+          content: Text("Permission denied: Creating customers is restricted."),
+        ),
       );
       return;
     }
@@ -61,7 +73,10 @@ class _CustomersListViewState extends State<CustomersListView> {
     );
     if (res == true) {
       if (mounted) {
-        Provider.of<CustomerProvider>(context, listen: false).fetchCustomers(isRefresh: true);
+        Provider.of<CustomerProvider>(
+          context,
+          listen: false,
+        ).fetchCustomers(isRefresh: true);
       }
     }
   }
@@ -70,7 +85,9 @@ class _CustomersListViewState extends State<CustomersListView> {
     final user = Provider.of<AuthProvider>(context, listen: false).user;
     if (!RolePermissions.canEditCustomer(user)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Permission denied: Editing customers is restricted.")),
+        const SnackBar(
+          content: Text("Permission denied: Editing customers is restricted."),
+        ),
       );
       return;
     }
@@ -82,7 +99,10 @@ class _CustomersListViewState extends State<CustomersListView> {
     );
     if (res == true) {
       if (mounted) {
-        Provider.of<CustomerProvider>(context, listen: false).fetchCustomers(isRefresh: true);
+        Provider.of<CustomerProvider>(
+          context,
+          listen: false,
+        ).fetchCustomers(isRefresh: true);
       }
     }
   }
@@ -96,53 +116,13 @@ class _CustomersListViewState extends State<CustomersListView> {
     );
   }
 
-  void _confirmDeleteCustomer(CustomerModel customer) {
-    final user = Provider.of<AuthProvider>(context, listen: false).user;
-    if (!RolePermissions.canDeleteCustomer(user)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Permission denied: Deleting customers is restricted to Managers and Admins.")),
-      );
-      return;
+  Future<void> _confirmDeleteCustomer(CustomerModel customer) async {
+    final user = context.read<AuthProvider>().user;
+    if (!RolePermissions.canDeleteCustomer(user)) return;
+    final result = await showCustomerDelete(context, customer);
+    if (result == true && mounted) {
+      await context.read<CustomerProvider>().fetchCustomers(isRefresh: true);
     }
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(
-          "Delete Customer?",
-          style: AppTypography.heading(size: 18, color: AppColors.errorRed),
-        ),
-        content: Text(
-          "Are you sure you want to delete ${customer.customerName} (${customer.customerCode})? This will remove customer associations.",
-          style: AppTypography.body(),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text("Cancel"),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.errorRed,
-              foregroundColor: Colors.white,
-            ),
-            onPressed: () async {
-              Navigator.pop(ctx);
-              final provider = Provider.of<CustomerProvider>(context, listen: false);
-              final res = await provider.deleteCustomer(customer.id);
-              if (mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(res['message'] ?? "Customer deleted"),
-                    backgroundColor: res['success'] == true ? AppColors.emeraldGreen : AppColors.errorRed,
-                  ),
-                );
-              }
-            },
-            child: const Text("Delete Permanently"),
-          ),
-        ],
-      ),
-    );
   }
 
   @override
@@ -157,12 +137,27 @@ class _CustomersListViewState extends State<CustomersListView> {
     final canDelete = RolePermissions.canDeleteCustomer(user);
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textPrimary = isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight;
-    final textSecondary = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
+    final textPrimary = isDark
+        ? AppColors.textPrimaryDark
+        : AppColors.textPrimaryLight;
+    final textSecondary = isDark
+        ? AppColors.textSecondaryDark
+        : AppColors.textSecondaryLight;
     final cardBg = isDark ? AppColors.darkCard : AppColors.lightCard;
     final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
 
     return Scaffold(
+      appBar: canDelete
+          ? AppBar(
+              title: const Text('Customers'),
+              actions: [
+                TextButton(
+                  onPressed: () => showCustomerRecycle(context),
+                  child: const Text('Recycle bin'),
+                ),
+              ],
+            )
+          : null,
       backgroundColor: Colors.transparent,
       floatingActionButton: canCreate
           ? FloatingActionButton.extended(
@@ -171,7 +166,10 @@ class _CustomersListViewState extends State<CustomersListView> {
               backgroundColor: AppColors.brandPrimary,
               foregroundColor: Colors.black,
               icon: const Icon(Icons.person_add_alt_rounded, size: 20),
-              label: Text("Add Customer", style: AppTypography.button(color: Colors.black)),
+              label: Text(
+                "Add Customer",
+                style: AppTypography.button(color: Colors.black),
+              ),
             )
           : null,
       body: RefreshIndicator(
@@ -184,7 +182,10 @@ class _CustomersListViewState extends State<CustomersListView> {
           slivers: [
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16.0,
+                  vertical: 12.0,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -225,7 +226,10 @@ class _CustomersListViewState extends State<CustomersListView> {
                           Expanded(
                             child: _buildMetricTile(
                               label: "Total Billed",
-                              value: Formatters.formatCurrency(stats.totalBilled, compact: true),
+                              value: Formatters.formatCurrency(
+                                stats.totalBilled,
+                                compact: true,
+                              ),
                               icon: Icons.receipt_long_rounded,
                               color: AppColors.emeraldGreen,
                               cardBg: cardBg,
@@ -237,10 +241,17 @@ class _CustomersListViewState extends State<CustomersListView> {
                           const SizedBox(width: 8),
                           Expanded(
                             child: _buildMetricTile(
-                              label: "Balance Due",
-                              value: Formatters.formatCurrency(stats.totalBalance, compact: true),
+                              label: stats.totalBalance < 0
+                                  ? "Refund due"
+                                  : "Balance",
+                              value: Formatters.formatCurrency(
+                                stats.totalBalance.abs(),
+                                compact: true,
+                              ),
                               icon: Icons.account_balance_wallet_outlined,
-                              color: stats.totalBalance > 0 ? AppColors.errorRed : AppColors.emeraldGreen,
+                              color: stats.totalBalance != 0
+                                  ? AppColors.errorRed
+                                  : AppColors.emeraldGreen,
                               cardBg: cardBg,
                               borderColor: borderColor,
                               textPrimary: textPrimary,
@@ -281,8 +292,10 @@ class _CustomersListViewState extends State<CustomersListView> {
                       scrollDirection: Axis.horizontal,
                       child: Row(
                         children: _requirementFilters.map((req) {
-                          final isSelected = customerProvider.selectedRequirement == req ||
-                              (customerProvider.selectedRequirement.isEmpty && req == "All");
+                          final isSelected =
+                              customerProvider.selectedRequirement == req ||
+                              (customerProvider.selectedRequirement.isEmpty &&
+                                  req == "All");
 
                           return Padding(
                             padding: const EdgeInsets.only(right: 8.0),
@@ -290,17 +303,25 @@ class _CustomersListViewState extends State<CustomersListView> {
                               label: Text(req),
                               selected: isSelected,
                               onSelected: (_) => _onRequirementSelected(req),
-                              selectedColor: AppColors.brandPrimary.withValues(alpha: 0.15),
+                              selectedColor: AppColors.brandPrimary.withValues(
+                                alpha: 0.15,
+                              ),
                               checkmarkColor: AppColors.brandPrimary,
                               labelStyle: AppTypography.caption(
-                                color: isSelected ? AppColors.brandPrimary : textSecondary,
-                                fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                                color: isSelected
+                                    ? AppColors.brandPrimary
+                                    : textSecondary,
+                                fontWeight: isSelected
+                                    ? FontWeight.bold
+                                    : FontWeight.normal,
                               ),
                               backgroundColor: cardBg,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(8),
                                 side: BorderSide(
-                                  color: isSelected ? AppColors.brandPrimary : borderColor,
+                                  color: isSelected
+                                      ? AppColors.brandPrimary
+                                      : borderColor,
                                 ),
                               ),
                             ),
@@ -316,10 +337,13 @@ class _CustomersListViewState extends State<CustomersListView> {
             ),
 
             // Customer List
-            if (customerProvider.isLoading && customerProvider.customers.isEmpty)
+            if (customerProvider.isLoading &&
+                customerProvider.customers.isEmpty)
               const SliverFillRemaining(
                 child: Center(
-                  child: CircularProgressIndicator(color: AppColors.brandPrimary),
+                  child: CircularProgressIndicator(
+                    color: AppColors.brandPrimary,
+                  ),
                 ),
               )
             else if (customerProvider.customers.isEmpty)
@@ -338,12 +362,19 @@ class _CustomersListViewState extends State<CustomersListView> {
                             shape: BoxShape.circle,
                             border: Border.all(color: borderColor),
                           ),
-                          child: Icon(Icons.person_search_outlined, size: 40, color: textSecondary),
+                          child: Icon(
+                            Icons.person_search_outlined,
+                            size: 40,
+                            color: textSecondary,
+                          ),
                         ),
                         const SizedBox(height: 16),
                         Text(
                           "No customers found",
-                          style: AppTypography.heading(size: 18, color: textPrimary),
+                          style: AppTypography.heading(
+                            size: 18,
+                            color: textPrimary,
+                          ),
                         ),
                         const SizedBox(height: 6),
                         Text(
@@ -354,7 +385,11 @@ class _CustomersListViewState extends State<CustomersListView> {
                         OutlinedButton(
                           onPressed: () {
                             _searchController.clear();
-                            customerProvider.fetchCustomers(search: "", requirement: "All", isRefresh: true);
+                            customerProvider.fetchCustomers(
+                              search: "",
+                              requirement: "All",
+                              isRefresh: true,
+                            );
                           },
                           child: const Text("Reset Filters"),
                         ),
@@ -367,18 +402,15 @@ class _CustomersListViewState extends State<CustomersListView> {
               SliverPadding(
                 padding: const EdgeInsets.only(left: 16, right: 16, bottom: 80),
                 sliver: SliverList(
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      final customer = customerProvider.customers[index];
-                      return CustomerCard(
-                        customer: customer,
-                        onView360: _openCustomer360Sheet,
-                        onEdit: canEdit ? _openEditCustomerSheet : null,
-                        onDelete: canDelete ? _confirmDeleteCustomer : null,
-                      );
-                    },
-                    childCount: customerProvider.customers.length,
-                  ),
+                  delegate: SliverChildBuilderDelegate((context, index) {
+                    final customer = customerProvider.customers[index];
+                    return CustomerCard(
+                      customer: customer,
+                      onView360: _openCustomer360Sheet,
+                      onEdit: canEdit ? _openEditCustomerSheet : null,
+                      onDelete: canDelete ? _confirmDeleteCustomer : null,
+                    );
+                  }, childCount: customerProvider.customers.length),
                 ),
               ),
           ],
@@ -425,11 +457,14 @@ class _CustomersListViewState extends State<CustomersListView> {
           const SizedBox(height: 4),
           Text(
             value,
-            style: AppTypography.heading(size: 17, color: textPrimary, fontWeight: FontWeight.bold),
+            style: AppTypography.heading(
+              size: 17,
+              color: textPrimary,
+              fontWeight: FontWeight.bold,
+            ),
           ),
         ],
       ),
     );
   }
 }
-

@@ -146,22 +146,37 @@ class CustomerProvider extends ChangeNotifier {
       final resData = response.data;
       if (resData['success'] == true) {
         await fetchCustomers(isRefresh: true);
-        return {'success': true, 'message': resData['message'] ?? 'Customer created successfully.'};
+        return {
+          'success': true,
+          'message': resData['message'] ?? 'Customer created successfully.',
+        };
       } else {
-        return {'success': false, 'message': resData['message'] ?? 'Failed to create customer.'};
+        return {
+          'success': false,
+          'message': resData['message'] ?? 'Failed to create customer.',
+        };
       }
     } on DioException catch (e) {
       final msg = e.response?.data is Map && e.response?.data['message'] != null
           ? e.response?.data['message']
           : 'Failed to create customer.';
-      return {'success': false, 'message': msg};
+      return {
+        'success': false,
+        'message': msg,
+        if (e.response?.data is Map) 'code': e.response?.data['code'],
+        if (e.response?.data is Map)
+          'duplicates': e.response?.data['duplicates'],
+      };
     } catch (e) {
       return {'success': false, 'message': 'An error occurred: $e'};
     }
   }
 
   /// Update Customer
-  Future<Map<String, dynamic>> updateCustomer(int id, Map<String, dynamic> data) async {
+  Future<Map<String, dynamic>> updateCustomer(
+    int id,
+    Map<String, dynamic> data,
+  ) async {
     try {
       final response = await apiClient.dio.put(
         "${ApiConstants.customers}/$id",
@@ -170,40 +185,107 @@ class CustomerProvider extends ChangeNotifier {
       final resData = response.data;
       if (resData['success'] == true) {
         await fetchCustomers(isRefresh: true);
-        return {'success': true, 'message': resData['message'] ?? 'Customer updated successfully.'};
+        return {
+          'success': true,
+          'message': resData['message'] ?? 'Customer updated successfully.',
+        };
       } else {
-        return {'success': false, 'message': resData['message'] ?? 'Failed to update customer.'};
+        return {
+          'success': false,
+          'message': resData['message'] ?? 'Failed to update customer.',
+        };
       }
     } on DioException catch (e) {
       final msg = e.response?.data is Map && e.response?.data['message'] != null
           ? e.response?.data['message']
           : 'Failed to update customer.';
-      return {'success': false, 'message': msg};
+      return {
+        'success': false,
+        'message': msg,
+        if (e.response?.data is Map) 'code': e.response?.data['code'],
+        if (e.response?.data is Map)
+          'duplicates': e.response?.data['duplicates'],
+      };
     } catch (e) {
       return {'success': false, 'message': 'An error occurred: $e'};
     }
   }
 
-  /// Delete Customer
-  Future<Map<String, dynamic>> deleteCustomer(int id) async {
+  Future<dynamic> customerRequest(
+    String method,
+    String route, {
+    Map<String, dynamic>? body,
+  }) async {
     try {
-      final response = await apiClient.dio.delete("${ApiConstants.customers}/$id");
+      final response = await apiClient.dio.request(
+        '${ApiConstants.customers}/$route',
+        data: body,
+        options: Options(method: method),
+      );
+      if (response.data['success'] != true) {
+        throw Exception(
+          response.data['message'] ?? 'Customer operation failed.',
+        );
+      }
+      return response.data['data'];
+    } on DioException catch (e) {
+      throw Exception(
+        e.response?.data is Map
+            ? e.response?.data['message'] ?? 'Customer operation failed.'
+            : 'Network error. Refresh before retrying.',
+      );
+    }
+  }
+
+  Future<Uint8List> exportCustomer(int id, String format) async {
+    final response = await apiClient.dio.get<List<int>>(
+      '${ApiConstants.customers}/$id/export',
+      queryParameters: {'format': format},
+      options: Options(responseType: ResponseType.bytes),
+    );
+    return Uint8List.fromList(response.data ?? []);
+  }
+
+  /// Delete Customer
+  Future<Map<String, dynamic>> deleteCustomer(
+    int id, {
+    required String confirmName,
+    required String reason,
+    required String previewToken,
+  }) async {
+    try {
+      final response = await apiClient.dio.delete(
+        "${ApiConstants.customers}/$id",
+        data: {
+          'confirm_name': confirmName,
+          'reason': reason,
+          'preview_token': previewToken,
+        },
+      );
       final resData = response.data;
       if (resData['success'] == true) {
         _customers.removeWhere((c) => c.id == id);
         notifyListeners();
         return {'success': true, 'message': 'Customer deleted successfully.'};
       } else {
-        return {'success': false, 'message': resData['message'] ?? 'Failed to delete customer.'};
+        return {
+          'success': false,
+          'message': resData['message'] ?? 'Failed to delete customer.',
+        };
       }
     } on DioException catch (e) {
       final msg = e.response?.data is Map && e.response?.data['message'] != null
           ? e.response?.data['message']
           : 'Failed to delete customer.';
-      return {'success': false, 'message': msg};
+      return {
+        'success': false,
+        'message': msg,
+        if (e.response?.data is Map) 'code': e.response?.data['code'],
+        if (e.response?.data is Map)
+          'duplicates': e.response?.data['duplicates'],
+      };
     } catch (e) {
       return {'success': false, 'message': 'An error occurred: $e'};
     }
   }
 }
-

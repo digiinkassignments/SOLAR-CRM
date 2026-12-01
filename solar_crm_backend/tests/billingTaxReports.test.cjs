@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict');
+const report=require('../services/billingTaxReports');
+assert.throws(()=>report.filters({view:'non-gst'},false),e=>e.status===403);
+assert.throws(()=>report.filters({from:'2026-02-30'},true),/valid report dates/);
+assert.throws(()=>report.filters({from:'2026-12-01',to:'2026-11-01'},true),/From date/);
+assert.throws(()=>report.filters({view:'bad'},true),/Invalid/);
+assert.equal(report.normalize({gst_applicable:0,gst_amount:120,amount_with_gst:'1000',amount_without_gst:'1000',document_date:'2026-11-27'}).gst_amount,0);
+assert.deepEqual(report.invoiceValues({gross_total:'108900',gst_amount:'8900',gst_applicable:1,gst_mode:'solar_composite'}).amount_without_gst,100000);
+assert.equal(report.invoiceValues({gross_total:'100000',gst_amount:'8900',gst_applicable:0}).gst_amount,0);
+assert.equal(report.invoiceValues({gross_total:'100000',gst_amount:'8900',gst_mode:'none'}).amount_without_gst,100000);
+console.log('PASS: permission, dates, non-GST zero, saved invoice tax basis');

@@ -90,7 +90,7 @@ async function sync(db, ids) {
             'INSERT INTO customer_payment_milestones(invoice_id,customer_id,title,amount,due_date,position) VALUES(?,?,?,?,?,?)',
             [i.id, i.customer_id, r.title, r.amount, r.due_date, index + 1]
           );
-        await c.query('UPDATE invoices SET due_date=? WHERE id=?', [
+        await c.query("UPDATE invoices SET due_date=? WHERE id=? AND status='Draft'", [
           rows.map((r) => r.due_date).sort()[0],
           i.id,
         ]);

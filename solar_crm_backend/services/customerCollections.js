@@ -344,7 +344,8 @@ async function payment(db, id, body, user) {
       fail('Balance changed. Refresh before retrying.', 409);
     if (String(body.reference_number || '').length > 100) fail('Reference is too long.');
     if (invoice.invoice_id) {
-      await c.query('SELECT id FROM invoices WHERE id=? FOR UPDATE', [invoice.invoice_id]);
+      const [[document]] = await c.query('SELECT * FROM invoices WHERE id=? FOR UPDATE', [invoice.invoice_id]);
+      if (!document || ['Draft','Credited','Cancelled','Void'].includes(document.status)) fail('Invoice is not available for collection. Refresh the balance.', 409);
       await c.query(
         'INSERT INTO invoice_payments(invoice_id,amount,payment_date,payment_mode,reference_number,recorded_by) VALUES(?,?,?,?,?,?)',
         [

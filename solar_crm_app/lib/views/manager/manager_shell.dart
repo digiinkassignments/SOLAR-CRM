@@ -1,3 +1,4 @@
+import '../widgets/portal_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
@@ -29,7 +30,9 @@ class _ManagerShellState extends State<ManagerShell> {
     final auth = Provider.of<AuthProvider>(context);
     final user = auth.user;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final primaryTextColor = isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight;
+    final primaryTextColor = isDark
+        ? AppColors.textPrimaryDark
+        : AppColors.textPrimaryLight;
 
     final pages = [
       ManagerDashboardView(
@@ -42,7 +45,38 @@ class _ManagerShellState extends State<ManagerShell> {
       const SettingsView(),
     ];
 
+    const navigationItems = [
+      BottomNavigationBarItem(
+        icon: Icon(Icons.dashboard_outlined),
+        activeIcon: Icon(Icons.dashboard_rounded),
+        label: "Overview",
+      ),
+      BottomNavigationBarItem(
+        icon: Icon(Icons.assignment_outlined),
+        activeIcon: Icon(Icons.assignment_rounded),
+        label: "Leads",
+      ),
+      BottomNavigationBarItem(
+        icon: Icon(Icons.people_outline_rounded),
+        activeIcon: Icon(Icons.people_rounded),
+        label: "Customers",
+      ),
+      BottomNavigationBarItem(
+        icon: Icon(Icons.solar_power_outlined),
+        activeIcon: Icon(Icons.solar_power_rounded),
+        label: "Projects",
+      ),
+      BottomNavigationBarItem(
+        icon: Icon(Icons.badge_outlined),
+        activeIcon: Icon(Icons.badge_rounded),
+        label: "Team",
+      ),
+    ];
     return Scaffold(
+      endDrawer: PortalMenu(
+        items: navigationItems,
+        onSelect: (index) => setState(() => _currentIndex = index),
+      ),
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: InkWell(
@@ -88,43 +122,39 @@ class _ManagerShellState extends State<ManagerShell> {
           ),
         ],
       ),
-      body: IndexedStack(
-        index: _currentIndex,
-        children: pages,
-      ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentIndex > 4 ? 0 : _currentIndex,
-        onTap: (index) => setState(() => _currentIndex = index),
-        selectedItemColor: AppColors.skyBlue,
-        unselectedItemColor: isDark ? AppColors.textMutedDark : AppColors.textMutedLight,
-        type: BottomNavigationBarType.fixed,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.dashboard_outlined),
-            activeIcon: Icon(Icons.dashboard_rounded),
-            label: "Overview",
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.assignment_outlined),
-            activeIcon: Icon(Icons.assignment_rounded),
-            label: "Leads",
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.people_outline_rounded),
-            activeIcon: Icon(Icons.people_rounded),
-            label: "Customers",
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.solar_power_outlined),
-            activeIcon: Icon(Icons.solar_power_rounded),
-            label: "Projects",
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.badge_outlined),
-            activeIcon: Icon(Icons.badge_rounded),
-            label: "Team",
-          ),
-        ],
+      body: IndexedStack(index: _currentIndex, children: pages),
+      bottomNavigationBar: Builder(
+        builder: (context) => PortalNavigation(
+          currentIndex: _currentIndex,
+          onTap: (index) => setState(() => _currentIndex = index),
+          items: const [
+            BottomNavigationBarItem(
+              icon: Icon(Icons.dashboard_outlined),
+              activeIcon: Icon(Icons.dashboard_rounded),
+              label: "Overview",
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.assignment_outlined),
+              activeIcon: Icon(Icons.assignment_rounded),
+              label: "Leads",
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.people_outline_rounded),
+              activeIcon: Icon(Icons.people_rounded),
+              label: "Customers",
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.solar_power_outlined),
+              activeIcon: Icon(Icons.solar_power_rounded),
+              label: "Projects",
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.badge_outlined),
+              activeIcon: Icon(Icons.badge_rounded),
+              label: "Team",
+            ),
+          ],
+        ),
       ),
     );
   }

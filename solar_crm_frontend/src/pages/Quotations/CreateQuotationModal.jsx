@@ -1,3 +1,8 @@
+import QuotationGstControls, { useQuotationGstPreview } from './QuotationGstControls';
+import QuotationEquipmentFields, { equipmentIssue } from './QuotationEquipmentFields';
+import QuotationBomReview, { seedBom, bomRows, bomIssue } from './QuotationBomReview';
+import QuotationTurnkeyScope from './QuotationTurnkeyScope';
+import { useAuth } from '../../context/AuthContext';
 import QuotationPaymentSchedule from './QuotationPaymentSchedule';
 import { solarTax } from "../../utils/solarTax";
 import { useState, useEffect, useMemo } from "react";
@@ -100,9 +105,18 @@ const QuotationDialog = ({
     calcData?.structured?.system?.inverter_brand || ""
   );
   const [structureType, setStructureType] = useState("");
+  const [bom, setBom] = useState(null);
+  const [bomConfirmation, setBomConfirmation] = useState(null);
+  const [equipment, setEquipment] = useState({ panel_model: calcData?.structured?.system?.panel_model || '', panel_wattage_wp: '', panel_count: '', panel_dcr: '', inverter_model: '', inverter_capacity_kw: '', inverter_phase: '', structure_remarks: '' });
 
   // Commercial / Pricing
   const [gstMode, setGstMode] = useState("solar_composite");
+  const { user: gstUser } = useAuth();
+  const [customerType, setCustomerType] = useState(leadData?.solar_requirement || calcData?.customer_type || '');
+  const [gstOverride, setGstOverride] = useState(false);
+  const [gstOverrideValue, setGstOverrideValue] = useState(true);
+  const [saveDraft, setSaveDraft] = useState(false);
+  const [gstOffReason, setGstOffReason] = useState("");
   const [discountAmount, setDiscountAmount] = useState("");
   const [subsidyAmount, setSubsidyAmount] = useState(
     calcData?.subsidy_amount || ""
@@ -124,7 +138,7 @@ const QuotationDialog = ({
         calcData?.gross_cost ||
         (leadData?.required_kw ? Math.round(leadData.required_kw * 50000) : ""),
       gst_rate: "",
-      hsn_code: "8443",
+      hsn_code: "",
       stock_item_id: null,
     },
   ]);
@@ -179,6 +193,7 @@ const QuotationDialog = ({
     setSelectedLeadId(leadId);
     const lead = selectableLeads.find((l) => String(l.id) === String(leadId));
     if (lead) {
+      setCustomerType(lead.solar_requirement || "");
       setCustomerName(lead.customer_name || "");
       setCustomerEmail(lead.email || "");
       setCustomerPhone(lead.mobile_number || lead.phone || "");
@@ -263,19 +278,22 @@ const QuotationDialog = ({
     Math.max(0, Number(discountAmount) || 0)
   );
   const subtotalBeforeGst = Math.max(0, itemSubtotal - effectiveDiscount);
-  const tax = solarTax({
-    mode: gstMode,
-    subtotal: itemSubtotal,
-    discount: effectiveDiscount,
-    items: lineItems,
+  const gstPreview = useQuotationGstPreview(open, {
+    customer_type: customerType, gst_mode: gstMode, base_price: itemSubtotal,
+    structure_installation_cost: 0, discount_amount: effectiveDiscount,
+    subsidy_amount: Number(subsidyAmount || 0), line_items: lineItems,
+    ...(gstOverride ? { gst_override: gstOverrideValue, gst_override_reason: gstOffReason } : {}),
   });
-  const gstAmount = tax.gst;
-  const totalAmount = Math.round((subtotalBeforeGst + gstAmount) * 100) / 100;
-  const netPayable = Math.max(0, totalAmount - Number(subsidyAmount || 0));
+  const gstApplicable = gstPreview.data?.policy.gst_applicable ?? true;
+  const tax = gstPreview.data?.tax || { gst: 0, total: subtotalBeforeGst, goodsValue: 0, serviceValue: 0, goodsTax: 0, serviceTax: 0 };
+  const gstAmount = gstPreview.data?.gstAmount ?? 0;
+  const totalAmount = gstPreview.data?.totalAmount ?? subtotalBeforeGst;
+  const netPayable = gstPreview.data?.netPayableAmount ?? totalAmount;
 
   // Validation
   const validateCurrentTab = (tab) => {
     if (tab === 0) {
+      if (!customerType) { toast.error("Choose the customer type in Pricing & GST."); return false; }
       if (!customerName.trim()) {
         toast.error("Please enter the customer name.");
         return false;
@@ -303,7 +321,7 @@ const QuotationDialog = ({
           toast.error(`Quantity for Item #${i + 1} must be greater than 0.`);
           return false;
         }
-        if (gstMode === "itemised" && (item.gst_rate === "" || item.gst_rate === undefined)) {
+      if (gstApplicable && gstMode === "itemised" && (item.gst_rate === "" || item.gst_rate === undefined)) {
           toast.error(`Please enter a GST % for Item #${i + 1} or switch to Composite GST.`);
           return false;
         }
@@ -318,16 +336,26 @@ const QuotationDialog = ({
     }
   };
 
+  const equipmentValue = { ...equipment, system_capacity_kw: systemCapacityKw, system_type: systemType, panel_brand: panelBrand, panel_type: panelType, inverter_brand: inverterBrand, structure_type: structureType };
   const handleSubmit = async () => {
+    const bomLines = bom ?? seedBom(equipmentValue);
+    const reviewIssue = bomIssue(equipmentValue, bomLines, bomConfirmation, saveDraft);
+    if (reviewIssue) { toast.error(reviewIssue); setActiveTab(2); return; }
+    const issue = equipmentIssue({ ...equipment, system_capacity_kw: systemCapacityKw }, saveDraft);
+    if (issue) { toast.error(issue); setActiveTab(0); return; }
     if (!validateCurrentTab(0) || !validateCurrentTab(1)) {
       return;
     }
 
+    if (gstPreview.pending || !gstPreview.data || gstPreview.error) { toast.error(gstPreview.error || "Wait for GST calculation."); return; }
     setLoading(true);
     try {
       const payload = {
         lead_id: selectedLeadId || null,
         calculation_id: calcData?.id || null,
+        customer_type: customerType,
+        status: saveDraft ? "Draft" : "Sent",
+        ...(gstOverride ? { gst_override: gstOverrideValue, gst_override_reason: gstOffReason } : {}),
         customer_name: customerName.trim(),
         customer_email: customerEmail.trim(),
         customer_phone: customerPhone.trim(),
@@ -339,14 +367,15 @@ const QuotationDialog = ({
         system_type: systemType,
         panel_brand: panelBrand.trim(),
         panel_type: panelType.trim(),
-        panel_count:
-          calcData?.panel_count || Math.ceil((Number(systemCapacityKw) * 1000) / 550),
+        ...equipment,
+        bom_lines: bomRows(bomLines),
+        bom_confirmation: bomConfirmation,
         inverter_brand: inverterBrand.trim(),
-        inverter_capacity_kw: Number(systemCapacityKw),
         structure_type: structureType.trim(),
         base_price: itemSubtotal,
         structure_installation_cost: 0,
-        gst_mode: gstMode,
+        gst_mode: gstApplicable ? gstMode : "none",
+
         gst_rate: subtotalBeforeGst
           ? Number(((gstAmount / subtotalBeforeGst) * 100).toFixed(2))
           : 0,
@@ -394,9 +423,20 @@ const QuotationDialog = ({
       const res = await api.post("/quotations", payload);
       if (res.data?.success) {
         toast.success(res.data.message || "Quotation generated successfully!");
-        setCreatedQuotation(res.data.data);
+        const completeQuotationData = {
+          ...res.data.data,
+          customer_name: res.data.data?.customer_name || customerName.trim(),
+          customer_phone: res.data.data?.customer_phone || customerPhone.trim(),
+          customer_email: res.data.data?.customer_email || customerEmail.trim(),
+          system_capacity_kw: res.data.data?.system_capacity_kw || Number(systemCapacityKw) || 0,
+          system_type: res.data.data?.system_type || systemType || "Solar",
+          total_amount: res.data.data?.total_amount != null ? Number(res.data.data.total_amount) : Number(taxSummary?.total || 0),
+          subsidy_amount: res.data.data?.subsidy_amount != null ? Number(res.data.data.subsidy_amount) : Number(subsidyAmount || 0),
+          net_payable_amount: Number(res.data.data?.total_amount ?? taxSummary?.total ?? 0),
+        };
+        setCreatedQuotation(completeQuotationData);
         if (onQuotationCreated) {
-          onQuotationCreated(res.data.data);
+          onQuotationCreated(completeQuotationData);
         }
       }
     } catch (err) {
@@ -416,10 +456,17 @@ const QuotationDialog = ({
 
   const handleShareWhatsApp = () => {
     if (!createdQuotation) return;
-    const phone = (createdQuotation.customer_phone || "").replace(/[^0-9]/g, "");
+    const name = createdQuotation.customer_name || customerName.trim() || "Customer";
+    const phone = (createdQuotation.customer_phone || customerPhone || "").replace(/[^0-9]/g, "");
     const formattedPhone = phone.length === 10 ? `91${phone}` : phone;
-    const publicUrl = `${window.location.origin}/quote/${createdQuotation.public_token}`;
-    const msg = `Hello ${createdQuotation.customer_name},\n\nHere is your official solar energy proposal for ${createdQuotation.system_capacity_kw} kW ${createdQuotation.system_type || "Solar"} System.\n\n⚡ Proposal Details:\n• System Capacity: ${createdQuotation.system_capacity_kw} kW\n• Total Project Cost: ₹${Math.round(createdQuotation.total_amount).toLocaleString("en-IN")}\n• Govt Subsidy (DBT): ₹${Math.round(createdQuotation.subsidy_amount || 0).toLocaleString("en-IN")}\n• Net Payable: ₹${Math.round(createdQuotation.net_payable_amount || createdQuotation.total_amount).toLocaleString("en-IN")}\n\n📄 View Full Proposal & Download PDF:\n${publicUrl}\n\nRegards,\nSolar Energy Team`;
+    const publicUrl = `${window.location.origin}/quote/${createdQuotation.public_token || createdQuotation.id}`;
+    const capacity = createdQuotation.system_capacity_kw || Number(systemCapacityKw) || 0;
+    const sysType = createdQuotation.system_type || systemType || "Solar";
+    const totalCost = Number(createdQuotation.total_amount) || Number(taxSummary?.total) || Number(createdQuotation.net_payable_amount) || 0;
+    const subsidy = Number(createdQuotation.subsidy_amount) || Number(subsidyAmount) || 0;
+    const netPayable = totalCost;
+
+    const msg = `Hello ${name},\n\nHere is your official solar energy proposal for ${capacity} kW ${sysType} System.\n\n⚡ Proposal Details:\n• System Capacity: ${capacity} kW\n• Total Project Cost: ₹${Math.round(totalCost).toLocaleString("en-IN")}\n• Estimated subsidy (information only): ₹${Math.round(subsidy).toLocaleString("en-IN")}\n• Quotation total payable: ₹${Math.round(netPayable).toLocaleString("en-IN")}\n\n📄 View Full Proposal & Download PDF:\n${publicUrl}\n\nRegards,\nSolar Energy Team`;
     window.open(
       `https://api.whatsapp.com/send?phone=${formattedPhone}&text=${encodeURIComponent(
         msg
@@ -697,12 +744,12 @@ const QuotationDialog = ({
                 </Typography>
                 <Typography sx={{ fontSize: "1.05rem", color: "#16A34A", fontWeight: 800 }}>
                   {currency(
-                    createdQuotation.net_payable_amount || createdQuotation.total_amount
+                    createdQuotation.total_amount ?? createdQuotation.net_payable_amount
                   )}
                 </Typography>
                 {createdQuotation.subsidy_amount > 0 && (
                   <Typography sx={{ fontSize: "0.72rem", color: "#005BAC" }}>
-                    Incl. {currency(createdQuotation.subsidy_amount)} Govt Subsidy
+                    Estimated subsidy: {currency(createdQuotation.subsidy_amount)} (information only)
                   </Typography>
                 )}
               </Box>
@@ -834,6 +881,9 @@ const QuotationDialog = ({
             {/* LEFT COLUMN: ACTIVE STEP FORM */}
             <Box sx={{ minWidth: 0 }}>
               {/* TAB 0: CUSTOMER & SOLAR SYSTEM */}
+              {activeTab === 0 && <TextField select required fullWidth label="Customer type" value={customerType} onChange={event => setCustomerType(event.target.value)} sx={{ mb: 2 }}>
+                {['Residential','Commercial','Industrial'].map(type => <MenuItem key={type} value={type}>{type}</MenuItem>)}
+              </TextField>}
               {activeTab === 0 && (
                 <Stack spacing={2.5}>
                   {/* Customer Information Card */}
@@ -1100,10 +1150,14 @@ const QuotationDialog = ({
                           fullWidth
                           size="small"
                           label="Mounting Structure Type"
+                          select
                           placeholder="e.g. Elevated GI High-Grade Structure"
                           value={structureType}
                           onChange={(e) => setStructureType(e.target.value)}
-                        />
+                        >
+                          <MenuItem value="">Not specified</MenuItem>
+                          {['GI hot-dip', 'Aluminium', 'Elevated', 'Other'].map(type => <MenuItem key={type} value={type}>{type}</MenuItem>)}
+                        </TextField>
                       </Box>
 
                       {/* Equipment Brands */}
@@ -1125,7 +1179,7 @@ const QuotationDialog = ({
                         <TextField
                           fullWidth
                           size="small"
-                          label="Panel Model / Rating"
+                          label="Panel description (optional)"
                           placeholder="e.g. 550W Mono PERC Half-Cut DCR"
                           value={panelType}
                           onChange={(e) => setPanelType(e.target.value)}
@@ -1135,11 +1189,12 @@ const QuotationDialog = ({
                       <TextField
                         fullWidth
                         size="small"
-                        label="Solar Inverter Brand & Model"
+                        label="Solar Inverter Brand"
                         placeholder="e.g. Growatt / Solis / Sungrow 5kW Dual MPPT"
                         value={inverterBrand}
                         onChange={(e) => setInverterBrand(e.target.value)}
                       />
+                      <QuotationEquipmentFields value={{ ...equipment, system_capacity_kw: systemCapacityKw }} onChange={(name, value) => setEquipment(previous => ({ ...previous, [name]: value }))} />
                     </Stack>
                   </Paper>
                 </Stack>
@@ -1148,88 +1203,16 @@ const QuotationDialog = ({
               {/* TAB 1: PRICING, LINE ITEMS & TAX */}
               {activeTab === 1 && (
                 <Stack spacing={2.5}>
-                  {/* GST Scheme Card */}
-                  <Paper
-                    elevation={0}
-                    sx={{
-                      p: { xs: 2, sm: 2.75 },
-                      borderRadius: "14px",
-                      border: "1px solid #E2E8F0",
-                      bgcolor: "#FFFFFF",
-                    }}
-                  >
-                    <Typography sx={{ fontWeight: 800, fontSize: "0.95rem", color: "#0F172A", mb: 0.5 }}>
-                      Tax & GST Computation Method
-                    </Typography>
-                    <Typography sx={{ fontSize: "0.75rem", color: "#64748B", mb: 2 }}>
-                      Select whether this proposal qualifies under standard MNRE Rooftop Solar rules
-                    </Typography>
-
-                    <Box
-                      sx={{
-                        display: "grid",
-                        gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
-                        gap: 1.5,
-                      }}
-                    >
-                      {/* Option 1: Solar Composite */}
-                      <Box
-                        onClick={() => setGstMode("solar_composite")}
-                        sx={{
-                          p: 2,
-                          borderRadius: "10px",
-                          border: `2px solid ${
-                            gstMode === "solar_composite" ? "#005BAC" : "#E2E8F0"
-                          }`,
-                          bgcolor:
-                            gstMode === "solar_composite" ? "#EFF6FF" : "#F8FAFC",
-                          cursor: "pointer",
-                          transition: "all 0.15s ease",
-                        }}
-                      >
-                        <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 0.5 }}>
-                          <Typography sx={{ fontWeight: 800, fontSize: "0.85rem", color: "#0F172A" }}>
-                            MNRE 70:30 Composite Rule
-                          </Typography>
-                          <Chip
-                            label="Recommended"
-                            size="small"
-                            sx={{
-                              bgcolor: "#16A34A",
-                              color: "#FFFFFF",
-                              fontWeight: 750,
-                              fontSize: "0.68rem",
-                              height: 20,
-                            }}
-                          />
-                        </Stack>
-                        <Typography sx={{ fontSize: "0.74rem", color: "#475569", lineHeight: 1.4 }}>
-                          70% Goods @ 5% GST + 30% Services @ 18% GST. Effective aggregate GST = <strong>8.90%</strong>.
-                        </Typography>
-                      </Box>
-
-                      {/* Option 2: Itemised */}
-                      <Box
-                        onClick={() => setGstMode("itemised")}
-                        sx={{
-                          p: 2,
-                          borderRadius: "10px",
-                          border: `2px solid ${
-                            gstMode === "itemised" ? "#005BAC" : "#E2E8F0"
-                          }`,
-                          bgcolor: gstMode === "itemised" ? "#EFF6FF" : "#F8FAFC",
-                          cursor: "pointer",
-                          transition: "all 0.15s ease",
-                        }}
-                      >
-                        <Typography sx={{ fontWeight: 800, fontSize: "0.85rem", color: "#0F172A", mb: 0.5 }}>
-                          Itemised GST (Per Product)
-                        </Typography>
-                        <Typography sx={{ fontSize: "0.74rem", color: "#475569", lineHeight: 1.4 }}>
-                          Specify custom GST percentage per line item (e.g., Panels @ 12%, Inverters @ 18%).
-                        </Typography>
-                      </Box>
-                    </Box>
+                  <QuotationTurnkeyScope capacity={systemCapacityKw} base={itemSubtotal} discount={effectiveDiscount} total={netPayable} hasGst={gstApplicable} onApplyCode={code => {
+                    if (lineItems.length !== 1) { toast.error('Apply a turnkey code to a single package line. Equipment classification is configured separately in BOM.'); return; }
+                    setLineItems(items => items.map(item => ({ ...item, hsn_code: code })));
+                  }} />
+                  <Paper variant="outlined" sx={{ p: 2, borderRadius: 2 }}>
+                    <QuotationGstControls customerType={customerType} onType={setCustomerType}
+                      mode={gstMode} onMode={setGstMode} preview={gstPreview} isAdmin={Number(gstUser?.role_id) === 1}
+                      override={gstOverride} onOverride={setGstOverride} overrideValue={gstOverrideValue}
+                      onOverrideValue={setGstOverrideValue} reason={gstOffReason} onReason={setGstOffReason}
+                      draft={saveDraft} onDraft={setSaveDraft} />
                   </Paper>
 
                   {/* Line Items Card */}
@@ -1250,10 +1233,10 @@ const QuotationDialog = ({
                     >
                       <Box>
                         <Typography sx={{ fontWeight: 800, fontSize: "0.95rem", color: "#0F172A" }}>
-                          Bill of Materials & Services
+                          Turnkey price calculation
                         </Typography>
                         <Typography sx={{ fontSize: "0.75rem", color: "#64748B" }}>
-                          Add turnkey package or individual items/services
+                          One turnkey selling price; equipment quantities and makes are reviewed separately in BOM scope.
                         </Typography>
                       </Box>
                       <Button
@@ -1366,7 +1349,7 @@ const QuotationDialog = ({
                             <Box
                               sx={{
                                 display: "grid",
-                                gridTemplateColumns: { xs: "1fr", sm: "2fr 1fr" },
+                                gridTemplateColumns: { xs: "1fr", sm: gstApplicable ? "2fr 1fr" : "1fr" },
                                 gap: 1.5,
                               }}
                             >
@@ -1381,16 +1364,16 @@ const QuotationDialog = ({
                                   updateLine(index, "name", e.target.value)
                                 }
                               />
-                              <TextField
+                              {gstApplicable && (<TextField
                                 fullWidth
                                 size="small"
                                 label="HSN / SAC Code"
-                                placeholder="e.g. 8443"
+                                placeholder="Company-approved HSN/SAC"
                                 value={item.hsn_code || ""}
                                 onChange={(e) =>
                                   updateLine(index, "hsn_code", e.target.value)
                                 }
-                              />
+                              />)}
                             </Box>
 
                             <TextField
@@ -1410,7 +1393,7 @@ const QuotationDialog = ({
                                 gridTemplateColumns: {
                                   xs: "1fr 1fr",
                                   sm:
-                                    gstMode === "itemised"
+                                    gstApplicable && gstMode === "itemised"
                                       ? "1fr 1fr 1.5fr 1fr"
                                       : "1fr 1fr 2fr",
                                 },
@@ -1459,7 +1442,7 @@ const QuotationDialog = ({
                                   },
                                 }}
                               />
-                              {gstMode === "itemised" && (
+                              {gstApplicable && gstMode === "itemised" && (
                                 <TextField
                                   required
                                   fullWidth
@@ -1529,7 +1512,7 @@ const QuotationDialog = ({
                         fullWidth
                         size="small"
                         type="number"
-                        label="Special Discount Before GST (₹)"
+                        label="Special Discount (₹)"
                         placeholder="e.g. 5000"
                         value={discountAmount}
                         onChange={(e) =>
@@ -1544,7 +1527,7 @@ const QuotationDialog = ({
                             ),
                           },
                         }}
-                        helperText="Discount is subtracted from base value before calculating GST."
+                        helperText="Discount reduces the quotation price."
                       />
 
                       <Box>
@@ -1651,6 +1634,7 @@ const QuotationDialog = ({
               )}
 
               {/* TAB 2: SCOPE & TERMS */}
+              {activeTab === 2 && <QuotationBomReview value={equipmentValue} rows={bom} onChange={setBom} confirmation={bomConfirmation} onConfirm={setBomConfirmation} hasGst={gstApplicable} />}
               {activeTab === 2 && (
                 <Stack spacing={2.5}>
                   <Paper
@@ -1835,21 +1819,21 @@ const QuotationDialog = ({
 
                   <Box sx={{ display: "flex", justifyContent: "space-between" }}>
                     <Typography sx={{ fontSize: "0.78rem", color: "#64748B" }}>
-                      Taxable Value
+                      {gstApplicable ? "Taxable Value" : "Price after discount"}
                     </Typography>
                     <Typography sx={{ fontSize: "0.82rem", fontWeight: 700, color: "#0F172A" }}>
                       {currency(subtotalBeforeGst)}
                     </Typography>
                   </Box>
 
-                  <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  {gstApplicable && (<Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                     <Typography sx={{ fontSize: "0.78rem", color: "#64748B" }}>
                       GST {gstMode === "solar_composite" ? "(70:30 Rule @ 8.9%)" : "(Itemised)"}
                     </Typography>
                     <Typography sx={{ fontSize: "0.82rem", fontWeight: 700, color: "#0F172A" }}>
                       + {currency(gstAmount)}
                     </Typography>
-                  </Box>
+                  </Box>)}
 
                   <Divider sx={{ my: 0.5 }} />
 
@@ -1865,16 +1849,16 @@ const QuotationDialog = ({
                   {Number(subsidyAmount) > 0 && (
                     <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                       <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#16A34A" }}>
-                        (-) Govt Subsidy (DBT)
+                        Estimated subsidy (information only)
                       </Typography>
                       <Typography sx={{ fontSize: "0.84rem", fontWeight: 750, color: "#16A34A" }}>
-                        - {currency(subsidyAmount)}
+                        {currency(subsidyAmount)}
                       </Typography>
                     </Box>
                   )}
                 </Stack>
 
-                {/* Net Customer Investment Highlight Box */}
+                {/* Quotation total payable Highlight Box */}
                 <Box
                   sx={{
                     p: 2,
@@ -1895,7 +1879,7 @@ const QuotationDialog = ({
                       mb: 0.25,
                     }}
                   >
-                    Net Customer Investment
+                    Quotation total payable
                   </Typography>
                   <Typography
                     sx={{
@@ -1908,7 +1892,7 @@ const QuotationDialog = ({
                     {currency(netPayable)}
                   </Typography>
                   <Typography sx={{ fontSize: "0.68rem", color: "#166534", mt: 0.5 }}>
-                    After central PM Surya Ghar DBT subsidy
+                    Subsidy is information only; it does not reduce this payable amount.
                   </Typography>
                 </Box>
 
@@ -1946,7 +1930,7 @@ const QuotationDialog = ({
                       "&:hover": { bgcolor: "#1E293B" },
                     }}
                   >
-                    {loading ? "Generating Proposal…" : "Generate Official Proposal"}
+                    {loading ? "Saving..." : saveDraft ? "Save Draft" : "Confirm and generate"}
                   </Button>
                 )}
               </Paper>
@@ -2033,7 +2017,7 @@ const QuotationDialog = ({
                   "&:hover": { bgcolor: "#1E293B" },
                 }}
               >
-                {loading ? "Generating Proposal…" : "Generate Official Proposal"}
+                {loading ? "Saving..." : saveDraft ? "Save Draft" : "Confirm and generate"}
               </Button>
             )}
           </Stack>

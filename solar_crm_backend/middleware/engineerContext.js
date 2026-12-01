@@ -37,6 +37,7 @@ module.exports = async (req, res, next) => {
   req.db = cache.get(id);
   const p = req.path;
   const roleAllowed =
+    (req.method === 'GET' && /^\/api\/leads\/\d+\/logs\/\d+\/related$/.test(p)) ||
     p.startsWith('/api/subsidy/') ||
     (req.method === 'GET' && p === '/api/duplicates/check') ||
     p.startsWith('/api/field-work') ||

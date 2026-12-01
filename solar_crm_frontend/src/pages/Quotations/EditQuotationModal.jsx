@@ -1,3 +1,8 @@
+import QuotationGstControls, { useQuotationGstPreview } from './QuotationGstControls';
+import QuotationEquipmentFields, { equipmentIssue } from './QuotationEquipmentFields';
+import QuotationBomReview, { seedBom, bomRows, bomIssue } from './QuotationBomReview';
+import QuotationTurnkeyScope from './QuotationTurnkeyScope';
+import { useAuth } from '../../context/AuthContext';
 import QuotationPaymentSchedule, { readPaymentSchedule } from './QuotationPaymentSchedule';
 import { solarTax } from "../../utils/solarTax";
 import SolarTaxSummary from "../../components/SolarTaxSummary";
@@ -52,6 +57,8 @@ const EditQuotationModal = ({ open, onClose, quotation, onUpdated }) => {
     structure_installation_cost: "",
     discount_amount: "",
     gst_mode: "solar_composite",
+    gst_applicable: 1,
+    gst_off_reason: "",
     gst_rate: 13.8,
     subsidy_amount: "",
     status: "Sent",
@@ -61,12 +68,25 @@ const EditQuotationModal = ({ open, onClose, quotation, onUpdated }) => {
     notes: "",
   });
 
+  const { user: gstUser } = useAuth();
+  const [customerType, setCustomerType] = useState('');
+  const [gstOverride, setGstOverride] = useState(false);
+  const [gstOverrideValue, setGstOverrideValue] = useState(true);
+  const [gstOverrideReason, setGstOverrideReason] = useState('');
   const [editedLines, setEditedLines] = useState(null);
   const [saving, setSaving] = useState(false);
+  const [bom, setBom] = useState(null);
+  const [bomConfirmation, setBomConfirmation] = useState(null);
 
   useEffect(() => {
     if (quotation) {
+      let savedBom = null;
+      try { savedBom = quotation.bom_lines_json ? JSON.parse(quotation.bom_lines_json) : null; } catch { savedBom = null; }
+      setBom(Array.isArray(savedBom) ? savedBom : null);
+      setBomConfirmation(null);
       setEditedLines(null);
+      setCustomerType(quotation.customer_type || "");
+      setGstOverride(false); setGstOverrideReason("");
       setFormData({
         customer_name: quotation.customer_name || "",
         customer_phone: quotation.customer_phone || "",
@@ -80,6 +100,12 @@ const EditQuotationModal = ({ open, onClose, quotation, onUpdated }) => {
         panel_brand: quotation.panel_brand || "",
         panel_type: quotation.panel_type || "",
         panel_count: quotation.panel_count || "",
+        panel_model: quotation.panel_model || '',
+        panel_wattage_wp: quotation.panel_wattage_wp ?? '',
+        panel_dcr: quotation.panel_dcr == null ? '' : String(quotation.panel_dcr),
+        inverter_model: quotation.inverter_model || '',
+        inverter_phase: quotation.inverter_phase || '',
+        structure_remarks: quotation.structure_remarks || '',
         inverter_brand: quotation.inverter_brand || "",
         inverter_capacity_kw: quotation.inverter_capacity_kw || "",
         structure_type: quotation.structure_type || "",
@@ -91,6 +117,8 @@ const EditQuotationModal = ({ open, onClose, quotation, onUpdated }) => {
           ? parseFloat(quotation.discount_amount)
           : "",
         gst_mode: quotation.gst_mode || "solar_composite",
+        gst_applicable: quotation.gst_applicable === 0 ? 0 : 1,
+        gst_off_reason: quotation.gst_off_reason || "",
         gst_rate: Number(quotation.gst_rate ?? 13.8),
         subsidy_amount: quotation.subsidy_amount
           ? parseFloat(quotation.subsidy_amount)
@@ -110,11 +138,7 @@ const EditQuotationModal = ({ open, onClose, quotation, onUpdated }) => {
     const { name, value } = e.target;
     setFormData((prev) => {
       const updated = { ...prev, [name]: value };
-      if (name === "system_capacity_kw") {
-        const kw = parseFloat(value) || 1;
-        updated.panel_count = Math.ceil((kw * 1000) / 550);
-        updated.inverter_capacity_kw = Math.ceil(kw);
-      }
+      if (name === "gst_mode") updated.gst_applicable = value === "none" ? 0 : 1;
       return updated;
     });
   };
@@ -137,27 +161,39 @@ const EditQuotationModal = ({ open, onClose, quotation, onUpdated }) => {
     savedLines = [];
   }
   if (editedLines) savedLines = editedLines;
-  const tax = solarTax({
-    mode: formData.gst_mode,
-    subtotal: numBase + numStruct,
-    discount: numDiscount,
-    items: savedLines,
-    rate: numGstRate,
+  const gstPreview = useQuotationGstPreview(open, {
+    quotation_id: quotation?.id, ...(customerType ? { customer_type: customerType } : {}),
+    gst_mode: formData.gst_mode, base_price: numBase, structure_installation_cost: numStruct,
+    discount_amount: numDiscount, subsidy_amount: numSubsidy, gst_rate: numGstRate,
+    ...(savedLines.length ? { line_items: savedLines } : {}),
+    ...(gstOverride ? { gst_override: gstOverrideValue, gst_override_reason: gstOverrideReason } : {}),
   });
-  const gstAmount = tax.gst;
-  const totalAmount = tax.total;
-  const netPayable = Math.max(0, totalAmount - numSubsidy);
+  const tax = gstPreview.data?.tax || { gst: 0, total: subtotalBeforeGst };
+  const gstApplicable = gstPreview.data?.policy.gst_applicable ?? quotation?.gst_applicable !== 0;
+  const gstAmount = gstPreview.data?.gstAmount ?? 0;
+  const totalAmount = gstPreview.data?.totalAmount ?? subtotalBeforeGst;
+  const netPayable = totalAmount;
 
   const handleSubmit = async () => {
+    const bomLines = bom ?? seedBom(formData);
+    const reviewIssue = bomIssue(formData, bomLines, bomConfirmation, formData.status === 'Draft');
+    if (reviewIssue) { toast.error(reviewIssue); return; }
+    const issue = equipmentIssue(formData, formData.status === 'Draft');
+    if (issue) { toast.error(issue); return; }
     if (!formData.customer_name || !formData.customer_phone) {
       toast.error("Customer name and phone number are required");
       return;
     }
 
+    if (gstPreview.pending || !gstPreview.data || gstPreview.error) { toast.error(gstPreview.error || "Wait for GST calculation."); return; }
     setSaving(true);
     try {
       const payload = {
         ...formData,
+        bom_lines: bomRows(bomLines),
+        bom_confirmation: bomConfirmation,
+        ...(customerType ? { customer_type: customerType } : {}),
+        ...(gstOverride ? { gst_override: gstOverrideValue, gst_override_reason: gstOverrideReason } : {}),
         expected_revision: quotation.revision_number || 1,
         ...(savedLines.length ? { line_items: savedLines } : {}),
         subtotal_before_gst: subtotalBeforeGst,
@@ -166,6 +202,8 @@ const EditQuotationModal = ({ open, onClose, quotation, onUpdated }) => {
         net_payable_amount: netPayable,
       };
 
+      delete payload.gst_applicable;
+      delete payload.gst_off_reason;
       const res = await api.put(`/quotations/${quotation.id}`, payload);
       if (res.data?.success) {
         toast.success("Quotation updated successfully!");
@@ -414,7 +452,7 @@ const EditQuotationModal = ({ open, onClose, quotation, onUpdated }) => {
                 <TextField
                   fullWidth
                   size="small"
-                  label="Panel Model / Specs"
+                  label="Panel description (optional)"
                   placeholder="e.g. Mono PERC 550W Half-Cut DCR"
                   name="panel_type"
                   value={formData.panel_type}
@@ -425,12 +463,19 @@ const EditQuotationModal = ({ open, onClose, quotation, onUpdated }) => {
                 <TextField
                   fullWidth
                   size="small"
-                  label="Inverter Brand & Model"
+                  label="Inverter Brand"
                   placeholder="e.g. Growatt / Solis / Sungrow"
                   name="inverter_brand"
                   value={formData.inverter_brand}
                   onChange={handleChange}
                 />
+              </Grid>
+              <Grid size={{ xs: 12 }}>
+                <TextField fullWidth size="small" select label="Structure type" value={formData.structure_type} onChange={handleChange} name="structure_type" sx={{ mb: 2 }}>
+                  <MenuItem value="">Not specified</MenuItem>
+                  {[...new Set(['GI hot-dip', 'Aluminium', 'Elevated', 'Other', formData.structure_type].filter(Boolean))].map(type => <MenuItem key={type} value={type}>{type}</MenuItem>)}
+                </TextField>
+                <QuotationEquipmentFields value={formData} onChange={(name, value) => handleChange({ target: { name, value } })} />
               </Grid>
             </Grid>
           </Paper>
@@ -490,21 +535,12 @@ const EditQuotationModal = ({ open, onClose, quotation, onUpdated }) => {
                   }}
                 />
               </Grid>
-              <Grid size={{ xs: 12, sm: 6 }}>
-                <TextField
-                  select
-                  fullWidth
-                  size="small"
-                  label="GST Scheme"
-                  name="gst_mode"
-                  value={formData.gst_mode}
-                  onChange={handleChange}
-                >
-                  <MenuItem value="solar_composite">
-                    MNRE 70:30 Solar Composite (Effective 8.9%)
-                  </MenuItem>
-                  <MenuItem value="itemised">Itemised GST</MenuItem>
-                </TextField>
+              <Grid size={{ xs: 12 }}>
+                <QuotationGstControls customerType={customerType} onType={setCustomerType}
+                  mode={formData.gst_mode} onMode={value => setFormData(previous => ({ ...previous, gst_mode: value }))}
+                  preview={gstPreview} isAdmin={Number(gstUser?.role_id) === 1} issued={quotation?.status !== 'Draft'}
+                  override={gstOverride} onOverride={setGstOverride} overrideValue={gstOverrideValue}
+                  onOverrideValue={setGstOverrideValue} reason={gstOverrideReason} onReason={setGstOverrideReason} />
               </Grid>
               <Grid size={{ xs: 12, sm: 6 }}>
                 <TextField
@@ -534,27 +570,27 @@ const EditQuotationModal = ({ open, onClose, quotation, onUpdated }) => {
                 borderRadius: "10px",
                 border: "1.5px solid #86EFAC",
                 display: "grid",
-                gridTemplateColumns: { xs: "repeat(2, 1fr)", sm: "repeat(4, 1fr)" },
+                gridTemplateColumns: { xs: "repeat(2, 1fr)", sm: gstApplicable ? "repeat(4, 1fr)" : "repeat(3, 1fr)" },
                 gap: 2,
                 textAlign: "center",
               }}
             >
               <Box>
                 <Typography sx={{ fontSize: "0.72rem", color: "#64748B", fontWeight: 700 }}>
-                  Taxable Value
+                  {gstApplicable ? "Taxable Value" : "Price after discount"}
                 </Typography>
                 <Typography sx={{ fontSize: "0.95rem", fontWeight: 800, color: "#0F172A" }}>
                   ₹{subtotalBeforeGst.toLocaleString("en-IN")}
                 </Typography>
               </Box>
-              <Box>
+              {gstApplicable && (<Box>
                 <Typography sx={{ fontSize: "0.72rem", color: "#64748B", fontWeight: 700 }}>
                   GST Amount
                 </Typography>
                 <Typography sx={{ fontSize: "0.95rem", fontWeight: 800, color: "#0F172A" }}>
                   + ₹{gstAmount.toLocaleString("en-IN")}
                 </Typography>
-              </Box>
+              </Box>)}
               <Box>
                 <Typography sx={{ fontSize: "0.72rem", color: "#64748B", fontWeight: 700 }}>
                   Total Project Cost
@@ -565,7 +601,7 @@ const EditQuotationModal = ({ open, onClose, quotation, onUpdated }) => {
               </Box>
               <Box>
                 <Typography sx={{ fontSize: "0.72rem", color: "#166534", fontWeight: 800 }}>
-                  Net Customer Payable
+                  Quotation total payable
                 </Typography>
                 <Typography sx={{ fontSize: "1.1rem", fontWeight: 900, color: "#15803D" }}>
                   ₹{netPayable.toLocaleString("en-IN")}
@@ -602,7 +638,7 @@ const EditQuotationModal = ({ open, onClose, quotation, onUpdated }) => {
                   value={formData.status}
                   onChange={handleChange}
                 >
-                  <MenuItem value="Draft">Draft</MenuItem>
+                  <MenuItem value="Draft" disabled={quotation?.status !== "Draft"}>Draft</MenuItem>
                   <MenuItem value="Sent">Sent to Customer</MenuItem>
                   <MenuItem value="Accepted">Accepted by Customer</MenuItem>
                   <MenuItem value="Rejected">Rejected</MenuItem>
@@ -636,6 +672,11 @@ const EditQuotationModal = ({ open, onClose, quotation, onUpdated }) => {
             </Grid>
           </Paper>
         </Stack>
+<QuotationTurnkeyScope capacity={formData.system_capacity_kw} base={numBase + numStruct} discount={numDiscount} total={netPayable} hasGst={gstApplicable} onApplyCode={code => {
+  if (savedLines.length !== 1) { toast.error('A turnkey code applies to one package line; existing item classifications remain unchanged.'); return; }
+  setEditedLines(savedLines.map(item => ({ ...item, hsn_code: code })));
+}} />
+<QuotationBomReview value={formData} rows={bom} onChange={setBom} confirmation={bomConfirmation} onConfirm={setBomConfirmation} hasGst={gstApplicable} />
 <QuotationPaymentSchedule value={formData.payment_schedule || []} onChange={(rows) => setFormData((old) => ({ ...old, payment_schedule: rows }))} />
       </DialogContent>
 
@@ -671,7 +712,7 @@ const EditQuotationModal = ({ open, onClose, quotation, onUpdated }) => {
             "&:hover": { bgcolor: "#1E293B" },
           }}
         >
-          {saving ? "Saving Changes..." : "Save Quotation Changes"}
+          {saving ? "Saving Changes..." : formData.status === 'Draft' ? "Save Draft" : "Confirm and generate revision"}
         </Button>
       </DialogActions>
     </Dialog>

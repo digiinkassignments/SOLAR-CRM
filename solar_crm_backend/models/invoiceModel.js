@@ -89,7 +89,7 @@ const ensureInvoiceTables = async (db = defaultDb) => {
 ensureInvoiceTables().catch(() => { });
 
 // Generate unique Invoice Number: INV-YEAR-SEQ
-const generateInvoiceNumber = async (db = defaultDb) => {
+const generateInvoiceNumber = async (db = defaultDb, gstApplicable = true) => {
   const year = new Date().getFullYear();
   const [rows] = await db.query(
     `SELECT invoice_number FROM invoices ORDER BY id DESC LIMIT 1`
@@ -100,20 +100,22 @@ const generateInvoiceNumber = async (db = defaultDb) => {
     const lastNum = parseInt(parts[parts.length - 1], 10);
     if (!isNaN(lastNum)) nextSeq = lastNum + 1;
   }
-  return `INV-${year}-${nextSeq}`;
+  return `${gstApplicable ? 'INV' : 'BOS'}-${year}-${nextSeq}`;
 };
 
 // Create Invoice
 const createInvoice = async (data, createdBy = null, db = defaultDb) => {
   await ensureInvoiceTables(db);
   await ensureTaxColumns(db, "invoices");
-  const invoiceNumber = data.invoice_number || (await generateInvoiceNumber(db));
+  const gstApplicable = !(data.gst_applicable === false || data.gst_applicable === 0 || data.gst_mode === "none");
+  if (!gstApplicable && !String(data.gst_off_reason || '').trim()) throw new Error("Reason is required when GST is not applicable.");
+  const invoiceNumber = data.invoice_number || (await generateInvoiceNumber(db, gstApplicable));
   const publicToken = crypto.randomBytes(24).toString("hex");
 
   const numBase = parseFloat(data.base_amount) || 0;
   const numInstall = parseFloat(data.installation_amount) || 0;
   const numDiscount = parseFloat(data.discount_amount) || 0;
-  const gstMode = data.gst_mode || "itemised";
+  const gstMode = gstApplicable ? (data.gst_mode || "itemised") : "none";
   if (Array.isArray(data.line_items) && data.line_items.some(item => !Number.isFinite(Number(item.quantity)) || Number(item.quantity) <= 0 || !Number.isFinite(Number(item.unit_price)) || Number(item.unit_price) < 0 || !Number.isFinite(Number(item.gst_rate)) || Number(item.gst_rate) < 0 || Number(item.gst_rate) > 100)) throw new Error("Invalid invoice line item pricing or GST rate.");
   const numGstRate = gstMode === "solar_composite" ? 8.9 : Number(data.gst_rate ?? 13.80);
   const numSubsidy = parseFloat(data.subsidy_amount) || 0;
@@ -153,8 +155,8 @@ const createInvoice = async (data, createdBy = null, db = defaultDb) => {
       gst_rate, cgst_amount, sgst_amount, igst_amount, gst_amount,
       gross_total, subsidy_amount, net_payable_amount,
       amount_paid, balance_due, payment_status, payment_mode, payment_reference, payment_date,
-      invoice_date, due_date, line_items, terms_and_conditions, notes, created_by, gst_mode, gst_summary_json
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      invoice_date, due_date, line_items, terms_and_conditions, notes, created_by, gst_mode, gst_summary_json, gst_applicable, gst_off_reason, document_type
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `;
 
   const values = [
@@ -199,11 +201,12 @@ const createInvoice = async (data, createdBy = null, db = defaultDb) => {
     data.terms_and_conditions || null,
     data.notes || null,
     createdBy,
-    gstMode, JSON.stringify(tax),
+    gstMode, JSON.stringify(tax), gstApplicable ? 1 : 0, gstApplicable ? null : String(data.gst_off_reason).trim(), gstApplicable ? 'Tax Invoice' : 'Bill of Supply',
   ];
 
   const [result] = await db.query(sql, values);
   const invoiceId = result.insertId;
+  await require('../services/gstAudit').record(db, 'invoice', invoiceId, { gst_applicable: gstApplicable, gst_mode: gstMode, gst_off_reason: data.gst_off_reason }, createdBy);
 
   // If initial payment was made, record in invoice_payments
   if (amountPaid > 0) {
@@ -242,6 +245,7 @@ const createInvoice = async (data, createdBy = null, db = defaultDb) => {
   return {
     id: invoiceId,
     invoice_number: invoiceNumber,
+    document_type: gstApplicable ? 'Tax Invoice' : 'Bill of Supply',
     public_token: publicToken,
     net_payable_amount: netPayable,
     amount_paid: amountPaid,

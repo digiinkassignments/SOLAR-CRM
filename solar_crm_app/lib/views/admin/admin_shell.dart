@@ -1,3 +1,4 @@
+import '../widgets/portal_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
@@ -28,8 +29,9 @@ class _AdminShellState extends State<AdminShell> {
   Widget build(BuildContext context) {
     final auth = Provider.of<AuthProvider>(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final primaryTextColor = isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight;
-    final secondaryTextColor = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
+    final primaryTextColor = isDark
+        ? AppColors.textPrimaryDark
+        : AppColors.textPrimaryLight;
     final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
 
     final pages = [
@@ -45,7 +47,43 @@ class _AdminShellState extends State<AdminShell> {
       const SettingsView(),
     ];
 
+    const navigationItems = [
+      BottomNavigationBarItem(
+        icon: Icon(Icons.dashboard_outlined),
+        activeIcon: Icon(Icons.dashboard_rounded),
+        label: "Dashboard",
+      ),
+      BottomNavigationBarItem(
+        icon: Icon(Icons.leaderboard_outlined),
+        activeIcon: Icon(Icons.leaderboard_rounded),
+        label: "Leads",
+      ),
+      BottomNavigationBarItem(
+        icon: Icon(Icons.people_alt_outlined),
+        activeIcon: Icon(Icons.people_alt_rounded),
+        label: "Customers",
+      ),
+      BottomNavigationBarItem(
+        icon: Icon(Icons.solar_power_outlined),
+        activeIcon: Icon(Icons.solar_power_rounded),
+        label: "Projects",
+      ),
+      BottomNavigationBarItem(
+        icon: Icon(Icons.badge_outlined),
+        activeIcon: Icon(Icons.badge_rounded),
+        label: "Team",
+      ),
+      BottomNavigationBarItem(
+        icon: Icon(Icons.settings_outlined),
+        activeIcon: Icon(Icons.settings_rounded),
+        label: "Settings",
+      ),
+    ];
     return Scaffold(
+      endDrawer: PortalMenu(
+        items: navigationItems,
+        onSelect: (index) => setState(() => _currentIndex = index),
+      ),
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         elevation: 0,
@@ -70,7 +108,11 @@ class _AdminShellState extends State<AdminShell> {
                   errorBuilder: (context, error, stackTrace) => Container(
                     color: AppColors.brandPrimary.withValues(alpha: 0.15),
                     alignment: Alignment.center,
-                    child: const Icon(Icons.solar_power_rounded, color: AppColors.brandPrimary, size: 20),
+                    child: const Icon(
+                      Icons.solar_power_rounded,
+                      color: AppColors.brandPrimary,
+                      size: 20,
+                    ),
                   ),
                 ),
               ),
@@ -82,10 +124,13 @@ class _AdminShellState extends State<AdminShell> {
                     Text(
                       auth.tenant?.businessName.isNotEmpty == true
                           ? auth.tenant!.businessName
-                          : (auth.workspace?.toUpperCase() ?? "DigiInk Solutions"),
+                          : (auth.workspace?.toUpperCase() ??
+                                "DigiInk Solutions"),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.headingSmall(color: primaryTextColor),
+                      style: AppTypography.headingSmall(
+                        color: primaryTextColor,
+                      ),
                     ),
                     Text(
                       "ADMIN • ${auth.workspace?.toUpperCase() ?? 'SOLAR CRM'}",
@@ -107,7 +152,11 @@ class _AdminShellState extends State<AdminShell> {
             onTap: () => setState(() => _currentIndex = 5),
           ),
           IconButton(
-            icon: const Icon(Icons.logout_rounded, color: AppColors.errorRed, size: 22),
+            icon: const Icon(
+              Icons.logout_rounded,
+              color: AppColors.errorRed,
+              size: 22,
+            ),
             tooltip: "Logout",
             onPressed: () async {
               final nav = Navigator.of(context);
@@ -123,57 +172,48 @@ class _AdminShellState extends State<AdminShell> {
           const SizedBox(width: 4),
         ],
       ),
-      body: IndexedStack(
-        index: _currentIndex,
-        children: pages,
-      ),
+      body: IndexedStack(index: _currentIndex, children: pages),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          border: Border(
-            top: BorderSide(color: borderColor, width: 1),
-          ),
+          border: Border(top: BorderSide(color: borderColor, width: 1)),
         ),
-        child: BottomNavigationBar(
-          currentIndex: _currentIndex,
-          onTap: (index) => setState(() => _currentIndex = index),
-          type: BottomNavigationBarType.fixed,
-          backgroundColor: isDark ? AppColors.darkBackground : AppColors.lightBackground,
-          selectedItemColor: AppColors.brandPrimary,
-          unselectedItemColor: secondaryTextColor,
-          selectedLabelStyle: AppTypography.caption(fontWeight: FontWeight.w600),
-          unselectedLabelStyle: AppTypography.caption(),
-          items: const [
-            BottomNavigationBarItem(
-              icon: Icon(Icons.dashboard_outlined),
-              activeIcon: Icon(Icons.dashboard_rounded),
-              label: "Dashboard",
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.leaderboard_outlined),
-              activeIcon: Icon(Icons.leaderboard_rounded),
-              label: "Leads",
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.people_alt_outlined),
-              activeIcon: Icon(Icons.people_alt_rounded),
-              label: "Customers",
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.solar_power_outlined),
-              activeIcon: Icon(Icons.solar_power_rounded),
-              label: "Projects",
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.badge_outlined),
-              activeIcon: Icon(Icons.badge_rounded),
-              label: "Team",
-            ),
-            BottomNavigationBarItem(
-              icon: Icon(Icons.settings_outlined),
-              activeIcon: Icon(Icons.settings_rounded),
-              label: "Settings",
-            ),
-          ],
+        child: Builder(
+          builder: (context) => PortalNavigation(
+            currentIndex: _currentIndex,
+            onTap: (index) => setState(() => _currentIndex = index),
+            items: const [
+              BottomNavigationBarItem(
+                icon: Icon(Icons.dashboard_outlined),
+                activeIcon: Icon(Icons.dashboard_rounded),
+                label: "Dashboard",
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.leaderboard_outlined),
+                activeIcon: Icon(Icons.leaderboard_rounded),
+                label: "Leads",
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.people_alt_outlined),
+                activeIcon: Icon(Icons.people_alt_rounded),
+                label: "Customers",
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.solar_power_outlined),
+                activeIcon: Icon(Icons.solar_power_rounded),
+                label: "Projects",
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.badge_outlined),
+                activeIcon: Icon(Icons.badge_rounded),
+                label: "Team",
+              ),
+              BottomNavigationBarItem(
+                icon: Icon(Icons.settings_outlined),
+                activeIcon: Icon(Icons.settings_rounded),
+                label: "Settings",
+              ),
+            ],
+          ),
         ),
       ),
     );

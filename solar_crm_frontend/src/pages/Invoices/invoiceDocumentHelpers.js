@@ -27,6 +27,7 @@ export const getInvoiceTotals = (invoice) => {
   const balance = numeric(invoice.balance_due, Math.max(0, net - paid));
   return {
     base, installation, discount, taxable, gstRate, gst, gross, subsidy, net, paid, balance,
+    legacySubsidyAllocation: subsidy > 0 && net < gross,
     cgst: numeric(invoice.cgst_amount), sgst: numeric(invoice.sgst_amount), igst: numeric(invoice.igst_amount),
     status: invoice.payment_status || (paid > 0 ? (balance > 0 ? "Partially Paid" : "Paid") : "Unpaid"),
   };
@@ -86,7 +87,9 @@ export const resolveInvoiceLogo = (company) => {
 export const invoiceLogoAsPng = (source) => new Promise((resolve) => {
   if (!source) { resolve(null); return; }
   if (source.startsWith("data:")) { resolve(source); return; }
-  const image = new Image();
+  const image = new Image(); let finished = false;
+  const done = value => { if (!finished) { finished = true; clearTimeout(timer); resolve(value); } };
+  const timer = setTimeout(() => done(null), 10000);
   image.crossOrigin = "anonymous";
   image.onload = () => {
     try {
@@ -95,9 +98,12 @@ export const invoiceLogoAsPng = (source) => new Promise((resolve) => {
       canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
       canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
       canvas.getContext("2d").drawImage(image, 0, 0, canvas.width, canvas.height);
-      resolve(canvas.toDataURL("image/png"));
-    } catch { resolve(null); }
+      done(canvas.toDataURL("image/png"));
+    } catch { done(null); }
   };
-  image.onerror = () => resolve(null);
+  image.onerror = () => done(null);
   image.src = source;
 });
+
+export const invoiceHasGst = inv => inv.gst_mode !== 'none' && ![false,0,'0'].includes(inv.gst_applicable);
+export const getInvoiceTitle = inv => inv.document_type === 'Credit Note' ? 'Credit Note' : invoiceHasGst(inv) ? 'Tax Invoice' : ['Invoice','Bill of Supply'].includes(inv.document_type) ? inv.document_type : 'Invoice';

@@ -2,8 +2,9 @@ import { loadReportLeads } from "./reportData";
 import { useState, useEffect, useMemo, useRef } from "react";
 import api from "../../api/axios";
 import ReportsWorkspace from "./ReportsWorkspace";
+import BillingTaxReports from "./BillingTaxReports";
 import EngineerReports from "./EngineerReports";
-import { downloadCsv } from "./reportExport";
+import { downloadCsv, downloadExcel, downloadReportPdf, startBackgroundReportExport, getBackgroundExportHistory, retryBackgroundReportExport } from "./reportExport";
 import { getUsers } from "../../services/userServices";
 import { getLeads } from "../../services/leadService";
 
@@ -324,6 +325,8 @@ const Reports = () => {
 
   // Global Date Filter applied across all tabs
   const [period, setPeriod] = useState(() => new URLSearchParams(window.location.search).get('period') || "all");
+  const [exportJob, setExportJob] = useState(null);
+  const [exportHistory, setExportHistory] = useState(null);
   const [loading, setLoading] = useState(true);
   const [overviewData, setOverviewData] = useState(null);
   const [analyticsData, setAnalyticsData] = useState(null);
@@ -746,7 +749,7 @@ const Reports = () => {
       exportCsv(h, d, "Solar_CRM_Project_Execution_Report");
     } else if (mainTab === 2) {
       // Financials
-      const h = ["Invoice #", "Customer", "Total Amount", "Paid Amount", "Balance", "Refund Due", "Refunds Paid", "Status", "Due Date"];
+      const h = ["Invoice #", "Customer", "Contract final (GST included where applicable; credits applied)", "Paid Amount", "Balance", "Refund Due", "Refunds Paid", "Status", "Due Date", "Customer type", "Original invoice without GST", "Original GST", "Original invoice with GST / final"];
       const d = filteredInvoices.map((inv) => [
         `"${inv.invoice_number}"`,
         `"${inv.customer_name}"`,
@@ -757,6 +760,7 @@ const Reports = () => {
         inv.refunds_paid || 0,
         `"${inv.payment_status}"`,
         `"${formatDate(inv.due_date)}"`,
+        inv.customer_type || "Legacy / unspecified",inv.amount_without_gst ?? "Not classified",inv.gst_amount ?? 0,inv.amount_with_gst ?? "Opening record",
       ]);
       exportCsv(h, d, "Solar_CRM_Financial_Report");
     } else if (mainTab === 3) {
@@ -790,10 +794,84 @@ const Reports = () => {
     }
   };
 
+  const handleExportExcel = async () => {
+    const periodText = PERIOD_OPTIONS.find((option) => option.value === period)?.label || 'All Time';
+    const detail = [];
+    let title = 'Solar CRM Report';
+    if (mainTab === 0) {
+      title = activeLeadView === 0 ? 'Sales Manager Report' : 'Sales Representative Report';
+      const rows = activeLeadView === 0 ? managerReports : repReports;
+      const headers = activeLeadView === 0 ? ['Manager Name','Email','Team Size','Total Leads','Active','Won','Lost','Conversion Rate (%)','Revenue Won'] : ['Rep Name','Email','Reporting Manager','Total Leads','Active','Won','Lost','Conversion Rate (%)','Revenue Won'];
+      detail.push(headers, ...rows.map((r) => activeLeadView === 0 ? [r.name,r.email,r.teamSize,r.total,r.active,r.won,r.lost,r.rate,r.revenue] : [r.name,r.email,r.managerName,r.total,r.active,r.won,r.lost,r.rate,r.revenue]));
+    } else if (mainTab === 1) {
+      title = 'Project Execution Report';
+      detail.push(['Project Number','Customer Name','System Size (kW)','Stage','Assigned Team','Start Date','Days Elapsed'], ...filteredProjects.map((p) => { const start = p.installation_start_date ? new Date(p.installation_start_date) : new Date(p.created_at); return [p.project_number,p.customer_name,p.system_capacity_kw || 0,p.stage,p.assigned_to_name || 'Unassigned',formatDate(p.installation_start_date || p.created_at),Math.max(0,Math.floor((new Date()-start)/86400000))]; }));
+    } else if (mainTab === 2) {
+      title = 'Financial Report';
+      detail.push(['Invoice #','Customer','Total Amount','Paid Amount','Balance','Refund Due','Refunds Paid','Status','Due Date'], ...filteredInvoices.map((inv) => [inv.invoice_number,inv.customer_name,inv.total_amount,inv.paid_amount || 0,inv.balance_amount || 0,inv.refund_due || 0,inv.refunds_paid || 0,inv.payment_status,formatDate(inv.due_date)]));
+    } else if (mainTab === 3) {
+      title = 'Field Operations Report';
+      detail.push(['Project #','Customer','Inspection Status','Installation Progress (%)','Phase','Commissioning Result','Final Inspection','Handover Status'], ...filteredOperations.map((op) => [op.project_number,op.customer_name,op.inspection_status,op.installation_percent || 0,op.current_phase,op.commissioning_result,op.final_inspection,op.handover_status]));
+    } else if (mainTab === 4) {
+      title = 'AMC & Warranty Report';
+      detail.push(['Project #','Customer','System Size (kW)','AMC Plan','AMC Expiry','Last Visit','Next Due Visit','Status'], ...filteredAmcList.map((a) => [a.project_number,a.customer_name,a.system_capacity_kw || 0,a.amc_plan,formatDate(a.expiry_date),formatDate(a.last_visit),formatDate(a.next_due_visit),a.status]));
+    } else return;
+    const summary = [['Report', title], ['Filter period', periodText], ['Generated at', new Date().toLocaleString('en-IN')], ['Rows', Math.max(0, detail.length - 1)]];
+    const breakdown = detail.length > 1 ? [['Field', 'Value'], ['Status/Stage coverage', 'See Detail sheet'], ['Filter scope', periodText]] : [['Field', 'Value'], ['Status', 'No rows matched the selected filters']];
+    const insights = [['Insight'], ...(analyticsData?.insights || []).map((value) => [value]), ...(overviewData?.dataHealth ? Object.entries(overviewData.dataHealth).filter(([, value]) => Number(value) > 0).map(([key, value]) => [`Data health: ${key.replaceAll('_',' ')} (${value})`]) : [])];
+    const chartRows = [['Chart data (use Insert → Chart in Excel)','Value'], ['Leads created', overviewData?.kpis?.leads ?? 0], ['Won revenue', overviewData?.kpis?.revenueWon ?? 0], ['Active projects', overviewData?.kpis?.activeProjects ?? 0], ['Outstanding', overviewData?.kpis?.outstanding ?? 0]];
+    await downloadExcel({ Summary: summary, KPIs: [['Metric','Value'], ...chartRows.slice(1)], Charts: chartRows, Insights: insights, Breakdowns: breakdown, Detail: detail }, `${title.replaceAll(' ','_')}_${new Date().toISOString().slice(0,10)}`);
+  };
+
+  const handleExportPdf = async () => {
+    const periodText = PERIOD_OPTIONS.find((option) => option.value === period)?.label || 'All Time';
+    let title = 'Solar CRM Report', headers = [], rows = [];
+    if (mainTab === 0) { title = activeLeadView === 0 ? 'Sales Manager Report' : 'Sales Representative Report'; const list = activeLeadView === 0 ? managerReports : repReports; headers = activeLeadView === 0 ? ['Manager','Email','Team Size','Total Leads','Active','Won','Lost','Rate','Revenue'] : ['Representative','Email','Manager','Total Leads','Active','Won','Lost','Rate','Revenue']; rows = list.map((r) => activeLeadView === 0 ? [r.name,r.email,r.teamSize,r.total,r.active,r.won,r.lost,`${r.rate}%`,r.revenue] : [r.name,r.email,r.managerName,r.total,r.active,r.won,r.lost,`${r.rate}%`,r.revenue]); }
+    else if (mainTab === 1) { title = 'Project Execution Report'; headers = ['Project','Customer','Size kW','Stage','Assigned','Start','Days']; rows = filteredProjects.map((p) => [p.project_number,p.customer_name,p.system_capacity_kw || 0,p.stage,p.assigned_to_name || 'Unassigned',formatDate(p.installation_start_date || p.created_at),Math.max(0,Math.floor((new Date() - new Date(p.installation_start_date || p.created_at)) / 86400000))]); }
+    else if (mainTab === 2) { title = 'Financial Report'; headers = ['Invoice','Customer','Total','Paid','Balance','Refund Due','Refunds Paid','Status','Due']; rows = filteredInvoices.map((i) => [i.invoice_number,i.customer_name,i.total_amount,i.paid_amount || 0,i.balance_amount || 0,i.refund_due || 0,i.refunds_paid || 0,i.payment_status,formatDate(i.due_date)]); }
+    else if (mainTab === 3) { title = 'Field Operations Report'; headers = ['Project','Customer','Inspection','Progress','Phase','Commissioning','Final Inspection','Handover']; rows = filteredOperations.map((o) => [o.project_number,o.customer_name,o.inspection_status,`${o.installation_percent || 0}%`,o.current_phase,o.commissioning_result,o.final_inspection,o.handover_status]); }
+    else if (mainTab === 4) { title = 'AMC Warranty Report'; headers = ['Project','Customer','Size kW','Plan','Expiry','Last Visit','Next Visit','Status']; rows = filteredAmcList.map((a) => [a.project_number,a.customer_name,a.system_capacity_kw || 0,a.amc_plan,formatDate(a.expiry_date),formatDate(a.last_visit),formatDate(a.next_due_visit),a.status]); }
+    else return;
+    await downloadReportPdf({ title, period: periodText, kpis: [['Leads created', overviewData?.kpis?.leads ?? 0], ['Won revenue', overviewData?.kpis?.revenueWon ?? 0], ['Active projects', overviewData?.kpis?.activeProjects ?? 0], ['Outstanding', overviewData?.kpis?.outstanding ?? 0]], chartData: [['Leads', overviewData?.kpis?.leads ?? 0], ['Won revenue', overviewData?.kpis?.revenueWon ?? 0], ['Active projects', overviewData?.kpis?.activeProjects ?? 0], ['Outstanding', overviewData?.kpis?.outstanding ?? 0]], insights: analyticsData?.insights || [], detailHeaders: headers, detailRows: rows, definitions: [['Filter period', periodText], ['Rows included', rows.length], ['Generated in', 'Asia/Kolkata'], ['Currency', 'INR (₹)']] });
+  };
+
+  const handleBackgroundExport = async () => {
+    const type = ['executive', 'projects', 'financial', 'field', 'amc'][mainTab] || 'executive';
+    setExportJob({ status: 'queued', progress: 0 });
+    try { const completed = await startBackgroundReportExport(type, setExportJob); setExportJob(completed); }
+    catch (error) { setExportJob({ status: 'failed', progress: 0, error: error.message }); }
+  };
+  const handleDedicatedPack = async (type) => {
+    setExportJob({ status: 'queued', progress: 0, type });
+    try { const completed = await startBackgroundReportExport(type, setExportJob); setExportJob(completed); }
+    catch (error) { setExportJob({ status: 'failed', progress: 0, error: error.message }); }
+  };
+  const handleExportHistory = async () => {
+    try { setExportHistory(await getBackgroundExportHistory()); } catch (error) { setExportJob({ status: 'failed', error: error.message, progress: 0 }); }
+  };
+  const handleRetryExport = async (job) => {
+    try {
+      const token = localStorage.getItem('token');
+      let current = await retryBackgroundReportExport(job.id);
+      setExportJob(current);
+      while (current.status === 'queued' || current.status === 'running') {
+        await new Promise((resolve) => setTimeout(resolve, 700));
+        const response = await fetch(`/api/reports/exports/${job.id}`, { headers: { Authorization: `Bearer ${token}` } });
+        if (!response.ok) throw new Error('Could not read retry progress.');
+        current = (await response.json()).data;
+        setExportJob(current);
+      }
+      if (current.status === 'failed') throw new Error(current.error || 'Report export failed again.');
+      setExportHistory(await getBackgroundExportHistory());
+    } catch (error) { setExportJob({ status: 'failed', error: error.message, progress: 0 }); }
+  };
+
   const periodLabel = PERIOD_OPTIONS.find((p) => p.value === period)?.label || "All Time";
 
   return (
     <ReportsWorkspace><Box sx={{ pb: 4, minWidth: 0 }}>
+      {exportJob && <Alert severity={exportJob.status === 'failed' ? 'error' : exportJob.status === 'completed' ? 'success' : 'info'} sx={{ mb: 2 }} onClose={() => setExportJob(null)}>{exportJob.status === 'completed' ? 'Background export completed and downloaded.' : exportJob.status === 'failed' ? `Background export failed: ${exportJob.error}` : <Box><Typography variant="body2">Preparing background report export… {exportJob.progress || 0}%</Typography><LinearProgress variant="determinate" value={exportJob.progress || 0} sx={{ mt: 1 }} /></Box>}</Alert>}
+      {exportHistory && <Paper variant="outlined" sx={{ mb: 2, p: 2, borderRadius: 2.5 }}><Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}><Typography sx={{ fontWeight: 800 }}>Export history</Typography><Button size="small" onClick={() => setExportHistory(null)}>Close</Button></Stack>{exportHistory.length === 0 ? <Typography variant="body2" color="text.secondary">No background exports yet.</Typography> : <Stack spacing={.75}>{exportHistory.map((job) => <Stack key={job.id} direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ sm: 'center' }} sx={{ p: 1, border: '1px solid', borderColor: 'divider', borderRadius: 1.5 }}><Box><Typography variant="body2" sx={{ fontWeight: 700 }}>{job.type} report</Typography><Typography variant="caption" color="text.secondary">{new Date(job.created_at).toLocaleString('en-IN')} • {job.status} • attempt {job.attempts}</Typography></Box><Stack direction="row" spacing={1}>{job.status === 'failed' && <Button size="small" color="error" onClick={() => handleRetryExport(job)}>Retry</Button>}{job.status === 'completed' && <Button size="small" onClick={async () => { const token=localStorage.getItem('token'); const response=await fetch(`/api/reports/exports/${job.id}/download`,{headers:{Authorization:`Bearer ${token}`}}); const blob=await response.blob(); const url=URL.createObjectURL(blob); const link=document.createElement('a'); link.href=url; link.download=`solar-crm-${job.type}-${job.id}.json`; link.click(); URL.revokeObjectURL(url); }}>Download</Button>}</Stack></Stack>)}</Stack>}</Paper>}
       {/* ── HEADER BANNER ── */}
       <Box sx={{ mb: 3, display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 2, flexWrap: "wrap" }}>
         <Box><Typography variant="overline" color="text.secondary">BUSINESS PERFORMANCE</Typography><Typography component="h1" variant="h4" sx={{fontWeight:700}}>Reports & analytics</Typography><Typography variant="body2" color="text.secondary" sx={{mt:1}}>Review sales, project delivery, engineer workload and recorded collections.</Typography></Box>
@@ -890,6 +968,22 @@ const Reports = () => {
         >
           Export CSV
         </Button>
+        <Button variant="outlined" size="small" startIcon={<DownloadIcon sx={{ fontSize: 17 }} />} onClick={handleExportExcel} disabled={loading || Boolean(reportErrors[mainTab])} style={{ display: mainTab === 5 ? "none" : undefined }} sx={{ textTransform: "none", fontWeight: 700, borderRadius: "8px", px: 2, height: 36, fontSize: "0.78rem" }}>
+          Export Excel
+        </Button>
+        <Button variant="outlined" size="small" startIcon={<DownloadIcon sx={{ fontSize: 17 }} />} onClick={handleExportPdf} disabled={loading || Boolean(reportErrors[mainTab])} style={{ display: mainTab === 5 ? "none" : undefined }} sx={{ textTransform: "none", fontWeight: 700, borderRadius: "8px", px: 2, height: 36, fontSize: "0.78rem" }}>
+          Export PDF
+        </Button>
+        <Button variant="outlined" size="small" startIcon={<DownloadIcon sx={{ fontSize: 17 }} />} onClick={handleBackgroundExport} disabled={loading || Boolean(reportErrors[mainTab]) || ['queued','running'].includes(exportJob?.status)} style={{ display: mainTab === 5 ? "none" : undefined }} sx={{ textTransform: "none", fontWeight: 700, borderRadius: "8px", px: 2, height: 36, fontSize: "0.78rem" }}>
+          Background export
+        </Button>
+        <Button variant="outlined" size="small" onClick={() => handleDedicatedPack('subsidy')} disabled={loading || ['queued','running'].includes(exportJob?.status)} sx={{ textTransform: "none", fontWeight: 700, borderRadius: "8px", px: 1.5, height: 36, fontSize: "0.78rem" }}>
+          Subsidy pack
+        </Button>
+        <Button variant="outlined" size="small" onClick={() => handleDedicatedPack('inventory')} disabled={loading || ['queued','running'].includes(exportJob?.status)} sx={{ textTransform: "none", fontWeight: 700, borderRadius: "8px", px: 1.5, height: 36, fontSize: "0.78rem" }}>
+          Inventory pack
+        </Button>
+        <Button variant="text" size="small" onClick={handleExportHistory} sx={{ textTransform: "none", fontWeight: 700, height: 36, fontSize: "0.78rem" }}>History</Button>
       </Paper>
 
       <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2,minmax(0,1fr))', md: 'repeat(4,minmax(0,1fr))' }, gap: 1.5, mb: 2.5 }}>
@@ -1286,6 +1380,7 @@ const Reports = () => {
           {/* ═════════════════════════════════════════════════════ */}
           {mainTab === 2 && (
             <Box>
+              <BillingTaxReports period={period} />
               {/* Stat Cards */}
               <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2, mb: 2.5 }}>
                 <StatCard label="Total Invoiced" value={formatINR(financialStats.invoiced)} caption="Invoices and opening financial records" icon={<AccountBalanceWalletOutlinedIcon sx={{ fontSize: 18 }} />} color={C.primary} softColor={C.primarySoft} />

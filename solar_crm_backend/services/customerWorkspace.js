@@ -256,6 +256,7 @@ async function importCustomers(db, body, user, phoneLocked = false) {
       );
       if (
         row.plant_size_kw ||
+        Number(row.gst_amount) > 0 ||
         [
           'invoice_amount',
           'payment_amount',
@@ -276,7 +277,7 @@ async function importCustomers(db, body, user, phoneLocked = false) {
             key,
             rowHash,
             row.plant_size_kw || null,
-            cents(row.invoice_amount || '0') / 100,
+            require('./customerLedger').importFinancials(row).values.invoice_amount / 100,
             cents(row.payment_amount || '0') / 100,
             user.id,
           ]
@@ -284,7 +285,7 @@ async function importCustomers(db, body, user, phoneLocked = false) {
       }
       const financial = require('./customerLedger').importFinancials(row);
       await c.query(
-        `UPDATE customer_opening_records SET loan_sanctioned_amount=?,loan_disbursed_amount=?,refund_paid_amount=?,refund_date=?,refund_mode=?,refund_reference=? WHERE customer_id=?`,
+        `UPDATE customer_opening_records SET loan_sanctioned_amount=?,loan_disbursed_amount=?,refund_paid_amount=?,refund_date=?,refund_mode=?,refund_reference=?,import_amount_snapshot=? WHERE customer_id=?`,
         [
           financial.values.loan_sanctioned_amount / 100,
           financial.values.loan_disbursed_amount / 100,
@@ -292,6 +293,7 @@ async function importCustomers(db, body, user, phoneLocked = false) {
           financial.values.refund_paid_amount ? row.refund_date : null,
           financial.values.refund_paid_amount ? row.refund_mode : null,
           row.refund_reference || null,
+          JSON.stringify(financial.amountSnapshot),
           inserted.insertId,
         ]
       );

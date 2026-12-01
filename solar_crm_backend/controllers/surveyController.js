@@ -19,6 +19,13 @@ const scheduleSurveyHandler = async (req, res) => {
     if(!engineer)return res.status(400).json({success:false,message:'Choose an active Site Engineer.'});
     const existing=await surveyModel.getSurveyByLeadId(lead_id,req.db);
     if(existing?.status==='completed')return res.status(409).json({success:false,message:'Survey already completed. Assign a follow-up field task instead of overwriting the report.'});
+    await require('../services/leadActivityTimeline').ensure(req.db);
+    const [leadRows] = await req.db.query('SELECT * FROM leads WHERE id=? AND is_deleted=0',[lead_id]);
+    const leadState = (await require('../services/leadStateSummary').load(req.db,leadRows)).get(Number(lead_id));
+    if (['Won','On Hold','Lost','Invalid'].includes(leadState?.status)) return res.status(409).json({message:'Reopen the lead before scheduling a survey.'});
+    const rescheduling = existing?.status === 'scheduled';
+    const rescheduleReason = String(req.body.reschedule_reason || '').trim();
+    if (rescheduling && (!rescheduleReason || rescheduleReason.length>4000)) return res.status(400).json({message:'Enter a rescheduling reason (up to 4,000 characters).'});
     const exactTime=require('../services/surveyBooking').time(scheduled_time);
     if(!exactTime)return res.status(400).json({success:false,message:'Enter an exact survey time.'});
     require('../services/surveyBooking').location(req.body);
@@ -31,12 +38,17 @@ const scheduleSurveyHandler = async (req, res) => {
     try {
       const [[engineerName]] = await req.db.query('SELECT full_name FROM users WHERE id=?', [assigned_engineer_id]);
       await require('../services/leadActivityTimeline').record(req.db, {
-        leadId: lead_id, eventType: 'Site Survey Scheduled', actorId: createdBy,
-        text: `Site survey scheduled with ${engineerName?.full_name || 'site engineer'} on ${scheduled_date} at ${exactTime}.`,
+        leadId: lead_id, eventType: rescheduling ? 'Survey Rescheduled' : 'Site Survey Scheduled', actorId: createdBy,
+        oldValue: rescheduling ? `${existing.scheduled_date} ${existing.scheduled_time}` : null,
+        newValue: `${scheduled_date} ${exactTime}`,
+        text: `Site survey ${rescheduling ? 'rescheduled' : 'scheduled'} with ${engineerName?.full_name || 'site engineer'} on ${scheduled_date} at ${exactTime}.${rescheduling ? ` Reason: ${rescheduleReason}` : ''}`,
         relatedType: 'survey', relatedId: survey.id,
-        metadata: { engineer_id: assigned_engineer_id, date: scheduled_date, time: exactTime, instructions: site_notes || null },
+        metadata: { engineer_id: assigned_engineer_id, date: scheduled_date, time: exactTime, instructions: site_notes || null, reason: rescheduleReason || null },
       });
     } catch (activityError) { console.error('Survey activity log error:', activityError.message); }
+
+    await require('../services/leadActivityEvents').safe(req.db,{key:'survey:notice:'+survey.id+':'+require('crypto').randomUUID(),leadId:lead_id,type:rescheduling?'Survey Rescheduled':'Site Survey Scheduled',actorId:createdBy,skipTimeline:true,relatedType:'survey',relatedId:survey.id,text:`Survey on ${scheduled_date} at ${exactTime}.${rescheduling ? ` Reason: ${rescheduleReason}` : ''}`,engineerIds:[assigned_engineer_id,rescheduling ? existing.assigned_engineer_id : null]});
+    await require('../services/leadActivityEvents').drain(req.db,[lead_id]).catch(error=>console.error('Survey notification deferred:',error.code || error.name));
 
     return res.status(201).json({
       success: true,
@@ -132,14 +144,7 @@ const completeSurveyHandler = async (req, res) => {
       if (Number(existing.assigned_engineer_id) !== Number(req.user.id)) return res.sendStatus(404);
     } else if (!await require('../models/leadModel').isLeadAccessibleByUser(existing.lead_id, req.user.role_id, req.user.id, req.db)) return res.sendStatus(404);
     const updatedSurvey = await surveyModel.completeSurvey(id, req.body, req.db, req.user.id);
-    try {
-      await require('../services/leadActivityTimeline').record(req.db, {
-        leadId: existing.lead_id, eventType: 'Survey Completed', actorId: req.user.id,
-        text: `Site survey completed by ${req.user.full_name || 'site engineer'}.`,
-        relatedType: 'survey', relatedId: id,
-        metadata: { verdict: req.body?.verdict || req.body?.feasibility || null, photos: req.body?.photos?.length || 0 },
-      });
-    } catch (activityError) { console.error('Survey completion activity log error:', activityError.message); }
+    await require('../services/leadActivityEvents').drain(req.db,[existing.lead_id]);
 
     return res.status(200).json({
       success: true,

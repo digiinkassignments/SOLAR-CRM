@@ -1,0 +1,352 @@
+{
+  "generated_at": "2026-11-27T09:00:41.041Z",
+  "inspected": 207,
+  "changes": [],
+  "unmapped": [
+    {
+      "id": 124,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 129,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 147,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 149,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 151,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 172,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 184,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 185,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 192,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 195,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 196,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 198,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 202,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 203,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 204,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 205,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 206,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 207,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 208,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 209,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 210,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 211,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 212,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 214,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 215,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 216,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 217,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 218,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 219,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 220,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 221,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 222,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 223,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 224,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 230,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 231,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 232,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 233,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 234,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 235,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 238,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 239,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 240,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 241,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 242,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 243,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 244,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 246,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 247,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 252,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 255,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 257,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 258,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 259,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 274,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 276,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 277,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 278,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 279,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 280,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 281,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 282,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 284,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 289,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 290,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 293,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 295,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 298,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    },
+    {
+      "id": 299,
+      "status": "Site Survey Scheduled",
+      "reason": "Scheduled status has no survey record; manual review required."
+    }
+  ]
+}

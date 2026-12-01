@@ -1,0 +1,9 @@
+﻿import React from 'react';
+import { createRoot } from 'react-dom/client';
+import { CssBaseline } from '@mui/material';
+import { AuthContext } from '../../../src/context/AuthContext';
+import InvoiceEditor from '../../../src/pages/Invoices/InvoiceEditor';
+import SolarInvoiceDocument from '../../../src/pages/Invoices/SolarInvoiceDocument';
+const mode=new URLSearchParams(location.search).get('mode')||'editor';
+const inv={id:1,customer_type:mode==='commercial'?'Commercial':'Residential',customer_name:'Sample Customer',customer_phone:'9000012345',customer_address:'Sample solar installation',city:'Jaipur',state:'Rajasthan',invoice_number:'QA-2026-1001',invoice_date:'2026-11-27',due_date:'2026-12-10',system_capacity_kw:3,system_type:'On-Grid',base_amount:100000,installation_amount:0,discount_amount:0,taxable_amount:100000,gst_rate:mode==='commercial'?8.9:0,gst_amount:mode==='commercial'?8900:0,cgst_amount:4450,sgst_amount:4450,gross_total:mode==='commercial'?108900:100000,net_payable_amount:mode==='commercial'?108900:100000,amount_paid:0,balance_due:100000,subsidy_amount:78000,gst_applicable:mode==='commercial'?1:0,gst_mode:mode==='commercial'?'solar_composite':'none',document_type:mode==='credit'?'Credit Note':mode==='commercial'?'Tax Invoice':'Bill of Supply',original_invoice_number:'INV-2026-1001',notes:'Correction of installation details',company:{company_name:'Solar Business',address:'Jaipur, Rajasthan',gst_number:'TESTGSTIN',bank_name:'Sample Bank',account_number:'123456789'},line_items:[{name:'Solar system',quantity:1,unit_price:100000,hsn_code:'8541',taxable_amount:100000}]};
+createRoot(document.getElementById('root')).render(<AuthContext.Provider value={{user:{id:1,role_id:1}}}><CssBaseline/>{mode==='editor'?<InvoiceEditor open onClose={()=>{}}/>:<SolarInvoiceDocument invoice={inv}/>}</AuthContext.Provider>);

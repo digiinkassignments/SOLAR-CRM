@@ -176,9 +176,9 @@ const getLeads = async (params, roleId, userId, db = defaultDb) => {
     queryParams.push(userId, userId);
   } else if (role === ROLE_MANAGER) {
     whereConditions.push(
-      `l.assigned_to IN (SELECT id FROM users WHERE manager_id = ? AND role_id=3 AND is_deleted=0)`
+      `(l.assigned_to = ? OR l.assigned_to IN (SELECT id FROM users WHERE manager_id = ? AND role_id=3 AND is_deleted=0))`
     );
-    queryParams.push(userId);
+    queryParams.push(userId, userId);
   } else if (role !== ROLE_SUPER_ADMIN) {
     // Unrecognized role -> show NOTHING (fail-closed, not fail-open)
     whereConditions.push('1 = 0');
@@ -397,9 +397,9 @@ const isLeadAccessibleByUser = async (leadId, roleId, userId, db = defaultDb) =>
       SELECT l.id FROM leads l
       LEFT JOIN users u ON l.assigned_to = u.id
       WHERE l.id = ? AND l.is_deleted = 0
-        AND (u.manager_id = ? AND u.role_id=3 AND u.is_deleted=0)
+        AND (l.assigned_to = ? OR (u.manager_id = ? AND u.role_id=3 AND u.is_deleted=0))
       `,
-      [leadId, userId]
+      [leadId, userId, userId]
     );
     return rows.length > 0;
   }
@@ -433,10 +433,10 @@ const getTeamFollowupsList = async (managerId, db = defaultDb) => {
     ) lf ON lf.lead_id = l.id
     WHERE l.next_follow_up_date IS NOT NULL
       AND l.is_deleted = 0
-      AND (u.manager_id = ? AND u.role_id=3 AND u.is_deleted=0)
+      AND (l.assigned_to = ? OR (u.manager_id = ? AND u.role_id=3 AND u.is_deleted=0))
     ORDER BY l.next_follow_up_date ASC
     `,
-    [managerId]
+    [managerId, managerId]
   );
 
   const today = new Date();
@@ -507,6 +507,10 @@ const updateLead = async (id, data, updatedBy, db = defaultDb) => {
   const previousAssignedBy = currentRows[0]?.assigned_by ?? null;
   const oldStatus = currentRows[0]?.status || 'New Lead';
   const effectiveStatus = newStatus || oldStatus;
+  const stateRules = require('../services/leadStateSummary');
+  if (stateRules.canonical(effectiveStatus) !== stateRules.canonical(oldStatus)) {
+    throw Object.assign(new Error('Use Change status with a reason to change the pipeline stage.'), { status: 409 });
+  }
 
   const newAssignedTo = assigned_to || null;
   const assignmentChanged = String(previousAssignedTo || '') !== String(newAssignedTo || '');
@@ -704,9 +708,9 @@ const updateLeadStatus = async (id, payload, performedBy, db = defaultDb) => {
 // ======================================
 // 6. Assign / Reassign Lead
 // ======================================
-const assignLead = async (id, assignedTo, assignedBy, db = defaultDb) => {
+const assignLead = async (id, assignedTo, assignedBy, db = defaultDb, reason = '') => {
   const [currentRows] = await db.query(
-    `SELECT assigned_to FROM leads WHERE id=? AND is_deleted=0`,
+    `SELECT assigned_to, (SELECT full_name FROM users WHERE id=leads.assigned_to) AS previous_assigned_name FROM leads WHERE id=? AND is_deleted=0`,
     [id]
   );
   const previousAssignedTo = currentRows[0]?.assigned_to;
@@ -722,15 +726,19 @@ const assignLead = async (id, assignedTo, assignedBy, db = defaultDb) => {
     [id, assignedTo, assignedBy]
   );
 
+  const [[actor]] = await db.query('SELECT full_name FROM users WHERE id=? LIMIT 1', [assignedBy]);
+  const [[assignee]] = await db.query('SELECT full_name FROM users WHERE id=? LIMIT 1', [assignedTo]);
   await db.query(
-    `INSERT INTO lead_activity_logs (lead_id, action_type, old_value, new_value, performed_by)
-     VALUES (?, ?, ?, ?, ?)`,
+    `INSERT INTO lead_activity_logs (lead_id, action_type, old_value, new_value, performed_by, remark, metadata)
+     VALUES (?, ?, ?, ?, ?, ?, ?)`,
     [
       id,
       isReassignment ? 'Lead Reassigned' : 'Lead Assigned',
       previousAssignedTo ? String(previousAssignedTo) : null,
       String(assignedTo),
       assignedBy,
+      isReassignment ? `Assigned to ${assignee?.full_name || assignedTo} by ${actor?.full_name || assignedBy}` : `Assigned to ${assignee?.full_name || assignedTo} by ${actor?.full_name || assignedBy}`,
+      JSON.stringify({ assigned_to_name: assignee?.full_name || '', assigned_by_name: actor?.full_name || '', previous_assigned_name: currentRows[0]?.previous_assigned_name || '', reason: String(reason || '').trim() || null }),
     ]
   );
 
@@ -741,11 +749,20 @@ const assignLead = async (id, assignedTo, assignedBy, db = defaultDb) => {
 // 7. Add Follow-up Note
 // ======================================
 const addFollowup = async (leadId, data, createdBy, db = defaultDb) => {
+  if (data.status_after_followup) {
+    const [[leadStatus]] = await db.query('SELECT status FROM leads WHERE id=? AND is_deleted=0', [leadId]);
+    const rules = require('../services/leadStateSummary');
+    if (rules.canonical(data.status_after_followup) !== rules.canonical(leadStatus?.status)) {
+      throw Object.assign(new Error('Log the call separately. Use Change status with a reason to change the pipeline stage.'), { status: 409 });
+    }
+  }
   const { note, followup_type, status_after_followup, follow_up_date, next_follow_up_date } = data;
   const effectiveFollowupDate = follow_up_date || next_follow_up_date || null;
   const activityTimeline = require('../services/leadActivityTimeline');
-  await activityTimeline.ensure(db);
+  if (db.getConnection) await activityTimeline.ensure(db);
 
+  await require('../services/leadActivityEvents').prepare(db);
+  const [[previousTask]]=await db.query('SELECT next_follow_up_date,next_follow_up_time FROM leads WHERE id=?',[leadId]);
   const [result] = await db.query(
     `INSERT INTO lead_followups (lead_id, note, followup_type, status_after_followup, follow_up_date, created_by)
      VALUES (?, ?, ?, ?, ?, ?)`,
@@ -758,6 +775,8 @@ const addFollowup = async (leadId, data, createdBy, db = defaultDb) => {
       createdBy,
     ]
   );
+
+  if (data.call_outcome) await db.query('UPDATE lead_followups SET call_outcome=? WHERE id=?',[data.call_outcome,result.insertId]);
 
   let updates = ['remark=?'];
   let queryParams = [note];
@@ -775,10 +794,16 @@ const addFollowup = async (leadId, data, createdBy, db = defaultDb) => {
   await db.query(
     `INSERT INTO lead_activity_logs (lead_id, action_type, new_value, remark, performed_by, visibility, metadata, editable_until)
      VALUES (?, 'Follow-up Added', ?, ?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL 10 MINUTE))`,
-    [leadId, followup_type || 'Call', note.substring(0, 200), createdBy,
-      data.visibility === 'internal' ? 'internal' : 'all', JSON.stringify({ followup_type: followup_type || 'Call', next_follow_up_date: effectiveFollowupDate })]
+     [leadId, followup_type || 'Call', note.substring(0, 200), createdBy,
+      data.visibility === 'internal' ? 'internal' : 'all', JSON.stringify({ followup_type: followup_type || 'Call', call_outcome: data.call_outcome || null, next_action: data.next_action || null, next_follow_up_date: effectiveFollowupDate, next_follow_up_time: data.next_follow_up_time || null, status_from: data.status_from || null, status_to: data.status_to || null })]
   );
 
+  const nextAt=require('../services/leadStateSummary').localAt(effectiveFollowupDate,data.next_follow_up_time || previousTask?.next_follow_up_time);
+  const previousAt=require('../services/leadStateSummary').localAt(previousTask?.next_follow_up_date,previousTask?.next_follow_up_time);
+  if (nextAt && nextAt!==previousAt && !data.suppressScheduledEvent) {
+    await require('../services/leadActivityEvents').enqueue(db,{key:`followup:scheduled:${leadId}:${nextAt}`,leadId,type:'Follow-up Scheduled',actorId:createdBy,text:`Next follow-up scheduled for ${nextAt} (IST).`,oldValue:previousAt,newValue:nextAt,metadata:{due_at:nextAt},notify:false});
+    if (previousAt && ['Connected','Meeting completed'].includes(data.call_outcome)) await require('../services/leadActivityEvents').enqueue(db,{key:`followup:completed:${leadId}:${previousAt}`,leadId,type:'Follow-up Completed',actorId:createdBy,text:`Scheduled follow-up ${previousAt} completed with outcome ${data.call_outcome}.`,metadata:{due_at:previousAt,call_outcome:data.call_outcome},notify:false});
+  }
   return result;
 };
 
@@ -996,9 +1021,9 @@ const getDateWiseFollowups = async (params, roleId, userId, db = defaultDb) => {
     queryParams.push(userId);
   } else if (role === ROLE_MANAGER) {
     whereConditions.push(
-      `l.assigned_to IN (SELECT id FROM users WHERE manager_id = ? AND role_id=3 AND is_deleted=0)`
+      `(l.assigned_to = ? OR l.assigned_to IN (SELECT id FROM users WHERE manager_id = ? AND role_id=3 AND is_deleted=0))`
     );
-    queryParams.push(userId);
+    queryParams.push(userId, userId);
   } else if (role !== ROLE_SUPER_ADMIN) {
     whereConditions.push('1 = 0');
   }
@@ -1141,9 +1166,9 @@ const getBirthdayEvents = async (params, roleId, userId, db = defaultDb) => {
     queryParams.push(userId);
   } else if (role === ROLE_MANAGER) {
     whereConditions.push(
-      '(u_assignee.manager_id = ? AND u_assignee.role_id=3 AND u_assignee.is_deleted=0)'
+      '(l.assigned_to = ? OR (u_assignee.manager_id = ? AND u_assignee.role_id=3 AND u_assignee.is_deleted=0))'
     );
-    queryParams.push(userId);
+    queryParams.push(userId, userId);
   }
 
   if (filter === 'today') {

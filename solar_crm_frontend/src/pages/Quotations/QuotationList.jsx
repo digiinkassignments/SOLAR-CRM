@@ -1,5 +1,8 @@
+import GstExceptionBadge from './GstExceptionBadge';
+import { useLocation } from 'react-router-dom';
 import {portalRole} from "../../utils/portalRoles";
 import QuotationHistoryDialog from "../../components/QuotationHistoryDialog";
+import QuotationEquipmentReview from './QuotationEquipmentReview';
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -217,6 +220,17 @@ const QuotationList = () => {
   const [openEditModal, setOpenEditModal] = useState(false);
   const [historyQuotation, setHistoryQuotation] = useState(null);
   const [selectedQuotation, setSelectedQuotation] = useState(null);
+  const revisionLocation = useLocation();
+  useEffect(() => {
+    const editId = new URLSearchParams(revisionLocation.search).get('edit');
+    if (!/^\d+$/.test(editId || '')) return;
+    let active = true;
+    api.get(`/quotations/${editId}`).then(response => {
+      if (active) { setSelectedQuotation(response.data.data); setOpenEditModal(true); }
+    }).catch(() => { if (active) toast.error('This quotation is not available in your workspace.'); });
+    return () => { active = false; };
+  }, [revisionLocation.search]);
+
   const [convertInvoiceQuotation, setConvertInvoiceQuotation] = useState(null);
 
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false);
@@ -301,11 +315,17 @@ const QuotationList = () => {
 
   const handleShareWhatsApp = (q) => {
     if (["pending", "rejected"].includes(q.discount_approval)) { toast.error("Administrator discount approval is required before sharing."); return; }
+    const name = q.customer_name || "Customer";
     const phone = q.customer_phone ? q.customer_phone.replace(/[^0-9]/g, "") : "";
     const formattedPhone = phone.length === 10 ? `91${phone}` : phone;
     const publicUrl = `${window.location.origin}/quote/${q.public_token || q.quotation_number || q.id}`;
+    const capacity = q.system_capacity_kw || 0;
+    const sysType = q.system_type || "Solar";
+    const totalCost = Number(q.total_amount) || Number(q.net_payable_amount) || 0;
+    const subsidy = Number(q.subsidy_amount) || 0;
+    const netPayable = Number(q.net_payable_amount) != null && Number(q.net_payable_amount) > 0 ? Number(q.net_payable_amount) : Math.max(0, totalCost - subsidy);
 
-    const message = `Hello ${q.customer_name},\n\nHere is your official solar energy system proposal (${q.system_capacity_kw} kW System).\n\n💰 Total Net Investment: ${formatCurrency(q.net_payable_amount)}\n📄 View Proposal & Download PDF:\n${publicUrl}\n\nThank you!`;
+    const message = `Hello ${name},\n\nHere is your official solar energy proposal for ${capacity} kW ${sysType} System.\n\n⚡ Proposal Details:\n• System Capacity: ${capacity} kW\n• Total Project Cost: ₹${Math.round(totalCost).toLocaleString("en-IN")}\n• Govt Subsidy (DBT): ₹${Math.round(subsidy).toLocaleString("en-IN")}\n• Net Payable: ₹${Math.round(netPayable).toLocaleString("en-IN")}\n\n📄 View Full Proposal & Download PDF:\n${publicUrl}\n\nRegards,\nSolar Energy Team`;
 
     const whatsappUrl = `https://api.whatsapp.com/send?phone=${formattedPhone}&text=${encodeURIComponent(message)}`;
     window.open(whatsappUrl, "_blank");
@@ -960,6 +980,7 @@ const QuotationList = () => {
                       >
                         {q.quotation_number || `QUO-${q.id}`}
                       </Box>
+                      <GstExceptionBadge quotation={q} />
 
                       {/* Customer Name */}
                       <Typography
@@ -1321,6 +1342,7 @@ const QuotationList = () => {
                           <Box sx={{ px: 1, py: 0.3, bgcolor: "#EFF6FF", color: "#1D4ED8", border: "1px solid #BFDBFE", borderRadius: "4px", display: "inline-block", fontFamily: "monospace" }}>
                             {q.quotation_number || `QUO-${q.id}`}
                           </Box>
+                      <GstExceptionBadge quotation={q} />
                         </TableCell>
                         <TableCell sx={{ fontSize: "0.78rem", fontWeight: 700, whiteSpace: "nowrap" }}>
                           {q.customer_name}
@@ -1618,6 +1640,7 @@ const QuotationList = () => {
         </Dialog>
       </Box>
     <QuotationHistoryDialog quotation={historyQuotation} onClose={() => setHistoryQuotation(null)} />
+    <QuotationEquipmentReview />
 </Box>
   );
 };

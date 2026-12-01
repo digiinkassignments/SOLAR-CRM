@@ -1,9 +1,10 @@
 const round = (n) => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
 function solarTax({ mode = "itemised", subtotal = 0, discount = 0, rate = 0, items = [] }) {
-  if (!["itemised", "solar_composite"].includes(mode)) throw new Error("Invalid GST mode");
+  if (!["itemised", "solar_composite", "none"].includes(mode)) throw new Error("Invalid GST mode");
   const base = round(Math.max(0, Number(subtotal) || 0));
   const reduction = round(Math.min(base, Math.max(0, Number(discount) || 0)));
   const taxable = round(base - reduction);
+  if (mode === "none") return { mode, taxable, gst: 0, total: taxable, effectiveRate: 0 };
   if (mode === "solar_composite") {
     const goodsValue = round(taxable * 0.7);
     const serviceValue = round(taxable - goodsValue);

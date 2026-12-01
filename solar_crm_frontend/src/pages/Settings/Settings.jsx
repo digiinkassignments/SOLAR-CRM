@@ -1,3 +1,5 @@
+import LeadAlertSettings from './LeadAlertSettings';
+import CustomerTypeGstSettings from './CustomerTypeGstSettings';
 import useWorkspaceNavigate from "../../hooks/useWorkspaceNavigate";
 import SalesWorkflowSettings from "./SalesWorkflowSettings";
 import Integrations from "./Integrations";
@@ -395,6 +397,8 @@ const Settings = () => {
     website: "",
 
     gst_number: "",
+    gst_registered: true,
+    gst_default_applicable: true,
     pan_number: "",
 
     address: "",
@@ -467,6 +471,8 @@ const Settings = () => {
         lead_notifications: Boolean(data.lead_notifications),
         weekly_reports: Boolean(data.weekly_reports),
         system_notifications: Boolean(data.system_notifications),
+        gst_registered: data.gst_registered !== 0,
+        gst_default_applicable: data.gst_default_applicable !== 0,
       }));
     } catch (error) {
       showNotification(
@@ -812,6 +818,8 @@ const Settings = () => {
           {/* MAIN CONTENT RIGHT PANEL */}
           <Box sx={{ flex: 1, minWidth: 0, width: "100%" }}>
 
+            {activeTab === 0 && Number(authUser?.role_id) === 1 && <><CustomerTypeGstSettings /><LeadAlertSettings /></>}
+
             {/* TAB 0: GENERAL & COMPANY SETTINGS */}
             {activeTab === 0 && (
               <Paper elevation={0} sx={cardSx}>
@@ -942,6 +950,10 @@ const Settings = () => {
                       size="small"
                       sx={fieldSx}
                     />
+                  </Grid>
+                  <Grid item xs={12} sm={6}>
+                    <FormControlLabel control={<Switch checked={Boolean(settings.gst_registered)} onChange={handleChange} name="gst_registered" />} label="Company is GST registered" />
+                    <FormControlLabel control={<Switch checked={Boolean(settings.gst_default_applicable)} onChange={handleChange} name="gst_default_applicable" />} label="GST applicable by default" />
                   </Grid>
                 </Grid>
 

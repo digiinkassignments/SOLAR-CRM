@@ -1,3 +1,4 @@
+import '../../../widgets/duplicate_record_links.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:provider/provider.dart';
@@ -25,7 +26,8 @@ class LeadDetailsSheet extends StatefulWidget {
   State<LeadDetailsSheet> createState() => _LeadDetailsSheetState();
 }
 
-class _LeadDetailsSheetState extends State<LeadDetailsSheet> with SingleTickerProviderStateMixin {
+class _LeadDetailsSheetState extends State<LeadDetailsSheet>
+    with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
   @override
@@ -50,7 +52,10 @@ class _LeadDetailsSheetState extends State<LeadDetailsSheet> with SingleTickerPr
   }
 
   Future<void> _openWhatsApp() async {
-    await WhatsAppHelper.launchWhatsApp(context: context, phone: widget.lead.mobileNumber);
+    await WhatsAppHelper.launchWhatsApp(
+      context: context,
+      phone: widget.lead.mobileNumber,
+    );
   }
 
   @override
@@ -67,9 +72,15 @@ class _LeadDetailsSheetState extends State<LeadDetailsSheet> with SingleTickerPr
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardBg = isDark ? AppColors.darkCard : AppColors.lightCard;
     final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
-    final textPrimary = isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight;
-    final textSecondary = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
-    final surfaceColor = isDark ? AppColors.darkSurface : AppColors.lightSurface;
+    final textPrimary = isDark
+        ? AppColors.textPrimaryDark
+        : AppColors.textPrimaryLight;
+    final textSecondary = isDark
+        ? AppColors.textSecondaryDark
+        : AppColors.textSecondaryLight;
+    final surfaceColor = isDark
+        ? AppColors.darkSurface
+        : AppColors.lightSurface;
 
     final statusColor = Formatters.getStatusColor(currentLead.status);
 
@@ -82,6 +93,7 @@ class _LeadDetailsSheetState extends State<LeadDetailsSheet> with SingleTickerPr
       ),
       child: Column(
         children: [
+          DuplicateRecordLinks(links: currentLead.duplicateLinks),
           const SizedBox(height: 12),
           Center(
             child: Container(
@@ -102,10 +114,16 @@ class _LeadDetailsSheetState extends State<LeadDetailsSheet> with SingleTickerPr
               children: [
                 CircleAvatar(
                   radius: 24,
-                  backgroundColor: AppColors.brandPrimary.withValues(alpha: 0.15),
+                  backgroundColor: AppColors.brandPrimary.withValues(
+                    alpha: 0.15,
+                  ),
                   child: Text(
                     currentLead.initials,
-                    style: AppTypography.heading(size: 18, color: AppColors.brandPrimary, fontWeight: FontWeight.bold),
+                    style: AppTypography.heading(
+                      size: 18,
+                      color: AppColors.brandPrimary,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -120,19 +138,29 @@ class _LeadDetailsSheetState extends State<LeadDetailsSheet> with SingleTickerPr
                               currentLead.customerName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTypography.heading(size: 18, color: textPrimary),
+                              style: AppTypography.heading(
+                                size: 18,
+                                color: textPrimary,
+                              ),
                             ),
                           ),
                           const SizedBox(width: 8),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
-                              color: AppColors.brandPrimary.withValues(alpha: 0.12),
+                              color: AppColors.brandPrimary.withValues(
+                                alpha: 0.12,
+                              ),
                               borderRadius: BorderRadius.circular(4),
                             ),
                             child: Text(
                               currentLead.leadCode,
-                              style: AppTypography.badge(color: AppColors.brandPrimary),
+                              style: AppTypography.badge(
+                                color: AppColors.brandPrimary,
+                              ),
                             ),
                           ),
                         ],
@@ -141,7 +169,10 @@ class _LeadDetailsSheetState extends State<LeadDetailsSheet> with SingleTickerPr
                       Row(
                         children: [
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 1,
+                            ),
                             decoration: BoxDecoration(
                               color: statusColor.withValues(alpha: 0.12),
                               borderRadius: BorderRadius.circular(4),
@@ -189,7 +220,11 @@ class _LeadDetailsSheetState extends State<LeadDetailsSheet> with SingleTickerPr
                 const SizedBox(width: 8),
                 Expanded(
                   child: _buildActionBtn(
-                    customIcon: const FaIcon(FontAwesomeIcons.whatsapp, size: 18, color: Color(0xFF25D366)),
+                    customIcon: const FaIcon(
+                      FontAwesomeIcons.whatsapp,
+                      size: 18,
+                      color: Color(0xFF25D366),
+                    ),
                     label: "WhatsApp",
                     color: const Color(0xFF25D366),
                     onTap: _openWhatsApp,
@@ -222,8 +257,14 @@ class _LeadDetailsSheetState extends State<LeadDetailsSheet> with SingleTickerPr
                     label: "Log Call",
                     color: AppColors.skyBlue,
                     onTap: () async {
-                      final auth = Provider.of<AuthProvider>(context, listen: false);
-                      final dashboard = Provider.of<DashboardProvider>(context, listen: false);
+                      final auth = Provider.of<AuthProvider>(
+                        context,
+                        listen: false,
+                      );
+                      final dashboard = Provider.of<DashboardProvider>(
+                        context,
+                        listen: false,
+                      );
                       final res = await showModalBottomSheet<bool>(
                         context: context,
                         isScrollControlled: true,
@@ -235,10 +276,18 @@ class _LeadDetailsSheetState extends State<LeadDetailsSheet> with SingleTickerPr
                         await leadProvider.fetchLeads(isRefresh: true);
                         final u = auth.user;
                         if (u != null) {
-                          if (u.isAdmin) dashboard.fetchAdminDashboard(isRefresh: true);
-                          if (u.isManager) dashboard.fetchManagerDashboard(isRefresh: true);
-                          if (u.isSales) dashboard.fetchSalesDashboard(isRefresh: true);
-                          if (u.isFinance || u.isApplicationManager) dashboard.fetchPortalDashboard(isRefresh: true);
+                          if (u.isAdmin) {
+                            dashboard.fetchAdminDashboard(isRefresh: true);
+                          }
+                          if (u.isManager) {
+                            dashboard.fetchManagerDashboard(isRefresh: true);
+                          }
+                          if (u.isSales) {
+                            dashboard.fetchSalesDashboard(isRefresh: true);
+                          }
+                          if (u.isFinance || u.isApplicationManager) {
+                            dashboard.fetchPortalDashboard(isRefresh: true);
+                          }
                         }
                       }
                     },
@@ -257,7 +306,10 @@ class _LeadDetailsSheetState extends State<LeadDetailsSheet> with SingleTickerPr
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: InkWell(
               onTap: () {
-                final calc = Provider.of<CalculatorProvider>(context, listen: false);
+                final calc = Provider.of<CalculatorProvider>(
+                  context,
+                  listen: false,
+                );
                 calc.prefillFromLead(widget.lead);
                 Navigator.of(context).push(
                   MaterialPageRoute(
@@ -271,15 +323,24 @@ class _LeadDetailsSheetState extends State<LeadDetailsSheet> with SingleTickerPr
               },
               borderRadius: BorderRadius.circular(10),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.brandPrimary.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.brandPrimary.withValues(alpha: 0.3)),
+                  border: Border.all(
+                    color: AppColors.brandPrimary.withValues(alpha: 0.3),
+                  ),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.calculate_outlined, color: AppColors.brandPrimary, size: 20),
+                    const Icon(
+                      Icons.calculate_outlined,
+                      color: AppColors.brandPrimary,
+                      size: 20,
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
@@ -287,7 +348,10 @@ class _LeadDetailsSheetState extends State<LeadDetailsSheet> with SingleTickerPr
                         children: [
                           Text(
                             "Calculate Solar Proposal & Subsidy",
-                            style: AppTypography.bodySmall(color: AppColors.brandPrimary, fontWeight: FontWeight.bold),
+                            style: AppTypography.bodySmall(
+                              color: AppColors.brandPrimary,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                           Text(
                             "Generate tailored ${Formatters.formatKw(widget.lead.requiredKw)} ROI quotation with PM Surya Ghar",
@@ -298,7 +362,11 @@ class _LeadDetailsSheetState extends State<LeadDetailsSheet> with SingleTickerPr
                         ],
                       ),
                     ),
-                    const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppColors.brandPrimary),
+                    const Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      size: 14,
+                      color: AppColors.brandPrimary,
+                    ),
                   ],
                 ),
               ),
@@ -312,24 +380,36 @@ class _LeadDetailsSheetState extends State<LeadDetailsSheet> with SingleTickerPr
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: InkWell(
               onTap: () {
-                final finance = Provider.of<FinanceProvider>(context, listen: false);
+                final finance = Provider.of<FinanceProvider>(
+                  context,
+                  listen: false,
+                );
                 finance.setQuotationSearch(widget.lead.customerName);
                 finance.setInvoiceSearch(widget.lead.customerName);
-                Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => const FinanceView()),
-                );
+                Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => const FinanceView()));
               },
               borderRadius: BorderRadius.circular(10),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.skyBlue.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.skyBlue.withValues(alpha: 0.3)),
+                  border: Border.all(
+                    color: AppColors.skyBlue.withValues(alpha: 0.3),
+                  ),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.receipt_long_rounded, color: AppColors.skyBlue, size: 20),
+                    const Icon(
+                      Icons.receipt_long_rounded,
+                      color: AppColors.skyBlue,
+                      size: 20,
+                    ),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Column(
@@ -337,7 +417,10 @@ class _LeadDetailsSheetState extends State<LeadDetailsSheet> with SingleTickerPr
                         children: [
                           Text(
                             "View Quotations & Invoices",
-                            style: AppTypography.bodySmall(color: AppColors.skyBlue, fontWeight: FontWeight.bold),
+                            style: AppTypography.bodySmall(
+                              color: AppColors.skyBlue,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                           Text(
                             "Track proposals, GST billing & recorded payments",
@@ -348,7 +431,11 @@ class _LeadDetailsSheetState extends State<LeadDetailsSheet> with SingleTickerPr
                         ],
                       ),
                     ),
-                    const Icon(Icons.arrow_forward_ios_rounded, size: 14, color: AppColors.skyBlue),
+                    const Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      size: 14,
+                      color: AppColors.skyBlue,
+                    ),
                   ],
                 ),
               ),
@@ -389,11 +476,34 @@ class _LeadDetailsSheetState extends State<LeadDetailsSheet> with SingleTickerPr
                         textPrimary: textPrimary,
                         textSecondary: textSecondary,
                         items: [
-                          {"label": "Required Capacity", "value": Formatters.formatKw(currentLead.requiredKw)},
-                          {"label": "Requirement Sector", "value": currentLead.solarRequirement},
-                          {"label": "Roof Type", "value": currentLead.roofType ?? "Not specified"},
-                          {"label": "Monthly Units", "value": currentLead.monthlyConsumptionUnits != null ? "${currentLead.monthlyConsumptionUnits} kWh" : "N/A"},
-                          {"label": "Quotation Total", "value": currentLead.quotationAmount > 0 ? Formatters.formatCurrency(currentLead.quotationAmount) : "Pending"},
+                          {
+                            "label": "Required Capacity",
+                            "value": Formatters.formatKw(
+                              currentLead.requiredKw,
+                            ),
+                          },
+                          {
+                            "label": "Requirement Sector",
+                            "value": currentLead.solarRequirement,
+                          },
+                          {
+                            "label": "Roof Type",
+                            "value": currentLead.roofType ?? "Not specified",
+                          },
+                          {
+                            "label": "Monthly Units",
+                            "value": currentLead.monthlyConsumptionUnits != null
+                                ? "${currentLead.monthlyConsumptionUnits} kWh"
+                                : "N/A",
+                          },
+                          {
+                            "label": "Quotation Total",
+                            "value": currentLead.quotationAmount > 0
+                                ? Formatters.formatCurrency(
+                                    currentLead.quotationAmount,
+                                  )
+                                : "Pending",
+                          },
                         ],
                       ),
                       const SizedBox(height: 16),
@@ -404,14 +514,35 @@ class _LeadDetailsSheetState extends State<LeadDetailsSheet> with SingleTickerPr
                         textPrimary: textPrimary,
                         textSecondary: textSecondary,
                         items: [
-                          {"label": "Address", "value": currentLead.address ?? "Not specified"},
-                          {"label": "City & State", "value": "${currentLead.city ?? '-'}, ${currentLead.state ?? '-'}"},
-                          {"label": "Assigned Sales Rep", "value": currentLead.assignedToName ?? "Unassigned"},
-                          {"label": "Lead Source", "value": currentLead.leadSource},
-                          if (currentLead.nextAction != null && currentLead.nextAction!.trim().isNotEmpty)
-                            {"label": "Next Action", "value": currentLead.nextAction!},
+                          {
+                            "label": "Address",
+                            "value": currentLead.address ?? "Not specified",
+                          },
+                          {
+                            "label": "City & State",
+                            "value":
+                                "${currentLead.city ?? '-'}, ${currentLead.state ?? '-'}",
+                          },
+                          {
+                            "label": "Assigned Sales Rep",
+                            "value": currentLead.assignedToName ?? "Unassigned",
+                          },
+                          {
+                            "label": "Lead Source",
+                            "value": currentLead.leadSource,
+                          },
+                          if (currentLead.nextAction != null &&
+                              currentLead.nextAction!.trim().isNotEmpty)
+                            {
+                              "label": "Next Action",
+                              "value": currentLead.nextAction!,
+                            },
                           if (currentLead.nextFollowUpDate != null)
-                            {"label": "Next Follow-up", "value": "${Formatters.formatDate(currentLead.nextFollowUpDate)} ${currentLead.nextFollowUpTime ?? ''}"},
+                            {
+                              "label": "Next Follow-up",
+                              "value":
+                                  "${Formatters.formatDate(currentLead.nextFollowUpDate)} ${currentLead.nextFollowUpTime ?? ''}",
+                            },
                         ],
                       ),
                     ],
@@ -436,20 +567,37 @@ class _LeadDetailsSheetState extends State<LeadDetailsSheet> with SingleTickerPr
                                 children: [
                                   CircleAvatar(
                                     radius: 26,
-                                    backgroundColor: AppColors.brandPrimary.withValues(alpha: 0.15),
+                                    backgroundColor: AppColors.brandPrimary
+                                        .withValues(alpha: 0.15),
                                     child: Text(
                                       "${copilot.winProbability}%",
-                                      style: AppTypography.heading(size: 16, color: AppColors.brandPrimary, fontWeight: FontWeight.bold),
+                                      style: AppTypography.heading(
+                                        size: 16,
+                                        color: AppColors.brandPrimary,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                     ),
                                   ),
                                   const SizedBox(width: 14),
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
-                                        Text("WIN PROBABILITY", style: AppTypography.badge(color: AppColors.brandPrimary)),
+                                        Text(
+                                          "WIN PROBABILITY",
+                                          style: AppTypography.badge(
+                                            color: AppColors.brandPrimary,
+                                          ),
+                                        ),
                                         const SizedBox(height: 4),
-                                        Text(copilot.executiveAssessment, style: AppTypography.body(color: textPrimary, fontSize: 13)),
+                                        Text(
+                                          copilot.executiveAssessment,
+                                          style: AppTypography.body(
+                                            color: textPrimary,
+                                            fontSize: 13,
+                                          ),
+                                        ),
                                       ],
                                     ),
                                   ),
@@ -458,27 +606,50 @@ class _LeadDetailsSheetState extends State<LeadDetailsSheet> with SingleTickerPr
                             ),
                             const SizedBox(height: 16),
                             if (copilot.talkingPoints.isNotEmpty) ...[
-                              Text("RECOMMENDED TALKING POINTS", style: AppTypography.badge(color: AppColors.skyBlue)),
+                              Text(
+                                "RECOMMENDED TALKING POINTS",
+                                style: AppTypography.badge(
+                                  color: AppColors.skyBlue,
+                                ),
+                              ),
                               const SizedBox(height: 8),
-                              ...copilot.talkingPoints.map((tp) => Container(
-                                    margin: const EdgeInsets.only(bottom: 8),
-                                    padding: const EdgeInsets.all(12),
-                                    decoration: BoxDecoration(
-                                      color: surfaceColor,
-                                      borderRadius: BorderRadius.circular(10),
-                                      border: Border.all(color: borderColor),
+                              ...copilot.talkingPoints.map(
+                                (tp) => Container(
+                                  margin: const EdgeInsets.only(bottom: 8),
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: surfaceColor,
+                                    borderRadius: BorderRadius.circular(10),
+                                    border: Border.all(color: borderColor),
+                                  ),
+                                  child: Text(
+                                    tp,
+                                    style: AppTypography.body(
+                                      color: textPrimary,
+                                      fontSize: 13,
                                     ),
-                                    child: Text(tp, style: AppTypography.body(color: textPrimary, fontSize: 13)),
-                                  )),
+                                  ),
+                                ),
+                              ),
                             ],
                           ],
                         ),
                       )
-                    : Center(child: Text("No AI analysis loaded", style: AppTypography.body(color: textSecondary))),
+                    : Center(
+                        child: Text(
+                          "No AI analysis loaded",
+                          style: AppTypography.body(color: textSecondary),
+                        ),
+                      ),
 
                 // 3. Followup Timeline
                 followups.isEmpty
-                    ? Center(child: Text("No follow-ups logged yet", style: AppTypography.body(color: textSecondary)))
+                    ? Center(
+                        child: Text(
+                          "No follow-ups logged yet",
+                          style: AppTypography.body(color: textSecondary),
+                        ),
+                      )
                     : ListView.builder(
                         padding: const EdgeInsets.all(16),
                         itemCount: followups.length,
@@ -496,7 +667,8 @@ class _LeadDetailsSheetState extends State<LeadDetailsSheet> with SingleTickerPr
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Row(
-                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  mainAxisAlignment:
+                                      MainAxisAlignment.spaceBetween,
                                   children: [
                                     Expanded(
                                       child: Row(
@@ -508,7 +680,8 @@ class _LeadDetailsSheetState extends State<LeadDetailsSheet> with SingleTickerPr
                                               fontWeight: FontWeight.bold,
                                             ),
                                           ),
-                                          if (f.callOutcome != null && f.callOutcome!.isNotEmpty) ...[
+                                          if (f.callOutcome != null &&
+                                              f.callOutcome!.isNotEmpty) ...[
                                             Text(
                                               " • ${f.callOutcome}",
                                               style: AppTypography.body(
@@ -522,34 +695,56 @@ class _LeadDetailsSheetState extends State<LeadDetailsSheet> with SingleTickerPr
                                     ),
                                     Text(
                                       Formatters.formatDate(f.createdAt),
-                                      style: AppTypography.caption(color: textSecondary),
+                                      style: AppTypography.caption(
+                                        color: textSecondary,
+                                      ),
                                     ),
                                   ],
                                 ),
-                                if (f.statusAfterFollowup != null && f.statusAfterFollowup!.isNotEmpty) ...[
+                                if (f.statusAfterFollowup != null &&
+                                    f.statusAfterFollowup!.isNotEmpty) ...[
                                   const SizedBox(height: 4),
                                   Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 6,
+                                      vertical: 2,
+                                    ),
                                     decoration: BoxDecoration(
-                                      color: Formatters.getStatusColor(f.statusAfterFollowup!).withValues(alpha: 0.15),
+                                      color: Formatters.getStatusColor(
+                                        f.statusAfterFollowup!,
+                                      ).withValues(alpha: 0.15),
                                       borderRadius: BorderRadius.circular(4),
                                     ),
                                     child: Text(
                                       "Stage: ${f.statusAfterFollowup}",
                                       style: AppTypography.badge(
-                                        color: Formatters.getStatusColor(f.statusAfterFollowup!),
+                                        color: Formatters.getStatusColor(
+                                          f.statusAfterFollowup!,
+                                        ),
                                       ),
                                     ),
                                   ),
                                 ],
                                 const SizedBox(height: 6),
-                                Text(f.note, style: AppTypography.body(color: textPrimary, fontSize: 13)),
-                                if (f.nextAction != null && f.nextAction!.trim().isNotEmpty) ...[
+                                Text(
+                                  f.note,
+                                  style: AppTypography.body(
+                                    color: textPrimary,
+                                    fontSize: 13,
+                                  ),
+                                ),
+                                if (f.nextAction != null &&
+                                    f.nextAction!.trim().isNotEmpty) ...[
                                   const SizedBox(height: 6),
                                   Row(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
-                                      const Icon(Icons.bolt_rounded, size: 14, color: AppColors.brandPrimaryHover),
+                                      const Icon(
+                                        Icons.bolt_rounded,
+                                        size: 14,
+                                        color: AppColors.brandPrimaryHover,
+                                      ),
                                       const SizedBox(width: 4),
                                       Expanded(
                                         child: Text(
@@ -563,22 +758,34 @@ class _LeadDetailsSheetState extends State<LeadDetailsSheet> with SingleTickerPr
                                     ],
                                   ),
                                 ],
-                                if (f.nextFollowupDate != null && f.nextFollowupDate!.trim().isNotEmpty) ...[
+                                if (f.nextFollowupDate != null &&
+                                    f.nextFollowupDate!.trim().isNotEmpty) ...[
                                   const SizedBox(height: 4),
                                   Row(
                                     children: [
-                                      Icon(Icons.calendar_today_rounded, size: 12, color: textSecondary),
+                                      Icon(
+                                        Icons.calendar_today_rounded,
+                                        size: 12,
+                                        color: textSecondary,
+                                      ),
                                       const SizedBox(width: 4),
                                       Text(
                                         "Follow-up: ${Formatters.formatDate(f.nextFollowupDate)} ${f.nextFollowUpTime ?? ''}",
-                                        style: AppTypography.badge(color: textSecondary),
+                                        style: AppTypography.badge(
+                                          color: textSecondary,
+                                        ),
                                       ),
                                     ],
                                   ),
                                 ],
                                 if (f.performedByName != null) ...[
                                   const SizedBox(height: 4),
-                                  Text("By: ${f.performedByName}", style: AppTypography.badge(color: textSecondary)),
+                                  Text(
+                                    "By: ${f.performedByName}",
+                                    style: AppTypography.badge(
+                                      color: textSecondary,
+                                    ),
+                                  ),
                                 ],
                               ],
                             ),
@@ -616,7 +823,13 @@ class _LeadDetailsSheetState extends State<LeadDetailsSheet> with SingleTickerPr
           children: [
             customIcon ?? Icon(icon, color: color, size: 18),
             const SizedBox(height: 2),
-            Text(label, style: AppTypography.caption(color: color, fontWeight: FontWeight.bold)),
+            Text(
+              label,
+              style: AppTypography.caption(
+                color: color,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
           ],
         ),
       ),
@@ -651,13 +864,19 @@ class _LeadDetailsSheetState extends State<LeadDetailsSheet> with SingleTickerPr
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(item['label']!, style: AppTypography.caption(color: textSecondary)),
+                    Text(
+                      item['label']!,
+                      style: AppTypography.caption(color: textSecondary),
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         item['value']!,
                         textAlign: TextAlign.end,
-                        style: AppTypography.body(color: textPrimary, fontWeight: FontWeight.w600),
+                        style: AppTypography.body(
+                          color: textPrimary,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ],
@@ -670,4 +889,3 @@ class _LeadDetailsSheetState extends State<LeadDetailsSheet> with SingleTickerPr
     );
   }
 }
-

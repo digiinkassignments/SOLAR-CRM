@@ -1,3 +1,4 @@
+import LeadActivityPanel from '../Leads/LeadActivityPanel';
 import DuplicateLinks from '../../components/DuplicateLinks';
 import CustomerDeleteDialog from './CustomerDeleteDialog';
 import CustomerRefundDialog from './CustomerRefundDialog';
@@ -32,6 +33,7 @@ import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import ContentCopyOutlinedIcon from '@mui/icons-material/ContentCopyOutlined';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
+import AccountTreeOutlinedIcon from '@mui/icons-material/AccountTreeOutlined';
 import PersonOutlineIcon from '@mui/icons-material/PersonOutlined';
 import EngineeringOutlinedIcon from '@mui/icons-material/EngineeringOutlined';
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
@@ -43,6 +45,7 @@ import AddCustomerModal from './AddCustomerModal';
 import CustomerWorkspace from './CustomerWorkspace';
 import { money, dateLabel, initials, copyValue } from './customerHelpers';
 import { ContactActions, Metric, Field, ViewToggle } from './customerUi';
+import api from '../../api/axios';
 
 const number = (value) => Number(value) || 0;
 
@@ -63,7 +66,8 @@ export default function CustomerDetail() {
   const [invoiceFilter, setInvoiceFilter] = useState('all');
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false),
-    [refunding, setRefunding] = useState(false);
+    [refunding, setRefunding] = useState(false),
+    [converting, setConverting] = useState(false);
   const sequence = useRef(0);
   const fetchProfile = useCallback(async () => {
     const request = ++sequence.current;
@@ -92,10 +96,27 @@ export default function CustomerDetail() {
     };
   }, [fetchProfile]);
   const openEdit = () => setEditing(true);
+  const convertToProject = async () => {
+    if (converting || !customer) return;
+    setConverting(true);
+    try {
+      const res = await api.post(`/customers/${customer.id}/convert-to-project`, {});
+      const project = res.data?.data;
+      if (project?.id) navigate(`${base}/projects/${project.id}`);
+      else await fetchProfile();
+    } catch (err) {
+      setError(err.response?.data?.message || 'Could not convert customer to project.');
+    } finally {
+      setConverting(false);
+    }
+  };
   const projects = customer?.projects || [];
   const quotations = customer?.quotations || [];
   const invoices = customer?.invoices || [];
   const leads = customer?.leads || [];
+  const [activityLeadId, setActivityLeadId] = useState('');
+  const canReadLeadActivity = [1,2,3].includes(Number(user?.role_id));
+  const activityLead = leads.find(row => Number(row.id) === Number(activityLeadId)) || leads[0];
   const opening = customer?.opening_record;
   const ledger = customer?.ledger;
   const billed = number(ledger?.contract_total ?? customer?.total_billed_amount);
@@ -316,6 +337,17 @@ export default function CustomerDetail() {
                     >
                       Quotations
                     </Button>
+                    {canEdit && projects.length === 0 && (
+                      <Button
+                        variant="contained"
+                        color="success"
+                        startIcon={<AccountTreeOutlinedIcon />}
+                        disabled={converting}
+                        onClick={convertToProject}
+                      >
+                        {converting ? 'Converting…' : 'Convert to project'}
+                      </Button>
+                    )}
                     {canEdit && (
                       <Button
                         variant="contained"
@@ -385,6 +417,7 @@ export default function CustomerDetail() {
                 />
                 <Metric label="Refund due" value={money(number(ledger?.refund_due))} color="secondary.main" hint="Payable to customer; not offset against other invoices" />
               </Box>
+
               <Paper variant="outlined" sx={{ p: 2, mb: 2, borderRadius: 2 }}>
                 <Typography variant="body2">
                   Subsidy is excluded from this ledger. Loan sanctioned:{' '}
@@ -505,6 +538,7 @@ export default function CustomerDetail() {
                     id="customer-tab-5"
                     aria-controls="customer-panel-5"
                   />
+                  {canReadLeadActivity && leads.length>0 && <Tab icon={<HistoryOutlinedIcon />} iconPosition="start" label="Lead Activity" value={6} id="customer-tab-6" aria-controls="customer-panel-6" />}
                 </Tabs>
                 <Box
                   role="tabpanel"
@@ -512,7 +546,10 @@ export default function CustomerDetail() {
                   aria-labelledby={`customer-tab-${activeTab}`}
                   sx={{ p: { xs: 2, md: 3 } }}
                 >
-                  {activeTab === 5 ? (
+                  {activeTab === 6 && canReadLeadActivity ? <Stack spacing={2}>
+                    <TextField select label="Linked lead" value={activityLead?.id || ''} onChange={event => setActivityLeadId(event.target.value)}>{leads.map(row => <MenuItem key={row.id} value={row.id}>{row.lead_code || `Lead ${row.id}`}</MenuItem>)}</TextField>
+                    {activityLead && <LeadActivityPanel key={activityLead.id} leadId={activityLead.id} userId={user?.id} />}
+                  </Stack> : activeTab === 5 ? (
                     <CustomerPaymentPlans
                       customerId={customer.id}
                       canEdit={canEdit}

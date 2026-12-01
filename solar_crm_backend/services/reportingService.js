@@ -47,8 +47,9 @@ async function overview(db, params = {}) {
   const [projectRows] = await db.query(`SELECT COUNT(*) total, COALESCE(SUM(system_capacity_kw),0) capacity,
     SUM(stage='Handover Done') handed_over FROM projects p WHERE p.is_deleted=0 AND COALESCE(p.is_test,0)=0${managerScope.linked(db,'p.lead_id')} AND ${date('p.created_at')}`, args);
   const [invoiceRows] = await db.query(`SELECT COALESCE(SUM(gross_total),0) invoiced,
+    COALESCE(SUM(CASE WHEN COALESCE(gst_applicable,1)=0 OR gst_mode='none' THEN 0 ELSE COALESCE(gst_amount,0) END),0) gst,
     COALESCE(SUM(amount_paid),0) collected, COALESCE(SUM(GREATEST(COALESCE(balance_due,0),0)),0) outstanding
-    FROM invoices i WHERE COALESCE(i.is_test,0)=0${managerScope.linked(db,'i.lead_id')} AND ${date('i.created_at')}`, args);
+    FROM invoices i WHERE LOWER(COALESCE(i.status,'')) NOT IN ('draft','cancelled','canceled','void') AND COALESCE(i.is_test,0)=0${managerScope.linked(db,'i.lead_id')} AND ${date('i.created_at')}`, args);
   let previous = null;
   if (range) {
     const start = new Date(`${range.from}T00:00:00Z`), end = new Date(`${range.to}T00:00:00Z`);
@@ -67,7 +68,7 @@ async function overview(db, params = {}) {
     (SELECT COUNT(*) FROM invoices WHERE COALESCE(is_test,0)=0 AND COALESCE(amount_paid,0)>COALESCE(gross_total,0)) overpaid_invoices,
     (SELECT COUNT(*) FROM projects WHERE is_deleted=0 AND COALESCE(is_test,0)=0 AND updated_at < DATE_SUB(NOW(), INTERVAL 7 DAY)) stale_projects`);
   const lead = leadRows[0] || {}, project = projectRows[0] || {}, invoice = invoiceRows[0] || {};
-  return { range, asOf: new Date().toISOString(), kpis: {
+  return { range, invoiceRevenue:{with_gst:Number(invoice.invoiced||0),without_gst:Math.round((Number(invoice.invoiced||0)-Number(invoice.gst||0))*100)/100,gst:Number(invoice.gst||0),basis:'Issued invoice values before credit notes; GST included where applicable'}, asOf: new Date().toISOString(), kpis: {
     leads: Number(lead.total||0), won: Number(lead.won||0), lost: Number(lead.lost||0),
     conversion: Number(lead.total||0) ? Number(((Number(lead.won||0)/Number(lead.total))*100).toFixed(1)) : 0,
     revenueWon: Number(lead.revenue||0), activeProjects: Number(project.total||0),

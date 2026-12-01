@@ -152,6 +152,8 @@ const uploadDocHandler = async (req, res) => {
         req.db
       );
 
+      const uploadedDoc = (docsList || []).find(doc => doc.file_url === fileUrl);
+      if (uploadedDoc?.lead_id) await require('../services/leadActivityEvents').safe(req.db,{key:'document:customer_documents:'+uploadedDoc.id,leadId:uploadedDoc.lead_id,type:'Document Uploaded',actorId:req.user.id,text:`${String(document_type).replaceAll('_',' ')} document uploaded.`,metadata:{source_table:'customer_documents',document_id:uploadedDoc.id,category:document_type}});
       return res.status(200).json({
         success: true,
         message: "Document uploaded successfully.",

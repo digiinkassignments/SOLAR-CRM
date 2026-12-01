@@ -222,6 +222,12 @@ export default function ImportCustomersDialog({ open, onClose, onImported, manag
             ))}
           </TextField>
         )}
+        <Alert severity="info" sx={{ mb: 2 }}>
+          Amount basis: final (default) preserves the original invoice total, including any GST.
+          For Commercial/Industrial base amounts, set Amount basis to base and enter the original
+          GST amount separately. Residential amounts must be final. GST is never added twice;
+          subsidy does not reduce the ledger total. This imports opening records, not tax invoices.
+        </Alert>
         {preview && (
           <Alert severity={preview.refund_due_rows ? 'warning' : 'info'} sx={{ mb: 2 }}>
             {preview.refund_due_rows} rows have refund due, total Rs.{' '}
@@ -307,7 +313,7 @@ export default function ImportCustomersDialog({ open, onClose, onImported, manag
                         <TableCell>{row.mobile_number || 'Missing mobile'}</TableCell>
                         <TableCell>{row.solar_requirement || 'Residential'}</TableCell>
                         <TableCell>{row.plant_size_kw || '-'}</TableCell>
-                        <TableCell>{row.invoice_amount || '-'}</TableCell>
+                        <TableCell>{preview?.rows?.[index]?.finalAmount ?? row.invoice_amount ?? '-'} {row.amount_basis === 'base' ? '(including GST)' : ''}</TableCell>
                         <TableCell>{row.payment_amount || '-'}</TableCell>
                         <TableCell>{row.lead_source || 'Not recorded'}</TableCell>
                         <TableCell>{row.city}</TableCell>

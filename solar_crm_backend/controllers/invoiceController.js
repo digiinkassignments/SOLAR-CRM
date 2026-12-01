@@ -2,52 +2,13 @@ const invoiceModel = require("../models/invoiceModel");
 const { db: defaultDb } = require("../config/db");
 
 // 1. Create Invoice (Convert from Quotation or Standalone)
-const createInvoice = async (req, res) => {
-  try {
-    const db = req.db || defaultDb;
-    const userId = req.user?.id || null;
-
-    const {
-      customer_name,
-      customer_phone,
-      system_capacity_kw,
-    } = req.body;
-
-    if (!customer_name || !customer_phone) {
-      return res.status(400).json({
-        success: false,
-        message: "Customer name and phone number are required.",
-      });
-    }
-
-    if (req.body.quotation_id) {
-      await require("../services/quotationGovernance").ensure(db);
-      const [quotes] = await db.query("SELECT discount_approval,revision_number FROM quotations WHERE id=?",[req.body.quotation_id]);
-      if (quotes[0] && req.body.quotation_revision_number && Number(req.body.quotation_revision_number)!==Number(quotes[0].revision_number)) return res.status(409).json({success:false,message:"Quotation revision changed. Refresh before converting it."});
-      if (quotes[0]) req.body.notes = `${req.body.notes || ""}\nQuotation revision: R${quotes[0].revision_number || 1}`.trim();
-      if (quotes[0] && ["pending", "rejected"].includes(quotes[0].discount_approval)) return res.status(409).json({success:false,message:"Approve this quotation's discount before generating an invoice."});
-    }
-    const created = await invoiceModel.createInvoice(req.body, userId, db);
-
-    return res.status(201).json({
-      success: true,
-      message: "Tax Invoice generated successfully.",
-      data: created,
-    });
-  } catch (error) {
-    console.error("createInvoice error:", error);
-    return res.status(500).json({
-      success: false,
-      message: "Failed to generate invoice.",
-      error: error.message,
-    });
-  }
-};
+const createInvoice = (req, res) => require("./invoiceBillingController").create(req, res);
 
 // 2. Get All Invoices
 const getInvoices = async (req, res) => {
   try {
     const db = req.db || defaultDb;
+    if (![1,2,3].includes(Number(req.user.role_id)) && req.user.portal_role !== "finance") return res.status(403).json({success:false,message:"Invoice access denied."});
     const filters = {
       search: req.query.search,
       payment_status: req.query.payment_status,
@@ -57,6 +18,7 @@ const getInvoices = async (req, res) => {
       user_id: req.user?.id,
     };
 
+    await require("../services/invoiceBilling").ensure(db);
     const rows = await invoiceModel.getInvoices(filters, db);
     return res.json({
       success: true,
@@ -64,7 +26,7 @@ const getInvoices = async (req, res) => {
     });
   } catch (error) {
     console.error("getInvoices error:", error);
-    return res.status(500).json({
+    return res.status(error.status || 500).json({
       success: false,
       message: "Failed to fetch invoices.",
       error: error.message,
@@ -78,7 +40,10 @@ const getInvoiceById = async (req, res) => {
     const db = req.db || defaultDb;
     const { id } = req.params;
 
-    const invoice = await invoiceModel.getInvoiceById(id, db);
+    const billing = require("../services/invoiceBilling");
+    await billing.ensure(db);
+    const scoped = await billing.get(db, id, req.user);
+    const invoice = await invoiceModel.getInvoiceById(scoped.id, db);
     if (!invoice) {
       return res.status(404).json({ success: false, message: "Invoice not found." });
     }
@@ -144,12 +109,12 @@ const getInvoiceById = async (req, res) => {
       success: true,
       data: {
         ...invoice,
-        company: companySettings,
+        company: require("../services/invoiceBilling").publicCompany(companySettings),
       },
     });
   } catch (error) {
     console.error("getInvoiceById error:", error);
-    return res.status(500).json({
+    return res.status(error.status || 500).json({
       success: false,
       message: "Failed to fetch invoice details.",
       error: error.message,
@@ -163,7 +128,9 @@ const getPublicInvoice = async (req, res) => {
     const db = req.db || defaultDb;
     const { token } = req.params;
 
+    await require("../services/invoiceBilling").ensure(db);
     const invoice = await invoiceModel.getInvoiceByToken(token, db);
+    if (invoice?.status === "Draft") return res.status(404).json({success:false,message:"Invoice not found."});
     if (!invoice) {
       return res.status(404).json({
         success: false,
@@ -231,13 +198,13 @@ const getPublicInvoice = async (req, res) => {
     return res.json({
       success: true,
       data: {
-        ...invoice,
-        company: companySettings,
+        ...require("../services/invoiceBilling").publicDocument(invoice),
+        company: require("../services/invoiceBilling").publicCompany(companySettings),
       },
     });
   } catch (error) {
     console.error("getPublicInvoice error:", error);
-    return res.status(500).json({
+    return res.status(error.status || 500).json({
       success: false,
       message: "Failed to fetch public invoice.",
       error: error.message,
@@ -253,6 +220,9 @@ const recordPayment = async (req, res) => {
     const userId = req.user?.id || null;
     const { id } = req.params;
 
+    const billing = require("../services/invoiceBilling");
+    await billing.ensure(db);
+    await billing.get(db, id, req.user);
     const result = await invoiceModel.recordPayment(id, req.body, userId, db);
 
     return res.json({
@@ -270,62 +240,17 @@ const recordPayment = async (req, res) => {
 };
 
 // 6. Delete Invoice
-const deleteInvoice = async (req, res) => {
-  try {
-    const db = req.db || defaultDb;
-    const { id } = req.params;
-
-    await db.query(`DELETE FROM invoices WHERE id = ?`, [id]);
-    return res.json({
-      success: true,
-      message: "Invoice deleted successfully.",
-    });
-  } catch (error) {
-    console.error("deleteInvoice error:", error);
-    return res.status(500).json({
-      success: false,
-      message: "Failed to delete invoice.",
-      error: error.message,
-    });
-  }
-};
+const deleteInvoice = (req, res) => require("./invoiceBillingController").remove(req, res);
 
 // 6.1 Bulk Delete Invoices
-const bulkDeleteInvoices = async (req, res) => {
-  try {
-    const db = req.db || defaultDb;
-    const { ids } = req.body;
-    if (!Array.isArray(ids) || ids.length === 0) {
-      return res.status(400).json({ success: false, message: "Please provide an array of invoice IDs to delete." });
-    }
-
-    // Delete any dependent child payments first
-    try {
-      await db.query(`DELETE FROM invoice_payments WHERE invoice_id IN (?)`, [ids]);
-    } catch (pErr) {
-      console.warn("Could not delete child invoice_payments:", pErr.message);
-    }
-
-    const [result] = await db.query(`DELETE FROM invoices WHERE id IN (?)`, [ids]);
-
-    return res.json({
-      success: true,
-      message: `${result.affectedRows || ids.length} invoices deleted successfully.`,
-      affectedRows: result.affectedRows,
-    });
-  } catch (error) {
-    console.error("bulkDeleteInvoices error:", error);
-    return res.status(500).json({
-      success: false,
-      message: "Failed to bulk delete invoices.",
-      error: error.message,
-    });
-  }
-};
+const bulkDeleteInvoices = (req, res) => require("./invoiceBillingController").bulkRemove(req, res);
 
 const sendInvoiceEmail = async (req, res) => {
   try {
     const db = req.db || defaultDb;
+    const billing = require("../services/invoiceBilling");
+    await billing.ensure(db);
+    await billing.get(db, req.params.id, req.user);
     let scope = "";
     const params = [req.params.id];
     if (Number(req.user.role_id) === 3) {
@@ -338,6 +263,7 @@ const sendInvoiceEmail = async (req, res) => {
     const [rows] = await db.query(`SELECT inv.* FROM invoices inv LEFT JOIN leads l ON inv.lead_id = l.id WHERE inv.id = ?${scope} LIMIT 1`, params);
     const invoice = rows[0];
     if (!invoice) return res.status(404).json({ success: false, message: "Invoice not found or access denied." });
+    if (invoice.status === "Draft") return res.status(409).json({success:false,message:"Issue the draft before sending it."});
     const recipient = String(req.body?.to || invoice.customer_email || "").trim();
     if (recipient.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) return res.status(400).json({ success: false, message: "Save a valid customer email address first." });
     if (!invoice.public_token) return res.status(409).json({ success: false, message: "Invoice share link is unavailable." });
@@ -350,8 +276,8 @@ const sendInvoiceEmail = async (req, res) => {
     await transport.sendMail({
       from: process.env.MAIL_FROM || { name: req.clientInfo?.business_name || "Solar CRM", address: process.env.MAIL_USER },
       to: recipient, replyTo: process.env.MAIL_USER,
-      subject: `Tax invoice ${invoice.invoice_number}`,
-      text: `Dear ${invoice.customer_name || "Customer"},\n\nYour tax invoice ${invoice.invoice_number} is ready.\n\nView your invoice and download its PDF:\n${url}\n\nRegards,\n${req.clientInfo?.business_name || "Solar CRM"}`,
+      subject: `${invoice.document_type || "Invoice"} ${invoice.invoice_number}`,
+      text: `Dear ${invoice.customer_name || "Customer"},\n\nYour ${invoice.document_type || "Invoice"} ${invoice.invoice_number} is ready.\n\nView your invoice and download its PDF:\n${url}\n\nRegards,\n${req.clientInfo?.business_name || "Solar CRM"}`,
     });
     return res.json({ success: true, message: `Invoice sent to ${recipient}.` });
   } catch (error) {

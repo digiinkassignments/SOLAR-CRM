@@ -1,10 +1,18 @@
 const managerScope=require("../utils/managerScope");
+const path = require('path');
+const os = require('os');
+const fsSync = require('fs');
+const { spawn } = require('child_process');
 const express = require("express");
 const router = express.Router();
 const { verifyToken } = require("../middleware/authMiddleware");
 const { db: defaultDb } = require("../config/db");
+const reportExportJobs = require('../services/reportExportJobs');
+const reportExportAudit = require('../services/reportExportAudit');
+reportExportJobs.startWorker(defaultDb);
 
 router.use(verifyToken, async (req, res, next) => {
+  if (req.portalRole === 'finance' && /^\/billing-tax(?:\/export)?$/.test(req.path)) return next();
   if ([1, 2].includes(Number(req.user?.role_id))) return next();
   let permissions = req.user?.permissions;
   if (!Array.isArray(permissions)) {
@@ -15,6 +23,56 @@ router.use(verifyToken, async (req, res, next) => {
   }
   if (Array.isArray(permissions) && permissions.includes('reports:view')) return next();
   return res.status(403).json({ success:false, message:'You do not have permission to view reports.' });
+});
+
+router.get('/billing-tax', async (req, res) => {
+  try { const data=await require('../services/billingTaxReports').report(req.db || defaultDb,req.user,req.query);
+    if(req.query.download==='1') await reportExportAudit.record(req.db || defaultDb,{jobId:require('crypto').randomUUID(),userId:req.user.id,action:'download',exportType:'billing-tax-'+data.view,status:'completed'});
+    res.json({success:true,data}); }
+  catch(error) { res.status(error.status || 500).json({success:false,message:error.status ? error.message : 'Billing tax report unavailable. Please retry.'}); }
+});
+router.get('/billing-tax/export', async (req,res) => {
+  try {
+    await require('../services/billingTaxReports').csv(req.db || defaultDb,req.user,req.query,res);
+    await reportExportAudit.record(req.db || defaultDb,{jobId:require('crypto').randomUUID(),userId:req.user.id,action:'download',exportType:'billing-tax-'+(req.query.view || 'revenue'),status:'completed'});
+  } catch(error) { if(res.headersSent) return res.destroy(error); res.status(error.status || 500).json({success:false,message:error.status ? error.message : 'Billing export unavailable.'}); }
+});
+router.post('/exports', verifyToken, (req, res) => {
+  const job = reportExportJobs.create(req.db || defaultDb, req.user, req.body?.type || 'executive');
+  reportExportAudit.record(req.db || defaultDb, { jobId: job.id, userId: req.user?.id, action: 'create', exportType: job.type, status: job.status });
+  res.status(202).json({ success: true, data: { id: job.id, status: job.status, progress: job.progress } });
+});
+router.get('/exports', verifyToken, async (req, res) => {
+  res.json({ success: true, data: await reportExportJobs.list(req.db || defaultDb, req.user) });
+});
+router.get('/exports/audit', verifyToken, async (req, res) => {
+  try { res.json({ success: true, data: await reportExportAudit.list(req.db || defaultDb, req.user?.id) }); }
+  catch (error) { res.status(500).json({ success: false, message: 'Export audit history unavailable.' }); }
+});
+router.post('/exports/xlsx', verifyToken, async (req, res) => {
+  const output = path.join(os.tmpdir(), `solar-report-${Date.now()}-${req.user.id}.xlsx`);
+  const child = spawn(process.env.PYTHON_BIN || 'python', [path.join(__dirname, '..', 'scripts', 'generate_report_xlsx.py')]);
+  let error = ''; child.stderr.on('data', (chunk) => { error += chunk.toString(); });
+  child.on('error', (e) => { try { fsSync.unlinkSync(output); } catch (_) {} res.status(500).json({ success: false, message: e.message }); });
+  child.on('close', (code) => { if (code !== 0) return res.status(500).json({ success: false, message: error || 'Could not generate Excel report.' }); res.download(output, req.body?.filename || 'solar-crm-report.xlsx', () => { try { fsSync.unlinkSync(output); } catch (_) {} }); });
+  child.stdin.end(JSON.stringify({ sheets: req.body?.sheets || {}, output }));
+});
+router.get('/exports/:id', verifyToken, (req, res) => {
+  const job = reportExportJobs.get(req.params.id, req.user);
+  if (!job) return res.status(404).json({ success: false, message: 'Export job not found.' });
+  res.json({ success: true, data: job });
+});
+router.post('/exports/:id/retry', verifyToken, (req, res) => {
+  const job = reportExportJobs.retry(req.params.id, req.db || defaultDb, req.user);
+  if (!job) return res.status(409).json({ success: false, message: 'Only failed exports can be retried.' });
+  reportExportAudit.record(req.db || defaultDb, { jobId: job.id, userId: req.user?.id, action: 'retry', exportType: job.type, status: job.status });
+  res.status(202).json({ success: true, data: job });
+});
+router.get('/exports/:id/download', verifyToken, async (req, res) => {
+  const job = reportExportJobs.get(req.params.id, req.user);
+  if (!job || job.status !== 'completed') return res.status(409).json({ success: false, message: 'Export is not ready.' });
+  await reportExportAudit.record(req.db || defaultDb, { jobId: job.id, userId: req.user?.id, action: 'download', exportType: job.type, status: job.status });
+  res.download(path.join(reportExportJobs.exportDir, job.filename), `solar-crm-${job.type}-${job.id}.json`);
 });
 
 const { engineerReport } = require("../controllers/engineerReportController");
@@ -83,17 +141,18 @@ router.get('/pack', verifyToken, async (req, res) => {
     const available = ranges[type] || ranges.executive;
     const results = {};
     for (const resource of available) {
+      if(resource === 'Invoices') {results.invoices=await require('../services/billingTaxReports').invoicePack(db,500);continue;}
       const key = resource.toLowerCase();
       const table = resource === 'Leads' ? 'leads' : resource === 'Projects' ? 'projects' : 'invoices';
       const fields = table === 'leads'
         ? 'id,lead_code,customer_name,mobile_number,status,lead_source,required_kw,quotation_amount,created_at'
         : table === 'projects'
           ? 'id,project_number,customer_name,stage,system_capacity_kw,assigned_to,created_at,updated_at'
-          : 'id,invoice_number,customer_name,gross_total,amount_paid,balance_due,payment_status,due_date,created_at';
+          : 'id,invoice_number,customer_name,customer_type,document_type,gst_applicable,gst_mode,gst_amount,gross_total,amount_paid,balance_due,payment_status,due_date,created_at';
       const alias = table === 'leads' ? 'l' : table === 'projects' ? 'p' : 'i';
-      const scope = table === 'leads' ? managerScope.lead(db, alias) : managerScope.linked(db, `${alias}.lead_id`);
+      const scope = (table === 'invoices' ? ` AND LOWER(COALESCE(${alias}.status,'')) NOT IN ('draft','cancelled','canceled','void')` : '') + (table === 'leads' ? managerScope.lead(db, alias) : managerScope.linked(db, `${alias}.lead_id`));
       const [rows] = await db.query(`SELECT ${fields.split(',').map(field => field.includes(' AS ') ? field : `${alias}.${field}`).join(',')} FROM ${table} ${alias} WHERE ${alias}.is_deleted=0 AND COALESCE(${alias}.is_test,0)=0${scope} ORDER BY ${alias}.created_at DESC LIMIT 500`);
-      results[key] = rows;
+      results[key] = table === 'invoices' ? rows.filter(row => !['draft','cancelled','canceled','void'].includes(String(row.status || '').toLowerCase())).map(require('../services/billingTaxReports').invoiceValues) : rows;
     }
     res.json({ success: true, data: { pack: type, generated_at: new Date().toISOString(), sections: results } });
   } catch (error) {
@@ -183,20 +242,23 @@ router.get("/financials", verifyToken, async (req, res) => {
       SELECT
         id,
         invoice_number,
-        customer_name,
+        customer_name,customer_type,document_type,gst_applicable,gst_mode,gst_amount,gross_total,
         COALESCE(gross_total, 0) AS total_amount,
         COALESCE(amount_paid, 0) AS paid_amount,
         COALESCE(balance_due, 0) AS balance_amount,
         payment_status,
         due_date,
         created_at
-      FROM invoices WHERE 1=1${managerScope.linked(db,"invoices.lead_id")}
+      FROM invoices WHERE LOWER(COALESCE(status,'')) NOT IN ('draft','cancelled','canceled','void')${managerScope.linked(db,"invoices.lead_id")}
       ORDER BY id DESC
     `);
+    invoices = invoices.map(require('../services/billingTaxReports').invoiceValues);
+    const invoiceTaxMetadata = new Map(invoices.map(invoice => [Number(invoice.id),invoice]));
     const collections = require('../services/customerCollections');
     const collectionRows = await collections.all(db, req.user);
     const collectionTotals = collections.totals(collectionRows);
     const linked = collectionRows.flatMap((c) => c.ledger.invoices.map((i) => ({
+      ...(invoiceTaxMetadata.get(Number(i.invoice_id)) || {customer_type:'Opening record',gst_amount:0,amount_without_gst:null,amount_with_gst:null}),
       id: i.invoice_id || `customer-${c.id}-${i.key}`, invoice_number: i.invoice_number,
       customer_name: c.customer_name, total_amount: i.final_amount,
       paid_amount: i.total_received, balance_amount: i.balance_due, refund_due: i.refund_due,

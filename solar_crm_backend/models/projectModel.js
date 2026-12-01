@@ -68,6 +68,9 @@ const ensureProjectTables = async (db = defaultDb) => {
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
     `);
 
+    try {
+      await db.query('ALTER TABLE projects ADD COLUMN customer_type VARCHAR(24) NULL');
+    } catch (error) { if (error.code !== 'ER_DUP_FIELDNAME') throw error; }
     ensuredDbs.add(dbKey);
   } catch (err) {
     console.error("ensureProjectTables error:", err.message);
@@ -215,6 +218,22 @@ const createProject = async (db = defaultDb, data, created_by = null) => {
   await ensureProjectTables(db);
   if (typeof db.getConnection === 'function') await require('../services/subsidySync').prepare(db);
 
+  let propertyType = data.customer_type || null;
+  if (data.quotation_id) {
+    const [[quote]] = await db.query('SELECT customer_type FROM quotations WHERE id=?', [data.quotation_id]);
+    if (quote?.customer_type && propertyType && quote.customer_type !== propertyType)
+      throw Object.assign(new Error('Project type must match its linked quotation. Use a separate quotation for a different property type.'), { status: 409 });
+    propertyType ||= quote?.customer_type;
+  }
+  if (!propertyType && data.customer_id) {
+    const [[customer]] = await db.query('SELECT solar_requirement FROM customers WHERE id=?', [data.customer_id]);
+    propertyType = customer?.solar_requirement;
+  }
+  if (!propertyType && data.lead_id) {
+    const [[lead]] = await db.query('SELECT solar_requirement FROM leads WHERE id=?', [data.lead_id]);
+    propertyType = lead?.solar_requirement;
+  }
+  if (propertyType) require('../services/quotationGstPolicy').customerType(propertyType);
   const projectNumber =
     data.project_number ||
     "PROJ-" + new Date().getFullYear() + "-" + Math.floor(10000 + Math.random() * 90000);
@@ -241,6 +260,7 @@ const createProject = async (db = defaultDb, data, created_by = null) => {
 
   const sql = `
     INSERT INTO projects (
+      customer_type,
       project_number,
       project_uuid,
       lead_id,
@@ -266,10 +286,11 @@ const createProject = async (db = defaultDb, data, created_by = null) => {
       completion_date,
       notes,
       created_by
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), ?, ?, ?, ?, ?, ?, ?)
   `;
 
   const values = [
+    propertyType || null,
     projectNumber,
     projectUuid,
     data.lead_id || null,
@@ -298,6 +319,7 @@ const createProject = async (db = defaultDb, data, created_by = null) => {
 
   const [result] = await db.query(sql, values);
   const insertId = result.insertId;
+  if (data.lead_id) await require('../services/leadActivityEvents').safe(db,{key:'project:created:'+insertId,leadId:data.lead_id,type:'Project Created',actorId:created_by,text:`Project ${projectNumber} created.`,relatedType:'project',relatedId:insertId});
   if (data.customer_id) await db.query('UPDATE projects SET customer_id=? WHERE id=?', [data.customer_id, insertId]);
 
   // Insert initial stage log
@@ -379,6 +401,12 @@ const updateProject = async (db = defaultDb, id, data) => {
   const numericId = await resolveNumericProjectId(db, id);
   if (!numericId) {
     return false;
+  }
+  if (data.customer_type !== undefined) {
+    require('../services/quotationGstPolicy').customerType(data.customer_type);
+    const [[property]] = await db.query('SELECT customer_type FROM projects WHERE id=?', [numericId]);
+    if (property?.customer_type !== data.customer_type)
+      throw Object.assign(new Error('Project property type is fixed. Create a separate project for a different property type; existing billing is preserved.'), { status: 409 });
   }
   if (data.stage !== undefined) {
     const [[current]] = await db.query('SELECT stage FROM projects WHERE id=? AND is_deleted=0',[numericId]);

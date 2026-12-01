@@ -1,3 +1,5 @@
+import 'customer_money.dart';
+import '../../../widgets/duplicate_check_panel.dart';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -15,6 +17,9 @@ class AddCustomerSheet extends StatefulWidget {
 }
 
 class _AddCustomerSheetState extends State<AddCustomerSheet> {
+  final _duplicateKey = GlobalKey<DuplicateCheckPanelState>();
+  final _duplicatePhoneFocus = FocusNode();
+  final _duplicateAltFocus = FocusNode();
   final _formKey = GlobalKey<FormState>();
 
   final _nameController = TextEditingController();
@@ -36,11 +41,17 @@ class _AddCustomerSheetState extends State<AddCustomerSheet> {
   final _finalAmountController = TextEditingController();
   final _paymentAmountController = TextEditingController();
   final _paymentRefController = TextEditingController();
+  final _loanSanctionedController = TextEditingController();
+  final _loanDisbursedController = TextEditingController();
+  final _refundPaidController = TextEditingController();
+  final _refundDateController = TextEditingController();
+  final _refundRefController = TextEditingController();
 
   int? _assignedTo;
   String _solarRequirement = "Residential";
   String _leadSource = "Direct";
   String _paymentMode = "Bank Transfer";
+  String _refundMode = "Bank Transfer";
   bool _showOpeningSection = false;
   bool _isLoading = false;
   String? _errorMessage;
@@ -48,6 +59,16 @@ class _AddCustomerSheetState extends State<AddCustomerSheet> {
   @override
   void initState() {
     super.initState();
+    _duplicatePhoneFocus.addListener(() {
+      if (!_duplicatePhoneFocus.hasFocus) {
+        _duplicateKey.currentState?.checkPhone();
+      }
+    });
+    _duplicateAltFocus.addListener(() {
+      if (!_duplicateAltFocus.hasFocus) {
+        _duplicateKey.currentState?.checkPhone();
+      }
+    });
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<UserProvider>(context, listen: false).fetchUsers();
     });
@@ -91,6 +112,13 @@ class _AddCustomerSheetState extends State<AddCustomerSheet> {
     _finalAmountController.dispose();
     _paymentAmountController.dispose();
     _paymentRefController.dispose();
+    _loanSanctionedController.dispose();
+    _loanDisbursedController.dispose();
+    _refundPaidController.dispose();
+    _refundDateController.dispose();
+    _refundRefController.dispose();
+    _duplicatePhoneFocus.dispose();
+    _duplicateAltFocus.dispose();
     super.dispose();
   }
 
@@ -98,23 +126,35 @@ class _AddCustomerSheetState extends State<AddCustomerSheet> {
     if (!_formKey.currentState!.validate()) return;
 
     final plantSizeText = _plantSizeController.text.trim();
-    final invoiceAmtText = _finalAmountController.text.trim();
-    final paymentAmtText = _paymentAmountController.text.trim();
+    final invoiceAmtText = moneyPayload(_finalAmountController.text);
+    final paymentAmtText = moneyPayload(_paymentAmountController.text);
+    final loanDisbursedText = moneyPayload(_loanDisbursedController.text);
+    final refundPaidText = moneyPayload(_refundPaidController.text);
 
     final plantSize = double.tryParse(plantSizeText);
+    final contract = double.tryParse(invoiceAmtText) ?? 0;
+    final payment = double.tryParse(paymentAmtText) ?? 0;
+    final loanDisbursed = double.tryParse(loanDisbursedText) ?? 0;
+    final refundPaid = double.tryParse(refundPaidText) ?? 0;
+    final refundDue = (payment + loanDisbursed - contract).clamp(
+      0,
+      double.infinity,
+    );
     if (plantSizeText.isNotEmpty && (plantSize == null || plantSize <= 0)) {
       setState(() {
         _errorMessage = "Plant size must be a positive number in kW.";
       });
       return;
     }
-    final invoiceAmt = double.tryParse(invoiceAmtText);
-    final paymentAmt = double.tryParse(paymentAmtText);
-
-    if (paymentAmt != null && invoiceAmt != null && paymentAmt > invoiceAmt) {
-      setState(() {
-        _errorMessage = "Payment received cannot exceed the final invoice amount.";
-      });
+    if (refundPaid > refundDue) {
+      setState(
+        () =>
+            _errorMessage = "Refund paid cannot exceed the current refund due.",
+      );
+      return;
+    }
+    if (refundPaid > 0 && _refundDateController.text.trim().isEmpty) {
+      setState(() => _errorMessage = "Enter the refund date.");
       return;
     }
 
@@ -127,6 +167,9 @@ class _AddCustomerSheetState extends State<AddCustomerSheet> {
       return;
     }
 
+    final approval = await _duplicateKey.currentState?.confirm();
+    if (!mounted || approval == null) return;
+
     setState(() {
       _isLoading = true;
       _errorMessage = null;
@@ -135,26 +178,56 @@ class _AddCustomerSheetState extends State<AddCustomerSheet> {
     final data = <String, dynamic>{
       'customer_name': _nameController.text.trim(),
       'mobile_number': _mobileController.text.trim(),
-      'alternate_number': _altMobileController.text.trim().isNotEmpty ? _altMobileController.text.trim() : null,
-      'email': _emailController.text.trim().isNotEmpty ? _emailController.text.trim() : null,
-      'address': _addressController.text.trim().isNotEmpty ? _addressController.text.trim() : null,
-      'city': _cityController.text.trim().isNotEmpty ? _cityController.text.trim() : null,
-      'state': _stateController.text.trim().isNotEmpty ? _stateController.text.trim() : null,
-      'pincode': _pincodeController.text.trim().isNotEmpty ? _pincodeController.text.trim() : null,
-      'electricity_consumer_number': _consumerNumberController.text.trim().isNotEmpty ? _consumerNumberController.text.trim() : null,
-      'discom_name': _discomController.text.trim().isNotEmpty ? _discomController.text.trim() : null,
-      'sanctioned_load_kw': _sanctionedLoadController.text.trim().isNotEmpty ? double.tryParse(_sanctionedLoadController.text.trim()) : null,
-      'customer_gstin': _gstinController.text.trim().isNotEmpty ? _gstinController.text.trim() : null,
+      'alternate_number': _altMobileController.text.trim().isNotEmpty
+          ? _altMobileController.text.trim()
+          : null,
+      'email': _emailController.text.trim().isNotEmpty
+          ? _emailController.text.trim()
+          : null,
+      'address': _addressController.text.trim().isNotEmpty
+          ? _addressController.text.trim()
+          : null,
+      'city': _cityController.text.trim().isNotEmpty
+          ? _cityController.text.trim()
+          : null,
+      'state': _stateController.text.trim().isNotEmpty
+          ? _stateController.text.trim()
+          : null,
+      'pincode': _pincodeController.text.trim().isNotEmpty
+          ? _pincodeController.text.trim()
+          : null,
+      'electricity_consumer_number':
+          _consumerNumberController.text.trim().isNotEmpty
+          ? _consumerNumberController.text.trim()
+          : null,
+      'discom_name': _discomController.text.trim().isNotEmpty
+          ? _discomController.text.trim()
+          : null,
+      'sanctioned_load_kw': _sanctionedLoadController.text.trim().isNotEmpty
+          ? double.tryParse(_sanctionedLoadController.text.trim())
+          : null,
+      'customer_gstin': _gstinController.text.trim().isNotEmpty
+          ? _gstinController.text.trim()
+          : null,
       'solar_requirement': _solarRequirement,
       'lead_source': _leadSource,
       if (_assignedTo != null) 'assigned_to': _assignedTo,
-      'notes': _notesController.text.trim().isNotEmpty ? _notesController.text.trim() : null,
+      'notes': _notesController.text.trim().isNotEmpty
+          ? _notesController.text.trim()
+          : null,
     };
 
     // Include Opening Record if any opening values were provided
-    final hasOpeningRecord = plantSizeText.isNotEmpty || invoiceAmtText.isNotEmpty || paymentAmtText.isNotEmpty;
+    final hasOpeningRecord =
+        plantSizeText.isNotEmpty ||
+        invoiceAmtText.isNotEmpty ||
+        paymentAmtText.isNotEmpty ||
+        moneyPayload(_loanSanctionedController.text).isNotEmpty ||
+        loanDisbursedText.isNotEmpty ||
+        refundPaidText.isNotEmpty;
     if (hasOpeningRecord) {
-      final key = "req-${DateTime.now().millisecondsSinceEpoch}-${Random().nextInt(999999).toString().padLeft(6, '0')}";
+      final key =
+          "req-${DateTime.now().millisecondsSinceEpoch}-${Random().nextInt(999999).toString().padLeft(6, '0')}";
       data['request_key'] = key;
       if (plantSizeText.isNotEmpty) data['plant_size_kw'] = plantSizeText;
       if (invoiceAmtText.isNotEmpty) data['invoice_amount'] = invoiceAmtText;
@@ -166,14 +239,37 @@ class _AddCustomerSheetState extends State<AddCustomerSheet> {
           data['payment_reference'] = _paymentRefController.text.trim();
         }
       }
+      if (moneyPayload(_loanSanctionedController.text).isNotEmpty) {
+        data['loan_sanctioned_amount'] = moneyPayload(
+          _loanSanctionedController.text,
+        );
+      }
+      if (loanDisbursedText.isNotEmpty) {
+        data['loan_disbursed_amount'] = loanDisbursedText;
+      }
+      if (refundPaidText.isNotEmpty) {
+        data['refund_paid_amount'] = refundPaidText;
+        data['refund_date'] = _refundDateController.text.trim();
+        data['refund_mode'] = _refundMode;
+        if (_refundRefController.text.trim().isNotEmpty) {
+          data['refund_reference'] = _refundRefController.text.trim();
+        }
+      }
     }
 
     final provider = Provider.of<CustomerProvider>(context, listen: false);
+    data.addAll(approval);
+    data['mobile_number'] = normalizeIndianMobile(_mobileController.text);
+    data['alternate_number'] = normalizeIndianMobile(_altMobileController.text);
     final res = await provider.createCustomer(data);
 
     if (!mounted) return;
     setState(() => _isLoading = false);
 
+    if (res['code'] == 'DUPLICATE_RECORD') {
+      await _duplicateKey.currentState?.showConflict(res['duplicates']);
+      if (!mounted) return;
+    }
     if (res['success'] == true) {
       Navigator.pop(context, true);
       ScaffoldMessenger.of(context).showSnackBar(
@@ -194,9 +290,15 @@ class _AddCustomerSheetState extends State<AddCustomerSheet> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardBg = isDark ? AppColors.darkCard : AppColors.lightCard;
     final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
-    final textPrimary = isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight;
-    final textSecondary = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
-    final surfaceColor = isDark ? AppColors.darkSurface : AppColors.lightSurface;
+    final textPrimary = isDark
+        ? AppColors.textPrimaryDark
+        : AppColors.textPrimaryLight;
+    final textSecondary = isDark
+        ? AppColors.textSecondaryDark
+        : AppColors.textSecondaryLight;
+    final surfaceColor = isDark
+        ? AppColors.darkSurface
+        : AppColors.lightSurface;
 
     final auth = Provider.of<AuthProvider>(context);
     final userProvider = Provider.of<UserProvider>(context);
@@ -205,7 +307,12 @@ class _AddCustomerSheetState extends State<AddCustomerSheet> {
     List<dynamic> teamMembers = [];
     if (currentUser?.isManager == true) {
       teamMembers = userProvider.users
-          .where((u) => u.isActive && (u.isSales || u.roleId == 3) && u.managerId == currentUser!.id)
+          .where(
+            (u) =>
+                u.isActive &&
+                (u.isSales || u.roleId == 3) &&
+                u.managerId == currentUser!.id,
+          )
           .toList();
     } else if (currentUser?.isAdmin == true || currentUser?.isFinance == true) {
       teamMembers = userProvider.users
@@ -265,22 +372,37 @@ class _AddCustomerSheetState extends State<AddCustomerSheet> {
 
               const SizedBox(height: 18),
 
+              DuplicateCheckPanel(
+                key: _duplicateKey,
+                name: _nameController,
+                phone: _mobileController,
+                alternate: _altMobileController,
+                recordType: 'customer',
+              ),
               if (_errorMessage != null) ...[
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: AppColors.errorRed.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.errorRed.withValues(alpha: 0.3)),
+                    border: Border.all(
+                      color: AppColors.errorRed.withValues(alpha: 0.3),
+                    ),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.error_outline_rounded, color: AppColors.errorRed, size: 18),
+                      const Icon(
+                        Icons.error_outline_rounded,
+                        color: AppColors.errorRed,
+                        size: 18,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           _errorMessage!,
-                          style: AppTypography.caption(color: AppColors.errorRed),
+                          style: AppTypography.caption(
+                            color: AppColors.errorRed,
+                          ),
                         ),
                       ),
                     ],
@@ -290,16 +412,24 @@ class _AddCustomerSheetState extends State<AddCustomerSheet> {
               ],
 
               // Customer Name
-              Text("CUSTOMER NAME *", style: AppTypography.badge(color: textSecondary)),
+              Text(
+                "CUSTOMER NAME *",
+                style: AppTypography.badge(color: textSecondary),
+              ),
               const SizedBox(height: 6),
               TextFormField(
                 controller: _nameController,
                 style: AppTypography.body(color: textPrimary),
                 decoration: InputDecoration(
                   hintText: "e.g. Ramesh Chandra",
-                  prefixIcon: const Icon(Icons.person_outline_rounded, size: 20),
+                  prefixIcon: const Icon(
+                    Icons.person_outline_rounded,
+                    size: 20,
+                  ),
                 ),
-                validator: (val) => val == null || val.trim().isEmpty ? "Customer name is required" : null,
+                validator: (val) => val == null || val.trim().isEmpty
+                    ? "Customer name is required"
+                    : null,
               ),
 
               const SizedBox(height: 14),
@@ -311,18 +441,27 @@ class _AddCustomerSheetState extends State<AddCustomerSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text("MOBILE NUMBER *", style: AppTypography.badge(color: textSecondary)),
+                        Text(
+                          "MOBILE NUMBER *",
+                          style: AppTypography.badge(color: textSecondary),
+                        ),
                         const SizedBox(height: 6),
                         TextFormField(
                           controller: _mobileController,
+                          focusNode: _duplicatePhoneFocus,
                           keyboardType: TextInputType.phone,
                           style: AppTypography.body(color: textPrimary),
                           decoration: InputDecoration(
                             hintText: "9876543210",
-                            prefixIcon: const Icon(Icons.phone_outlined, size: 20),
+                            prefixIcon: const Icon(
+                              Icons.phone_outlined,
+                              size: 20,
+                            ),
                           ),
                           validator: (val) {
-                            if (val == null || val.trim().isEmpty) return "Required";
+                            if (val == null || val.trim().isEmpty) {
+                              return "Required";
+                            }
                             if (val.trim().length < 10) return "10 digits";
                             return null;
                           },
@@ -335,15 +474,22 @@ class _AddCustomerSheetState extends State<AddCustomerSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text("ALTERNATE PHONE", style: AppTypography.badge(color: textSecondary)),
+                        Text(
+                          "ALTERNATE PHONE",
+                          style: AppTypography.badge(color: textSecondary),
+                        ),
                         const SizedBox(height: 6),
                         TextFormField(
                           controller: _altMobileController,
+                          focusNode: _duplicateAltFocus,
                           keyboardType: TextInputType.phone,
                           style: AppTypography.body(color: textPrimary),
                           decoration: InputDecoration(
                             hintText: "Optional",
-                            prefixIcon: const Icon(Icons.phone_iphone_rounded, size: 20),
+                            prefixIcon: const Icon(
+                              Icons.phone_iphone_rounded,
+                              size: 20,
+                            ),
                           ),
                         ),
                       ],
@@ -355,7 +501,10 @@ class _AddCustomerSheetState extends State<AddCustomerSheet> {
               const SizedBox(height: 14),
 
               // Email
-              Text("EMAIL ADDRESS", style: AppTypography.badge(color: textSecondary)),
+              Text(
+                "EMAIL ADDRESS",
+                style: AppTypography.badge(color: textSecondary),
+              ),
               const SizedBox(height: 6),
               TextFormField(
                 controller: _emailController,
@@ -370,10 +519,15 @@ class _AddCustomerSheetState extends State<AddCustomerSheet> {
               const SizedBox(height: 14),
 
               // Solar Requirement
-              Text("SOLAR REQUIREMENT *", style: AppTypography.badge(color: textSecondary)),
+              Text(
+                "SOLAR REQUIREMENT *",
+                style: AppTypography.badge(color: textSecondary),
+              ),
               const SizedBox(height: 6),
               Row(
-                children: ["Residential", "Commercial", "Industrial"].map((req) {
+                children: ["Residential", "Commercial", "Industrial"].map((
+                  req,
+                ) {
                   final isSel = _solarRequirement == req;
                   return Expanded(
                     child: Padding(
@@ -389,15 +543,21 @@ class _AddCustomerSheetState extends State<AddCustomerSheet> {
                                 : surfaceColor,
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
-                              color: isSel ? AppColors.brandPrimary : borderColor,
+                              color: isSel
+                                  ? AppColors.brandPrimary
+                                  : borderColor,
                             ),
                           ),
                           child: Text(
                             req,
                             textAlign: TextAlign.center,
                             style: AppTypography.caption(
-                              color: isSel ? AppColors.brandPrimary : textPrimary,
-                              fontWeight: isSel ? FontWeight.bold : FontWeight.w500,
+                              color: isSel
+                                  ? AppColors.brandPrimary
+                                  : textPrimary,
+                              fontWeight: isSel
+                                  ? FontWeight.bold
+                                  : FontWeight.w500,
                             ),
                           ),
                         ),
@@ -410,14 +570,20 @@ class _AddCustomerSheetState extends State<AddCustomerSheet> {
               const SizedBox(height: 14),
 
               // Lead Source
-              Text("LEAD SOURCE", style: AppTypography.badge(color: textSecondary)),
+              Text(
+                "LEAD SOURCE",
+                style: AppTypography.badge(color: textSecondary),
+              ),
               const SizedBox(height: 6),
               DropdownButtonFormField<String>(
                 initialValue: _leadSource,
                 items: _leadSources.map((source) {
                   return DropdownMenuItem(
                     value: source,
-                    child: Text(source, style: AppTypography.body(color: textPrimary)),
+                    child: Text(
+                      source,
+                      style: AppTypography.body(color: textPrimary),
+                    ),
                   );
                 }).toList(),
                 onChanged: (val) {
@@ -431,7 +597,10 @@ class _AddCustomerSheetState extends State<AddCustomerSheet> {
               const SizedBox(height: 14),
 
               // Address, City, State, Pincode
-              Text("INSTALLATION ADDRESS", style: AppTypography.badge(color: textSecondary)),
+              Text(
+                "INSTALLATION ADDRESS",
+                style: AppTypography.badge(color: textSecondary),
+              ),
               const SizedBox(height: 6),
               TextFormField(
                 controller: _addressController,
@@ -480,12 +649,17 @@ class _AddCustomerSheetState extends State<AddCustomerSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text("ELECTRICITY CA / CONSUMER #", style: AppTypography.badge(color: textSecondary)),
+                        Text(
+                          "ELECTRICITY CA / CONSUMER #",
+                          style: AppTypography.badge(color: textSecondary),
+                        ),
                         const SizedBox(height: 6),
                         TextFormField(
                           controller: _consumerNumberController,
                           style: AppTypography.body(color: textPrimary),
-                          decoration: const InputDecoration(hintText: "e.g. 100234567"),
+                          decoration: const InputDecoration(
+                            hintText: "e.g. 100234567",
+                          ),
                         ),
                       ],
                     ),
@@ -495,12 +669,17 @@ class _AddCustomerSheetState extends State<AddCustomerSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text("DISCOM NAME", style: AppTypography.badge(color: textSecondary)),
+                        Text(
+                          "DISCOM NAME",
+                          style: AppTypography.badge(color: textSecondary),
+                        ),
                         const SizedBox(height: 6),
                         TextFormField(
                           controller: _discomController,
                           style: AppTypography.body(color: textPrimary),
-                          decoration: const InputDecoration(hintText: "e.g. JVVNL / Tata Power"),
+                          decoration: const InputDecoration(
+                            hintText: "e.g. JVVNL / Tata Power",
+                          ),
                         ),
                       ],
                     ),
@@ -517,13 +696,20 @@ class _AddCustomerSheetState extends State<AddCustomerSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text("SANCTIONED LOAD (KW)", style: AppTypography.badge(color: textSecondary)),
+                        Text(
+                          "SANCTIONED LOAD (KW)",
+                          style: AppTypography.badge(color: textSecondary),
+                        ),
                         const SizedBox(height: 6),
                         TextFormField(
                           controller: _sanctionedLoadController,
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
                           style: AppTypography.body(color: textPrimary),
-                          decoration: const InputDecoration(hintText: "e.g. 5.0"),
+                          decoration: const InputDecoration(
+                            hintText: "e.g. 5.0",
+                          ),
                         ),
                       ],
                     ),
@@ -533,12 +719,17 @@ class _AddCustomerSheetState extends State<AddCustomerSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text("CUSTOMER GSTIN", style: AppTypography.badge(color: textSecondary)),
+                        Text(
+                          "CUSTOMER GSTIN",
+                          style: AppTypography.badge(color: textSecondary),
+                        ),
                         const SizedBox(height: 6),
                         TextFormField(
                           controller: _gstinController,
                           style: AppTypography.body(color: textPrimary),
-                          decoration: const InputDecoration(hintText: "Optional GST"),
+                          decoration: const InputDecoration(
+                            hintText: "Optional GST",
+                          ),
                         ),
                       ],
                     ),
@@ -551,37 +742,52 @@ class _AddCustomerSheetState extends State<AddCustomerSheet> {
               // Opening Installation & Financials (Web Parity)
               Container(
                 decoration: BoxDecoration(
-                  color: isDark ? const Color(0xFF141414) : const Color(0xFFF8FAFC),
+                  color: isDark
+                      ? const Color(0xFF141414)
+                      : const Color(0xFFF8FAFC),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: _showOpeningSection ? AppColors.brandPrimary.withValues(alpha: 0.4) : borderColor,
+                    color: _showOpeningSection
+                        ? AppColors.brandPrimary.withValues(alpha: 0.4)
+                        : borderColor,
                   ),
                 ),
                 child: Column(
                   children: [
                     InkWell(
-                      onTap: () => setState(() => _showOpeningSection = !_showOpeningSection),
+                      onTap: () => setState(
+                        () => _showOpeningSection = !_showOpeningSection,
+                      ),
                       borderRadius: BorderRadius.circular(12),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
                         child: Row(
                           children: [
                             Icon(
                               Icons.solar_power_outlined,
                               size: 18,
-                              color: _showOpeningSection ? AppColors.brandPrimary : textSecondary,
+                              color: _showOpeningSection
+                                  ? AppColors.brandPrimary
+                                  : textSecondary,
                             ),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 "OPENING SOLAR SYSTEM & FINANCIALS",
                                 style: AppTypography.badge(
-                                  color: _showOpeningSection ? AppColors.brandPrimary : textPrimary,
+                                  color: _showOpeningSection
+                                      ? AppColors.brandPrimary
+                                      : textPrimary,
                                 ),
                               ),
                             ),
                             Icon(
-                              _showOpeningSection ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
+                              _showOpeningSection
+                                  ? Icons.keyboard_arrow_up
+                                  : Icons.keyboard_arrow_down,
                               color: textSecondary,
                             ),
                           ],
@@ -598,16 +804,25 @@ class _AddCustomerSheetState extends State<AddCustomerSheet> {
                             const SizedBox(height: 12),
                             Text(
                               "Record pre-existing system capacity or initial contract figures for this customer.",
-                              style: TextStyle(fontSize: 11, color: textSecondary),
+                              style: TextStyle(
+                                fontSize: 11,
+                                color: textSecondary,
+                              ),
                             ),
                             const SizedBox(height: 12),
 
                             // Plant Size (kW)
-                            Text("SYSTEM CAPACITY (PLANT SIZE KW)", style: AppTypography.badge(color: textSecondary)),
+                            Text(
+                              "SYSTEM CAPACITY (PLANT SIZE KW)",
+                              style: AppTypography.badge(color: textSecondary),
+                            ),
                             const SizedBox(height: 6),
                             TextFormField(
                               controller: _plantSizeController,
-                              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
                               style: AppTypography.body(color: textPrimary),
                               decoration: const InputDecoration(
                                 hintText: "e.g. 5.45",
@@ -616,94 +831,114 @@ class _AddCustomerSheetState extends State<AddCustomerSheet> {
                             ),
                             const SizedBox(height: 12),
 
-                            // Final Invoice Amount & Payment Received
-                            Row(
-                              children: [
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text("FINAL CONTRACT AMOUNT (₹)", style: AppTypography.badge(color: textSecondary)),
-                                      const SizedBox(height: 6),
-                                      TextFormField(
-                                        controller: _finalAmountController,
-                                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                        style: AppTypography.body(color: textPrimary),
-                                        decoration: const InputDecoration(
-                                          hintText: "e.g. 250000",
-                                          prefixIcon: Icon(Icons.receipt_long_outlined, size: 20),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(width: 12),
-                                Expanded(
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Text("PAYMENT RECEIVED (₹)", style: AppTypography.badge(color: textSecondary)),
-                                      const SizedBox(height: 6),
-                                      TextFormField(
-                                        controller: _paymentAmountController,
-                                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                                        style: AppTypography.body(color: textPrimary),
-                                        decoration: const InputDecoration(
-                                          hintText: "e.g. 50000",
-                                          prefixIcon: Icon(Icons.currency_rupee, size: 20),
-                                        ),
-                                        onChanged: (_) => setState(() {}),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                              ],
+                            CustomerMoneyField(
+                              controller: _finalAmountController,
+                              label: 'Final amount',
                             ),
-
-                            if (_paymentAmountController.text.trim().isNotEmpty &&
-                                (double.tryParse(_paymentAmountController.text.trim()) ?? 0) > 0) ...[
-                              const SizedBox(height: 12),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text("PAYMENT MODE", style: AppTypography.badge(color: textSecondary)),
-                                        const SizedBox(height: 6),
-                                        DropdownButtonFormField<String>(
-                                          initialValue: _paymentMode,
-                                          items: _paymentModes.map((m) {
-                                            return DropdownMenuItem(
-                                              value: m,
-                                              child: Text(m, style: AppTypography.caption(color: textPrimary)),
-                                            );
-                                          }).toList(),
-                                          onChanged: (val) {
-                                            if (val != null) setState(() => _paymentMode = val);
-                                          },
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
-                                      children: [
-                                        Text("PAYMENT REF / UTR", style: AppTypography.badge(color: textSecondary)),
-                                        const SizedBox(height: 6),
-                                        TextFormField(
-                                          controller: _paymentRefController,
-                                          style: AppTypography.body(color: textPrimary),
-                                          decoration: const InputDecoration(hintText: "Optional Ref"),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ],
+                            const SizedBox(height: 16),
+                            CustomerMoneyField(
+                              controller: _paymentAmountController,
+                              label: 'Payment received',
+                              onChanged: (_) => setState(() {}),
+                            ),
+                            const SizedBox(height: 16),
+                            CustomerMoneyField(
+                              controller: _loanSanctionedController,
+                              label: 'Loan sanctioned',
+                            ),
+                            const SizedBox(height: 16),
+                            CustomerMoneyField(
+                              controller: _loanDisbursedController,
+                              label: 'Loan disbursed',
+                            ),
+                            if (moneyValue(_paymentAmountController.text) >
+                                0) ...[
+                              const SizedBox(height: 16),
+                              DropdownButtonFormField<String>(
+                                initialValue: _paymentMode,
+                                isExpanded: true,
+                                decoration: const InputDecoration(
+                                  labelText: 'Payment mode',
+                                ),
+                                items: _paymentModes
+                                    .map(
+                                      (m) => DropdownMenuItem(
+                                        value: m,
+                                        child: Text(m),
+                                      ),
+                                    )
+                                    .toList(),
+                                onChanged: (v) {
+                                  if (v != null) {
+                                    setState(() => _paymentMode = v);
+                                  }
+                                },
+                              ),
+                              const SizedBox(height: 16),
+                              TextFormField(
+                                controller: _paymentRefController,
+                                decoration: const InputDecoration(
+                                  labelText: 'Payment reference',
+                                ),
                               ),
                             ],
+                            const SizedBox(height: 24),
+                            const Divider(),
+                            const SizedBox(height: 12),
+                            const Text('Refund record'),
+                            const SizedBox(height: 16),
+                            CustomerMoneyField(
+                              controller: _refundPaidController,
+                              label: 'Refund paid',
+                              onChanged: (_) => setState(() {}),
+                            ),
+                            if (moneyValue(_refundPaidController.text) > 0) ...[
+                              const SizedBox(height: 16),
+                              TextFormField(
+                                controller: _refundDateController,
+                                decoration: const InputDecoration(
+                                  labelText: 'Refund date',
+                                  hintText: 'YYYY-MM-DD',
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                              DropdownButtonFormField<String>(
+                                initialValue: _refundMode,
+                                isExpanded: true,
+                                decoration: const InputDecoration(
+                                  labelText: 'Refund mode',
+                                ),
+                                items: _paymentModes
+                                    .map(
+                                      (m) => DropdownMenuItem(
+                                        value: m,
+                                        child: Text(m),
+                                      ),
+                                    )
+                                    .toList(),
+                                onChanged: (v) {
+                                  if (v != null) {
+                                    setState(() => _refundMode = v);
+                                  }
+                                },
+                              ),
+                              const SizedBox(height: 16),
+                              TextFormField(
+                                controller: _refundRefController,
+                                decoration: const InputDecoration(
+                                  labelText: 'Refund reference',
+                                ),
+                              ),
+                            ],
+                            const SizedBox(height: 24),
+                            OpeningMoneySummary(
+                              contract: _finalAmountController,
+                              payment: _paymentAmountController,
+                              loan: _loanDisbursedController,
+                              refund: _refundPaidController,
+                            ),
+                            const SizedBox(height: 8),
+                            const Text('Subsidy is excluded from the ledger.'),
                           ],
                         ),
                       ),
@@ -712,10 +947,14 @@ class _AddCustomerSheetState extends State<AddCustomerSheet> {
                 ),
               ),
 
-              if (currentUser?.isManager == true || currentUser?.isAdmin == true || currentUser?.isFinance == true) ...[
+              if (currentUser?.isManager == true ||
+                  currentUser?.isAdmin == true ||
+                  currentUser?.isFinance == true) ...[
                 const SizedBox(height: 14),
                 Text(
-                  currentUser?.isManager == true ? "ASSIGN SALESPERSON FROM YOUR TEAM *" : "ASSIGN SALESPERSON (OPTIONAL)",
+                  currentUser?.isManager == true
+                      ? "ASSIGN SALESPERSON FROM YOUR TEAM *"
+                      : "ASSIGN SALESPERSON (OPTIONAL)",
                   style: AppTypography.badge(color: AppColors.brandPrimary),
                 ),
                 const SizedBox(height: 6),
@@ -723,19 +962,28 @@ class _AddCustomerSheetState extends State<AddCustomerSheet> {
                   dropdownColor: cardBg,
                   initialValue: _assignedTo,
                   decoration: InputDecoration(
-                    hintText: currentUser?.isManager == true ? "Select salesperson *" : "Unassigned",
+                    hintText: currentUser?.isManager == true
+                        ? "Select salesperson *"
+                        : "Unassigned",
                     prefixIcon: const Icon(Icons.person_pin_rounded, size: 20),
                   ),
                   items: [
-                    if (currentUser?.isAdmin == true || currentUser?.isFinance == true)
+                    if (currentUser?.isAdmin == true ||
+                        currentUser?.isFinance == true)
                       DropdownMenuItem<int?>(
                         value: null,
-                        child: Text("Unassigned", style: AppTypography.caption(color: textPrimary)),
+                        child: Text(
+                          "Unassigned",
+                          style: AppTypography.caption(color: textPrimary),
+                        ),
                       ),
                     ...teamMembers.map((m) {
                       return DropdownMenuItem<int?>(
                         value: m.id as int,
-                        child: Text("${m.name} (${m.roleName})", style: AppTypography.caption(color: textPrimary)),
+                        child: Text(
+                          "${m.name} (${m.roleName})",
+                          style: AppTypography.caption(color: textPrimary),
+                        ),
                       );
                     }),
                   ],
@@ -748,13 +996,18 @@ class _AddCustomerSheetState extends State<AddCustomerSheet> {
               const SizedBox(height: 14),
 
               // Notes
-              Text("SPECIAL NOTES", style: AppTypography.badge(color: textSecondary)),
+              Text(
+                "SPECIAL NOTES",
+                style: AppTypography.badge(color: textSecondary),
+              ),
               const SizedBox(height: 6),
               TextFormField(
                 controller: _notesController,
                 maxLines: 2,
                 style: AppTypography.body(color: textPrimary),
-                decoration: const InputDecoration(hintText: "Customer preferences, roof conditions..."),
+                decoration: const InputDecoration(
+                  hintText: "Customer preferences, roof conditions...",
+                ),
               ),
 
               const SizedBox(height: 24),
@@ -766,13 +1019,18 @@ class _AddCustomerSheetState extends State<AddCustomerSheet> {
                   backgroundColor: AppColors.brandPrimary,
                   foregroundColor: Colors.black,
                   padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
                 child: _isLoading
                     ? const SizedBox(
                         height: 20,
                         width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.black,
+                        ),
                       )
                     : Text(
                         "Create Customer Profile",
@@ -786,4 +1044,3 @@ class _AddCustomerSheetState extends State<AddCustomerSheet> {
     );
   }
 }
-

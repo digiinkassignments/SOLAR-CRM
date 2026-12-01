@@ -38,7 +38,7 @@ router.post(
     );
     for (const item of checked.data)
       if (rows[item.row - 1]) rows[item.row - 1].duplicate = Boolean(item.duplicate);
-    const due = rows.filter((r) => !r.error && r.refundDue > 0);
+    const due = rows.filter((r) => !r.error && !r.duplicate && r.refundDue > 0);
     res.json({
       success: true,
       data: {

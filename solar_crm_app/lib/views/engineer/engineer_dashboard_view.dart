@@ -7,8 +7,6 @@ import '../../core/constants/app_typography.dart';
 import '../../models/engineer_dashboard_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/dashboard_provider.dart';
-import '../calculator/solar_calculator_view.dart';
-import '../stock/stock_list_view.dart';
 
 class EngineerDashboardView extends StatefulWidget {
   final Function(int)? onNavigateTab;
@@ -29,7 +27,10 @@ class _EngineerDashboardViewState extends State<EngineerDashboardView> {
   }
 
   void _loadDashboard({bool isRefresh = false}) {
-    final dashboardProvider = Provider.of<DashboardProvider>(context, listen: false);
+    final dashboardProvider = Provider.of<DashboardProvider>(
+      context,
+      listen: false,
+    );
     dashboardProvider.fetchEngineerDashboard(isRefresh: isRefresh);
   }
 
@@ -53,18 +54,27 @@ class _EngineerDashboardViewState extends State<EngineerDashboardView> {
     if (item.siteLatitude != null && item.siteLongitude != null) {
       destination = '${item.siteLatitude},${item.siteLongitude}';
     } else {
-      final parts = [item.address, item.city, item.state].where((s) => s != null && s.trim().isNotEmpty);
+      final parts = [
+        item.address,
+        item.city,
+        item.state,
+      ].where((s) => s != null && s.trim().isNotEmpty);
       destination = parts.join(', ');
     }
 
     if (destination.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("No site coordinates or address available for navigation.")),
+        const SnackBar(
+          content: Text(
+            "No site coordinates or address available for navigation.",
+          ),
+        ),
       );
       return;
     }
 
-    final url = 'https://www.google.com/maps/dir/?api=1&destination=${Uri.encodeComponent(destination)}';
+    final url =
+        'https://www.google.com/maps/dir/?api=1&destination=${Uri.encodeComponent(destination)}';
     final uri = Uri.parse(url);
     if (await canLaunchUrl(uri)) {
       await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -77,12 +87,18 @@ class _EngineerDashboardViewState extends State<EngineerDashboardView> {
     final dashboard = Provider.of<DashboardProvider>(context);
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textPrimary = isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight;
-    final textSecondary = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
+    final textPrimary = isDark
+        ? AppColors.textPrimaryDark
+        : AppColors.textPrimaryLight;
+    final textSecondary = isDark
+        ? AppColors.textSecondaryDark
+        : AppColors.textSecondaryLight;
     final cardBg = isDark ? AppColors.darkCard : AppColors.lightCard;
     final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
 
-    final todayFormatted = DateFormat("EEEE • d MMMM yyyy").format(DateTime.now());
+    final todayFormatted = DateFormat(
+      "EEEE • d MMMM yyyy",
+    ).format(DateTime.now());
     final stats = dashboard.engineerStats;
 
     return Scaffold(
@@ -118,20 +134,35 @@ class _EngineerDashboardViewState extends State<EngineerDashboardView> {
                           style: AppTypography.caption(color: textSecondary),
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
-                            color: AppColors.emeraldGreen.withValues(alpha: 0.12),
+                            color: AppColors.emeraldGreen.withValues(
+                              alpha: 0.12,
+                            ),
                             borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: AppColors.emeraldGreen.withValues(alpha: 0.25)),
+                            border: Border.all(
+                              color: AppColors.emeraldGreen.withValues(
+                                alpha: 0.25,
+                              ),
+                            ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.engineering_rounded, size: 13, color: AppColors.emeraldGreen),
+                              const Icon(
+                                Icons.engineering_rounded,
+                                size: 13,
+                                color: AppColors.emeraldGreen,
+                              ),
                               const SizedBox(width: 4),
                               Text(
                                 "SITE ENGINEER",
-                                style: AppTypography.badge(color: AppColors.emeraldGreen),
+                                style: AppTypography.badge(
+                                  color: AppColors.emeraldGreen,
+                                ),
                               ),
                             ],
                           ),
@@ -161,7 +192,9 @@ class _EngineerDashboardViewState extends State<EngineerDashboardView> {
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 40.0),
                   child: Center(
-                    child: CircularProgressIndicator(color: AppColors.emeraldGreen),
+                    child: CircularProgressIndicator(
+                      color: AppColors.emeraldGreen,
+                    ),
                   ),
                 )
               else if (dashboard.errorMessage != null && stats == null)
@@ -171,15 +204,23 @@ class _EngineerDashboardViewState extends State<EngineerDashboardView> {
                   decoration: BoxDecoration(
                     color: AppColors.errorRed.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.errorRed.withValues(alpha: 0.3)),
+                    border: Border.all(
+                      color: AppColors.errorRed.withValues(alpha: 0.3),
+                    ),
                   ),
                   child: Column(
                     children: [
-                      const Icon(Icons.error_outline_rounded, color: AppColors.errorRed, size: 28),
+                      const Icon(
+                        Icons.error_outline_rounded,
+                        color: AppColors.errorRed,
+                        size: 28,
+                      ),
                       const SizedBox(height: 8),
                       Text(
                         dashboard.errorMessage!,
-                        style: AppTypography.bodySmall(color: AppColors.errorRed),
+                        style: AppTypography.bodySmall(
+                          color: AppColors.errorRed,
+                        ),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 12),
@@ -271,14 +312,19 @@ class _EngineerDashboardViewState extends State<EngineerDashboardView> {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: isDark
-                          ? [const Color(0xFF064E3B).withValues(alpha: 0.6), const Color(0xFF0F172A)]
+                          ? [
+                              const Color(0xFF064E3B).withValues(alpha: 0.6),
+                              const Color(0xFF0F172A),
+                            ]
                           : [const Color(0xFFECFDF5), const Color(0xFFF0FDF4)],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: isDark ? const Color(0xFF065F46) : const Color(0xFFA7F3D0),
+                      color: isDark
+                          ? const Color(0xFF065F46)
+                          : const Color(0xFFA7F3D0),
                     ),
                   ),
                   child: Row(
@@ -289,7 +335,11 @@ class _EngineerDashboardViewState extends State<EngineerDashboardView> {
                           color: AppColors.emeraldGreen.withValues(alpha: 0.15),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.explore_rounded, color: AppColors.emeraldGreen, size: 24),
+                        child: const Icon(
+                          Icons.explore_rounded,
+                          color: AppColors.emeraldGreen,
+                          size: 24,
+                        ),
                       ),
                       const SizedBox(width: 14),
                       Expanded(
@@ -299,19 +349,24 @@ class _EngineerDashboardViewState extends State<EngineerDashboardView> {
                             Text(
                               "FIELD EXECUTION MODE",
                               style: AppTypography.badge(
-                                color: isDark ? const Color(0xFF6EE7B7) : const Color(0xFF047857),
+                                color: isDark
+                                    ? const Color(0xFF6EE7B7)
+                                    : const Color(0xFF047857),
                               ),
                             ),
                             const SizedBox(height: 4),
                             Text(
                               "Turn-by-turn GPS Navigation",
-                              style: AppTypography.bodyMedium(color: textPrimary)
-                                  .copyWith(fontWeight: FontWeight.w800),
+                              style: AppTypography.bodyMedium(
+                                color: textPrimary,
+                              ).copyWith(fontWeight: FontWeight.w800),
                             ),
                             const SizedBox(height: 2),
                             Text(
                               "Tap 'Navigate to site' on any scheduled survey for Google Maps directions.",
-                              style: AppTypography.caption(color: textSecondary),
+                              style: AppTypography.caption(
+                                color: textSecondary,
+                              ),
                             ),
                           ],
                         ),
@@ -322,76 +377,6 @@ class _EngineerDashboardViewState extends State<EngineerDashboardView> {
 
                 const SizedBox(height: 16),
 
-                // 5. Engineering Tools Hub
-                Text(
-                  "FIELD WORKSPACE TOOLS",
-                  style: AppTypography.caption(color: textSecondary),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildQuickToolButton(
-                        icon: Icons.solar_power_outlined,
-                        label: "Projects",
-                        color: AppColors.skyBlue,
-                        cardBg: cardBg,
-                        borderColor: borderColor,
-                        textPrimary: textPrimary,
-                        onTap: () => widget.onNavigateTab?.call(1),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _buildQuickToolButton(
-                        icon: Icons.calculate_outlined,
-                        label: "Calculator",
-                        color: AppColors.solarGold,
-                        cardBg: cardBg,
-                        borderColor: borderColor,
-                        textPrimary: textPrimary,
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (_) => const SolarCalculatorView()),
-                          );
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _buildQuickToolButton(
-                        icon: Icons.assignment_outlined,
-                        label: "Site Leads",
-                        color: AppColors.emeraldGreen,
-                        cardBg: cardBg,
-                        borderColor: borderColor,
-                        textPrimary: textPrimary,
-                        onTap: () => widget.onNavigateTab?.call(2),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _buildQuickToolButton(
-                        icon: Icons.inventory_2_outlined,
-                        label: "Stock",
-                        color: const Color(0xFF8B5CF6),
-                        cardBg: cardBg,
-                        borderColor: borderColor,
-                        textPrimary: textPrimary,
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (_) => const StockListView()),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 20),
-
                 // 6. Today's Scheduled Site Surveys
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -401,7 +386,10 @@ class _EngineerDashboardViewState extends State<EngineerDashboardView> {
                       style: AppTypography.caption(color: textSecondary),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: (stats?.todaySchedule.length ?? 0) > 0
                             ? AppColors.emeraldGreen.withValues(alpha: 0.15)
@@ -435,11 +423,17 @@ class _EngineerDashboardViewState extends State<EngineerDashboardView> {
                     child: Center(
                       child: Column(
                         children: [
-                          Icon(Icons.check_circle_outline_rounded, size: 36, color: AppColors.emeraldGreen),
+                          Icon(
+                            Icons.check_circle_outline_rounded,
+                            size: 36,
+                            color: AppColors.emeraldGreen,
+                          ),
                           const SizedBox(height: 8),
                           Text(
                             "No site surveys scheduled for today.",
-                            style: AppTypography.bodySmall(color: textSecondary),
+                            style: AppTypography.bodySmall(
+                              color: textSecondary,
+                            ),
                             textAlign: TextAlign.center,
                           ),
                         ],
@@ -447,13 +441,15 @@ class _EngineerDashboardViewState extends State<EngineerDashboardView> {
                     ),
                   )
                 else
-                  ...stats!.todaySchedule.map((item) => _buildSurveyScheduleCard(
-                        item: item,
-                        cardBg: cardBg,
-                        borderColor: borderColor,
-                        textPrimary: textPrimary,
-                        textSecondary: textSecondary,
-                      )),
+                  ...stats!.todaySchedule.map(
+                    (item) => _buildSurveyScheduleCard(
+                      item: item,
+                      cardBg: cardBg,
+                      borderColor: borderColor,
+                      textPrimary: textPrimary,
+                      textSecondary: textSecondary,
+                    ),
+                  ),
 
                 const SizedBox(height: 20),
 
@@ -464,51 +460,66 @@ class _EngineerDashboardViewState extends State<EngineerDashboardView> {
                     style: AppTypography.caption(color: textSecondary),
                   ),
                   const SizedBox(height: 8),
-                  ...stats!.recentSurveys.map((item) => Container(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: cardBg,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: borderColor),
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: AppColors.emeraldGreen.withValues(alpha: 0.12),
-                                borderRadius: BorderRadius.circular(8),
+                  ...stats!.recentSurveys.map(
+                    (item) => Container(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: cardBg,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: borderColor),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: AppColors.emeraldGreen.withValues(
+                                alpha: 0.12,
                               ),
-                              child: const Icon(Icons.verified_outlined, size: 18, color: AppColors.emeraldGreen),
+                              borderRadius: BorderRadius.circular(8),
                             ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    item.customerName,
-                                    style: AppTypography.bodyMedium(color: textPrimary)
-                                        .copyWith(fontWeight: FontWeight.w700),
-                                  ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    "${item.leadCode} • ${item.city ?? 'Site Survey Complete'}",
-                                    style: AppTypography.caption(color: textSecondary),
-                                  ),
-                                ],
-                              ),
+                            child: const Icon(
+                              Icons.verified_outlined,
+                              size: 18,
+                              color: AppColors.emeraldGreen,
                             ),
-                            if (item.mobileNumber.isNotEmpty)
-                              IconButton(
-                                onPressed: () => _makeCall(item.mobileNumber),
-                                icon: const Icon(Icons.phone_rounded, color: AppColors.skyBlue, size: 18),
-                                tooltip: "Call Customer",
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  item.customerName,
+                                  style: AppTypography.bodyMedium(
+                                    color: textPrimary,
+                                  ).copyWith(fontWeight: FontWeight.w700),
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  "${item.leadCode} • ${item.city ?? 'Site Survey Complete'}",
+                                  style: AppTypography.caption(
+                                    color: textSecondary,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          if (item.mobileNumber.isNotEmpty)
+                            IconButton(
+                              onPressed: () => _makeCall(item.mobileNumber),
+                              icon: const Icon(
+                                Icons.phone_rounded,
+                                color: AppColors.skyBlue,
+                                size: 18,
                               ),
-                          ],
-                        ),
-                      )),
+                              tooltip: "Call Customer",
+                            ),
+                        ],
+                      ),
+                    ),
+                  ),
                 ],
 
                 const SizedBox(height: 30),
@@ -579,49 +590,7 @@ class _EngineerDashboardViewState extends State<EngineerDashboardView> {
             const SizedBox(height: 2),
             Text(
               subtitle,
-              style: TextStyle(
-                fontSize: 10,
-                color: textSecondary,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildQuickToolButton({
-    required IconData icon,
-    required String label,
-    required Color color,
-    required Color cardBg,
-    required Color borderColor,
-    required Color textPrimary,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-        decoration: BoxDecoration(
-          color: cardBg,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: borderColor),
-        ),
-        child: Column(
-          children: [
-            Icon(icon, color: color, size: 20),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: textPrimary,
-              ),
+              style: TextStyle(fontSize: 10, color: textSecondary),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -657,7 +626,11 @@ class _EngineerDashboardViewState extends State<EngineerDashboardView> {
                   color: AppColors.emeraldGreen.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Icon(Icons.solar_power_rounded, size: 20, color: AppColors.emeraldGreen),
+                child: const Icon(
+                  Icons.solar_power_rounded,
+                  size: 20,
+                  color: AppColors.emeraldGreen,
+                ),
               ),
               const SizedBox(width: 10),
               Expanded(
@@ -666,7 +639,9 @@ class _EngineerDashboardViewState extends State<EngineerDashboardView> {
                   children: [
                     Text(
                       item.customerName,
-                      style: AppTypography.bodyMedium(color: textPrimary).copyWith(fontWeight: FontWeight.w800),
+                      style: AppTypography.bodyMedium(
+                        color: textPrimary,
+                      ).copyWith(fontWeight: FontWeight.w800),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -679,7 +654,10 @@ class _EngineerDashboardViewState extends State<EngineerDashboardView> {
               ),
               if (item.scheduledTime != null)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.skyBlue.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(6),
@@ -699,12 +677,20 @@ class _EngineerDashboardViewState extends State<EngineerDashboardView> {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.location_on_outlined, size: 14, color: AppColors.emeraldGreen),
+              const Icon(
+                Icons.location_on_outlined,
+                size: 14,
+                color: AppColors.emeraldGreen,
+              ),
               const SizedBox(width: 4),
               Expanded(
                 child: Text(
                   item.fullAddress,
-                  style: TextStyle(fontSize: 11, color: textSecondary, height: 1.3),
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: textSecondary,
+                    height: 1.3,
+                  ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -721,12 +707,20 @@ class _EngineerDashboardViewState extends State<EngineerDashboardView> {
                   child: OutlinedButton.icon(
                     onPressed: () => _makeCall(item.mobileNumber),
                     icon: const Icon(Icons.call_rounded, size: 14),
-                    label: const Text("Call Client", style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+                    label: const Text(
+                      "Call Client",
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.emeraldGreen,
                       side: const BorderSide(color: AppColors.emeraldGreen),
                       padding: const EdgeInsets.symmetric(vertical: 8),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(8),
+                      ),
                     ),
                   ),
                 ),
@@ -736,12 +730,17 @@ class _EngineerDashboardViewState extends State<EngineerDashboardView> {
                 child: ElevatedButton.icon(
                   onPressed: () => _navigateToSite(item),
                   icon: const Icon(Icons.navigation_rounded, size: 14),
-                  label: const Text("Navigate to Site", style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700)),
+                  label: const Text(
+                    "Navigate to Site",
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700),
+                  ),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.emeraldGreen,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 8),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                   ),
                 ),
               ),
@@ -752,4 +751,3 @@ class _EngineerDashboardViewState extends State<EngineerDashboardView> {
     );
   }
 }
-

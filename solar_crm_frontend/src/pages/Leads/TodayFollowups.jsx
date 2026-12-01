@@ -1,4 +1,4 @@
-import { LEAD_STATUSES } from '../../utils/leadStages';
+﻿import { LEAD_STATUSES } from '../../utils/leadStages';
 import useWorkspaceNavigate from "../../hooks/useWorkspaceNavigate";
 import LeadActionDialog from "../../components/LeadActionDialog";
 import React, { useState, useEffect, useCallback, useMemo } from "react";
@@ -263,16 +263,16 @@ const FieldLabel = ({ children }) => (
 );
 
 const formatDate = (value) => {
-  if (!value) return "—";
+  if (!value) return "â€”";
   const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return "—";
+  if (Number.isNaN(d.getTime())) return "â€”";
   return d.toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" });
 };
 
 const formatDateTime = (value) => {
-  if (!value) return "—";
+  if (!value) return "â€”";
   const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return "—";
+  if (Number.isNaN(d.getTime())) return "â€”";
   return d.toLocaleString("en-IN", {
     day: "2-digit",
     month: "short",
@@ -581,7 +581,7 @@ export default function TodayFollowups({ salesMode = false }) {
       fetchFollowups();
     } catch (err) {
       console.error("Quick remark error:", err);
-      showSnackbar("Failed to save remark.", "error");
+      showSnackbar("Failed to Add note.", "error");
     }
   }, [fetchFollowups, showSnackbar, todayStr]);
 
@@ -1463,7 +1463,7 @@ export default function TodayFollowups({ salesMode = false }) {
                       <Box sx={{ display: "flex", alignItems: "center", gap: 0.8 }}>
                         <PhoneIcon sx={{ fontSize: 15, color: COLORS.textMuted }} />
                         <Typography sx={{ fontSize: "0.75rem", color: COLORS.textSecondary }}>
-                          Phone: <Box component="span" sx={{ fontWeight: 700, color: COLORS.textPrimary }}>{row.mobile_number || "—"}</Box>
+                          Phone: <Box component="span" sx={{ fontWeight: 700, color: COLORS.textPrimary }}>{row.mobile_number || "â€”"}</Box>
                         </Typography>
                       </Box>
 
@@ -1479,7 +1479,7 @@ export default function TodayFollowups({ salesMode = false }) {
                       <Box sx={{ display: "flex", alignItems: "center", gap: 0.8 }}>
                         <LocationIcon sx={{ fontSize: 15, color: COLORS.textMuted }} />
                         <Typography sx={{ fontSize: "0.75rem", color: COLORS.textSecondary }}>
-                          Location: <Box component="span" sx={{ fontWeight: 700, color: COLORS.textPrimary }}>{[row.city, row.state].filter(Boolean).join(", ") || "—"}</Box>
+                          Location: <Box component="span" sx={{ fontWeight: 700, color: COLORS.textPrimary }}>{[row.city, row.state].filter(Boolean).join(", ") || "â€”"}</Box>
                         </Typography>
                       </Box>
 
@@ -1602,7 +1602,7 @@ export default function TodayFollowups({ salesMode = false }) {
                   </Box>
 
                   <Typography sx={{ fontSize: "0.76rem", color: COLORS.textSecondary, mb: 1 }}>
-                    {row.mobile_number} · {[row.city, row.state].filter(Boolean).join(", ")}
+                    {row.mobile_number} Â· {[row.city, row.state].filter(Boolean).join(", ")}
                   </Typography>
 
                   <Divider sx={{ my: 1, borderColor: COLORS.border }} />
@@ -1652,7 +1652,7 @@ export default function TodayFollowups({ salesMode = false }) {
             <FollowupIcon sx={{ fontSize: 16, mr: 1, color: COLORS.primary }} /> Log Follow-up &amp; Date
           </MenuItem>
           <MenuItem onClick={() => { handleMenuClose(); handleOpenRemarksHistory(activeLead); }} sx={{ fontSize: "0.78rem" }}>
-            <HistoryIcon sx={{ fontSize: 16, mr: 1, color: COLORS.purple }} /> View Remarks History
+            <HistoryIcon sx={{ fontSize: 16, mr: 1, color: COLORS.purple }} /> View Lead Activity
           </MenuItem>
           {!salesMode && (<MenuItem onClick={() => { handleMenuClose(); openAssignModal(activeLead); }} sx={{ fontSize: "0.78rem" }}>
             <AssignIcon sx={{ fontSize: 16, mr: 1, color: COLORS.primary }} /> Assign Lead
@@ -1678,7 +1678,7 @@ export default function TodayFollowups({ salesMode = false }) {
                 <Grid size={{ xs: 6 }}><FieldLabel>Customer Name</FieldLabel><Typography sx={{ fontSize: "0.85rem", fontWeight: 700 }}>{viewLead.customer_name}</Typography></Grid>
                 <Grid size={{ xs: 6 }}><FieldLabel>Mobile</FieldLabel><Typography sx={{ fontSize: "0.85rem", fontWeight: 600 }}>{viewLead.mobile_number}</Typography></Grid>
                 <Grid size={{ xs: 6 }}><FieldLabel>Status</FieldLabel><StatusChip status={viewLead.status} /></Grid>
-                <Grid size={{ xs: 6 }}><FieldLabel>Location</FieldLabel><Typography sx={{ fontSize: "0.85rem" }}>{[viewLead.city, viewLead.state].filter(Boolean).join(", ") || "—"}</Typography></Grid>
+                <Grid size={{ xs: 6 }}><FieldLabel>Location</FieldLabel><Typography sx={{ fontSize: "0.85rem" }}>{[viewLead.city, viewLead.state].filter(Boolean).join(", ") || "â€”"}</Typography></Grid>
                 <Grid size={{ xs: 6 }}><FieldLabel>Assigned To</FieldLabel><Typography sx={{ fontSize: "0.85rem", fontWeight: 600 }}>{viewLead.assigned_to_name || "Unassigned"}</Typography></Grid>
                 <Grid size={{ xs: 6 }}><FieldLabel>Next Follow-up</FieldLabel><Typography sx={{ fontSize: "0.85rem", fontWeight: 700, color: COLORS.primary }}>{formatDate(viewLead.next_follow_up_date)}</Typography></Grid>
               </Grid>
@@ -1734,7 +1734,7 @@ export default function TodayFollowups({ salesMode = false }) {
         <Dialog open={remarksModalOpen} onClose={() => setRemarksModalOpen(false)} maxWidth="sm" fullWidth PaperProps={{ sx: { borderRadius: "12px", overflow: "hidden" } }}>
           <Box sx={{ p: 2, backgroundColor: COLORS.primary, color: "#FFFFFF", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <Typography sx={{ fontWeight: 800, fontSize: "0.95rem" }}>
-              Remarks History (LIFO) · {remarksModalLead?.customer_name}
+              Lead Activity Â· {remarksModalLead?.customer_name}
             </Typography>
             <IconButton size="small" onClick={() => setRemarksModalOpen(false)} sx={{ color: "#FFFFFF" }}><CloseIcon fontSize="small" /></IconButton>
           </Box>
@@ -1742,7 +1742,7 @@ export default function TodayFollowups({ salesMode = false }) {
             <Box sx={{ mb: 2, p: 1.5, borderRadius: "8px", bgcolor: "#F8FAFC", border: `1px solid ${COLORS.border}` }}>
               <TextField fullWidth size="small" multiline rows={2} placeholder="Add new remark..." value={newRemarkText} onChange={(e) => setNewRemarkText(e.target.value)} sx={controlSx} />
               <Button size="small" variant="contained" onClick={handleAddRemarkFromModal} disabled={!newRemarkText.trim() || newRemarkSaving} sx={{ ...primaryButtonSx, mt: 1 }}>
-                Save Remark
+                Add note
               </Button>
             </Box>
 
@@ -1755,7 +1755,7 @@ export default function TodayFollowups({ salesMode = false }) {
                 {remarksList.map((f, idx) => (
                   <Box key={f.id} sx={{ p: 1.2, borderRadius: "8px", bgcolor: "#F8FAFC", border: `1px solid ${idx === 0 ? "#93C5FD" : COLORS.border}` }}>
                     <Box sx={{ display: "flex", justifyContent: "space-between", mb: 0.5 }}>
-                      <Typography sx={{ fontSize: "0.72rem", fontWeight: 700 }}>{f.created_by_name || "Staff"} · {f.followup_type || "Call"}</Typography>
+                      <Typography sx={{ fontSize: "0.72rem", fontWeight: 700 }}>{f.created_by_name || "Staff"} Â· {f.followup_type || "Call"}</Typography>
                       <Typography sx={{ fontSize: "0.68rem", color: COLORS.textMuted }}>{formatDateTime(f.created_at)}</Typography>
                     </Box>
                     <Typography sx={{ fontSize: "0.78rem" }}>{f.note}</Typography>

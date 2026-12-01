@@ -1,0 +1,78 @@
+{
+  "passed": 18,
+  "failed": 0,
+  "results": [
+    {
+      "name": "01 Survey schedule updates shared status and next-step data",
+      "status": "PASS"
+    },
+    {
+      "name": "02 Reschedule requires reason and updates time and activity",
+      "status": "PASS"
+    },
+    {
+      "name": "03 Cancellation blocks no reason and returns Qualified",
+      "status": "PASS"
+    },
+    {
+      "name": "Permissions: Manager and Sales cannot access another team",
+      "status": "PASS"
+    },
+    {
+      "name": "Engineer cannot read commercial lead details or edit them",
+      "status": "PASS"
+    },
+    {
+      "name": "PDF routes reject other team and Engineer",
+      "status": "PASS"
+    },
+    {
+      "name": "Manager own leads stay accessible while other teams stay denied",
+      "status": "PASS"
+    },
+    {
+      "name": "12 Sales cannot assign/archive/purge",
+      "status": "PASS"
+    },
+    {
+      "name": "13 Lost requires reason and On Hold requires future revisit",
+      "status": "PASS"
+    },
+    {
+      "name": "14 Contradiction must confirm exact latest activity",
+      "status": "PASS"
+    },
+    {
+      "name": "15 Edit phone duplicates are blocked and masked outside scope",
+      "status": "PASS"
+    },
+    {
+      "name": "11 Archive removes active lead; restore retains history",
+      "status": "PASS"
+    },
+    {
+      "name": "Permanent delete needs typed lead ID and retains non-PII audit",
+      "status": "PASS"
+    },
+    {
+      "name": "17 Server alerts filter, next-action sorting and 50-row performance",
+      "status": "PASS"
+    },
+    {
+      "name": "18 Activity timeline is shared and own/team protected",
+      "status": "PASS"
+    },
+    {
+      "name": "Queue idempotency and engineer notification redaction",
+      "status": "PASS"
+    },
+    {
+      "name": "Background reconciler processes source facts without SQL errors",
+      "status": "PASS"
+    },
+    {
+      "name": "20 Migration dry-run, apply, repeat and ambiguous report",
+      "status": "PASS"
+    }
+  ]
+}

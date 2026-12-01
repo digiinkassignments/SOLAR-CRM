@@ -1,3 +1,4 @@
+import '../widgets/portal_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
@@ -28,7 +29,9 @@ class _SalesShellState extends State<SalesShell> {
     final auth = Provider.of<AuthProvider>(context);
     final user = auth.user;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final primaryTextColor = isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight;
+    final primaryTextColor = isDark
+        ? AppColors.textPrimaryDark
+        : AppColors.textPrimaryLight;
 
     final pages = [
       SalesDashboardView(
@@ -40,7 +43,38 @@ class _SalesShellState extends State<SalesShell> {
       const SettingsView(),
     ];
 
+    const navigationItems = [
+      BottomNavigationBarItem(
+        icon: Icon(Icons.dashboard_outlined),
+        activeIcon: Icon(Icons.dashboard_rounded),
+        label: "Overview",
+      ),
+      BottomNavigationBarItem(
+        icon: Icon(Icons.assignment_outlined),
+        activeIcon: Icon(Icons.assignment_rounded),
+        label: "My Leads",
+      ),
+      BottomNavigationBarItem(
+        icon: Icon(Icons.people_outline_rounded),
+        activeIcon: Icon(Icons.people_rounded),
+        label: "Clients",
+      ),
+      BottomNavigationBarItem(
+        icon: Icon(Icons.calculate_outlined),
+        activeIcon: Icon(Icons.calculate_rounded),
+        label: "Calculator",
+      ),
+      BottomNavigationBarItem(
+        icon: Icon(Icons.settings_outlined),
+        activeIcon: Icon(Icons.settings_rounded),
+        label: "Settings",
+      ),
+    ];
     return Scaffold(
+      endDrawer: PortalMenu(
+        items: navigationItems,
+        onSelect: (index) => setState(() => _currentIndex = index),
+      ),
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: InkWell(
@@ -86,43 +120,39 @@ class _SalesShellState extends State<SalesShell> {
           ),
         ],
       ),
-      body: IndexedStack(
-        index: _currentIndex,
-        children: pages,
-      ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentIndex,
-        onTap: (index) => setState(() => _currentIndex = index),
-        selectedItemColor: AppColors.brandPrimary,
-        unselectedItemColor: isDark ? AppColors.textMutedDark : AppColors.textMutedLight,
-        type: BottomNavigationBarType.fixed,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.dashboard_outlined),
-            activeIcon: Icon(Icons.dashboard_rounded),
-            label: "Overview",
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.assignment_outlined),
-            activeIcon: Icon(Icons.assignment_rounded),
-            label: "My Leads",
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.people_outline_rounded),
-            activeIcon: Icon(Icons.people_rounded),
-            label: "Clients",
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.calculate_outlined),
-            activeIcon: Icon(Icons.calculate_rounded),
-            label: "Calculator",
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.settings_outlined),
-            activeIcon: Icon(Icons.settings_rounded),
-            label: "Settings",
-          ),
-        ],
+      body: IndexedStack(index: _currentIndex, children: pages),
+      bottomNavigationBar: Builder(
+        builder: (context) => PortalNavigation(
+          currentIndex: _currentIndex,
+          onTap: (index) => setState(() => _currentIndex = index),
+          items: const [
+            BottomNavigationBarItem(
+              icon: Icon(Icons.dashboard_outlined),
+              activeIcon: Icon(Icons.dashboard_rounded),
+              label: "Overview",
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.assignment_outlined),
+              activeIcon: Icon(Icons.assignment_rounded),
+              label: "My Leads",
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.people_outline_rounded),
+              activeIcon: Icon(Icons.people_rounded),
+              label: "Clients",
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.calculate_outlined),
+              activeIcon: Icon(Icons.calculate_rounded),
+              label: "Calculator",
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.settings_outlined),
+              activeIcon: Icon(Icons.settings_rounded),
+              label: "Settings",
+            ),
+          ],
+        ),
       ),
     );
   }

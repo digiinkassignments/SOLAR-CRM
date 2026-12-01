@@ -9,9 +9,10 @@ import '../../../providers/dashboard_provider.dart';
 import '../../../providers/lead_provider.dart';
 
 class LogCallSheet extends StatefulWidget {
+  final String? initialStatus;
   final LeadModel lead;
 
-  const LogCallSheet({super.key, required this.lead});
+  const LogCallSheet({super.key, required this.lead, this.initialStatus});
 
   @override
   State<LogCallSheet> createState() => _LogCallSheetState();
@@ -65,7 +66,12 @@ class _LogCallSheetState extends State<LogCallSheet> {
     "Invalid",
   ];
 
-  static const List<String> _closedStatuses = ["Won", "Lost", "Invalid", "Not Interested"];
+  static const List<String> _closedStatuses = [
+    "Won",
+    "Lost",
+    "Invalid",
+    "Not Interested",
+  ];
 
   bool get _isClosed => _closedStatuses.contains(_statusAfterFollowup);
 
@@ -73,13 +79,17 @@ class _LogCallSheetState extends State<LogCallSheet> {
   void initState() {
     super.initState();
     final l = widget.lead;
-    _statusAfterFollowup = _pipelineStatuses.contains(l.status) ? l.status : "Contacted";
+    _statusAfterFollowup =
+        widget.initialStatus ??
+        (_pipelineStatuses.contains(l.status) ? l.status : "Contacted");
     _nextActionController = TextEditingController(text: l.nextAction ?? "");
 
     // Hydrate existing follow-up date or default to tomorrow
     if (l.nextFollowUpDate != null && l.nextFollowUpDate!.trim().isNotEmpty) {
       try {
-        _nextFollowUpDate = DateTime.tryParse(l.nextFollowUpDate!.split('T')[0]);
+        _nextFollowUpDate = DateTime.tryParse(
+          l.nextFollowUpDate!.split('T')[0],
+        );
       } catch (_) {}
     }
     _nextFollowUpDate ??= DateTime.now().add(const Duration(days: 1));
@@ -179,7 +189,9 @@ class _LogCallSheetState extends State<LogCallSheet> {
 
     if (!_isClosed) {
       if (_nextActionController.text.trim().isEmpty) {
-        setState(() => _errorMessage = "Next action is required for active leads.");
+        setState(
+          () => _errorMessage = "Next action is required for active leads.",
+        );
         return;
       }
       if (_nextFollowUpDate == null) {
@@ -230,20 +242,25 @@ class _LogCallSheetState extends State<LogCallSheet> {
         if (u.isAdmin) dashboard.fetchAdminDashboard(isRefresh: true);
         if (u.isManager) dashboard.fetchManagerDashboard(isRefresh: true);
         if (u.isSales) dashboard.fetchSalesDashboard(isRefresh: true);
-        if (u.isFinance || u.isApplicationManager) dashboard.fetchPortalDashboard(isRefresh: true);
+        if (u.isFinance || u.isApplicationManager) {
+          dashboard.fetchPortalDashboard(isRefresh: true);
+        }
       }
 
       Navigator.pop(context, true);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(res['message'] ?? "Outcome and next action saved successfully!"),
+          content: Text(
+            res['message'] ?? "Outcome and next action saved successfully!",
+          ),
           backgroundColor: AppColors.emeraldGreen,
         ),
       );
     } else {
       setState(() {
         _isLoading = false;
-        _errorMessage = res['message'] ?? "Failed to save outcome and schedule.";
+        _errorMessage =
+            res['message'] ?? "Failed to save outcome and schedule.";
       });
     }
   }
@@ -253,9 +270,15 @@ class _LogCallSheetState extends State<LogCallSheet> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardBg = isDark ? AppColors.darkCard : AppColors.lightCard;
     final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
-    final textPrimary = isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight;
-    final textSecondary = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
-    final surfaceColor = isDark ? AppColors.darkSurface : AppColors.lightSurface;
+    final textPrimary = isDark
+        ? AppColors.textPrimaryDark
+        : AppColors.textPrimaryLight;
+    final textSecondary = isDark
+        ? AppColors.textSecondaryDark
+        : AppColors.textSecondaryLight;
+    final surfaceColor = isDark
+        ? AppColors.darkSurface
+        : AppColors.lightSurface;
 
     return Container(
       decoration: BoxDecoration(
@@ -302,7 +325,11 @@ class _LogCallSheetState extends State<LogCallSheet> {
                           color: AppColors.emeraldGreen.withValues(alpha: 0.15),
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: const Icon(Icons.phone_in_talk_rounded, color: AppColors.emeraldGreen, size: 22),
+                        child: const Icon(
+                          Icons.phone_in_talk_rounded,
+                          color: AppColors.emeraldGreen,
+                          size: 22,
+                        ),
                       ),
                       const SizedBox(width: 10),
                       Column(
@@ -310,7 +337,10 @@ class _LogCallSheetState extends State<LogCallSheet> {
                         children: [
                           Text(
                             "Log Outcome & Next Action",
-                            style: AppTypography.heading(size: 18, color: textPrimary),
+                            style: AppTypography.heading(
+                              size: 18,
+                              color: textPrimary,
+                            ),
                           ),
                           Text(
                             "${widget.lead.customerName} • ${widget.lead.leadCode}",
@@ -330,20 +360,31 @@ class _LogCallSheetState extends State<LogCallSheet> {
 
               // Info note
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.skyBlue.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: AppColors.skyBlue.withValues(alpha: 0.2)),
+                  border: Border.all(
+                    color: AppColors.skyBlue.withValues(alpha: 0.2),
+                  ),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.info_outline_rounded, size: 16, color: AppColors.skyBlue),
+                    const Icon(
+                      Icons.info_outline_rounded,
+                      size: 16,
+                      color: AppColors.skyBlue,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         "Calling a number does not mark it contacted; record the actual outcome & next scheduled action.",
-                        style: AppTypography.caption(color: textSecondary).copyWith(fontSize: 11),
+                        style: AppTypography.caption(
+                          color: textSecondary,
+                        ).copyWith(fontSize: 11),
                       ),
                     ),
                   ],
@@ -357,16 +398,24 @@ class _LogCallSheetState extends State<LogCallSheet> {
                   decoration: BoxDecoration(
                     color: AppColors.errorRed.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.errorRed.withValues(alpha: 0.3)),
+                    border: Border.all(
+                      color: AppColors.errorRed.withValues(alpha: 0.3),
+                    ),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.error_outline_rounded, color: AppColors.errorRed, size: 18),
+                      const Icon(
+                        Icons.error_outline_rounded,
+                        color: AppColors.errorRed,
+                        size: 18,
+                      ),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
                           _errorMessage!,
-                          style: AppTypography.caption(color: AppColors.errorRed),
+                          style: AppTypography.caption(
+                            color: AppColors.errorRed,
+                          ),
                         ),
                       ),
                     ],
@@ -382,18 +431,26 @@ class _LogCallSheetState extends State<LogCallSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text("ACTIVITY TYPE", style: AppTypography.badge(color: textSecondary)),
+                        Text(
+                          "ACTIVITY TYPE",
+                          style: AppTypography.badge(color: textSecondary),
+                        ),
                         const SizedBox(height: 6),
                         DropdownButtonFormField<String>(
                           initialValue: _followupType,
                           items: _activityTypes.map((type) {
                             return DropdownMenuItem(
                               value: type,
-                              child: Text(type, style: AppTypography.body(color: textPrimary)),
+                              child: Text(
+                                type,
+                                style: AppTypography.body(color: textPrimary),
+                              ),
                             );
                           }).toList(),
                           onChanged: (val) {
-                            if (val != null) setState(() => _followupType = val);
+                            if (val != null) {
+                              setState(() => _followupType = val);
+                            }
                           },
                         ),
                       ],
@@ -404,14 +461,22 @@ class _LogCallSheetState extends State<LogCallSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text("ACTUAL OUTCOME *", style: AppTypography.badge(color: AppColors.brandPrimary)),
+                        Text(
+                          "ACTUAL OUTCOME *",
+                          style: AppTypography.badge(
+                            color: AppColors.brandPrimary,
+                          ),
+                        ),
                         const SizedBox(height: 6),
                         DropdownButtonFormField<String>(
                           initialValue: _callOutcome,
                           items: _callOutcomes.map((outcome) {
                             return DropdownMenuItem(
                               value: outcome,
-                              child: Text(outcome, style: AppTypography.body(color: textPrimary)),
+                              child: Text(
+                                outcome,
+                                style: AppTypography.body(color: textPrimary),
+                              ),
                             );
                           }).toList(),
                           onChanged: (val) {
@@ -427,14 +492,20 @@ class _LogCallSheetState extends State<LogCallSheet> {
               const SizedBox(height: 14),
 
               // Lead Pipeline Status After Activity
-              Text("LEAD STATUS AFTER ACTIVITY *", style: AppTypography.badge(color: textSecondary)),
+              Text(
+                "LEAD STATUS AFTER ACTIVITY *",
+                style: AppTypography.badge(color: textSecondary),
+              ),
               const SizedBox(height: 6),
               DropdownButtonFormField<String>(
                 initialValue: _statusAfterFollowup,
                 items: _pipelineStatuses.map((st) {
                   return DropdownMenuItem(
                     value: st,
-                    child: Text(st, style: AppTypography.body(color: textPrimary)),
+                    child: Text(
+                      st,
+                      style: AppTypography.body(color: textPrimary),
+                    ),
                   );
                 }).toList(),
                 onChanged: (val) {
@@ -448,16 +519,22 @@ class _LogCallSheetState extends State<LogCallSheet> {
               const SizedBox(height: 14),
 
               // Discussion Remarks / Note
-              Text("DISCUSSION NOTE *", style: AppTypography.badge(color: textSecondary)),
+              Text(
+                "DISCUSSION NOTE *",
+                style: AppTypography.badge(color: textSecondary),
+              ),
               const SizedBox(height: 6),
               TextFormField(
                 controller: _noteController,
                 maxLines: 3,
                 style: AppTypography.body(color: textPrimary),
                 decoration: const InputDecoration(
-                  hintText: "e.g. Discussed 5kW system, customer requested quotation over WhatsApp...",
+                  hintText:
+                      "e.g. Discussed 5kW system, customer requested quotation over WhatsApp...",
                 ),
-                validator: (val) => val == null || val.trim().isEmpty ? "Discussion note is required" : null,
+                validator: (val) => val == null || val.trim().isEmpty
+                    ? "Discussion note is required"
+                    : null,
               ),
 
               const SizedBox(height: 16),
@@ -469,7 +546,9 @@ class _LogCallSheetState extends State<LogCallSheet> {
                   color: surfaceColor,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: _isClosed ? borderColor : AppColors.brandPrimary.withValues(alpha: 0.3),
+                    color: _isClosed
+                        ? borderColor
+                        : AppColors.brandPrimary.withValues(alpha: 0.3),
                   ),
                 ),
                 child: Column(
@@ -480,13 +559,19 @@ class _LogCallSheetState extends State<LogCallSheet> {
                         Icon(
                           Icons.schedule_rounded,
                           size: 18,
-                          color: _isClosed ? textSecondary : AppColors.brandPrimary,
+                          color: _isClosed
+                              ? textSecondary
+                              : AppColors.brandPrimary,
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          _isClosed ? "FOLLOW-UP SCHEDULE (CLOSED)" : "FOLLOW-UP SCHEDULE & NEXT ACTION *",
+                          _isClosed
+                              ? "FOLLOW-UP SCHEDULE (CLOSED)"
+                              : "FOLLOW-UP SCHEDULE & NEXT ACTION *",
                           style: AppTypography.badge(
-                            color: _isClosed ? textSecondary : AppColors.brandPrimary,
+                            color: _isClosed
+                                ? textSecondary
+                                : AppColors.brandPrimary,
                           ),
                         ),
                       ],
@@ -500,9 +585,15 @@ class _LogCallSheetState extends State<LogCallSheet> {
                       style: AppTypography.body(color: textPrimary),
                       maxLength: 255,
                       decoration: InputDecoration(
-                        labelText: _isClosed ? "Next action (optional)" : "Next action *",
-                        hintText: "e.g. Share quotation over WhatsApp & follow up tomorrow",
-                        prefixIcon: const Icon(Icons.task_alt_rounded, size: 20),
+                        labelText: _isClosed
+                            ? "Next action (optional)"
+                            : "Next action *",
+                        hintText:
+                            "e.g. Share quotation over WhatsApp & follow up tomorrow",
+                        prefixIcon: const Icon(
+                          Icons.task_alt_rounded,
+                          size: 20,
+                        ),
                         counterText: "",
                       ),
                     ),
@@ -517,7 +608,10 @@ class _LogCallSheetState extends State<LogCallSheet> {
                             onTap: _isClosed ? null : _pickDate,
                             borderRadius: BorderRadius.circular(10),
                             child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 12,
+                              ),
                               decoration: BoxDecoration(
                                 color: cardBg,
                                 borderRadius: BorderRadius.circular(10),
@@ -528,16 +622,22 @@ class _LogCallSheetState extends State<LogCallSheet> {
                                   Icon(
                                     Icons.calendar_today_rounded,
                                     size: 18,
-                                    color: _isClosed ? textSecondary : AppColors.brandPrimary,
+                                    color: _isClosed
+                                        ? textSecondary
+                                        : AppColors.brandPrimary,
                                   ),
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: Text(
                                       _nextFollowUpDate != null
-                                          ? DateFormat('yyyy-MM-dd').format(_nextFollowUpDate!)
+                                          ? DateFormat(
+                                              'yyyy-MM-dd',
+                                            ).format(_nextFollowUpDate!)
                                           : "Follow-up date",
                                       style: AppTypography.bodySmall(
-                                        color: _nextFollowUpDate != null ? textPrimary : textSecondary,
+                                        color: _nextFollowUpDate != null
+                                            ? textPrimary
+                                            : textSecondary,
                                       ),
                                     ),
                                   ),
@@ -554,7 +654,10 @@ class _LogCallSheetState extends State<LogCallSheet> {
                             onTap: _isClosed ? null : _pickTime,
                             borderRadius: BorderRadius.circular(10),
                             child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 12,
+                              ),
                               decoration: BoxDecoration(
                                 color: cardBg,
                                 borderRadius: BorderRadius.circular(10),
@@ -565,7 +668,9 @@ class _LogCallSheetState extends State<LogCallSheet> {
                                   Icon(
                                     Icons.access_time_rounded,
                                     size: 18,
-                                    color: _isClosed ? textSecondary : AppColors.brandPrimary,
+                                    color: _isClosed
+                                        ? textSecondary
+                                        : AppColors.brandPrimary,
                                   ),
                                   const SizedBox(width: 8),
                                   Expanded(
@@ -574,7 +679,9 @@ class _LogCallSheetState extends State<LogCallSheet> {
                                           ? "${_nextFollowUpTime!.hour.toString().padLeft(2, '0')}:${_nextFollowUpTime!.minute.toString().padLeft(2, '0')}"
                                           : "Exact time",
                                       style: AppTypography.bodySmall(
-                                        color: _nextFollowUpTime != null ? textPrimary : textSecondary,
+                                        color: _nextFollowUpTime != null
+                                            ? textPrimary
+                                            : textSecondary,
                                       ),
                                     ),
                                   ),
@@ -597,13 +704,18 @@ class _LogCallSheetState extends State<LogCallSheet> {
                   backgroundColor: AppColors.brandPrimary,
                   foregroundColor: Colors.black,
                   padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
                 child: _isLoading
                     ? const SizedBox(
                         height: 20,
                         width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.black,
+                        ),
                       )
                     : Text(
                         "Save Outcome & Schedule",

@@ -1,4 +1,6 @@
 class CustomerModel {
+  final List<Map<String, dynamic>> duplicateLinks;
+  final bool possibleDuplicate;
   final int id;
   final String customerCode;
   final int? leadId;
@@ -27,9 +29,13 @@ class CustomerModel {
   final double totalBilledAmount;
   final double totalPaidAmount;
   final double totalBalanceAmount;
+  final double totalRefundsPaid;
+  final Map<String, dynamic>? ledger;
   final String? createdAt;
 
   CustomerModel({
+    this.duplicateLinks = const [],
+    this.possibleDuplicate = false,
     required this.id,
     required this.customerCode,
     this.leadId,
@@ -58,6 +64,8 @@ class CustomerModel {
     this.totalBilledAmount = 0.0,
     this.totalPaidAmount = 0.0,
     this.totalBalanceAmount = 0.0,
+    this.totalRefundsPaid = 0.0,
+    this.ledger,
     this.createdAt,
   });
 
@@ -85,6 +93,12 @@ class CustomerModel {
     }
 
     return CustomerModel(
+      duplicateLinks: (json['duplicate_links'] as List? ?? [])
+          .whereType<Map>()
+          .map((link) => Map<String, dynamic>.from(link))
+          .toList(),
+      possibleDuplicate:
+          json['possible_duplicate'] == true || json['possible_duplicate'] == 1,
       id: parseInt(json['id']),
       customerCode: json['customer_code']?.toString() ?? '',
       leadId: json['lead_id'] != null ? parseInt(json['lead_id']) : null,
@@ -96,27 +110,38 @@ class CustomerModel {
       city: json['city']?.toString(),
       state: json['state']?.toString(),
       pincode: json['pincode']?.toString(),
-      electricityConsumerNumber: json['electricity_consumer_number']?.toString(),
+      electricityConsumerNumber: json['electricity_consumer_number']
+          ?.toString(),
       discomName: json['discom_name']?.toString(),
-      sanctionedLoadKw: json['sanctioned_load_kw'] != null ? parseDouble(json['sanctioned_load_kw']) : null,
+      sanctionedLoadKw: json['sanctioned_load_kw'] != null
+          ? parseDouble(json['sanctioned_load_kw'])
+          : null,
       customerGstin: json['customer_gstin']?.toString(),
       solarRequirement: json['solar_requirement']?.toString() ?? 'Residential',
       status: json['status']?.toString() ?? 'Active',
       notes: json['notes']?.toString(),
-      assignedTo: json['assigned_to'] != null ? parseInt(json['assigned_to']) : null,
+      assignedTo: json['assigned_to'] != null
+          ? parseInt(json['assigned_to'])
+          : null,
       assignedToName: json['assigned_to_name']?.toString(),
       leadCode: json['lead_code']?.toString(),
-      leadSource: json['effective_lead_source']?.toString() ?? json['lead_source']?.toString(),
+      leadSource:
+          json['effective_lead_source']?.toString() ??
+          json['lead_source']?.toString(),
       plantSizeKw: json['plant_size_kw'] != null
           ? parseDouble(json['plant_size_kw'])
           : (json['opening_record'] != null && json['opening_record'] is Map
-              ? parseDouble((json['opening_record'] as Map)['plant_size_kw'])
-              : null),
+                ? parseDouble((json['opening_record'] as Map)['plant_size_kw'])
+                : null),
       totalProjects: parseInt(json['total_projects']),
       totalSystemKw: parseDouble(json['total_system_kw']),
       totalBilledAmount: parseDouble(json['total_billed_amount']),
       totalPaidAmount: parseDouble(json['total_paid_amount']),
       totalBalanceAmount: parseDouble(json['total_balance_amount']),
+      totalRefundsPaid: parseDouble(json['total_refunds_paid']),
+      ledger: json['ledger'] is Map
+          ? Map<String, dynamic>.from(json['ledger'])
+          : null,
       createdAt: json['created_at']?.toString(),
     );
   }
@@ -184,9 +209,16 @@ class CustomerStats {
 
 class CustomerOpeningRecord {
   final int customerId;
+  final double loanSanctionedAmount;
+  final double loanDisbursedAmount;
+  final double refundPaidAmount;
+  final String? refundDate;
+  final String? refundMode;
+  final String? refundReference;
+
   final double? plantSizeKw;
   final double invoiceAmount; // Final amount
-  final double amountPaid;    // Payment received
+  final double amountPaid; // Payment received
   final String? invoiceReference;
   final String? paymentDate;
   final String? paymentMode;
@@ -195,6 +227,13 @@ class CustomerOpeningRecord {
 
   CustomerOpeningRecord({
     required this.customerId,
+    this.loanSanctionedAmount = 0,
+    this.loanDisbursedAmount = 0,
+    this.refundPaidAmount = 0,
+    this.refundDate,
+    this.refundMode,
+    this.refundReference,
+
     this.plantSizeKw,
     this.invoiceAmount = 0.0,
     this.amountPaid = 0.0,
@@ -214,8 +253,17 @@ class CustomerOpeningRecord {
 
     return CustomerOpeningRecord(
       customerId: int.tryParse(json['customer_id']?.toString() ?? '0') ?? 0,
-      plantSizeKw: json['plant_size_kw'] != null ? parseDouble(json['plant_size_kw']) : null,
+      plantSizeKw: json['plant_size_kw'] != null
+          ? parseDouble(json['plant_size_kw'])
+          : null,
       invoiceAmount: parseDouble(json['invoice_amount']),
+      loanSanctionedAmount: parseDouble(json['loan_sanctioned_amount']),
+      loanDisbursedAmount: parseDouble(json['loan_disbursed_amount']),
+      refundPaidAmount: parseDouble(json['refund_paid_amount']),
+      refundDate: json['refund_date']?.toString(),
+      refundMode: json['refund_mode']?.toString(),
+      refundReference: json['refund_reference']?.toString(),
+
       amountPaid: parseDouble(json['amount_paid']),
       invoiceReference: json['invoice_reference']?.toString(),
       paymentDate: json['payment_date']?.toString(),
@@ -246,7 +294,9 @@ class Customer360Detail {
   factory Customer360Detail.fromJson(Map<String, dynamic> json) {
     CustomerOpeningRecord? opening;
     if (json['opening_record'] != null && json['opening_record'] is Map) {
-      opening = CustomerOpeningRecord.fromJson(Map<String, dynamic>.from(json['opening_record']));
+      opening = CustomerOpeningRecord.fromJson(
+        Map<String, dynamic>.from(json['opening_record']),
+      );
     }
 
     return Customer360Detail(
@@ -259,4 +309,3 @@ class Customer360Detail {
     );
   }
 }
-

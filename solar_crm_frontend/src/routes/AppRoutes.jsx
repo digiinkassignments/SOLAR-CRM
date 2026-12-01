@@ -1,3 +1,4 @@
+import LeadRelatedPage from '../pages/Leads/LeadRelatedPage';
 import PortalDashboard from "../pages/Portals/PortalDashboard";
 import {portalRole, homePath} from "../utils/portalRoles";
 import FieldWorkspace from "../pages/Engineer/field/FieldWorkspace";
@@ -211,6 +212,7 @@ const AppRoutes = () => {
         <Route element={<PrivateRoute allowedRoles={["Sales Executive", "Salesperson", "Sales"]} />}>
           <Route element={<SubscriptionGuard><SalesLayout /></SubscriptionGuard>}>
             <Route path="/sales/dashboard"  element={<SalesDashboard />} />
+            <Route path="/sales/leads/:leadId/activity/:entryId/:kind" element={<LeadRelatedPage />} />
             <Route path="/sales/leads"      element={<SalesLeads />} />
             <Route path="/sales/followups" element={<Navigate to="/sales/leads/today-followups" replace />} />
             <Route path="/sales/leads/today-followups" element={<TodayFollowups salesMode />} />

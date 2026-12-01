@@ -167,8 +167,7 @@ const getLeadsController = async (req, res) => {
   try {
     const roleId = req.user ? req.user.role_id : null;
     const userId = req.user ? req.user.id : null;
-    const result = await getLeads(req.query, roleId, userId, req.db);
-    await duplicates.decorate(req.db, 'lead', result.data);
+    const result = await require('../services/leadListWorkspace').list(req.db, req.query, roleId, userId, getLeads, duplicates);
     return res
       .status(200)
       .json({ success: true, message: 'Leads fetched successfully.', ...result });
@@ -207,6 +206,8 @@ const getLeadByIdController = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Lead not found.' });
 
     await duplicates.decorate(req.db, 'lead', rows);
+    await require('../services/leadCardActivity').decorate(req.db, rows, roleId);
+    await require('../services/leadAlerts').decorate(req.db, rows);
     return res
       .status(200)
       .json({ success: true, message: 'Lead details fetched successfully.', data: rows[0] });
@@ -319,6 +320,8 @@ const updateLeadController = async (req, res) => {
     ]);
     if (!existingRows[0])
       return res.status(404).json({ success: false, message: 'Lead not found.' });
+    // Reassignment reason is optional. The dedicated assign endpoint records the
+    // assignment activity; edit-lead must not block an owner change on an empty note.
     const phonesChanged = ['mobile_number', 'alternate_number'].some(
       (key) =>
         payload[key] !== undefined &&
@@ -336,6 +339,9 @@ const updateLeadController = async (req, res) => {
     } else await updateLead(id, payload, userId, req.db);
     if (phonesChanged && String(payload.status).toLowerCase() === 'won')
       await require('../models/customerModel').createOrLinkCustomerFromLead(id, userId, req.db);
+    const priorAt=require('../services/leadStateSummary').localAt(existingRows[0].next_follow_up_date,existingRows[0].next_follow_up_time);
+    const nextAt=require('../services/leadStateSummary').localAt(payload.next_follow_up_date,payload.next_follow_up_time);
+    if (nextAt && nextAt!==priorAt) await require('../services/leadActivityEvents').safe(req.db,{key:`followup:scheduled:${id}:${nextAt}`,leadId:Number(id),type:'Follow-up Scheduled',actorId:userId,text:`Next follow-up scheduled for ${nextAt} (IST).`,oldValue:priorAt,newValue:nextAt,notify:false});
     return res.status(200).json({ success: true, message: 'Lead updated successfully.' });
   } catch (error) {
     if (!error.status) console.error('Lead operation failed:', error.code || error.name);
@@ -411,7 +417,9 @@ const updateLeadStatusController = async (req, res) => {
       }
     }
 
-    await updateLeadStatus(id, req.body, userId, req.db);
+    await require('../services/leadActivityTimeline').ensure(req.db);
+    const canonicalStatus = await require('../services/leadStateSummary').validateChange(req.db, existing, status, remark);
+    await updateLeadStatus(id, { ...req.body, status: canonicalStatus }, userId, req.db);
 
     // Status ke hisaab se notify karo
     try {
@@ -475,7 +483,7 @@ const assignLeadController = async (req, res) => {
       }
     }
 
-    await assignLead(id, assigned_to, userId, req.db);
+    await assignLead(id, assigned_to, userId, req.db, req.body.reason);
 
     // Sales ko notify karo
     try {
@@ -646,7 +654,7 @@ const addFollowupController = async (req, res) => {
       const leadRows = await getLeadById(id, req.db);
       const lead = leadRows[0];
       if (lead && lead.manager_id) {
-        await notifyFollowupAdded(id, lead.lead_code, lead.customer_name, lead.manager_id);
+        await notifyFollowupAdded(id, lead.lead_code, lead.customer_name, lead.manager_id, req.db);
       }
     } catch (notifErr) {
       console.error('Notification trigger error in addFollowup:', notifErr.message);
@@ -671,6 +679,9 @@ const addFollowupController = async (req, res) => {
 // ======================================
 const getFollowupsController = async (req, res) => {
   try {
+    if (![1, 2, 3].includes(Number(req.user.role_id))) {
+      return res.status(403).json({ success: false, message: 'Commercial follow-ups are restricted to the sales hierarchy.' });
+    }
     const { id } = req.params;
     const roleId = req.user.role_id;
     const userId = req.user.id;
@@ -717,6 +728,8 @@ const getActivityLogsController = async (req, res) => {
           .json({ success: false, message: 'You do not have access to this lead.' });
     }
 
+    if (![1,2,3].includes(Number(roleId))) return res.sendStatus(403);
+    await require('../services/leadActivityEvents').drain(req.db,[id]);
     const data = await require('../services/leadActivityTimeline').timeline(req.db, id, {
       roleId,
       page: req.query.page,
@@ -941,7 +954,17 @@ const sendClientWishController = async (req, res) => {
   }
 };
 
+const editActivityRemark = async (req, res) => {
+  try {
+    if (![1, 2, 3].includes(Number(req.user.role_id)) || (Number(req.user.role_id) !== 1 && !await isLeadAccessibleByUser(req.params.id, req.user.role_id, req.user.id, req.db))) {
+      return res.status(403).json({ success: false, message: 'You do not have access to edit this activity.' });
+    }
+    await require('../services/leadActivityTimeline').editRemark(req.db, req.params.id, req.params.entryId, req.user.id, req.body.text);
+    res.json({ success: true });
+  } catch (error) { res.status(error.status || 500).json({ success: false, message: error.status ? error.message : 'Could not edit remark.' }); }
+};
 module.exports = {
+  editActivityRemark,
   createLead: createLeadController,
   getLeads: getLeadsController,
   getLeadById: getLeadByIdController,

@@ -1,0 +1,48 @@
+[
+  {
+    "tenant": "db_client_001",
+    "role": 1,
+    "commercial_total": 108900,
+    "residential_status": 409
+  },
+  {
+    "tenant": "db_client_001",
+    "role": 2,
+    "commercial_total": 108900,
+    "residential_status": 409
+  },
+  {
+    "tenant": "db_client_001",
+    "role": 3,
+    "commercial_total": 108900,
+    "residential_status": 409
+  },
+  {
+    "tenant": "db_client_001",
+    "historical_unchanged": true,
+    "count": 3
+  },
+  {
+    "tenant": "db_client_002",
+    "role": 1,
+    "commercial_total": 108900,
+    "residential_status": 409
+  },
+  {
+    "tenant": "db_client_002",
+    "role": 2,
+    "commercial_total": 108900,
+    "residential_status": 409
+  },
+  {
+    "tenant": "db_client_002",
+    "role": 3,
+    "commercial_total": 108900,
+    "residential_status": 409
+  },
+  {
+    "tenant": "db_client_002",
+    "historical_unchanged": true,
+    "count": 8
+  }
+]

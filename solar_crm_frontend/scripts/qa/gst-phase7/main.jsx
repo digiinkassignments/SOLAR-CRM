@@ -1,0 +1,3 @@
+﻿import React from 'react';import {createRoot} from 'react-dom/client';import {MemoryRouter,Routes,Route} from 'react-router-dom';import {CssBaseline} from '@mui/material';import {Toaster} from 'react-hot-toast';import Invoice from './live/src/pages/Invoices/DynamicInvoiceView';import Quote from './live/src/pages/Quotations/DynamicWebQuotationView';
+const kind=new URLSearchParams(location.search).get('kind')||'invoice';
+createRoot(document.getElementById('root')).render(<><CssBaseline/><MemoryRouter initialEntries={['/'+kind+'/qa-token']}><Routes><Route path="/invoice/:token" element={<Invoice/>}/><Route path="/quote/:token" element={<Quote/>}/></Routes></MemoryRouter><Toaster/></>);

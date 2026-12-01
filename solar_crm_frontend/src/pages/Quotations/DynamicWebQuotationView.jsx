@@ -1,3 +1,4 @@
+import { quotationPayable } from './quotationPresentation';
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import {
@@ -134,7 +135,7 @@ const DynamicWebQuotationView = () => {
             inverter_brand: qData.inverter_brand,
             base_price: qData.base_price,
             subsidy_amount: qData.subsidy_amount,
-            net_payable: qData.net_payable_amount,
+            net_payable: quotationPayable(qData),
           })
             .then((aiRes) => {
               if (aiRes?.success && aiRes?.data) {
@@ -220,7 +221,7 @@ const DynamicWebQuotationView = () => {
     const publicUrl = `${window.location.origin}/quote/${quotation.public_token || quotation.quotation_number || quotation.id}`;
     const compName = company?.company_name || "Solar Power Solutions";
 
-    const message = `Hello ${quotation.customer_name},\n\nHere is your official solar energy system proposal (${quotation.system_capacity_kw} kW System) from ${compName}.\n\n💰 Total Net Investment: ${formatIndianCurrency(quotation.net_payable_amount)}\n📄 View Digital Proposal & Download PDF:\n${publicUrl}\n\nThank you!`;
+    const message = `Hello ${quotation.customer_name},\n\nHere is your official solar energy system proposal (${quotation.system_capacity_kw} kW System) from ${compName}.\n\n💰 Quotation total payable: ${formatIndianCurrency(quotationPayable(quotation))}\n📄 View Digital Proposal & Download PDF:\n${publicUrl}\n\nThank you!`;
 
     const whatsappUrl = `https://api.whatsapp.com/send?phone=${formattedPhone}&text=${encodeURIComponent(message)}`;
     window.open(whatsappUrl, "_blank");
@@ -277,9 +278,9 @@ const DynamicWebQuotationView = () => {
       : (company?.company_name?.trim() || "Solar Power Solutions");
 
   // Commercial Pricing Breakdown Math
-  const numNetPayable = Number(quotation.net_payable_amount) || 0;
+  const numNetPayable = quotationPayable(quotation);
   const numSubsidy = Number(quotation.subsidy_amount) || 0;
-  const numTotalGross = Number(quotation.total_amount) || (numNetPayable + numSubsidy);
+  const numTotalGross = quotationPayable(quotation);
 
   const numBase = Number(quotation.base_price) || 0;
   const numStructure = Number(quotation.structure_installation_cost) || 0;
@@ -645,7 +646,7 @@ const DynamicWebQuotationView = () => {
         </DialogTitle>
         <DialogContent>
           <Typography variant="body2" sx={{ color: "#666666", mb: 2, fontSize: "0.82rem" }}>
-            By accepting, you confirm your approval of the solar system specifications ({quotation.system_capacity_kw} kW) and net payable investment of {formatIndianCurrency(quotation.net_payable_amount)}.
+            By accepting, you confirm your approval of the solar system specifications ({quotation.system_capacity_kw} kW) and net payable investment of {formatIndianCurrency(quotationPayable(quotation))}.
           </Typography>
 
           <TextField

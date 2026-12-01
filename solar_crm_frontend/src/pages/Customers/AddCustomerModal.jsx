@@ -65,7 +65,7 @@ const sections = [
       [
         'solar_requirement',
         'Customer type',
-        false,
+        true,
         'select',
         ['Residential', 'Commercial', 'Industrial'],
       ],

@@ -43,10 +43,7 @@ class PortalStageBreakdown {
   final String label;
   final int count;
 
-  PortalStageBreakdown({
-    required this.label,
-    required this.count,
-  });
+  PortalStageBreakdown({required this.label, required this.count});
 
   factory PortalStageBreakdown.fromJson(Map<String, dynamic> json) {
     int parseInt(dynamic val) {
@@ -71,6 +68,7 @@ class PortalDashboardModel {
   final double invoiced;
   final double paid;
   final double due;
+  final double refundsPaid;
   final int quotations;
   final int customers;
   final int stockItems;
@@ -98,6 +96,7 @@ class PortalDashboardModel {
     this.invoiced = 0.0,
     this.paid = 0.0,
     this.due = 0.0,
+    this.refundsPaid = 0.0,
     this.quotations = 0,
     this.customers = 0,
     this.stockItems = 0,
@@ -143,14 +142,20 @@ class PortalDashboardModel {
 
     final attentionList = json['attention'] is List
         ? (json['attention'] as List)
-            .map((item) => PortalAttentionItem.fromJson(item as Map<String, dynamic>))
-            .toList()
+              .map(
+                (item) =>
+                    PortalAttentionItem.fromJson(item as Map<String, dynamic>),
+              )
+              .toList()
         : <PortalAttentionItem>[];
 
     final breakdownList = json['breakdown'] is List
         ? (json['breakdown'] as List)
-            .map((item) => PortalStageBreakdown.fromJson(item as Map<String, dynamic>))
-            .toList()
+              .map(
+                (item) =>
+                    PortalStageBreakdown.fromJson(item as Map<String, dynamic>),
+              )
+              .toList()
         : <PortalStageBreakdown>[];
 
     return PortalDashboardModel(
@@ -161,6 +166,7 @@ class PortalDashboardModel {
       invoiced: parseDouble(metrics['invoiced']),
       paid: parseDouble(metrics['paid']),
       due: parseDouble(metrics['due']),
+      refundsPaid: parseDouble(metrics['refunds_paid']),
       quotations: parseInt(metrics['quotations']),
       customers: parseInt(metrics['customers']),
       stockItems: parseInt(metrics['stock_items']),
@@ -181,4 +187,3 @@ class PortalDashboardModel {
     );
   }
 }
-

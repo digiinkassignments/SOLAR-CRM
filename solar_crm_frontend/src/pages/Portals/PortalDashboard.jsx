@@ -28,6 +28,7 @@ import {
   RefreshOutlined,
 } from '@mui/icons-material';
 import api from '../../api/axios';
+import BillingTaxReports from '../Reports/BillingTaxReports';
 import { useAuth } from '../../context/AuthContext';
 import useWorkspaceNavigate from '../../hooks/useWorkspaceNavigate';
 import { portalRole } from '../../utils/portalRoles';
@@ -420,6 +421,7 @@ export default function PortalDashboard() {
           </Paper>
         </Stack>
       </Box>
+      {finance && <BillingTaxReports />}
       {data?.updated_at && (
         <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mt: 2 }}>
           Updated {new Date(data.updated_at).toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })}{' '}

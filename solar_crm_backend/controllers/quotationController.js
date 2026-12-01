@@ -1,4 +1,7 @@
 const quotationGovernance = require("../services/quotationGovernance");
+const equipmentService = require('../services/quotationEquipment');
+const bomService = require('../services/quotationBom');
+const gstPolicy = require("../services/quotationGstPolicy");
 const { solarTax } = require("../utils/solarTax");
 const ensureTaxColumns = require("../utils/ensureTaxColumns");
 const crypto = require("crypto");
@@ -15,45 +18,8 @@ const ensureQuotationItemsColumn = async (db) => {
   ensuredQuotationItemDbs.add(db);
 };
 
-const buildQuotationItems = (rawItems, discountAmount = 0) => {
-  if (!Array.isArray(rawItems)) return null;
-  const items = rawItems.map((item) => {
-    const quantity = Number(item.quantity);
-    const unitPrice = Number(item.unit_price);
-    const gstRate = Number(item.gst_rate);
-    if (!item.name || !Number.isFinite(quantity) || quantity <= 0 || !Number.isFinite(unitPrice) || unitPrice < 0 || !Number.isFinite(gstRate) || gstRate < 0 || gstRate > 100) {
-      throw new Error("Quotation items need a name, positive quantity, non-negative price, and valid GST rate.");
-    }
-    return {
-      stock_item_id: item.stock_item_id ? Number(item.stock_item_id) : null,
-      item_code: item.item_code || null,
-      name: String(item.name).trim().slice(0, 200),
-      description: item.description ? String(item.description).trim().slice(0, 500) : null,
-      hsn_code: item.hsn_code ? String(item.hsn_code).trim().slice(0, 20) : null,
-      unit: item.unit ? String(item.unit).trim().slice(0, 50) : "Piece",
-      quantity,
-      unit_price: unitPrice,
-      gst_rate: gstRate,
-      taxable_amount: Math.round(quantity * unitPrice * 100) / 100,
-    };
-  });
-  const subtotal = items.reduce((sum, item) => sum + item.taxable_amount, 0);
-  const discount = Math.min(subtotal, Math.max(0, Number(discountAmount) || 0));
-  let discountAllocated = 0;
-  const normalized = items.map((item, index) => {
-    const allocated = index === items.length - 1
-      ? Math.round((discount - discountAllocated) * 100) / 100
-      : Math.round((subtotal ? discount * item.taxable_amount / subtotal : 0) * 100) / 100;
-    discountAllocated += allocated;
-    const taxableAfterDiscount = Math.max(0, Math.round((item.taxable_amount - allocated) * 100) / 100);
-    const gstAmount = Math.round(taxableAfterDiscount * item.gst_rate) / 100;
-    return { ...item, discount_amount: allocated, taxable_after_discount: taxableAfterDiscount, gst_amount: gstAmount, total_amount: Math.round((taxableAfterDiscount + gstAmount) * 100) / 100 };
-  });
-  return { items: normalized, subtotal, discount, taxableTotal: Math.max(0, subtotal - discount), gstTotal: normalized.reduce((sum, item) => sum + item.gst_amount, 0), total: normalized.reduce((sum, item) => sum + item.total_amount, 0) };
-};
-
 // Helper function to generate unique quotation number
-const generateQuotationNumber = async (db) => {
+const generateQuotationNumber = async (db, gstApplicable = true) => {
   const year = new Date().getFullYear();
   const [rows] = await db.query(
     `SELECT quotation_number FROM quotations ORDER BY id DESC LIMIT 1`
@@ -64,7 +30,7 @@ const generateQuotationNumber = async (db) => {
     const lastNum = parseInt(parts[parts.length - 1], 10);
     if (!isNaN(lastNum)) nextSeq = lastNum + 1;
   }
-  return `QUO-${year}-${nextSeq}`;
+  return `${gstApplicable ? 'QUO' : 'NGQ'}-${year}-${nextSeq}`;
 };
 
 // ============================================================
@@ -73,7 +39,7 @@ const generateQuotationNumber = async (db) => {
 // ============================================================
 const createQuotation = async (req, res) => {
   try {
-    if (req.body.gst_mode && !["solar_composite", "itemised"].includes(req.body.gst_mode)) return res.status(400).json({ success: false, message: "Invalid GST mode" });
+    if (req.body.gst_mode && !["solar_composite", "itemised", "none"].includes(req.body.gst_mode)) return res.status(400).json({ success: false, message: "Invalid GST mode" });
     const db = req.db || defaultDb;
     await ensureTaxColumns(db, "quotations");
     const userId = req.user?.id || null;
@@ -91,12 +57,12 @@ const createQuotation = async (req, res) => {
       pincode,
       system_capacity_kw,
       system_type = "On-Grid",
-      panel_brand = "Waaree Mono PERC",
-      panel_type = "Mono PERC 550W Half-Cut",
+      panel_brand = null,
+      panel_type = null,
       panel_count,
-      inverter_brand = "Growatt / Solis",
+      inverter_brand = null,
       inverter_capacity_kw,
-      structure_type = "Elevated GI High-Grade Structure",
+      structure_type = null,
       battery_capacity_ah = null,
       base_price = 0,
       structure_installation_cost = 0,
@@ -120,34 +86,20 @@ const createQuotation = async (req, res) => {
       });
     }
 
-    const quotationNumber = await generateQuotationNumber(db);
+    const policy = await gstPolicy.resolve(db, req.body, null, req.user);
+    const gstApplicable = policy.gst_applicable;
+    const quotationNumber = await generateQuotationNumber(db, gstApplicable);
     const publicToken = crypto.randomBytes(24).toString("hex");
+    const { gstMode, quotationItems, tax, gstAmount, totalAmount, effectiveGstRate,
+      persistedBasePrice, persistedStructureCost, persistedDiscount, numSubsidy,
+      netPayableAmount } = gstPolicy.calculate(req.body, null, policy);
+    const initialStatus = req.body.status === 'Draft' ? 'Draft' : 'Sent';
 
-    // Commercial calculation
-    const numBasePrice = parseFloat(base_price) || 0;
-    const numStructureCost = parseFloat(structure_installation_cost) || 0;
-    const numDiscount = parseFloat(discount_amount) || 0;
-    const numGstRate = Number(gst_rate ?? 13.80);
-    const numSubsidy = parseFloat(subsidy_amount) || 0;
-
-    let quotationItems = null;
-    if (Array.isArray(line_items) && line_items.length) {
-      quotationItems = buildQuotationItems(line_items, numDiscount);
-      if (req.body.gst_mode === "solar_composite") quotationItems.items = quotationItems.items.map(item => ({ ...item, gst_amount: 0, total_amount: item.taxable_after_discount }));
-    }
-    const subtotalBeforeGst = quotationItems ? quotationItems.taxableTotal : Math.max(0, (numBasePrice + numStructureCost) - numDiscount);
-    const gstMode = req.body.gst_mode || "itemised";
-    const tax = solarTax({ mode: gstMode, subtotal: subtotalBeforeGst, rate: numGstRate });
-    const gstAmount = gstMode === "solar_composite" ? tax.gst : quotationItems ? quotationItems.gstTotal : tax.gst;
-    const totalAmount = Math.round((subtotalBeforeGst + gstAmount) * 100) / 100;
-    const effectiveGstRate = gstMode === "solar_composite" ? 8.9 : quotationItems && subtotalBeforeGst > 0 ? Number((gstAmount / subtotalBeforeGst * 100).toFixed(2)) : numGstRate;
-    const persistedBasePrice = quotationItems ? quotationItems.subtotal : numBasePrice;
-    const persistedStructureCost = quotationItems ? 0 : numStructureCost;
-    const persistedDiscount = quotationItems ? quotationItems.discount : numDiscount;
-    const netPayableAmount = Math.max(0, totalAmount - numSubsidy);
-
-    const calculatedPanelCount = parseInt(panel_count, 10) || Math.ceil((parseFloat(system_capacity_kw) * 1000) / 550);
-    const calculatedInverterKw = parseFloat(inverter_capacity_kw) || parseFloat(system_capacity_kw);
+    const equipment = equipmentService.confirm(equipmentService.normalise(req.body), req.body);
+    Object.assign(equipment, bomService.prepare(req.body, null, equipment));
+    equipment.pricing_scope_json = await require('../services/quotationPricingScope').snapshot(db, equipment, { persistedBasePrice, persistedStructureCost, persistedDiscount, gstAmount, totalAmount, gstApplicable }, req.body);
+    const calculatedPanelCount = equipment.panel_count;
+    const calculatedInverterKw = equipment.inverter_capacity_kw;
 
     if (quotationItems) await ensureQuotationItemsColumn(db);
     const sql = `
@@ -159,8 +111,8 @@ const createQuotation = async (req, res) => {
         base_price, structure_installation_cost, gst_rate, gst_amount, discount_amount,
         total_amount, subsidy_amount, net_payable_amount,
         annual_generation_kwh, annual_savings, payback_years, twenty_five_year_savings,
-        status, valid_until, terms_and_conditions, notes, created_by, gst_mode, gst_summary_json, payment_schedule_json${quotationItems ? ", line_items_json" : ""}
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Sent', ?, ?, ?, ?, ?, ?, ?${quotationItems ? ", ?" : ""})
+        status, valid_until, terms_and_conditions, notes, created_by, gst_mode, gst_summary_json, gst_applicable, gst_off_reason, document_type, payment_schedule_json${quotationItems ? ", line_items_json" : ""}
+      ) VALUES (${Array(43 + (quotationItems ? 1 : 0)).fill('?').join(',')})
     `;
 
     const values = [
@@ -196,28 +148,28 @@ const createQuotation = async (req, res) => {
       annual_savings,
       payback_years,
       twenty_five_year_savings,
+      initialStatus,
       valid_until || null,
       terms_and_conditions || null,
       notes || null,
       userId,
     ];
-    values.push(gstMode, JSON.stringify({ ...tax, gst: gstAmount, total: totalAmount }), JSON.stringify(paymentSchedule));
+    values.push(gstMode, JSON.stringify({ ...tax, gst: gstAmount, total: totalAmount }), gstApplicable ? 1 : 0, gstApplicable ? null : policy.gst_override_reason || 'Customer-type GST rule', gstApplicable ? 'Quotation' : 'Non-GST Quotation', JSON.stringify(paymentSchedule));
     if (quotationItems) values.push(JSON.stringify(quotationItems.items));
 
     const [result] = await db.query(sql, values);
     const quotationId = result.insertId;
+    await equipmentService.save(db, quotationId, equipment);
+    await gstPolicy.persist(db, quotationId, policy, null, req.user);
 
     // Update Lead if linked
-    if (lead_id) {
+    if (lead_id && initialStatus !== 'Draft') {
       await db.query(
         `UPDATE leads SET quotation_amount = ?, status = 'Quotation Sent', updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
         [netPayableAmount, lead_id]
       );
 
-      await db.query(
-        `INSERT INTO lead_activity_logs (lead_id, action_type, new_value, remark, performed_by) VALUES (?, 'Quotation Sent', ?, ?, ?)`,
-        [lead_id, quotationNumber, `Quotation of ₹${netPayableAmount.toLocaleString("en-IN")} generated`, userId]
-      );
+      await require('../services/leadActivityEvents').enqueue(db,{key:'quotation:created:'+quotationId,leadId:lead_id,type:'Quotation Created',actorId:userId,text:`Quotation ${quotationNumber} generated.`,relatedType:'quotation',relatedId:quotationId,metadata:{quotation_number:quotationNumber}});
     }
 
     return res.status(201).json({
@@ -227,6 +179,13 @@ const createQuotation = async (req, res) => {
         id: quotationId,
         quotation_number: quotationNumber,
         public_token: publicToken,
+        customer_name,
+        customer_phone,
+        customer_email,
+        system_capacity_kw: Number(system_capacity_kw) || 0,
+        system_type,
+        total_amount: totalAmount,
+        subsidy_amount: numSubsidy,
         net_payable_amount: netPayableAmount,
         public_url: `/quote/${publicToken}`,
       },
@@ -445,6 +404,7 @@ const acceptPublicQuotation = async (req, res) => {
       });
     }
 
+    await require('../services/leadActivityEvents').prepare(db);
     const sigName = customer_signature_name || quotation.customer_name;
 
     await db.query(
@@ -469,6 +429,7 @@ const acceptPublicQuotation = async (req, res) => {
       }
     }
 
+    if (quotation.lead_id) await require('../services/leadActivityEvents').enqueue(db,{key:'quotation:accepted:'+quotation.id,leadId:quotation.lead_id,type:'Quotation Accepted',text:`Quotation ${quotation.quotation_number} accepted through its public proposal.`,relatedType:'quotation',relatedId:quotation.id,oldValue:quotation.status,newValue:'Accepted'});
     return res.json({
       success: true,
       message: "Congratulations! Quotation has been accepted successfully.",
@@ -506,22 +467,16 @@ const updateQuotation = async (req, res) => {
     }
 
     const current = existingRows[0];
+    const equipment = equipmentService.confirm(equipmentService.normalise(req.body, current), req.body, current);
+    Object.assign(equipment, bomService.prepare(req.body, current, equipment));
 
-    const gstMode = req.body.gst_mode || current.gst_mode || "itemised";
-    if (req.body.gst_mode && !["itemised", "solar_composite"].includes(req.body.gst_mode)) return res.status(400).json({ success: false, message: "Invalid GST mode" });
-    let quotationItems = null;
-    if (req.body.gst_mode && !req.body.line_items && current.line_items_json) req.body.line_items = JSON.parse(current.line_items_json);
-    if (Array.isArray(req.body.line_items) && req.body.line_items.length) {
-      quotationItems = buildQuotationItems(req.body.line_items, req.body.discount_amount ?? current.discount_amount);
-      if (gstMode === "solar_composite") quotationItems.items = quotationItems.items.map(item => ({ ...item, gst_amount: 0, total_amount: item.taxable_after_discount }));
-      await ensureQuotationItemsColumn(db);
-    }
-    const pricingChanged = ["base_price", "structure_installation_cost", "discount_amount", "gst_rate"].some((key) =>
-      req.body[key] !== undefined && Number(req.body[key]) !== Number(current[key])
-    );
-    const clearStoredItems = Boolean(current.line_items_json) && !quotationItems && pricingChanged;
-    const preserveStoredItems = Boolean(current.line_items_json) && !quotationItems && !pricingChanged;
-    if (clearStoredItems) await ensureQuotationItemsColumn(db);
+    const policy = await gstPolicy.resolve(db, req.body, current, req.user);
+    const gstApplicable = policy.gst_applicable;
+    const { gstMode, quotationItems, tax, gstAmount, totalAmount, effectiveGstRate,
+      persistedBasePrice, persistedStructureCost, persistedDiscount, numSubsidy,
+      netPayableAmount, clearStoredItems } = gstPolicy.calculate(req.body, current, policy);
+    equipment.pricing_scope_json = await require('../services/quotationPricingScope').snapshot(db, equipment, { persistedBasePrice, persistedStructureCost, persistedDiscount, gstAmount, totalAmount, gstApplicable }, { ...current, ...req.body });
+    if (quotationItems || clearStoredItems) await ensureQuotationItemsColumn(db);
 
     const customer_name = req.body.customer_name ?? current.customer_name;
     const customer_email = req.body.customer_email ?? current.customer_email;
@@ -533,28 +488,7 @@ const updateQuotation = async (req, res) => {
 
     const system_capacity_kw = req.body.system_capacity_kw ?? current.system_capacity_kw;
     const system_type = req.body.system_type ?? current.system_type;
-    const panel_brand = req.body.panel_brand ?? current.panel_brand;
-    const panel_type = req.body.panel_type ?? current.panel_type;
-    const panel_count = req.body.panel_count ?? current.panel_count;
-    const inverter_brand = req.body.inverter_brand ?? current.inverter_brand;
-    const inverter_capacity_kw = req.body.inverter_capacity_kw ?? current.inverter_capacity_kw;
-    const structure_type = req.body.structure_type ?? current.structure_type;
-
-    const numBasePrice = parseFloat(req.body.base_price ?? current.base_price) || 0;
-    const numStructureCost = parseFloat(req.body.structure_installation_cost ?? current.structure_installation_cost) || 0;
-    const numDiscount = parseFloat(req.body.discount_amount ?? current.discount_amount) || 0;
-    const numGstRate = Number(req.body.gst_rate ?? current.gst_rate ?? 13.80);
-    const numSubsidy = parseFloat(req.body.subsidy_amount ?? current.subsidy_amount) || 0;
-
-    const subtotalBeforeGst = quotationItems ? quotationItems.taxableTotal : Math.max(0, (numBasePrice + numStructureCost) - numDiscount);
-    const tax = solarTax({ mode: gstMode, subtotal: subtotalBeforeGst, rate: numGstRate });
-    const gstAmount = gstMode === "solar_composite" ? tax.gst : quotationItems ? quotationItems.gstTotal : preserveStoredItems ? Number(current.gst_amount) || 0 : tax.gst;
-    const totalAmount = Math.round((subtotalBeforeGst + gstAmount) * 100) / 100;
-    const effectiveGstRate = gstMode === "solar_composite" ? 8.9 : quotationItems && subtotalBeforeGst > 0 ? Number((gstAmount / subtotalBeforeGst * 100).toFixed(2)) : numGstRate;
-    const persistedBasePrice = quotationItems ? quotationItems.subtotal : numBasePrice;
-    const persistedStructureCost = quotationItems ? 0 : numStructureCost;
-    const persistedDiscount = quotationItems ? quotationItems.discount : numDiscount;
-    const netPayableAmount = Math.max(0, totalAmount - numSubsidy);
+    const { panel_brand, panel_type, panel_count, inverter_brand, inverter_capacity_kw, structure_type } = equipment;
 
     const status = req.body.status ?? current.status;
     const valid_until = req.body.valid_until ?? current.valid_until;
@@ -570,7 +504,7 @@ const updateQuotation = async (req, res) => {
         structure_installation_cost = ?, gst_rate = ?, gst_amount = ?,
         discount_amount = ?, total_amount = ?, subsidy_amount = ?,
         net_payable_amount = ?, status = ?, valid_until = ?,
-        terms_and_conditions = ?, notes = ?, gst_mode = ?, gst_summary_json = ?, payment_schedule_json = ?${quotationItems || clearStoredItems ? ", line_items_json = ?" : ""}, updated_at = CURRENT_TIMESTAMP
+        terms_and_conditions = ?, notes = ?, gst_mode = ?, gst_summary_json = ?, gst_applicable = ?, gst_off_reason = ?, document_type = ?, payment_schedule_json = ?${quotationItems || clearStoredItems ? ", line_items_json = ?" : ""}, updated_at = CURRENT_TIMESTAMP
       WHERE id = ?
     `;
 
@@ -582,11 +516,14 @@ const updateQuotation = async (req, res) => {
       persistedStructureCost, effectiveGstRate, gstAmount,
       persistedDiscount, totalAmount, numSubsidy,
       netPayableAmount, status, valid_until,
-      terms_and_conditions, notes, gstMode, JSON.stringify({ ...tax, gst: gstAmount, total: totalAmount }), paymentSchedule === undefined ? current.payment_schedule_json || null : JSON.stringify(paymentSchedule), ...(quotationItems ? [JSON.stringify(quotationItems.items)] : clearStoredItems ? [null] : []), id
+      terms_and_conditions, notes, gstMode, JSON.stringify({ ...tax, gst: gstAmount, total: totalAmount }), gstApplicable ? 1 : 0, gstApplicable ? null : policy.gst_override_reason || 'Customer-type GST rule', gstApplicable ? 'Quotation' : 'Non-GST Quotation', paymentSchedule === undefined ? current.payment_schedule_json || null : JSON.stringify(paymentSchedule), ...(quotationItems ? [JSON.stringify(quotationItems.items)] : clearStoredItems ? [null] : []), id
     ];
 
     await db.query(sql, values);
+    await equipmentService.save(db, Number(id), equipment);
+    await gstPolicy.persist(db, Number(id), policy, current, req.user);
 
+    if (current.lead_id) await require('../services/leadActivityEvents').enqueue(db,{key:`quotation:revision:${id}:${Number(current.revision_number || 1)+1}`,leadId:current.lead_id,type:'Quotation Revised',actorId:req.user.id,text:`Quotation ${current.quotation_number} revised.`,relatedType:'quotation',relatedId:Number(id),oldValue:String(current.revision_number || 1),newValue:String(Number(current.revision_number || 1)+1)});
     return res.json({
       success: true,
       message: "Quotation updated successfully",
@@ -680,7 +617,15 @@ const duplicateQuotation = async (req, res) => {
     }
 
     const current = existing[0];
-    const newQuotationNumber = await generateQuotationNumber(db);
+    const duplicateInput = { ...current, ...req.body, customer_type: req.body.customer_type || current.customer_type };
+    delete duplicateInput.gst_applicable;
+    if (!duplicateInput.customer_type && current.lead_id) {
+      const [[lead]] = await db.query('SELECT solar_requirement FROM leads WHERE id=?', [current.lead_id]);
+      duplicateInput.customer_type = lead?.solar_requirement;
+    }
+    const policy = await gstPolicy.resolve(db, duplicateInput, null, req.user);
+    const pricing = gstPolicy.calculate(duplicateInput, current, policy);
+    const newQuotationNumber = await generateQuotationNumber(db, policy.gst_applicable);
     const newPublicToken = crypto.randomBytes(24).toString("hex");
     const hasLineItems = Boolean(current.line_items_json);
 
@@ -740,6 +685,17 @@ const duplicateQuotation = async (req, res) => {
 
     const [result] = await db.query(sql, values);
 
+    await db.query(`UPDATE quotations SET gst_applicable=?,gst_mode=?,gst_amount=?,gst_rate=?,
+      gst_summary_json=?,total_amount=?,net_payable_amount=?,document_type=?,line_items_json=? WHERE id=?`,
+    [Number(policy.gst_applicable),pricing.gstMode,pricing.gstAmount,pricing.effectiveGstRate,
+      JSON.stringify({...pricing.tax,gst:pricing.gstAmount,total:pricing.totalAmount}),pricing.totalAmount,pricing.netPayableAmount,
+      policy.gst_applicable ? 'Quotation' : 'Non-GST Quotation',pricing.quotationItems ? JSON.stringify(pricing.quotationItems.items) : null,result.insertId]);
+    await gstPolicy.persist(db, result.insertId, policy, null, req.user);
+    await equipmentService.save(db, result.insertId, Object.fromEntries(
+      ['panel_model', 'panel_wattage_wp', 'panel_dcr', 'inverter_model', 'inverter_phase', 'structure_remarks', 'bom_lines_json'].map(name => [name, current[name] ?? null])
+    ));
+
+    if (current.lead_id) await require('../services/leadActivityEvents').enqueue(db,{key:'quotation:created:'+result.insertId,leadId:current.lead_id,type:'Quotation Created',actorId:userId,text:`Draft quotation ${newQuotationNumber} created from ${current.quotation_number}.`,relatedType:'quotation',relatedId:result.insertId});
     return res.status(201).json({
       success: true,
       message: "Quotation duplicated successfully",
@@ -751,9 +707,9 @@ const duplicateQuotation = async (req, res) => {
     });
   } catch (err) {
     console.error("duplicateQuotation error:", err);
-    return res.status(500).json({
+    return res.status(err.status || 500).json({
       success: false,
-      message: "Failed to duplicate quotation",
+      message: err.status ? err.message : "Failed to duplicate quotation",
       error: err.message,
     });
   }
@@ -764,9 +720,10 @@ const duplicateQuotation = async (req, res) => {
 // PATCH /api/quotations/:id/status
 // ============================================================
 const updateQuotationStatus = async (req, res) => {
+  let statusConnection;
   try {
-    const db = req.db || defaultDb;
-    await ensureTaxColumns(db, "quotations");
+    const pool = req.db || defaultDb;
+    await ensureTaxColumns(pool, "quotations");
     const { id } = req.params;
     const { status } = req.body;
 
@@ -774,24 +731,55 @@ const updateQuotationStatus = async (req, res) => {
       return res.status(400).json({ success: false, message: "Invalid status value." });
     }
 
-    const [existing] = await db.query(`SELECT * FROM quotations WHERE id = ? LIMIT 1`, [id]);
+    statusConnection = await pool.getConnection();
+    await statusConnection.beginTransaction();
+    const db = statusConnection;
+    const [existing] = await db.query(`SELECT * FROM quotations WHERE id = ? LIMIT 1 FOR UPDATE`, [id]);
     if (existing.length === 0) {
       return res.status(404).json({ success: false, message: "Quotation not found." });
     }
 
+    if (existing[0].status !== 'Draft' && status === 'Draft') return res.status(409).json({success:false,message:'Duplicate the issued quotation to create a new draft.'});
+    if (existing[0].status === 'Draft' && status !== 'Draft') {
+      await quotationGovernance.snapshot(db, existing[0], req.user.id);
+      const equipment = equipmentService.normalise({}, existing[0]);
+      let bom = [];
+      try { bom = JSON.parse(existing[0].bom_lines_json || '[]'); } catch { /* Legacy draft requires review. */ }
+      bomService.prepare({ status, bom_lines: bom, bom_confirmation: existing[0].bom_confirmation_json }, existing[0], equipment);
+      let confirmation = null;
+      try { confirmation = JSON.parse(existing[0].equipment_confirmation_json || 'null'); } catch { /* Unconfirmed legacy draft. */ }
+      await equipmentService.save(db, Number(id), equipmentService.confirm(equipment, { status, equipment_confirmation: confirmation }, existing[0]));
+      const policy = await gstPolicy.resolve(db, req.body, existing[0], req.user);
+      const pricing = gstPolicy.calculate(req.body, existing[0], policy);
+      const scopeEquipment = { ...equipment, bom_lines_json: JSON.stringify(bom) };
+      const pricingScope = await require('../services/quotationPricingScope').snapshot(db, scopeEquipment, { ...pricing, gstApplicable: policy.gst_applicable }, { ...existing[0], ...req.body });
+      await equipmentService.save(db, Number(id), { pricing_scope_json: pricingScope });
+      await gstPolicy.applyPricing(db, id, policy, pricing);
+      await gstPolicy.persist(db, Number(id), policy, existing[0], req.user);
+    }
     await db.query(`UPDATE quotations SET status = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?`, [status, id]);
+    if (existing[0].status === 'Draft' && status !== 'Draft') {
+      await db.query('UPDATE quotations SET revision_number=?,public_token=? WHERE id=?', [Number(existing[0].revision_number || 1) + 1, crypto.randomBytes(24).toString('hex'), id]);
+      const [[issued]] = await db.query('SELECT * FROM quotations WHERE id=?', [id]);
+      await quotationGovernance.snapshot(db, issued, req.user.id);
+    }
+    if (existing[0].lead_id && existing[0].status !== status) await require('../services/leadActivityEvents').enqueue(db,{key:`quotation:status:${id}:${status}:`+require('crypto').randomUUID(),leadId:existing[0].lead_id,type:'Quotation '+status,actorId:req.user.id,text:`Quotation ${existing[0].quotation_number} changed from ${existing[0].status} to ${status}.`,relatedType:'quotation',relatedId:Number(id),oldValue:existing[0].status,newValue:status});
 
+
+    await db.commit();
     return res.json({
       success: true,
       message: `Quotation status updated to ${status}`,
     });
   } catch (err) {
     console.error("updateQuotationStatus error:", err);
-    return res.status(500).json({
+    return res.status(err.status || 500).json({
       success: false,
-      message: "Failed to update status",
+      message: err.status ? err.message : "Failed to update status",
       error: err.message,
     });
+  } finally {
+    if (statusConnection) { await statusConnection.rollback().catch(() => {}); statusConnection.release(); }
   }
 };
 
@@ -805,8 +793,8 @@ const escapeEmailHtml = (value = "") => String(value).replace(/[&<>\"']/g, (char
 
 const sendQuotationEmail = async (req, res) => {
   try {
-    const db = req.db || defaultDb;
-    await ensureTaxColumns(db, "quotations");
+    const pool = req.db || defaultDb;
+    await ensureTaxColumns(pool, "quotations");
     const { id } = req.params;
     const requestedRecipient = String(req.body?.to || "").trim();
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -884,6 +872,7 @@ const sendQuotationEmail = async (req, res) => {
       `,
     });
 
+    if (quotation.lead_id) await require('../services/leadActivityEvents').safe(db,{key:'quotation:email:'+quotation.id+':'+require('crypto').randomUUID(),leadId:quotation.lead_id,type:'Quotation Email Sent',actorId:req.user.id,text:`Quotation ${quotation.quotation_number} email accepted by the configured mail server.`,relatedType:'quotation',relatedId:quotation.id,metadata:{channel:'email'}});
     return res.json({ success: true, message: `Quotation sent to ${requestedRecipient}.` });
   } catch (err) {
     console.error("sendQuotationEmail error:", err.code || err.message);

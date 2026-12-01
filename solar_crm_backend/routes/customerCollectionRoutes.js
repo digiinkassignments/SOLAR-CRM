@@ -127,7 +127,8 @@ router.put(
       await c.beginTransaction();
       await c.query('SELECT id FROM customers WHERE id=? FOR UPDATE', [customer.id]);
       if (row.invoice_id) {
-        await workspace.invoiceForCustomer(c, customer, row.invoice_id, true);
+        const document = await workspace.invoiceForCustomer(c, customer, row.invoice_id, true);
+        if (document.status !== 'Draft') throw Object.assign(new Error('Issued invoice dates are locked. Update the collection task date instead.'), {status:409});
         await c.query('UPDATE invoices SET due_date=? WHERE id=?', [
           req.body.due_date,
           row.invoice_id,
@@ -164,70 +165,11 @@ router.post(
   wrap(async (req, res) => {
     if (!service.finance(req.user)) return res.sendStatus(403);
     const customer = await workspace.accessibleCustomer(req.db, req.params.id, req.user);
-    await service.detail(req.db, customer.id, req.user);
-    const b = req.body,
-      amount = workspace.cents(b.amount);
-    if (
-      !Number.isSafeInteger(amount) ||
-      amount <= 0 ||
-      !workspace.validDate(b.credit_date) ||
-      !String(b.reference || '').trim() ||
-      String(b.reference).length > 100 ||
-      !/^[\w-]{16,80}$/.test(b.request_key || '')
-    )
-      return res
-        .status(400)
-        .json({ success: false, message: 'Enter amount, credit date, reference and request ID.' });
-    const c = await req.db.getConnection();
-    try {
-      await c.beginTransaction();
-      await c.query('SELECT id FROM customers WHERE id=? FOR UPDATE', [customer.id]);
-      const invoice = await workspace.invoiceForCustomer(c, customer, b.invoice_id, true);
-      const [[old]] = await c.query('SELECT * FROM customer_credit_notes WHERE request_key=?', [
-        b.request_key,
-      ]);
-      if (old) {
-        if (
-          Number(old.customer_id) !== Number(customer.id) ||
-          Number(old.invoice_id) !== Number(invoice.id) ||
-          Number(old.recorded_by) !== Number(req.user.id) ||
-          Math.round(Number(old.amount) * 100) !== amount ||
-          old.reference !== b.reference
-        )
-          throw Object.assign(new Error('Request ID already used.'), { status: 409 });
-      } else {
-        const [[credits]] = await c.query(
-          'SELECT COALESCE(SUM(amount),0) AS amount FROM customer_credit_notes WHERE invoice_id=?',
-          [invoice.id]
-        );
-        if (
-          amount + Math.round(Number(credits.amount) * 100) >
-          Math.round(Number(invoice.gross_total) * 100)
-        )
-          throw Object.assign(new Error('Credit notes cannot exceed the invoice amount.'), {
-            status: 400,
-          });
-        await c.query(
-          'INSERT INTO customer_credit_notes(customer_id,invoice_id,amount,credit_date,reference,recorded_by,request_key) VALUES(?,?,?,?,?,?,?)',
-          [
-            customer.id,
-            invoice.id,
-            amount / 100,
-            b.credit_date,
-            b.reference,
-            req.user.id,
-            b.request_key,
-          ]
-        );
-      }
-      await c.commit();
-      res.json({ success: true });
-    } catch (e) {
-      await c.rollback();
-      throw e;
-    } finally {
-      c.release();
-    }
+    await workspace.invoiceForCustomer(req.db, customer, req.body.invoice_id);
+    const result = await require('../services/invoiceBilling').credit(req.db, req.body.invoice_id, {
+      ...req.body, reason: req.body.reason || req.body.reference,
+    }, req.user);
+    res.json({ success: true, data: result });
   })
 );
 module.exports = router;

@@ -1,3 +1,4 @@
+import 'schedule_survey_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../../core/constants/app_colors.dart';
@@ -40,18 +41,16 @@ class _LeadsListViewState extends State<LeadsListView> {
     "Invalid",
   ];
 
-  final List<String> _priorities = [
-    "All",
-    "High",
-    "Medium",
-    "Low",
-  ];
+  final List<String> _priorities = ["All", "High", "Medium", "Low"];
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<LeadProvider>(context, listen: false).fetchLeads(isRefresh: true);
+      Provider.of<LeadProvider>(
+        context,
+        listen: false,
+      ).fetchLeads(isRefresh: true);
     });
   }
 
@@ -73,15 +72,24 @@ class _LeadsListViewState extends State<LeadsListView> {
   }
 
   void _onSearch(String query) {
-    Provider.of<LeadProvider>(context, listen: false).fetchLeads(search: query, isRefresh: true);
+    Provider.of<LeadProvider>(
+      context,
+      listen: false,
+    ).fetchLeads(search: query, isRefresh: true);
   }
 
   void _onStageSelected(String stage) {
-    Provider.of<LeadProvider>(context, listen: false).fetchLeads(status: stage, isRefresh: true);
+    Provider.of<LeadProvider>(
+      context,
+      listen: false,
+    ).fetchLeads(status: stage, isRefresh: true);
   }
 
   void _onPrioritySelected(String priority) {
-    Provider.of<LeadProvider>(context, listen: false).fetchLeads(priority: priority, isRefresh: true);
+    Provider.of<LeadProvider>(
+      context,
+      listen: false,
+    ).fetchLeads(priority: priority, isRefresh: true);
   }
 
   void _openAddLeadSheet() async {
@@ -92,7 +100,10 @@ class _LeadsListViewState extends State<LeadsListView> {
       builder: (_) => const AddLeadSheet(),
     );
     if (res == true && mounted) {
-      Provider.of<LeadProvider>(context, listen: false).fetchLeads(isRefresh: true);
+      Provider.of<LeadProvider>(
+        context,
+        listen: false,
+      ).fetchLeads(isRefresh: true);
     }
   }
 
@@ -108,7 +119,10 @@ class _LeadsListViewState extends State<LeadsListView> {
   void _openEditLead(LeadModel lead) async {
     final res = await EditLeadSheet.show(context, lead: lead);
     if (res == true && mounted) {
-      Provider.of<LeadProvider>(context, listen: false).fetchLeads(isRefresh: true);
+      Provider.of<LeadProvider>(
+        context,
+        listen: false,
+      ).fetchLeads(isRefresh: true);
     }
   }
 
@@ -138,8 +152,27 @@ class _LeadsListViewState extends State<LeadsListView> {
         if (u.isAdmin) dashboard.fetchAdminDashboard(isRefresh: true);
         if (u.isManager) dashboard.fetchManagerDashboard(isRefresh: true);
         if (u.isSales) dashboard.fetchSalesDashboard(isRefresh: true);
-        if (u.isFinance || u.isApplicationManager) dashboard.fetchPortalDashboard(isRefresh: true);
+        if (u.isFinance || u.isApplicationManager) {
+          dashboard.fetchPortalDashboard(isRefresh: true);
+        }
       }
+    }
+  }
+
+  void _scheduleSurvey(LeadModel lead) => _openSurvey(lead);
+
+  Future<void> _openSurvey(LeadModel lead) async {
+    final res = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (_) => ScheduleSurveySheet(lead: lead),
+    );
+    if (res == true && mounted) {
+      Provider.of<LeadProvider>(
+        context,
+        listen: false,
+      ).fetchLeads(isRefresh: true);
     }
   }
 
@@ -149,7 +182,9 @@ class _LeadsListViewState extends State<LeadsListView> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           backgroundColor: AppColors.errorRed,
-          content: Text("Permission denied: Deleting leads is restricted to Managers and Admins."),
+          content: Text(
+            "Permission denied: Deleting leads is restricted to Managers and Admins.",
+          ),
         ),
       );
       return;
@@ -174,13 +209,21 @@ class _LeadsListViewState extends State<LeadsListView> {
           ElevatedButton(
             onPressed: () async {
               Navigator.pop(ctx);
-              final provider = Provider.of<LeadProvider>(context, listen: false);
+              final provider = Provider.of<LeadProvider>(
+                context,
+                listen: false,
+              );
               final res = await provider.deleteLead(lead.id);
               if (mounted) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text(res['message'] ?? (res['success'] ? 'Lead deleted' : 'Delete failed')),
-                    backgroundColor: res['success'] ? AppColors.successGreen : AppColors.errorRed,
+                    content: Text(
+                      res['message'] ??
+                          (res['success'] ? 'Lead deleted' : 'Delete failed'),
+                    ),
+                    backgroundColor: res['success']
+                        ? AppColors.successGreen
+                        : AppColors.errorRed,
                   ),
                 );
               }
@@ -206,8 +249,12 @@ class _LeadsListViewState extends State<LeadsListView> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardBg = isDark ? AppColors.darkCard : AppColors.lightCard;
     final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
-    final textPrimary = isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight;
-    final textSecondary = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
+    final textPrimary = isDark
+        ? AppColors.textPrimaryDark
+        : AppColors.textPrimaryLight;
+    final textSecondary = isDark
+        ? AppColors.textSecondaryDark
+        : AppColors.textSecondaryLight;
 
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
@@ -217,7 +264,10 @@ class _LeadsListViewState extends State<LeadsListView> {
         backgroundColor: AppColors.brandPrimary,
         foregroundColor: Colors.black,
         icon: const Icon(Icons.person_add_alt_1_rounded, size: 20),
-        label: Text("New Lead", style: AppTypography.button(color: Colors.black)),
+        label: Text(
+          "New Lead",
+          style: AppTypography.button(color: Colors.black),
+        ),
       ),
       body: RefreshIndicator(
         color: AppColors.brandPrimary,
@@ -254,7 +304,9 @@ class _LeadsListViewState extends State<LeadsListView> {
                                 }
                               },
                               child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: 9),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 9,
+                                ),
                                 decoration: BoxDecoration(
                                   color: !leadProvider.isTodayFollowupsOnly
                                       ? AppColors.brandPrimary
@@ -275,7 +327,8 @@ class _LeadsListViewState extends State<LeadsListView> {
                                     Text(
                                       "All Pipeline",
                                       style: AppTypography.caption(
-                                        color: !leadProvider.isTodayFollowupsOnly
+                                        color:
+                                            !leadProvider.isTodayFollowupsOnly
                                             ? Colors.black
                                             : textSecondary,
                                         fontWeight: FontWeight.bold,
@@ -296,7 +349,9 @@ class _LeadsListViewState extends State<LeadsListView> {
                                 }
                               },
                               child: Container(
-                                padding: const EdgeInsets.symmetric(vertical: 9),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 9,
+                                ),
                                 decoration: BoxDecoration(
                                   color: leadProvider.isTodayFollowupsOnly
                                       ? AppColors.brandPrimary
@@ -325,11 +380,18 @@ class _LeadsListViewState extends State<LeadsListView> {
                                     ),
                                     const SizedBox(width: 6),
                                     Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1.5),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 6,
+                                        vertical: 1.5,
+                                      ),
                                       decoration: BoxDecoration(
                                         color: leadProvider.isTodayFollowupsOnly
-                                            ? Colors.black.withValues(alpha: 0.15)
-                                            : AppColors.amberDark.withValues(alpha: 0.15),
+                                            ? Colors.black.withValues(
+                                                alpha: 0.15,
+                                              )
+                                            : AppColors.amberDark.withValues(
+                                                alpha: 0.15,
+                                              ),
                                         borderRadius: BorderRadius.circular(10),
                                       ),
                                       child: Text(
@@ -337,7 +399,8 @@ class _LeadsListViewState extends State<LeadsListView> {
                                         style: TextStyle(
                                           fontSize: 9,
                                           fontWeight: FontWeight.bold,
-                                          color: leadProvider.isTodayFollowupsOnly
+                                          color:
+                                              leadProvider.isTodayFollowupsOnly
                                               ? Colors.black
                                               : AppColors.amberDark,
                                         ),
@@ -362,7 +425,11 @@ class _LeadsListViewState extends State<LeadsListView> {
                             ? "Search today's action leads..."
                             : "Search lead by name, phone, code, city...",
                         hintStyle: AppTypography.caption(color: textSecondary),
-                        prefixIcon: const Icon(Icons.search_rounded, color: AppColors.brandPrimary, size: 22),
+                        prefixIcon: const Icon(
+                          Icons.search_rounded,
+                          color: AppColors.brandPrimary,
+                          size: 22,
+                        ),
                         suffixIcon: _searchController.text.isNotEmpty
                             ? IconButton(
                                 icon: const Icon(Icons.clear_rounded, size: 18),
@@ -374,7 +441,10 @@ class _LeadsListViewState extends State<LeadsListView> {
                             : null,
                         filled: true,
                         fillColor: cardBg,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                           borderSide: BorderSide(color: borderColor),
@@ -385,7 +455,10 @@ class _LeadsListViewState extends State<LeadsListView> {
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: AppColors.brandPrimary, width: 1.5),
+                          borderSide: const BorderSide(
+                            color: AppColors.brandPrimary,
+                            width: 1.5,
+                          ),
                         ),
                       ),
                     ),
@@ -398,10 +471,13 @@ class _LeadsListViewState extends State<LeadsListView> {
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         itemCount: _stages.length,
-                        separatorBuilder: (context, index) => const SizedBox(width: 8),
+                        separatorBuilder: (context, index) =>
+                            const SizedBox(width: 8),
                         itemBuilder: (context, i) {
                           final stage = _stages[i];
-                          final isSelected = (leadProvider.selectedStatus.isEmpty && stage == "All") ||
+                          final isSelected =
+                              (leadProvider.selectedStatus.isEmpty &&
+                                  stage == "All") ||
                               leadProvider.selectedStatus == stage;
 
                           return ChoiceChip(
@@ -412,13 +488,19 @@ class _LeadsListViewState extends State<LeadsListView> {
                             backgroundColor: cardBg,
                             labelStyle: AppTypography.caption(
                               color: isSelected ? Colors.black : textSecondary,
-                              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+                              fontWeight: isSelected
+                                  ? FontWeight.w700
+                                  : FontWeight.w500,
                             ),
                             side: BorderSide(
-                              color: isSelected ? AppColors.brandPrimary : borderColor,
+                              color: isSelected
+                                  ? AppColors.brandPrimary
+                                  : borderColor,
                               width: 1,
                             ),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(20),
+                            ),
                             showCheckmark: false,
                           );
                         },
@@ -432,7 +514,10 @@ class _LeadsListViewState extends State<LeadsListView> {
                       children: [
                         Text(
                           "Priority:",
-                          style: AppTypography.caption(color: textSecondary, fontWeight: FontWeight.w600),
+                          style: AppTypography.caption(
+                            color: textSecondary,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                         const SizedBox(width: 8),
                         Expanded(
@@ -441,31 +526,48 @@ class _LeadsListViewState extends State<LeadsListView> {
                             child: ListView.separated(
                               scrollDirection: Axis.horizontal,
                               itemCount: _priorities.length,
-                              separatorBuilder: (context, index) => const SizedBox(width: 6),
+                              separatorBuilder: (context, index) =>
+                                  const SizedBox(width: 6),
                               itemBuilder: (context, i) {
                                 final prio = _priorities[i];
-                                final isSelected = (leadProvider.selectedPriority.isEmpty && prio == "All") ||
+                                final isSelected =
+                                    (leadProvider.selectedPriority.isEmpty &&
+                                        prio == "All") ||
                                     leadProvider.selectedPriority == prio;
 
                                 Color prioColor = AppColors.brandPrimary;
-                                if (prio == "High") prioColor = AppColors.errorRed;
-                                if (prio == "Medium") prioColor = AppColors.brandPrimary;
-                                if (prio == "Low") prioColor = AppColors.skyBlue;
+                                if (prio == "High") {
+                                  prioColor = AppColors.errorRed;
+                                }
+                                if (prio == "Medium") {
+                                  prioColor = AppColors.brandPrimary;
+                                }
+                                if (prio == "Low") {
+                                  prioColor = AppColors.skyBlue;
+                                }
 
                                 return FilterChip(
                                   label: Text(prio),
                                   selected: isSelected,
                                   onSelected: (_) => _onPrioritySelected(prio),
-                                  selectedColor: prioColor.withValues(alpha: 0.2),
+                                  selectedColor: prioColor.withValues(
+                                    alpha: 0.2,
+                                  ),
                                   backgroundColor: Colors.transparent,
                                   labelStyle: AppTypography.badge(
-                                    color: isSelected ? prioColor : textSecondary,
+                                    color: isSelected
+                                        ? prioColor
+                                        : textSecondary,
                                   ),
                                   side: BorderSide(
                                     color: isSelected ? prioColor : borderColor,
                                   ),
-                                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 4,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
                                   showCheckmark: false,
                                 );
                               },
@@ -474,7 +576,10 @@ class _LeadsListViewState extends State<LeadsListView> {
                         ),
                         const SizedBox(width: 8),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
                           decoration: BoxDecoration(
                             color: cardBg,
                             borderRadius: BorderRadius.circular(12),
@@ -482,7 +587,9 @@ class _LeadsListViewState extends State<LeadsListView> {
                           ),
                           child: Text(
                             "${leadProvider.totalRecords} Leads",
-                            style: AppTypography.badge(color: AppColors.brandPrimary),
+                            style: AppTypography.badge(
+                              color: AppColors.brandPrimary,
+                            ),
                           ),
                         ),
                       ],
@@ -506,7 +613,8 @@ class _LeadsListViewState extends State<LeadsListView> {
                   ),
                 ),
               )
-            else if (leadProvider.errorMessage != null && leadProvider.leads.isEmpty)
+            else if (leadProvider.errorMessage != null &&
+                leadProvider.leads.isEmpty)
               SliverFillRemaining(
                 child: Center(
                   child: Padding(
@@ -514,7 +622,11 @@ class _LeadsListViewState extends State<LeadsListView> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.cloud_off_rounded, color: AppColors.errorRed, size: 48),
+                        const Icon(
+                          Icons.cloud_off_rounded,
+                          color: AppColors.errorRed,
+                          size: 48,
+                        ),
                         const SizedBox(height: 16),
                         Text(
                           leadProvider.errorMessage!,
@@ -523,7 +635,8 @@ class _LeadsListViewState extends State<LeadsListView> {
                         ),
                         const SizedBox(height: 16),
                         ElevatedButton.icon(
-                          onPressed: () => leadProvider.fetchLeads(isRefresh: true),
+                          onPressed: () =>
+                              leadProvider.fetchLeads(isRefresh: true),
                           icon: const Icon(Icons.refresh_rounded),
                           label: const Text("Retry"),
                           style: ElevatedButton.styleFrom(
@@ -548,25 +661,34 @@ class _LeadsListViewState extends State<LeadsListView> {
                           width: 80,
                           height: 80,
                           decoration: BoxDecoration(
-                            color: AppColors.brandPrimary.withValues(alpha: 0.1),
+                            color: AppColors.brandPrimary.withValues(
+                              alpha: 0.1,
+                            ),
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(Icons.rule_folder_outlined, color: AppColors.brandPrimary, size: 40),
+                          child: const Icon(
+                            Icons.rule_folder_outlined,
+                            color: AppColors.brandPrimary,
+                            size: 40,
+                          ),
                         ),
                         const SizedBox(height: 16),
                         Text(
                           leadProvider.isTodayFollowupsOnly
                               ? "No Follow-ups Today"
                               : "No Leads Found",
-                          style: AppTypography.heading(size: 20, color: textPrimary),
+                          style: AppTypography.heading(
+                            size: 20,
+                            color: textPrimary,
+                          ),
                         ),
                         const SizedBox(height: 8),
                         Text(
                           leadProvider.isTodayFollowupsOnly
                               ? "All tasks and follow-up activities for today are up-to-date!"
                               : (leadProvider.searchQuery.isNotEmpty
-                                  ? "No results matched '${leadProvider.searchQuery}'."
-                                  : "No leads are currently available in this stage or filter."),
+                                    ? "No results matched '${leadProvider.searchQuery}'."
+                                    : "No leads are currently available in this stage or filter."),
                           textAlign: TextAlign.center,
                           style: AppTypography.body(color: textSecondary),
                         ),
@@ -578,8 +700,13 @@ class _LeadsListViewState extends State<LeadsListView> {
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.brandPrimary,
                             foregroundColor: Colors.black,
-                            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 24,
+                              vertical: 12,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(10),
+                            ),
                           ),
                         ),
                       ],
@@ -592,23 +719,21 @@ class _LeadsListViewState extends State<LeadsListView> {
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
                 sliver: SliverList(
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      final lead = leadProvider.leads[index];
-                      return Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: LeadCard(
-                          lead: lead,
-                          onViewDetails: _openLeadDetails,
-                          onOpenCopilot: _openAiCopilot,
-                          onLogCall: _openLogCall,
-                          onEdit: _openEditLead,
-                          onDelete: canDeleteLead ? _confirmDeleteLead : null,
-                        ),
-                      );
-                    },
-                    childCount: leadProvider.leads.length,
-                  ),
+                  delegate: SliverChildBuilderDelegate((context, index) {
+                    final lead = leadProvider.leads[index];
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: LeadCard(
+                        lead: lead,
+                        onViewDetails: _openLeadDetails,
+                        onOpenCopilot: _openAiCopilot,
+                        onLogCall: _openLogCall,
+                        onScheduleSurvey: _scheduleSurvey,
+                        onEdit: _openEditLead,
+                        onDelete: canDeleteLead ? _confirmDeleteLead : null,
+                      ),
+                    );
+                  }, childCount: leadProvider.leads.length),
                 ),
               ),
 
@@ -627,9 +752,7 @@ class _LeadsListViewState extends State<LeadsListView> {
               ),
 
               // Bottom Spacer for Floating Action Button
-              const SliverToBoxAdapter(
-                child: SizedBox(height: 72),
-              ),
+              const SliverToBoxAdapter(child: SizedBox(height: 72)),
             ],
           ],
         ),
@@ -722,14 +845,19 @@ class _LeadsListViewState extends State<LeadsListView> {
                     : null,
                 borderRadius: BorderRadius.circular(8),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: currentPage > 1
                         ? borderColor.withValues(alpha: 0.2)
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
-                      color: currentPage > 1 ? borderColor : borderColor.withValues(alpha: 0.3),
+                      color: currentPage > 1
+                          ? borderColor
+                          : borderColor.withValues(alpha: 0.3),
                     ),
                   ),
                   child: Row(
@@ -738,13 +866,17 @@ class _LeadsListViewState extends State<LeadsListView> {
                       Icon(
                         Icons.chevron_left_rounded,
                         size: 18,
-                        color: currentPage > 1 ? textPrimary : textSecondary.withValues(alpha: 0.3),
+                        color: currentPage > 1
+                            ? textPrimary
+                            : textSecondary.withValues(alpha: 0.3),
                       ),
                       const SizedBox(width: 2),
                       Text(
                         "Prev",
                         style: AppTypography.caption(
-                          color: currentPage > 1 ? textPrimary : textSecondary.withValues(alpha: 0.3),
+                          color: currentPage > 1
+                              ? textPrimary
+                              : textSecondary.withValues(alpha: 0.3),
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -776,10 +908,14 @@ class _LeadsListViewState extends State<LeadsListView> {
                             height: 36,
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
-                              color: isCurrent ? AppColors.brandPrimary : Colors.transparent,
+                              color: isCurrent
+                                  ? AppColors.brandPrimary
+                                  : Colors.transparent,
                               borderRadius: BorderRadius.circular(8),
                               border: Border.all(
-                                color: isCurrent ? AppColors.brandPrimary : borderColor,
+                                color: isCurrent
+                                    ? AppColors.brandPrimary
+                                    : borderColor,
                                 width: isCurrent ? 1.5 : 1,
                               ),
                             ),
@@ -787,7 +923,9 @@ class _LeadsListViewState extends State<LeadsListView> {
                               "$p",
                               style: AppTypography.caption(
                                 color: isCurrent ? Colors.black : textPrimary,
-                                fontWeight: isCurrent ? FontWeight.bold : FontWeight.w500,
+                                fontWeight: isCurrent
+                                    ? FontWeight.bold
+                                    : FontWeight.w500,
                               ),
                             ),
                           ),
@@ -810,14 +948,19 @@ class _LeadsListViewState extends State<LeadsListView> {
                     : null,
                 borderRadius: BorderRadius.circular(8),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: currentPage < totalPages
                         ? borderColor.withValues(alpha: 0.2)
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(8),
                     border: Border.all(
-                      color: currentPage < totalPages ? borderColor : borderColor.withValues(alpha: 0.3),
+                      color: currentPage < totalPages
+                          ? borderColor
+                          : borderColor.withValues(alpha: 0.3),
                     ),
                   ),
                   child: Row(
@@ -826,7 +969,9 @@ class _LeadsListViewState extends State<LeadsListView> {
                       Text(
                         "Next",
                         style: AppTypography.caption(
-                          color: currentPage < totalPages ? textPrimary : textSecondary.withValues(alpha: 0.3),
+                          color: currentPage < totalPages
+                              ? textPrimary
+                              : textSecondary.withValues(alpha: 0.3),
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -834,7 +979,9 @@ class _LeadsListViewState extends State<LeadsListView> {
                       Icon(
                         Icons.chevron_right_rounded,
                         size: 18,
-                        color: currentPage < totalPages ? textPrimary : textSecondary.withValues(alpha: 0.3),
+                        color: currentPage < totalPages
+                            ? textPrimary
+                            : textSecondary.withValues(alpha: 0.3),
                       ),
                     ],
                   ),

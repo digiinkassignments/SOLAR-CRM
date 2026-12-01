@@ -23,6 +23,12 @@ class FakeCustomers extends CustomerProvider {
           'amount_paid': '136500',
           'payment_date': '2026-11-19',
           'payment_mode': 'Bank Transfer',
+          'loan_sanctioned_amount': '100000',
+          'loan_disbursed_amount': '70000',
+          'refund_paid_amount': '5000',
+          'refund_date': '2026-11-20',
+          'refund_mode': 'UPI',
+          'refund_reference': 'REF-001',
         },
       });
 }
@@ -55,9 +61,12 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Current customer'), findsOneWidget);
-      expect(find.text('190000.0'), findsOneWidget);
-      expect(find.text('136500.0'), findsOneWidget);
+      expect(find.text('1,90,000.0'), findsOneWidget);
+      expect(find.text('1,36,500.0'), findsOneWidget);
       expect(find.text('2026-11-19'), findsOneWidget);
+      expect(find.text('70,000.0'), findsOneWidget);
+      expect(find.text('5,000.0'), findsOneWidget);
+      expect(find.text('REF-001'), findsOneWidget);
     },
   );
 }

@@ -5,8 +5,10 @@ const imageAsPng = (source) => new Promise((resolve) => {
   if (!source) { resolve(null); return; }
   if (source.startsWith("data:")) { resolve(source); return; }
   const image = new Image();
+  const timer = setTimeout(() => resolve(null), 10000);
   image.crossOrigin = "anonymous";
   image.onload = () => {
+    clearTimeout(timer);
     try {
       const scale = Math.min(1, 1600 / Math.max(image.naturalWidth, image.naturalHeight));
       const canvas = document.createElement("canvas");
@@ -16,7 +18,7 @@ const imageAsPng = (source) => new Promise((resolve) => {
       resolve(canvas.toDataURL("image/png"));
     } catch { resolve(null); }
   };
-  image.onerror = () => resolve(null);
+  image.onerror = () => { clearTimeout(timer); resolve(null); };
   image.src = source;
 });
 

@@ -1,0 +1,16 @@
+const assert=require('node:assert/strict');
+const ledger=require('../services/customerLedger');
+const row={solar_requirement:'Commercial',invoice_amount:'100000',amount_basis:'base',gst_amount:'8900',payment_amount:'120000',loan_disbursed_amount:'0',refund_paid_amount:'1000',refund_date:'2026-11-27',refund_mode:'UPI'};
+let r=ledger.importFinancials(row);assert.equal(r.finalAmount,108900);assert.equal(r.refundDue,10100);
+assert.equal(ledger.importFinancials({...row,amount_basis:'final'}).finalAmount,100000);
+assert.match(ledger.importFinancials({...row,solar_requirement:'Residential'}).error,/Residential/);
+assert.match(ledger.importFinancials({...row,gst_amount:''}).error,/required/);
+assert.match(ledger.importFinancials({...row,refund_paid_amount:'12000'}).error,/exceeds/);
+assert.equal(ledger.importFinancials({invoice_amount:'300000',payment_amount:'310000'}).refundDue,10000);
+assert.equal(ledger.importFinancials({invoice_amount:'300000',payment_amount:'100000',loan_disbursed_amount:'200000',loan_sanctioned_amount:'900000'}).refundDue,0);
+assert.match(ledger.importFinancials({...row,gst_amount:'-1'}).error,/GST/);
+assert.equal(ledger.summary(108900,120000,0,11100).balance,0);
+const calculate=require('../services/customerInvoiceLedger').calculate;
+let a=calculate([{id:1,gross_total:108900,amount_paid:120000,gst_amount:8900,invoice_date:'2026-11-27'}],null,[],[],[],[],'2026-11-27');
+assert.ok(JSON.stringify(a).includes('11100'));
+console.log('PASS: import bases, historical final totals, residential validation, refund limits, loans and ledger final total');

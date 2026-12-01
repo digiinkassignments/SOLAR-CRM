@@ -1,4 +1,4 @@
-import { LEAD_STATUSES, CLOSED_LEAD_STATUSES } from '../utils/leadStages';
+import { CLOSED_LEAD_STATUSES } from '../utils/leadStages';
 import { useEffect, useState } from "react";
 import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Stack, TextField, Typography } from "@mui/material";
 import api from "../api/axios";
@@ -8,10 +8,8 @@ export default function LeadActionDialog({ open, lead, onClose, onSaved }) {
 }
 function ActionForm({ lead, onClose, onSaved }) {
   const [form, setForm] = useState({ note: "", call_outcome: "", next_action: lead.next_action || "", next_follow_up_date: String(lead.next_follow_up_date || "").slice(0, 10), next_follow_up_time: String(lead.next_follow_up_time || "").slice(0, 5), followup_type: "Call", status_after_followup: lead.status || "New Lead" });
-  const [statuses, setStatuses] = useState([...new Set([lead.status || "New Lead", ...LEAD_STATUSES])]);
-  const closed = CLOSED_LEAD_STATUSES.includes(form.status_after_followup);
+  const closed = CLOSED_LEAD_STATUSES.includes(lead.status || "New Lead");
   const [busy, setBusy] = useState(false), [timezone, setTimezone] = useState("Asia/Kolkata");
-  useEffect(() => { api.get("/lead-config/pipeline-statuses?include_inactive=false").then(r => { const list=r.data.data || []; setStatuses([...new Set([lead.status || "New Lead", ...list.map(item=>item.name)])]); }).catch(()=>{}); }, [lead.status]);
   useEffect(() => { api.get("/sales-workflow/settings").then(r => setTimezone(r.data.data.timezone)).catch(() => {}); }, []);
   const change = (key, value) => setForm(p => ({ ...p, [key]: value }));
   const save = async () => {
@@ -30,7 +28,6 @@ function ActionForm({ lead, onClose, onSaved }) {
         <TextField select size="small" label="Activity type" value={form.followup_type} onChange={e => change("followup_type", e.target.value)}>{["Call", "WhatsApp", "Meeting", "Site Visit", "Other"].map(v => <MenuItem key={v} value={v}>{v}</MenuItem>)}</TextField>
         <TextField select required size="small" label="Actual outcome" value={form.call_outcome} onChange={e => change("call_outcome", e.target.value)}>{["Connected", "No answer", "Busy", "Call later", "Wrong number", "Meeting completed", "Note only"].map(v => <MenuItem key={v} value={v}>{v}</MenuItem>)}</TextField>
       </Box>
-      <TextField select size="small" label="Lead status after activity" value={form.status_after_followup} onChange={e=>change("status_after_followup",e.target.value)}>{statuses.map(value=><MenuItem key={value} value={value}>{value}</MenuItem>)}</TextField>
       <TextField required label="Discussion note" placeholder="e.g. Discussed 5kW system, customer requested quotation over WhatsApp" multiline minRows={3} value={form.note} onChange={e => change("note", e.target.value)} />
       <TextField disabled={closed} required={!closed} label="Next action" placeholder="e.g. Share quotation over WhatsApp & follow up tomorrow" value={form.next_action} onChange={e => change("next_action", e.target.value)} slotProps={{ htmlInput: { maxLength: 255 } }} />
       <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 2 }}>

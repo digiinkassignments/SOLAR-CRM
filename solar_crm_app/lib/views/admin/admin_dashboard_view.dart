@@ -13,10 +13,6 @@ import 'widgets/admin_pipeline_card.dart';
 import 'widgets/admin_leaderboard_card.dart';
 import 'widgets/admin_recent_leads_card.dart';
 import 'widgets/admin_activity_feed_card.dart';
-import '../calculator/solar_calculator_view.dart';
-import '../finance/finance_view.dart';
-import '../stock/stock_list_view.dart';
-import '../financing/financing_hub_view.dart';
 
 class AdminDashboardView extends StatefulWidget {
   final Function(int)? onNavigateTab;
@@ -37,7 +33,10 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
   }
 
   void _loadDashboard({bool isRefresh = false}) {
-    final dashboardProvider = Provider.of<DashboardProvider>(context, listen: false);
+    final dashboardProvider = Provider.of<DashboardProvider>(
+      context,
+      listen: false,
+    );
     dashboardProvider.fetchAdminDashboard(isRefresh: isRefresh);
   }
 
@@ -54,12 +53,18 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
     final dashboard = Provider.of<DashboardProvider>(context);
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textPrimary = isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight;
-    final textSecondary = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
+    final textPrimary = isDark
+        ? AppColors.textPrimaryDark
+        : AppColors.textPrimaryLight;
+    final textSecondary = isDark
+        ? AppColors.textSecondaryDark
+        : AppColors.textSecondaryLight;
     final cardBg = isDark ? AppColors.darkCard : AppColors.lightCard;
     final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
 
-    final todayFormatted = DateFormat("EEEE • d MMMM yyyy").format(DateTime.now());
+    final todayFormatted = DateFormat(
+      "EEEE • d MMMM yyyy",
+    ).format(DateTime.now());
 
     return Scaffold(
       backgroundColor: Colors.transparent,
@@ -97,11 +102,20 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                             style: AppTypography.caption(color: textSecondary),
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
                             decoration: BoxDecoration(
-                              color: AppColors.brandPrimary.withValues(alpha: 0.12),
+                              color: AppColors.brandPrimary.withValues(
+                                alpha: 0.12,
+                              ),
                               borderRadius: BorderRadius.circular(6),
-                              border: Border.all(color: AppColors.brandPrimary.withValues(alpha: 0.25)),
+                              border: Border.all(
+                                color: AppColors.brandPrimary.withValues(
+                                  alpha: 0.25,
+                                ),
+                              ),
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
@@ -113,17 +127,23 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                                     width: 14,
                                     height: 14,
                                     fit: BoxFit.contain,
-                                    errorBuilder: (context, error, stackTrace) => const Icon(
-                                      Icons.solar_power_rounded,
-                                      size: 14,
-                                      color: AppColors.brandPrimary,
-                                    ),
+                                    errorBuilder:
+                                        (context, error, stackTrace) =>
+                                            const Icon(
+                                              Icons.solar_power_rounded,
+                                              size: 14,
+                                              color: AppColors.brandPrimary,
+                                            ),
                                   ),
                                 ),
                                 const SizedBox(width: 5),
                                 Text(
-                                  auth.tenant?.businessName ?? auth.workspace?.toUpperCase() ?? "SOLAR CRM",
-                                  style: AppTypography.badge(color: AppColors.brandPrimary),
+                                  auth.tenant?.businessName ??
+                                      auth.workspace?.toUpperCase() ??
+                                      "SOLAR CRM",
+                                  style: AppTypography.badge(
+                                    color: AppColors.brandPrimary,
+                                  ),
                                 ),
                               ],
                             ),
@@ -139,12 +159,17 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                               children: [
                                 Text(
                                   "${_getGreeting()}, ${auth.user?.name ?? 'Admin'} 👋",
-                                  style: AppTypography.heading(size: 20, color: textPrimary),
+                                  style: AppTypography.heading(
+                                    size: 20,
+                                    color: textPrimary,
+                                  ),
                                 ),
                                 const SizedBox(height: 4),
                                 Text(
                                   "Executive overview of operations, installations, and revenue pipeline.",
-                                  style: AppTypography.body(color: textSecondary),
+                                  style: AppTypography.body(
+                                    color: textSecondary,
+                                  ),
                                 ),
                               ],
                             ),
@@ -152,11 +177,17 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                           Container(
                             padding: const EdgeInsets.all(8),
                             decoration: BoxDecoration(
-                              color: isDark ? AppColors.darkSurface : AppColors.lightSurface,
+                              color: isDark
+                                  ? AppColors.darkSurface
+                                  : AppColors.lightSurface,
                               shape: BoxShape.circle,
                               border: Border.all(color: borderColor),
                             ),
-                            child: const Icon(Icons.settings_outlined, size: 20, color: AppColors.brandPrimary),
+                            child: const Icon(
+                              Icons.settings_outlined,
+                              size: 20,
+                              color: AppColors.brandPrimary,
+                            ),
                           ),
                         ],
                       ),
@@ -175,7 +206,9 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const CircularProgressIndicator(color: AppColors.brandPrimary),
+                        const CircularProgressIndicator(
+                          color: AppColors.brandPrimary,
+                        ),
                         const SizedBox(height: 16),
                         Text(
                           "Loading dashboard insights...",
@@ -186,17 +219,24 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                   ),
                 )
               // Error State
-              else if (dashboard.errorMessage != null && dashboard.adminStats == null)
+              else if (dashboard.errorMessage != null &&
+                  dashboard.adminStats == null)
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
                     color: cardBg,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.errorRed.withValues(alpha: 0.3)),
+                    border: Border.all(
+                      color: AppColors.errorRed.withValues(alpha: 0.3),
+                    ),
                   ),
                   child: Column(
                     children: [
-                      const Icon(Icons.error_outline_rounded, color: AppColors.errorRed, size: 36),
+                      const Icon(
+                        Icons.error_outline_rounded,
+                        color: AppColors.errorRed,
+                        size: 36,
+                      ),
                       const SizedBox(height: 12),
                       Text(
                         dashboard.errorMessage!,
@@ -218,43 +258,29 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                 )
               // Data State
               else if (dashboard.adminStats != null) ...[
-                // Solar ROI & Subsidy Calculator Banner
-                _buildSolarCalculatorCard(isDark, cardBg, borderColor, textPrimary, textSecondary),
-
-                const SizedBox(height: 10),
-
-                // Quotations & Invoices Quick Tool Banner
-                _buildFinanceCard(isDark, cardBg, borderColor, textPrimary, textSecondary),
-
-                const SizedBox(height: 10),
-
-                // Stock & Inventory Management Banner
-                _buildStockCard(isDark, cardBg, borderColor, textPrimary, textSecondary),
-
-                const SizedBox(height: 10),
-
-                // Subsidy & Solar Loans Banner (PM Surya Ghar & Financing)
-                _buildSubsidyAndFinanceCard(isDark, cardBg, borderColor, textPrimary, textSecondary),
-
-                const SizedBox(height: 16),
-
                 // KPI Metric Grid (2 columns)
                 _buildKpiGrid(dashboard.adminStats!),
 
                 const SizedBox(height: 16),
 
                 // 6-Month Trend Chart
-                AdminMonthlyTrendChart(trendData: dashboard.adminStats!.monthlyTrend),
+                AdminMonthlyTrendChart(
+                  trendData: dashboard.adminStats!.monthlyTrend,
+                ),
 
                 const SizedBox(height: 16),
 
                 // Pipeline Status Breakdown
-                AdminPipelineCard(statusBreakdown: dashboard.adminStats!.statusBreakdown),
+                AdminPipelineCard(
+                  statusBreakdown: dashboard.adminStats!.statusBreakdown,
+                ),
 
                 const SizedBox(height: 16),
 
                 // Sales Team Leaderboard
-                AdminLeaderboardCard(leaderboard: dashboard.adminStats!.teamLeaderboard),
+                AdminLeaderboardCard(
+                  leaderboard: dashboard.adminStats!.teamLeaderboard,
+                ),
 
                 const SizedBox(height: 16),
 
@@ -271,7 +297,9 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
                 const SizedBox(height: 16),
 
                 // Activity Feed
-                AdminActivityFeedCard(activityFeed: dashboard.adminStats!.activityFeed),
+                AdminActivityFeedCard(
+                  activityFeed: dashboard.adminStats!.activityFeed,
+                ),
 
                 const SizedBox(height: 32),
               ],
@@ -333,7 +361,10 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
             Expanded(
               child: AdminMetricCard(
                 title: "Total Revenue",
-                value: Formatters.formatCurrency(stats.totalRevenue, compact: true),
+                value: Formatters.formatCurrency(
+                  stats.totalRevenue,
+                  compact: true,
+                ),
                 subtitle: "Won quotation value",
                 icon: Icons.currency_rupee_rounded,
                 accentColor: AppColors.emerald,
@@ -342,13 +373,16 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
           ],
         ),
         const SizedBox(height: 12),
-        Row(  
+        Row(
           children: [
             Expanded(
               child: GestureDetector(
                 onTap: () {
                   if (widget.onNavigateTab != null) {
-                    Provider.of<LeadProvider>(context, listen: false).toggleTodayFollowups(true);
+                    Provider.of<LeadProvider>(
+                      context,
+                      listen: false,
+                    ).toggleTodayFollowups(true);
                     widget.onNavigateTab!(1);
                   }
                 },
@@ -374,378 +408,6 @@ class _AdminDashboardViewState extends State<AdminDashboardView> {
           ],
         ),
       ],
-    );
-  }
-
-  Widget _buildSolarCalculatorCard(
-    bool isDark,
-    Color cardBg,
-    Color borderColor,
-    Color textPrimary,
-    Color textSecondary,
-  ) {
-    return InkWell(
-      onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const SolarCalculatorView()),
-        );
-      },
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: cardBg,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.brandPrimary.withValues(alpha: 0.35)),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.brandPrimary.withValues(alpha: isDark ? 0.06 : 0.03),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.brandPrimary.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(
-                Icons.calculate_rounded,
-                color: AppColors.brandPrimary,
-                size: 26,
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          "Solar ROI & Subsidy Calculator",
-                          style: AppTypography.headingSmall(color: textPrimary),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                        decoration: BoxDecoration(
-                          color: AppColors.emeraldGreen.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Text(
-                          "PM SURYA GHAR",
-                          style: AppTypography.badge(color: AppColors.emeraldGreen),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    "System sizing, ₹78k subsidy, 25-yr ROI & WhatsApp proposal",
-                    style: AppTypography.caption(color: textSecondary),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            const Icon(
-              Icons.arrow_forward_ios_rounded,
-              size: 16,
-              color: AppColors.brandPrimary,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildFinanceCard(
-    bool isDark,
-    Color cardBg,
-    Color borderColor,
-    Color textPrimary,
-    Color textSecondary,
-  ) {
-    return InkWell(
-      onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const FinanceView()),
-        );
-      },
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: cardBg,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.skyBlue.withValues(alpha: 0.35)),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.skyBlue.withValues(alpha: isDark ? 0.06 : 0.03),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.skyBlue.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(
-                Icons.receipt_long_rounded,
-                color: AppColors.skyBlue,
-                size: 26,
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          "Quotations & Invoices",
-                          style: AppTypography.headingSmall(color: textPrimary),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                        decoration: BoxDecoration(
-                          color: AppColors.skyBlue.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Text(
-                          "BILLING",
-                          style: AppTypography.badge(color: AppColors.skyBlue),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    "Commercial proposals, GST invoices, PDF download & payments",
-                    style: AppTypography.caption(color: textSecondary),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            const Icon(
-              Icons.arrow_forward_ios_rounded,
-              size: 16,
-              color: AppColors.skyBlue,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildStockCard(
-    bool isDark,
-    Color cardBg,
-    Color borderColor,
-    Color textPrimary,
-    Color textSecondary,
-  ) {
-    return InkWell(
-      onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const StockListView()),
-        );
-      },
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: cardBg,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.emeraldGreen.withValues(alpha: 0.35)),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.emeraldGreen.withValues(alpha: isDark ? 0.06 : 0.03),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.emeraldGreen.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(
-                Icons.inventory_2_rounded,
-                color: AppColors.emeraldGreen,
-                size: 26,
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          "Stock & Inventory",
-                          style: AppTypography.headingSmall(color: textPrimary),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                        decoration: BoxDecoration(
-                          color: AppColors.emeraldGreen.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Text(
-                          "WAREHOUSE",
-                          style: AppTypography.badge(color: AppColors.emeraldGreen),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    "Track solar panels, inverters, cables, stock IN/OUT & valuation",
-                    style: AppTypography.caption(color: textSecondary),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            const Icon(
-              Icons.arrow_forward_ios_rounded,
-              size: 16,
-              color: AppColors.emeraldGreen,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSubsidyAndFinanceCard(
-    bool isDark,
-    Color cardBg,
-    Color borderColor,
-    Color textPrimary,
-    Color textSecondary,
-  ) {
-    return InkWell(
-      onTap: () {
-        Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => const FinancingHubView()),
-        );
-      },
-      borderRadius: BorderRadius.circular(16),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: cardBg,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.brandPrimary.withValues(alpha: 0.35)),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.brandPrimary.withValues(alpha: isDark ? 0.06 : 0.03),
-              blurRadius: 10,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.brandPrimary.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(
-                Icons.account_balance_outlined,
-                color: AppColors.brandPrimary,
-                size: 26,
-              ),
-            ),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          "Subsidy & Finance",
-                          style: AppTypography.headingSmall(color: textPrimary),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                        decoration: BoxDecoration(
-                          color: AppColors.brandPrimary.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Text(
-                          "SURYA GHAR",
-                          style: AppTypography.badge(color: AppColors.brandPrimary),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 3),
-                  Text(
-                    "Track PM Surya Ghar 9 portal stages, document vault & solar rooftop loans",
-                    style: AppTypography.caption(color: textSecondary),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            const Icon(
-              Icons.arrow_forward_ios_rounded,
-              size: 16,
-              color: AppColors.brandPrimary,
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

@@ -49,12 +49,18 @@ class CustomerCard extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardBg = isDark ? AppColors.darkCard : AppColors.lightCard;
     final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
-    final textPrimary = isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight;
-    final textSecondary = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
-    final surfaceColor = isDark ? AppColors.darkSurface : AppColors.lightSurface;
+    final textPrimary = isDark
+        ? AppColors.textPrimaryDark
+        : AppColors.textPrimaryLight;
+    final textSecondary = isDark
+        ? AppColors.textSecondaryDark
+        : AppColors.textSecondaryLight;
+    final surfaceColor = isDark
+        ? AppColors.darkSurface
+        : AppColors.lightSurface;
 
     final reqColor = _getRequirementColor(customer.solarRequirement);
-    final hasBalance = customer.totalBalanceAmount > 0;
+    final hasBalance = customer.totalBalanceAmount != 0;
 
     return InkWell(
       onTap: () => onView360(customer),
@@ -74,11 +80,16 @@ class CustomerCard extends StatelessWidget {
             Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.brandPrimary.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: AppColors.brandPrimary.withValues(alpha: 0.3)),
+                    border: Border.all(
+                      color: AppColors.brandPrimary.withValues(alpha: 0.3),
+                    ),
                   ),
                   child: Text(
                     customer.customerCode,
@@ -88,7 +99,10 @@ class CustomerCard extends StatelessWidget {
                 const SizedBox(width: 8),
                 Flexible(
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
                     decoration: BoxDecoration(
                       color: reqColor.withValues(alpha: 0.12),
                       borderRadius: BorderRadius.circular(6),
@@ -108,8 +122,14 @@ class CustomerCard extends StatelessWidget {
                 PopupMenuButton<String>(
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
-                  icon: Icon(Icons.more_vert_rounded, color: textSecondary, size: 20),
-                  color: isDark ? AppColors.darkSurfaceElevated : AppColors.lightSurfaceElevated,
+                  icon: Icon(
+                    Icons.more_vert_rounded,
+                    color: textSecondary,
+                    size: 20,
+                  ),
+                  color: isDark
+                      ? AppColors.darkSurfaceElevated
+                      : AppColors.lightSurfaceElevated,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                     side: BorderSide(color: borderColor),
@@ -117,7 +137,9 @@ class CustomerCard extends StatelessWidget {
                   onSelected: (val) {
                     if (val == 'view') onView360(customer);
                     if (val == 'edit' && onEdit != null) onEdit!(customer);
-                    if (val == 'delete' && onDelete != null) onDelete!(customer);
+                    if (val == 'delete' && onDelete != null) {
+                      onDelete!(customer);
+                    }
                   },
                   itemBuilder: (ctx) => [
                     PopupMenuItem(
@@ -126,7 +148,10 @@ class CustomerCard extends StatelessWidget {
                         children: [
                           const Icon(Icons.visibility_outlined, size: 18),
                           const SizedBox(width: 10),
-                          Text("Customer 360°", style: AppTypography.body(color: textPrimary)),
+                          Text(
+                            "Customer 360°",
+                            style: AppTypography.body(color: textPrimary),
+                          ),
                         ],
                       ),
                     ),
@@ -137,7 +162,10 @@ class CustomerCard extends StatelessWidget {
                           children: [
                             const Icon(Icons.edit_outlined, size: 18),
                             const SizedBox(width: 10),
-                            Text("Edit Customer", style: AppTypography.body(color: textPrimary)),
+                            Text(
+                              "Edit Customer",
+                              style: AppTypography.body(color: textPrimary),
+                            ),
                           ],
                         ),
                       ),
@@ -147,9 +175,18 @@ class CustomerCard extends StatelessWidget {
                         value: 'delete',
                         child: Row(
                           children: [
-                            const Icon(Icons.delete_outline_rounded, size: 18, color: AppColors.errorRed),
+                            const Icon(
+                              Icons.delete_outline_rounded,
+                              size: 18,
+                              color: AppColors.errorRed,
+                            ),
                             const SizedBox(width: 10),
-                            Text("Delete Customer", style: AppTypography.body(color: AppColors.errorRed)),
+                            Text(
+                              "Delete Customer",
+                              style: AppTypography.body(
+                                color: AppColors.errorRed,
+                              ),
+                            ),
                           ],
                         ),
                       ),
@@ -170,7 +207,11 @@ class CustomerCard extends StatelessWidget {
                   backgroundColor: reqColor.withValues(alpha: 0.15),
                   child: Text(
                     customer.initials,
-                    style: AppTypography.heading(size: 15, color: reqColor, fontWeight: FontWeight.bold),
+                    style: AppTypography.heading(
+                      size: 15,
+                      color: reqColor,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -182,18 +223,28 @@ class CustomerCard extends StatelessWidget {
                         customer.customerName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.heading(size: 16, color: textPrimary),
+                        style: AppTypography.heading(
+                          size: 16,
+                          color: textPrimary,
+                        ),
                       ),
                       const SizedBox(height: 2),
                       Row(
                         children: [
-                          if (customer.city != null && customer.city!.isNotEmpty) ...[
-                            Icon(Icons.location_on_outlined, size: 13, color: textSecondary),
+                          if (customer.city != null &&
+                              customer.city!.isNotEmpty) ...[
+                            Icon(
+                              Icons.location_on_outlined,
+                              size: 13,
+                              color: textSecondary,
+                            ),
                             const SizedBox(width: 3),
                             Expanded(
                               child: Text(
                                 "${customer.city}${customer.state != null ? ', ${customer.state}' : ''}",
-                                style: AppTypography.caption(color: textSecondary),
+                                style: AppTypography.caption(
+                                  color: textSecondary,
+                                ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -202,7 +253,9 @@ class CustomerCard extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 "Location not specified",
-                                style: AppTypography.caption(color: textSecondary),
+                                style: AppTypography.caption(
+                                  color: textSecondary,
+                                ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                               ),
@@ -224,7 +277,10 @@ class CustomerCard extends StatelessWidget {
                   onTap: () => _makeCall(customer.mobileNumber),
                   borderRadius: BorderRadius.circular(8),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 6,
+                    ),
                     decoration: BoxDecoration(
                       color: surfaceColor,
                       borderRadius: BorderRadius.circular(8),
@@ -233,11 +289,18 @@ class CustomerCard extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.call_outlined, size: 14, color: AppColors.emeraldGreen),
+                        const Icon(
+                          Icons.call_outlined,
+                          size: 14,
+                          color: AppColors.emeraldGreen,
+                        ),
                         const SizedBox(width: 6),
                         Text(
                           customer.mobileNumber,
-                          style: AppTypography.caption(color: textPrimary, fontWeight: FontWeight.w600),
+                          style: AppTypography.caption(
+                            color: textPrimary,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ],
                     ),
@@ -254,7 +317,11 @@ class CustomerCard extends StatelessWidget {
                       borderRadius: BorderRadius.circular(8),
                       border: Border.all(color: borderColor),
                     ),
-                    child: const FaIcon(FontAwesomeIcons.whatsapp, size: 14, color: Color(0xFF25D366)),
+                    child: const FaIcon(
+                      FontAwesomeIcons.whatsapp,
+                      size: 14,
+                      color: Color(0xFF25D366),
+                    ),
                   ),
                 ),
                 if (customer.email != null && customer.email!.isNotEmpty) ...[
@@ -264,7 +331,10 @@ class CustomerCard extends StatelessWidget {
                       onTap: () => _sendEmail(customer.email!),
                       borderRadius: BorderRadius.circular(8),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 6,
+                        ),
                         decoration: BoxDecoration(
                           color: surfaceColor,
                           borderRadius: BorderRadius.circular(8),
@@ -273,14 +343,20 @@ class CustomerCard extends StatelessWidget {
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.mail_outline_rounded, size: 14, color: AppColors.skyBlue),
+                            const Icon(
+                              Icons.mail_outline_rounded,
+                              size: 14,
+                              color: AppColors.skyBlue,
+                            ),
                             const SizedBox(width: 6),
                             Expanded(
                               child: Text(
                                 customer.email!,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: AppTypography.caption(color: textPrimary),
+                                style: AppTypography.caption(
+                                  color: textPrimary,
+                                ),
                               ),
                             ),
                           ],
@@ -308,15 +384,25 @@ class CustomerCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text("INSTALLED", style: AppTypography.caption(color: textSecondary)),
+                        Text(
+                          "INSTALLED",
+                          style: AppTypography.caption(color: textSecondary),
+                        ),
                         const SizedBox(height: 2),
                         Row(
                           children: [
-                            const Icon(Icons.solar_power_rounded, size: 15, color: AppColors.brandPrimary),
+                            const Icon(
+                              Icons.solar_power_rounded,
+                              size: 15,
+                              color: AppColors.brandPrimary,
+                            ),
                             const SizedBox(width: 4),
                             Text(
                               Formatters.formatKw(customer.totalSystemKw),
-                              style: AppTypography.body(color: textPrimary, fontWeight: FontWeight.bold),
+                              style: AppTypography.body(
+                                color: textPrimary,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ],
                         ),
@@ -329,11 +415,17 @@ class CustomerCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text("PROJECTS", style: AppTypography.caption(color: textSecondary)),
+                        Text(
+                          "PROJECTS",
+                          style: AppTypography.caption(color: textSecondary),
+                        ),
                         const SizedBox(height: 2),
                         Text(
                           "${customer.totalProjects} Linked",
-                          style: AppTypography.body(color: textPrimary, fontWeight: FontWeight.bold),
+                          style: AppTypography.body(
+                            color: textPrimary,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ],
                     ),
@@ -345,19 +437,30 @@ class CustomerCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          hasBalance ? "BALANCE DUE" : "PAID STATUS",
+                          customer.totalBalanceAmount < 0
+                              ? "REFUND DUE"
+                              : hasBalance
+                              ? "BALANCE DUE"
+                              : "PAID STATUS",
                           style: AppTypography.caption(
-                            color: hasBalance ? AppColors.errorRed : AppColors.emeraldGreen,
+                            color: hasBalance
+                                ? AppColors.errorRed
+                                : AppColors.emeraldGreen,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
                           hasBalance
-                              ? Formatters.formatCurrency(customer.totalBalanceAmount, compact: true)
+                              ? Formatters.formatCurrency(
+                                  customer.totalBalanceAmount.abs(),
+                                  compact: true,
+                                )
                               : "Settled",
                           style: AppTypography.body(
-                            color: hasBalance ? AppColors.errorRed : AppColors.emeraldGreen,
+                            color: hasBalance
+                                ? AppColors.errorRed
+                                : AppColors.emeraldGreen,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -368,7 +471,8 @@ class CustomerCard extends StatelessWidget {
               ),
             ),
 
-            if (customer.assignedToName != null && customer.assignedToName!.isNotEmpty) ...[
+            if (customer.assignedToName != null &&
+                customer.assignedToName!.isNotEmpty) ...[
               const SizedBox(height: 8),
               Row(
                 children: [
@@ -380,7 +484,8 @@ class CustomerCard extends StatelessWidget {
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
-                  if (customer.electricityConsumerNumber != null && customer.electricityConsumerNumber!.isNotEmpty) ...[
+                  if (customer.electricityConsumerNumber != null &&
+                      customer.electricityConsumerNumber!.isNotEmpty) ...[
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
@@ -400,4 +505,3 @@ class CustomerCard extends StatelessWidget {
     );
   }
 }
-

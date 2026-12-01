@@ -34,7 +34,12 @@ async function ensure(db) {
     );
   await ready.get(db);
 }
+function assertFinalAmount(data) {
+  if (data.amount_basis != null && data.amount_basis !== '' && String(data.amount_basis).trim().toLowerCase() !== 'final')
+    fail('Manual opening records require the final invoice amount, including any GST. Use bulk import for an explicit base plus GST amount.');
+}
 function validate(data) {
+  assertFinalAmount(data);
   const financialError = validateImportFinancials(data);
   if (financialError) fail(financialError);
   const amount = cents(data.invoice_amount || '0'),
@@ -151,6 +156,7 @@ const editFields = [
   'refund_reference',
 ];
 async function update(db, id, data, save) {
+  assertFinalAmount(data);
   if (!editFields.some((k) => Object.hasOwn(data, k))) return save(db);
   await ensure(db);
   await require('./customerLedger').ensure(db);

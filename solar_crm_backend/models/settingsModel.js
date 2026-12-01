@@ -14,7 +14,9 @@ const getSettings = async (db = defaultDb) => {
             { name: "account_number", sql: "ADD COLUMN account_number VARCHAR(100) DEFAULT NULL" },
             { name: "ifsc_code", sql: "ADD COLUMN ifsc_code VARCHAR(50) DEFAULT NULL" },
             { name: "branch_name", sql: "ADD COLUMN branch_name VARCHAR(150) DEFAULT NULL" },
-            { name: "upi_id", sql: "ADD COLUMN upi_id VARCHAR(100) DEFAULT NULL" }
+            { name: "upi_id", sql: "ADD COLUMN upi_id VARCHAR(100) DEFAULT NULL" },
+            { name: "gst_registered", sql: "ADD COLUMN gst_registered TINYINT(1) NOT NULL DEFAULT 1" },
+            { name: "gst_default_applicable", sql: "ADD COLUMN gst_default_applicable TINYINT(1) NOT NULL DEFAULT 1" }
         ];
         for (const item of toAdd) {
             if (!colNames.includes(item.name)) {
@@ -63,7 +65,9 @@ const updateSettings = async (data, db = defaultDb) => {
         { name: "account_number", sql: "ADD COLUMN account_number VARCHAR(100) DEFAULT NULL" },
         { name: "ifsc_code", sql: "ADD COLUMN ifsc_code VARCHAR(50) DEFAULT NULL" },
         { name: "branch_name", sql: "ADD COLUMN branch_name VARCHAR(150) DEFAULT NULL" },
-        { name: "upi_id", sql: "ADD COLUMN upi_id VARCHAR(100) DEFAULT NULL" }
+        { name: "upi_id", sql: "ADD COLUMN upi_id VARCHAR(100) DEFAULT NULL" },
+        { name: "gst_registered", sql: "ADD COLUMN gst_registered TINYINT(1) NOT NULL DEFAULT 1" },
+        { name: "gst_default_applicable", sql: "ADD COLUMN gst_default_applicable TINYINT(1) NOT NULL DEFAULT 1" }
     ];
 
     for (const c of colsToAdd) {
@@ -86,7 +90,7 @@ const updateSettings = async (data, db = defaultDb) => {
         "enable_2fa", "strong_password",
         "email_notifications", "lead_notifications", "weekly_reports", "system_notifications",
         "backup_frequency", "backup_retention_days", "quotation_template",
-        "bank_name", "account_name", "account_number", "ifsc_code", "branch_name", "upi_id"
+        "bank_name", "account_name", "account_number", "ifsc_code", "branch_name", "upi_id", "gst_registered", "gst_default_applicable"
     ];
 
     // 3. Build dynamic fields & values array using only columns present in DB table

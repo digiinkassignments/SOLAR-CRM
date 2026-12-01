@@ -11,7 +11,7 @@ const ident = (name) => {
   return '`' + name + '`';
 };
 const reserved = (name) =>
-  /^(customer_recycle|customer_deletion_audit|customer_import_batches|users|roles|settings|stock_items|stock_categories|stock_alerts|crm_workflow_settings|amc_plans)$/.test(
+  /^(customer_recycle|customer_deletion_audit|crm_lead_lifecycle_audit|customer_import_batches|users|roles|settings|stock_items|stock_categories|stock_alerts|crm_workflow_settings|amc_plans)$/.test(
     name
   );
 const isStock = (name) => /stock_.*transaction|inventory_.*transaction/.test(name);

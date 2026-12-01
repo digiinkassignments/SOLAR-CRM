@@ -54,17 +54,21 @@ const TIME_SLOTS = [
   "03:30 PM",
   "05:00 PM",
 ];
+const CUSTOM_TIME = '__custom_time__';
 
 export default function ScheduleSurveyModal({ open, onClose, lead, onScheduled, onSurveyScheduled, showSnackbar }) {
   const [engineers, setEngineers] = useState([]);
   const [loadingUsers, setLoadingUsers] = useState(false);
   const [booked, setBooked] = useState([]), [checking, setChecking] = useState(false), [slotError, setSlotError] = useState(''), [saveError, setSaveError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [rescheduleReason, setRescheduleReason] = useState('');
+  const rescheduling = lead?.next_survey?.status === 'scheduled';
 
   const [formData, setFormData] = useState({
     assigned_engineer_id: "",
     scheduled_date: new Date().toLocaleDateString('en-CA'),
     scheduled_time: "10:00 AM",
+    custom_time: "",
     site_notes: "",
     site_address: "", landmark: "", site_latitude: "", site_longitude: "",
   });
@@ -79,18 +83,36 @@ export default function ScheduleSurveyModal({ open, onClose, lead, onScheduled, 
         assigned_engineer_id: "",
         scheduled_date: new Date().toLocaleDateString('en-CA'),
         scheduled_time: "10:00 AM",
+        custom_time: "",
         site_notes: "",
         site_address: addr || lead?.address || "",
         landmark: lead?.landmark || "",
         site_latitude: lead?.latitude || "",
         site_longitude: lead?.longitude || "",
       });
+      setRescheduleReason('');
       setErrors({});
       setSaveError('');
     }
   }, [open, lead]);
 
+  useEffect(() => {
+    if (!open || !rescheduling || !lead?.id) return;
+    let active = true;
+    api.get(`/surveys/lead/${lead.id}`).then(response => {
+      const survey = response.data.data;
+      if (!active || !survey || survey.status !== 'scheduled') return;
+      const stamp = String(survey.scheduled_date || '').slice(0, 10);
+      const match = String(survey.scheduled_time || '').match(/^(\d{1,2}):(\d{2})/);
+      const slot = match ? `${Number(match[1]) % 12 || 12}:${match[2]} ${Number(match[1]) >= 12 ? 'PM' : 'AM'}` : survey.scheduled_time;
+      const knownSlot = TIME_SLOTS.includes(slot);
+      setFormData(previous => ({ ...previous, assigned_engineer_id: survey.assigned_engineer_id || '', scheduled_date: stamp, scheduled_time: knownSlot ? slot : CUSTOM_TIME, custom_time: knownSlot ? '' : String(survey.scheduled_time || '').slice(0,5), site_notes: survey.site_notes || '', site_address: survey.site_address || previous.site_address, landmark: survey.landmark || previous.landmark, site_latitude: survey.site_latitude ?? previous.site_latitude, site_longitude: survey.site_longitude ?? previous.site_longitude }));
+    }).catch(() => { if (active) setSaveError('Could not load the booked survey. Close and reopen this form.'); });
+    return () => { active = false; };
+  }, [open, rescheduling, lead?.id]);
+
   const slotTime = slot => { const m=slot.match(/(\d+):(\d+) (AM|PM)/); return m ? String(Number(m[1])%12+(m[3]==='PM'?12:0)).padStart(2,'0')+':'+m[2] : slot; };
+  const effectiveTime = () => formData.scheduled_time === CUSTOM_TIME ? formData.custom_time : slotTime(formData.scheduled_time);
   useEffect(() => {
     if (!open || !formData.assigned_engineer_id || !formData.scheduled_date) { setBooked([]); return; }
     let active=true; setChecking(true); setSlotError('');
@@ -122,9 +144,10 @@ export default function ScheduleSurveyModal({ open, onClose, lead, onScheduled, 
   };
   const handleSubmit = async () => {
     const errs = {};
+    if (rescheduling && !rescheduleReason.trim()) errs.reschedule_reason = 'Enter a rescheduling reason';
     if (!formData.assigned_engineer_id) errs.assigned_engineer_id = "Please select a Site Engineer";
     if (!formData.scheduled_date) errs.scheduled_date = "Date is required";
-    if (!formData.scheduled_time) errs.scheduled_time = "Time slot is required";
+    if (!formData.scheduled_time || (formData.scheduled_time === CUSTOM_TIME && !formData.custom_time)) errs.scheduled_time = "Select an exact survey time";
     if (!formData.site_address.trim()) errs.site_address = 'Enter complete site address';
     if (!formData.landmark.trim()) errs.landmark = 'Enter nearby landmark';
 
@@ -133,7 +156,7 @@ export default function ScheduleSurveyModal({ open, onClose, lead, onScheduled, 
     if (formData.site_latitude !== "" && (!Number.isFinite(lat) || Math.abs(lat) > 90)) errs.site_latitude = 'Enter valid GPS latitude (-90 to 90)';
     if (formData.site_longitude !== "" && (!Number.isFinite(lng) || Math.abs(lng) > 180)) errs.site_longitude = 'Enter valid GPS longitude (-180 to 180)';
 
-    if (booked.includes(slotTime(formData.scheduled_time))) errs.scheduled_time = 'Surveyor is already booked. Choose another slot.';
+    if (effectiveTime() && booked.includes(effectiveTime())) errs.scheduled_time = 'Surveyor is already booked at this time. Choose another time.';
     if (Object.keys(errs).length > 0) {
       setErrors(errs);
       return;
@@ -149,8 +172,9 @@ export default function ScheduleSurveyModal({ open, onClose, lead, onScheduled, 
         lead_id: lead.id,
         assigned_engineer_id: formData.assigned_engineer_id || null,
         scheduled_date: formData.scheduled_date,
-        scheduled_time: formData.scheduled_time,
+        scheduled_time: formData.scheduled_time === CUSTOM_TIME ? formData.custom_time : formData.scheduled_time,
         site_notes: formData.site_notes,
+        reschedule_reason: rescheduleReason.trim(),
       };
 
       const res = await scheduleSurvey(payload);
@@ -218,7 +242,7 @@ export default function ScheduleSurveyModal({ open, onClose, lead, onScheduled, 
           </Box>
           <Box>
             <Typography sx={{ fontWeight: 800, fontSize: "1.05rem", fontFamily: "'Inter', sans-serif" }}>
-              Schedule Site Survey
+              {rescheduling ? 'Reschedule Site Survey' : 'Schedule Site Survey'}
             </Typography>
             <Typography sx={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.75)", fontFamily: "'Inter', sans-serif" }}>
               Assign field engineer & set survey appointment
@@ -336,12 +360,13 @@ export default function ScheduleSurveyModal({ open, onClose, lead, onScheduled, 
               onChange={(e) => change('scheduled_time', e.target.value)}
               sx={{ borderRadius: "8px", fontSize: "0.82rem", backgroundColor: "#FFFFFF" }}
             >
-              {TIME_SLOTS.map((slot) => (
+              {[...new Set([...TIME_SLOTS, CUSTOM_TIME, formData.scheduled_time])].map((slot) => (
                 <MenuItem disabled={checking || Boolean(slotError) || booked.includes(slotTime(slot))} key={slot} value={slot} sx={{ fontSize: "0.82rem" }}>
-                  {slot}{booked.includes(slotTime(slot)) ? " - Booked" : ""}
+                  {slot === CUSTOM_TIME ? 'Custom time…' : slot}{slot !== CUSTOM_TIME && booked.includes(slotTime(slot)) ? " - Booked" : ""}
                 </MenuItem>
               ))}
             </Select>
+            {formData.scheduled_time === CUSTOM_TIME && <TextField fullWidth size="small" type="time" label="Exact time" value={formData.custom_time} onChange={e => change('custom_time', e.target.value)} error={Boolean(errors.scheduled_time)} helperText="Choose any available time" sx={{ mt: 1.2, "& .MuiOutlinedInput-root": { borderRadius: "8px", backgroundColor: "#FFFFFF" } }} InputLabelProps={{ shrink: true }} />}
           </Grid>
 
           <Grid size={{xs:12}}>
@@ -359,6 +384,7 @@ export default function ScheduleSurveyModal({ open, onClose, lead, onScheduled, 
               <Typography variant="caption" color="text.secondary">Enter the customer's actual site coordinates. Your office location should not be used as the site GPS.</Typography>
             </Stack>
           </Grid>
+          {rescheduling && <Grid size={{ xs: 12 }}><TextField fullWidth required multiline minRows={2} label="Rescheduling reason" value={rescheduleReason} onChange={event => setRescheduleReason(event.target.value)} error={Boolean(errors.reschedule_reason)} helperText={errors.reschedule_reason} inputProps={{ maxLength: 4000 }} /></Grid>}
           {/* NOTES */}
           <Grid size={{xs:12}}>
             <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.8 }}>
@@ -396,7 +422,7 @@ export default function ScheduleSurveyModal({ open, onClose, lead, onScheduled, 
         <Button
           variant="contained"
           onClick={handleSubmit}
-          disabled={saving || checking || Boolean(slotError) || booked.includes(slotTime(formData.scheduled_time))}
+          disabled={saving || checking || Boolean(slotError) || !effectiveTime() || booked.includes(effectiveTime())}
           startIcon={saving ? <CircularProgress size={16} color="inherit" /> : <EventIcon />}
           sx={{
             textTransform: "none",
@@ -407,7 +433,7 @@ export default function ScheduleSurveyModal({ open, onClose, lead, onScheduled, 
             "&:hover": { backgroundColor: COLORS.primaryDark },
           }}
         >
-          {saving ? "Scheduling..." : "Schedule Survey"}
+          {saving ? "Saving..." : rescheduling ? "Save rescheduled survey" : "Schedule Survey"}
         </Button>
       </DialogActions>
     </Dialog>

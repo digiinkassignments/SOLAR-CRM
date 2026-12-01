@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Alert,
@@ -42,6 +42,7 @@ import { useAuth } from '../../context/AuthContext';
 import { portalRole, workspacePrefix } from '../../utils/portalRoles';
 import CustomerWorkspace from './CustomerWorkspace';
 import AddCustomerModal from './AddCustomerModal';
+import CreateProjectFromCustomerModal from './CreateProjectFromCustomerModal';
 import ImportCustomersDialog from './ImportCustomersDialog';
 import CustomerRecycleDialog from './CustomerRecycleDialog';
 import CustomerCollectionsDrawer, { CollectionActionDialog } from './CustomerCollectionsDrawer';
@@ -114,7 +115,8 @@ export default function CustomersList() {
     [error, setError] = useState('');
   const [search, setSearch] = useState(params.get('search') || ''),
     [selected, setSelected] = useState([]);
-  const [view, setView] = useState('table');
+  const [view, setView] = useState('cards');
+  const [projectModal, setProjectModal] = useState({ open: false, customer: null, bulkIds: [] });
   const [add, setAdd] = useState(false),
     [importing, setImporting] = useState(false),
     [recycle, setRecycle] = useState(false);
@@ -519,6 +521,15 @@ export default function CustomersList() {
                   </Button>
                 </>
               )}
+              <Button
+                variant="contained"
+                size="small"
+                disabled={busy}
+                onClick={() => setProjectModal({ open: true, customer: null, bulkIds: selected })}
+                sx={{ textTransform: 'none', fontWeight: 700, bgcolor: '#0F172A' }}
+              >
+                Create projects
+              </Button>
               <Button onClick={() => setSelected([])}>Clear selection</Button>
             </Stack>
           </Paper>
@@ -536,12 +547,105 @@ export default function CustomersList() {
             Table view
           </Button>
           <Button
+            variant={view === 'box' ? 'contained' : 'outlined'}
+            onClick={() => setView('box')}
+          >
+            Box view
+          </Button>
+          <Button
             variant={view === 'cards' ? 'contained' : 'outlined'}
             onClick={() => setView('cards')}
           >
             Card view
           </Button>
         </Stack>
+        {view === 'box' && (
+          <Stack spacing={1.5}>
+            {data.rows.map((c) => (
+              <Paper
+                key={c.id}
+                variant="outlined"
+                sx={{
+                  p: 2,
+                  borderRadius: 3,
+                  bgcolor: '#FFFFFF',
+                  borderColor: '#E2E8F0',
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 2,
+                }}
+              >
+                <Stack direction="row" spacing={1.5} alignItems="center" sx={{ minWidth: 260 }}>
+                  <Checkbox
+                    checked={selected.includes(c.id)}
+                    onChange={() => toggle(c.id)}
+                    size="small"
+                  />
+                  <Box>
+                    <Typography
+                      fontWeight={800}
+                      sx={{ cursor: 'pointer', color: '#0F172A' }}
+                      onClick={() => navigate(`/customers/${c.id}`)}
+                    >
+                      {c.customer_name}
+                    </Typography>
+                    <Typography variant="caption" color="text.secondary">
+                      {c.customer_code} · {c.mobile_number || '—'} · {c.customer_type || 'Residential'}
+                    </Typography>
+                  </Box>
+                </Stack>
+
+                <Stack direction="row" spacing={3} flexWrap="wrap" alignItems="center">
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Outstanding</Typography>
+                    <Typography fontWeight={700} fontSize="0.88rem">
+                      {`₹${Number(c.ledger?.balance_due || 0).toLocaleString('en-IN')}`}
+                    </Typography>
+                  </Box>
+                  <Box>
+                    <Typography variant="caption" color="text.secondary">Owner</Typography>
+                    <Typography fontWeight={600} fontSize="0.85rem">
+                      {c.assigned_to_name || 'Unassigned'}
+                    </Typography>
+                  </Box>
+                </Stack>
+
+                <Stack direction="row" spacing={1} flexWrap="wrap" alignItems="center">
+                  <Button size="small" variant="outlined" onClick={() => setDrawer(c)} sx={{ textTransform: 'none', fontWeight: 600 }}>
+                    Breakdown
+                  </Button>
+                  <Button size="small" variant="outlined" onClick={() => setAction({ type: 'note', customer: c })} sx={{ textTransform: 'none', fontWeight: 600 }}>
+                    Add note
+                  </Button>
+                  <Button size="small" variant="outlined" onClick={() => setAction({ type: 'promise', customer: c })} sx={{ textTransform: 'none', fontWeight: 600 }}>
+                    Promise date
+                  </Button>
+                  {c.project_id ? (
+                    <Button
+                      size="small"
+                      variant="outlined"
+                      onClick={() => navigate(`/projects/${c.project_id}`)}
+                      sx={{ textTransform: 'none', fontWeight: 700 }}
+                    >
+                      View project
+                    </Button>
+                  ) : (
+                    <Button
+                      size="small"
+                      variant="contained"
+                      onClick={() => setProjectModal({ open: true, customer: c, bulkIds: [] })}
+                      sx={{ textTransform: 'none', fontWeight: 700, bgcolor: '#0F172A' }}
+                    >
+                      Create project
+                    </Button>
+                  )}
+                </Stack>
+              </Paper>
+            ))}
+          </Stack>
+        )}
         {view === 'cards' && (
           <Box
             sx={{
@@ -577,14 +681,35 @@ export default function CustomersList() {
                   <Button variant="outlined" onClick={() => setDrawer(c)}>
                     Breakdown
                   </Button>
-                  <Button onClick={() => setAction({ type: 'note', customer: c })}>Add note</Button>
-                  <Button onClick={() => setAction({ type: 'promise', customer: c })}>
+                  <Button variant="outlined" size="small" onClick={() => setAction({ type: 'note', customer: c })}>Add note</Button>
+                  {c.project_id ? (
+                    <Button
+                      variant="outlined"
+                      size="small"
+                      onClick={() => navigate(`/projects/${c.project_id}`)}
+                      sx={{ textTransform: 'none', fontWeight: 700 }}
+                    >
+                      View project
+                    </Button>
+                  ) : (
+                    <Button
+                      variant="contained"
+                      size="small"
+                      onClick={() => setProjectModal({ open: true, customer: c, bulkIds: [] })}
+                      sx={{ textTransform: 'none', fontWeight: 700, bgcolor: '#0F172A' }}
+                    >
+                      Create project
+                    </Button>
+                  )}
+                  <Button variant="outlined" size="small" onClick={() => setAction({ type: 'promise', customer: c })}>
                     Promise date
                   </Button>
-                  <Button component="a" href={`tel:${c.mobile_number}`}>
+                  <Button variant="outlined" size="small" component="a" href={`tel:${c.mobile_number}`}>
                     Call
                   </Button>
                   <Button
+                    variant="outlined"
+                    size="small"
                     component="a"
                     href={whatsapp(c)}
                     target="_blank"
@@ -839,6 +964,27 @@ export default function CustomersList() {
                             Record payment / refund
                           </Button>
                         )}
+                        <Box sx={{ mt: 0.5 }}>
+                          {c.project_id ? (
+                            <Button
+                              size="small"
+                              variant="outlined"
+                              onClick={() => navigate(`/projects/${c.project_id}`)}
+                              sx={{ textTransform: 'none', fontWeight: 700 }}
+                            >
+                              View project
+                            </Button>
+                          ) : (
+                            <Button
+                              size="small"
+                              variant="contained"
+                              onClick={() => setProjectModal({ open: true, customer: c, bulkIds: [] })}
+                              sx={{ textTransform: 'none', fontWeight: 700, bgcolor: '#0F172A' }}
+                            >
+                              Create project
+                            </Button>
+                          )}
+                        </Box>
                       </TableCell>
                     </TableRow>
                   ))
@@ -922,6 +1068,21 @@ export default function CustomersList() {
             </DialogActions>
           </Dialog>
         )}
+        <CreateProjectFromCustomerModal
+          open={projectModal.open}
+          customer={projectModal.customer}
+          bulkIds={projectModal.bulkIds}
+          onClose={() => setProjectModal({ open: false, customer: null, bulkIds: [] })}
+          onSuccess={(res, isBulk) => {
+            toast.success(res?.message || 'Project created!');
+            setSelected([]);
+            if (!isBulk && res?.data?.id) {
+              navigate(`/projects/${res.data.id}`);
+            } else {
+              load?.();
+            }
+          }}
+        />
       </Box>
     </CustomerWorkspace>
   );

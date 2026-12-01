@@ -33,18 +33,22 @@ async function convertFeasibleSurvey(db, surveyId, actorId) {
     const code = crypto.randomBytes(8).toString('hex').toUpperCase();
     const projectNumber = `PROJ-${new Date().getFullYear()}-${code}`;
     const [result] = await db.query(`INSERT INTO projects
-      (project_number,project_uuid,lead_id,customer_id,customer_name,customer_phone,customer_address,city,state,pincode,system_capacity_kw,stage,stage_updated_at,assigned_to,assigned_by,notes,created_by)
-      VALUES (?,?,?,?,?,?,?,?,?,?,?,'Pre-Install Inspection',NOW(),?,?,?,?)`, [
+      (customer_type,project_number,project_uuid,lead_id,customer_id,customer_name,customer_phone,customer_address,city,state,pincode,system_capacity_kw,stage,stage_updated_at,assigned_to,assigned_by,notes,created_by)
+      VALUES (?,?,?,?,?,?,?,?,?,?,?,?,'Pre-Install Inspection',NOW(),?,?,?,?)`, [
+      ['Residential', 'Commercial', 'Industrial'].includes(lead.solar_requirement) ? lead.solar_requirement : null,
       projectNumber, `PRJ-${code}`, lead.id, customerId, lead.customer_name, lead.mobile_number || '',
       survey.site_address || lead.address || null, lead.city || null, lead.state || null, lead.pincode || null,
       capacity, survey.assigned_engineer_id || null, actorId || null,
       survey.feasibility_notes || survey.site_notes || 'Created automatically from a feasible site survey.', actorId || null
     ]);
     project = { id: result.insertId, project_number: projectNumber };
+    // The auto-increment project ID is allocated atomically by MySQL.
+    project.project_number = `PROJ-${new Date().getFullYear()}-${String(result.insertId).padStart(5, '0')}`;
+    await db.query('UPDATE projects SET project_number=? WHERE id=?', [project.project_number, project.id]);
+    await require('./leadActivityEvents').enqueue(db,{key:'project:created:'+result.insertId,leadId:lead.id,type:'Moved to Customers',actorId:null,text:`Customer mein shift ho gaya. Project ${project.project_number} automatically ban gaya.`,relatedType:'project',relatedId:result.insertId,metadata:{survey_id:surveyId,customer_id:customerId,project_id:project.id,project_number:project.project_number,automatic:true}});
+
     await db.query(`INSERT INTO project_stage_logs (project_id,from_stage,to_stage,changed_by,notes)
       VALUES (?,NULL,'Pre-Install Inspection',?,'Automatically created from feasible site survey')`, [project.id, actorId || null]);
-    await db.query(`INSERT INTO lead_activity_logs (lead_id,action_type,new_value,remark)
-      VALUES (?,'Feasible Survey Converted',?,'Customer and project linked automatically; no approval required.')`, [lead.id, projectNumber]);
   } else {
     await db.query('UPDATE projects SET customer_id=? WHERE id=?', [customerId, project.id]);
   }

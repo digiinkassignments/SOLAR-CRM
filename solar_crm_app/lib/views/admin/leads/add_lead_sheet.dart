@@ -1,3 +1,4 @@
+import '../../../widgets/duplicate_check_panel.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -15,6 +16,9 @@ class AddLeadSheet extends StatefulWidget {
 }
 
 class _AddLeadSheetState extends State<AddLeadSheet> {
+  final _duplicateKey = GlobalKey<DuplicateCheckPanelState>();
+  final _duplicatePhoneFocus = FocusNode();
+  final _duplicateAltFocus = FocusNode();
   final _formKey = GlobalKey<FormState>();
 
   final _nameController = TextEditingController();
@@ -29,7 +33,9 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
   final _consumptionController = TextEditingController();
   final _quotationController = TextEditingController();
   final _remarkController = TextEditingController();
-  final _nextActionController = TextEditingController(text: "Initial call & requirement discussion");
+  final _nextActionController = TextEditingController(
+    text: "Initial call & requirement discussion",
+  );
 
   DateTime? _nextFollowUpDate;
   TimeOfDay? _nextFollowUpTime;
@@ -45,7 +51,12 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
   bool _isLoading = false;
   String? _errorMessage;
 
-  static const List<String> _closedStatuses = ["Won", "Lost", "Invalid", "Not Interested"];
+  static const List<String> _closedStatuses = [
+    "Won",
+    "Lost",
+    "Invalid",
+    "Not Interested",
+  ];
 
   bool get _isClosedStatus =>
       _closedStatuses.contains(_status) || _interestStatus == "Not Interested";
@@ -53,6 +64,16 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
   @override
   void initState() {
     super.initState();
+    _duplicatePhoneFocus.addListener(() {
+      if (!_duplicatePhoneFocus.hasFocus) {
+        _duplicateKey.currentState?.checkPhone();
+      }
+    });
+    _duplicateAltFocus.addListener(() {
+      if (!_duplicateAltFocus.hasFocus) {
+        _duplicateKey.currentState?.checkPhone();
+      }
+    });
     // Default follow-up date = tomorrow at 11:00 AM
     _nextFollowUpDate = DateTime.now().add(const Duration(days: 1));
     _nextFollowUpTime = const TimeOfDay(hour: 11, minute: 0);
@@ -84,6 +105,8 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
     _quotationController.dispose();
     _remarkController.dispose();
     _nextActionController.dispose();
+    _duplicatePhoneFocus.dispose();
+    _duplicateAltFocus.dispose();
     super.dispose();
   }
 
@@ -161,12 +184,14 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
     final cap = double.tryParse(_capacityController.text.trim()) ?? 0.0;
     if (_interestStatus == "Interested" && cap <= 0) {
       setState(() {
-        _errorMessage = "Required Solar Capacity in kW is mandatory when status is 'Interested'.";
+        _errorMessage =
+            "Required Solar Capacity in kW is mandatory when status is 'Interested'.";
       });
       return;
     }
 
-    if (_interestStatus == "Not Interested" && _remarkController.text.trim().isEmpty) {
+    if (_interestStatus == "Not Interested" &&
+        _remarkController.text.trim().isEmpty) {
       setState(() {
         _errorMessage = "Remark is mandatory when status is 'Not Interested'.";
       });
@@ -185,7 +210,8 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
     if (!_isClosedStatus) {
       if (_nextActionController.text.trim().isEmpty) {
         setState(() {
-          _errorMessage = "Active leads require a next action, follow-up date and exact time.";
+          _errorMessage =
+              "Active leads require a next action, follow-up date and exact time.";
         });
         return;
       }
@@ -203,6 +229,9 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
       }
     }
 
+    final approval = await _duplicateKey.currentState?.confirm();
+    if (!mounted || approval == null) return;
+
     setState(() {
       _isLoading = true;
       _errorMessage = null;
@@ -219,21 +248,39 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
     final data = <String, dynamic>{
       'customer_name': _nameController.text.trim(),
       'mobile_number': _mobileController.text.trim(),
-      'alternate_number': _altMobileController.text.trim().isNotEmpty ? _altMobileController.text.trim() : null,
-      'email': _emailController.text.trim().isNotEmpty ? _emailController.text.trim() : null,
-      'address': _addressController.text.trim().isNotEmpty ? _addressController.text.trim() : null,
-      'city': _cityController.text.trim().isNotEmpty ? _cityController.text.trim() : null,
-      'state': _stateController.text.trim().isNotEmpty ? _stateController.text.trim() : null,
-      'pincode': _pincodeController.text.trim().isNotEmpty ? _pincodeController.text.trim() : null,
+      'alternate_number': _altMobileController.text.trim().isNotEmpty
+          ? _altMobileController.text.trim()
+          : null,
+      'email': _emailController.text.trim().isNotEmpty
+          ? _emailController.text.trim()
+          : null,
+      'address': _addressController.text.trim().isNotEmpty
+          ? _addressController.text.trim()
+          : null,
+      'city': _cityController.text.trim().isNotEmpty
+          ? _cityController.text.trim()
+          : null,
+      'state': _stateController.text.trim().isNotEmpty
+          ? _stateController.text.trim()
+          : null,
+      'pincode': _pincodeController.text.trim().isNotEmpty
+          ? _pincodeController.text.trim()
+          : null,
       'solar_requirement': _solarRequirement,
       'interest_status': _interestStatus,
       'required_kw': cap > 0 ? cap : 3.0,
       'priority': _priority,
       'lead_source': _leadSource,
       'roof_type': _roofType,
-      'monthly_consumption_units': _consumptionController.text.trim().isNotEmpty ? int.tryParse(_consumptionController.text.trim()) : null,
-      'quotation_amount': _quotationController.text.trim().isNotEmpty ? double.tryParse(_quotationController.text.trim()) : null,
-      'remark': _remarkController.text.trim().isNotEmpty ? _remarkController.text.trim() : null,
+      'monthly_consumption_units': _consumptionController.text.trim().isNotEmpty
+          ? int.tryParse(_consumptionController.text.trim())
+          : null,
+      'quotation_amount': _quotationController.text.trim().isNotEmpty
+          ? double.tryParse(_quotationController.text.trim())
+          : null,
+      'remark': _remarkController.text.trim().isNotEmpty
+          ? _remarkController.text.trim()
+          : null,
       'status': user?.isSales == true ? "New Lead" : _status,
       'assigned_to': user?.isSales == true ? user!.id : _assignedTo,
       'next_action': _isClosedStatus ? null : _nextActionController.text.trim(),
@@ -242,11 +289,18 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
     };
 
     final provider = Provider.of<LeadProvider>(context, listen: false);
+    data.addAll(approval);
+    data['mobile_number'] = normalizeIndianMobile(_mobileController.text);
+    data['alternate_number'] = normalizeIndianMobile(_altMobileController.text);
     final res = await provider.createLead(data);
 
     if (!mounted) return;
     setState(() => _isLoading = false);
 
+    if (res['code'] == 'DUPLICATE_RECORD') {
+      await _duplicateKey.currentState?.showConflict(res['duplicates']);
+      if (!mounted) return;
+    }
     if (res['success'] == true) {
       Navigator.pop(context, true);
       ScaffoldMessenger.of(context).showSnackBar(
@@ -283,9 +337,15 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardBg = isDark ? AppColors.darkCard : AppColors.lightCard;
     final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
-    final textPrimary = isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight;
-    final textSecondary = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
-    final surfaceColor = isDark ? AppColors.darkSurface : AppColors.lightSurface;
+    final textPrimary = isDark
+        ? AppColors.textPrimaryDark
+        : AppColors.textPrimaryLight;
+    final textSecondary = isDark
+        ? AppColors.textSecondaryDark
+        : AppColors.textSecondaryLight;
+    final surfaceColor = isDark
+        ? AppColors.darkSurface
+        : AppColors.lightSurface;
 
     return Container(
       decoration: BoxDecoration(
@@ -333,22 +393,38 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
               ),
               const SizedBox(height: 12),
 
+              DuplicateCheckPanel(
+                key: _duplicateKey,
+                name: _nameController,
+                phone: _mobileController,
+                alternate: _altMobileController,
+                recordType: 'lead',
+              ),
               if (_errorMessage != null) ...[
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: AppColors.errorRed.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: AppColors.errorRed.withValues(alpha: 0.3)),
+                    border: Border.all(
+                      color: AppColors.errorRed.withValues(alpha: 0.3),
+                    ),
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.error_outline, color: AppColors.errorRed, size: 20),
+                      const Icon(
+                        Icons.error_outline,
+                        color: AppColors.errorRed,
+                        size: 20,
+                      ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
                           _errorMessage!,
-                          style: const TextStyle(color: AppColors.errorRed, fontSize: 13),
+                          style: const TextStyle(
+                            color: AppColors.errorRed,
+                            fontSize: 13,
+                          ),
                         ),
                       ),
                     ],
@@ -358,7 +434,10 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
               ],
 
               // Customer Name
-              Text("CUSTOMER NAME *", style: AppTypography.badge(color: textSecondary)),
+              Text(
+                "CUSTOMER NAME *",
+                style: AppTypography.badge(color: textSecondary),
+              ),
               const SizedBox(height: 6),
               TextFormField(
                 controller: _nameController,
@@ -367,7 +446,9 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
                   hintText: "Enter full name",
                   prefixIcon: Icon(Icons.person_outline, size: 20),
                 ),
-                validator: (val) => val == null || val.trim().isEmpty ? "Name is required" : null,
+                validator: (val) => val == null || val.trim().isEmpty
+                    ? "Name is required"
+                    : null,
               ),
 
               const SizedBox(height: 14),
@@ -379,10 +460,14 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text("MOBILE NUMBER *", style: AppTypography.badge(color: textSecondary)),
+                        Text(
+                          "MOBILE NUMBER *",
+                          style: AppTypography.badge(color: textSecondary),
+                        ),
                         const SizedBox(height: 6),
                         TextFormField(
                           controller: _mobileController,
+                          focusNode: _duplicatePhoneFocus,
                           keyboardType: TextInputType.phone,
                           style: AppTypography.body(color: textPrimary),
                           decoration: const InputDecoration(
@@ -390,7 +475,9 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
                             prefixIcon: Icon(Icons.phone_outlined, size: 20),
                           ),
                           validator: (val) {
-                            if (val == null || val.trim().isEmpty) return "Required";
+                            if (val == null || val.trim().isEmpty) {
+                              return "Required";
+                            }
                             if (val.trim().length < 10) return "10 digits";
                             return null;
                           },
@@ -403,15 +490,22 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text("ALTERNATE PHONE", style: AppTypography.badge(color: textSecondary)),
+                        Text(
+                          "ALTERNATE PHONE",
+                          style: AppTypography.badge(color: textSecondary),
+                        ),
                         const SizedBox(height: 6),
                         TextFormField(
                           controller: _altMobileController,
+                          focusNode: _duplicateAltFocus,
                           keyboardType: TextInputType.phone,
                           style: AppTypography.body(color: textPrimary),
                           decoration: const InputDecoration(
                             hintText: "Optional",
-                            prefixIcon: Icon(Icons.phone_iphone_rounded, size: 20),
+                            prefixIcon: Icon(
+                              Icons.phone_iphone_rounded,
+                              size: 20,
+                            ),
                           ),
                         ),
                       ],
@@ -429,15 +523,23 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text("SOLAR CAPACITY (KW) *", style: AppTypography.badge(color: textSecondary)),
+                        Text(
+                          "SOLAR CAPACITY (KW) *",
+                          style: AppTypography.badge(color: textSecondary),
+                        ),
                         const SizedBox(height: 6),
                         TextFormField(
                           controller: _capacityController,
-                          keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
                           style: AppTypography.body(color: textPrimary),
                           decoration: const InputDecoration(
                             hintText: "e.g. 4.36",
-                            prefixIcon: Icon(Icons.solar_power_rounded, size: 20),
+                            prefixIcon: Icon(
+                              Icons.solar_power_rounded,
+                              size: 20,
+                            ),
                           ),
                           validator: (val) {
                             if (_interestStatus == "Interested") {
@@ -455,7 +557,10 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text("MONTHLY UNITS", style: AppTypography.badge(color: textSecondary)),
+                        Text(
+                          "MONTHLY UNITS",
+                          style: AppTypography.badge(color: textSecondary),
+                        ),
                         const SizedBox(height: 6),
                         TextFormField(
                           controller: _consumptionController,
@@ -463,7 +568,10 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
                           style: AppTypography.body(color: textPrimary),
                           decoration: const InputDecoration(
                             hintText: "e.g. 350",
-                            prefixIcon: Icon(Icons.electric_bolt_rounded, size: 20),
+                            prefixIcon: Icon(
+                              Icons.electric_bolt_rounded,
+                              size: 20,
+                            ),
                           ),
                         ),
                       ],
@@ -481,7 +589,10 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text("REQUIREMENT", style: AppTypography.badge(color: textSecondary)),
+                        Text(
+                          "REQUIREMENT",
+                          style: AppTypography.badge(color: textSecondary),
+                        ),
                         const SizedBox(height: 6),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -495,14 +606,23 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
                               value: _solarRequirement,
                               isExpanded: true,
                               dropdownColor: cardBg,
-                              items: ["Residential", "Commercial", "Industrial"].map((s) {
-                                return DropdownMenuItem<String>(
-                                  value: s,
-                                  child: Text(s, style: AppTypography.body(color: textPrimary)),
-                                );
-                              }).toList(),
+                              items: ["Residential", "Commercial", "Industrial"]
+                                  .map((s) {
+                                    return DropdownMenuItem<String>(
+                                      value: s,
+                                      child: Text(
+                                        s,
+                                        style: AppTypography.body(
+                                          color: textPrimary,
+                                        ),
+                                      ),
+                                    );
+                                  })
+                                  .toList(),
                               onChanged: (val) {
-                                if (val != null) setState(() => _solarRequirement = val);
+                                if (val != null) {
+                                  setState(() => _solarRequirement = val);
+                                }
                               },
                             ),
                           ),
@@ -515,7 +635,10 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text("PRIORITY", style: AppTypography.badge(color: textSecondary)),
+                        Text(
+                          "PRIORITY",
+                          style: AppTypography.badge(color: textSecondary),
+                        ),
                         const SizedBox(height: 6),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -532,11 +655,18 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
                               items: ["High", "Medium", "Low"].map((p) {
                                 return DropdownMenuItem<String>(
                                   value: p,
-                                  child: Text(p, style: AppTypography.body(color: textPrimary)),
+                                  child: Text(
+                                    p,
+                                    style: AppTypography.body(
+                                      color: textPrimary,
+                                    ),
+                                  ),
                                 );
                               }).toList(),
                               onChanged: (val) {
-                                if (val != null) setState(() => _priority = val);
+                                if (val != null) {
+                                  setState(() => _priority = val);
+                                }
                               },
                             ),
                           ),
@@ -556,7 +686,10 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text("INTEREST STATUS *", style: AppTypography.badge(color: textSecondary)),
+                        Text(
+                          "INTEREST STATUS *",
+                          style: AppTypography.badge(color: textSecondary),
+                        ),
                         const SizedBox(height: 6),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -570,14 +703,23 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
                               value: _interestStatus,
                               isExpanded: true,
                               dropdownColor: cardBg,
-                              items: ["Interested", "Pending", "Not Interested"].map((p) {
-                                return DropdownMenuItem<String>(
-                                  value: p,
-                                  child: Text(p, style: AppTypography.body(color: textPrimary)),
-                                );
-                              }).toList(),
+                              items: ["Interested", "Pending", "Not Interested"]
+                                  .map((p) {
+                                    return DropdownMenuItem<String>(
+                                      value: p,
+                                      child: Text(
+                                        p,
+                                        style: AppTypography.body(
+                                          color: textPrimary,
+                                        ),
+                                      ),
+                                    );
+                                  })
+                                  .toList(),
                               onChanged: (val) {
-                                if (val != null) setState(() => _interestStatus = val);
+                                if (val != null) {
+                                  setState(() => _interestStatus = val);
+                                }
                               },
                             ),
                           ),
@@ -590,7 +732,10 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text("PIPELINE STAGE", style: AppTypography.badge(color: textSecondary)),
+                        Text(
+                          "PIPELINE STAGE",
+                          style: AppTypography.badge(color: textSecondary),
+                        ),
                         const SizedBox(height: 6),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -601,32 +746,43 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
                           ),
                           child: DropdownButtonHideUnderline(
                             child: DropdownButton<String>(
-                              value: currentUser?.isSales == true ? "New Lead" : _status,
+                              value: currentUser?.isSales == true
+                                  ? "New Lead"
+                                  : _status,
                               isExpanded: true,
                               dropdownColor: cardBg,
-                              items: (currentUser?.isSales == true
-                                      ? ["New Lead"]
-                                      : [
-                                          "New Lead",
-                                          "Contacted",
-                                          "Qualified",
-                                          "Site Survey Scheduled",
-                                          "Site Survey Done",
-                                          "Quotation Sent",
-                                          "Won",
-                                          "Lost",
-                                          "Invalid",
-                                        ])
-                                  .map((s) {
-                                return DropdownMenuItem<String>(
-                                  value: s,
-                                  child: Text(s, style: AppTypography.body(color: textPrimary)),
-                                );
-                              }).toList(),
+                              items:
+                                  (currentUser?.isSales == true
+                                          ? ["New Lead"]
+                                          : [
+                                              "New Lead",
+                                              "Contacted",
+                                              "Qualified",
+                                              "Site Survey Scheduled",
+                                              "Site Survey Done",
+                                              "Quotation Sent",
+                                              "Won",
+                                              "Lost",
+                                              "Invalid",
+                                            ])
+                                      .map((s) {
+                                        return DropdownMenuItem<String>(
+                                          value: s,
+                                          child: Text(
+                                            s,
+                                            style: AppTypography.body(
+                                              color: textPrimary,
+                                            ),
+                                          ),
+                                        );
+                                      })
+                                      .toList(),
                               onChanged: currentUser?.isSales == true
                                   ? null
                                   : (val) {
-                                      if (val != null) setState(() => _status = val);
+                                      if (val != null) {
+                                        setState(() => _status = val);
+                                      }
                                     },
                             ),
                           ),
@@ -646,7 +802,10 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text("ROOF TYPE", style: AppTypography.badge(color: textSecondary)),
+                        Text(
+                          "ROOF TYPE",
+                          style: AppTypography.badge(color: textSecondary),
+                        ),
                         const SizedBox(height: 6),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -660,14 +819,28 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
                               value: _roofType,
                               isExpanded: true,
                               dropdownColor: cardBg,
-                              items: ["RCC Flat Roof", "Tin Shed", "Tile Roof", "Ground Mount", "Other"].map((s) {
-                                return DropdownMenuItem<String>(
-                                  value: s,
-                                  child: Text(s, style: AppTypography.body(color: textPrimary)),
-                                );
-                              }).toList(),
+                              items:
+                                  [
+                                    "RCC Flat Roof",
+                                    "Tin Shed",
+                                    "Tile Roof",
+                                    "Ground Mount",
+                                    "Other",
+                                  ].map((s) {
+                                    return DropdownMenuItem<String>(
+                                      value: s,
+                                      child: Text(
+                                        s,
+                                        style: AppTypography.body(
+                                          color: textPrimary,
+                                        ),
+                                      ),
+                                    );
+                                  }).toList(),
                               onChanged: (val) {
-                                if (val != null) setState(() => _roofType = val);
+                                if (val != null) {
+                                  setState(() => _roofType = val);
+                                }
                               },
                             ),
                           ),
@@ -680,7 +853,10 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text("LEAD SOURCE", style: AppTypography.badge(color: textSecondary)),
+                        Text(
+                          "LEAD SOURCE",
+                          style: AppTypography.badge(color: textSecondary),
+                        ),
                         const SizedBox(height: 6),
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
@@ -694,14 +870,30 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
                               value: _leadSource,
                               isExpanded: true,
                               dropdownColor: cardBg,
-                              items: ["Website", "Facebook", "Instagram", "Referral", "Field Survey", "Direct Call", "Other"].map((s) {
-                                return DropdownMenuItem<String>(
-                                  value: s,
-                                  child: Text(s, style: AppTypography.body(color: textPrimary)),
-                                );
-                              }).toList(),
+                              items:
+                                  [
+                                    "Website",
+                                    "Facebook",
+                                    "Instagram",
+                                    "Referral",
+                                    "Field Survey",
+                                    "Direct Call",
+                                    "Other",
+                                  ].map((s) {
+                                    return DropdownMenuItem<String>(
+                                      value: s,
+                                      child: Text(
+                                        s,
+                                        style: AppTypography.body(
+                                          color: textPrimary,
+                                        ),
+                                      ),
+                                    );
+                                  }).toList(),
                               onChanged: (val) {
-                                if (val != null) setState(() => _leadSource = val);
+                                if (val != null) {
+                                  setState(() => _leadSource = val);
+                                }
                               },
                             ),
                           ),
@@ -715,11 +907,17 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
               const SizedBox(height: 14),
 
               // Assign Sales Rep
-              Text("ASSIGN SALES REP", style: AppTypography.badge(color: AppColors.brandPrimary)),
+              Text(
+                "ASSIGN SALES REP",
+                style: AppTypography.badge(color: AppColors.brandPrimary),
+              ),
               const SizedBox(height: 6),
               if (currentUser?.isSales == true)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
                   decoration: BoxDecoration(
                     color: surfaceColor,
                     borderRadius: BorderRadius.circular(12),
@@ -727,7 +925,11 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
                   ),
                   child: Row(
                     children: [
-                      const Icon(Icons.person_pin_rounded, size: 20, color: AppColors.brandPrimary),
+                      const Icon(
+                        Icons.person_pin_rounded,
+                        size: 20,
+                        color: AppColors.brandPrimary,
+                      ),
                       const SizedBox(width: 10),
                       Text(
                         "${currentUser!.name} (Self-Assigned)",
@@ -748,7 +950,9 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
                     child: DropdownButton<int>(
                       value: _assignedTo,
                       hint: Text(
-                        currentUser?.isManager == true ? "Select Team Member *" : "Select Rep (Optional)",
+                        currentUser?.isManager == true
+                            ? "Select Team Member *"
+                            : "Select Rep (Optional)",
                         style: AppTypography.caption(color: textSecondary),
                       ),
                       isExpanded: true,
@@ -778,7 +982,9 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
                   color: surfaceColor,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: _isClosedStatus ? borderColor : AppColors.brandPrimary.withValues(alpha: 0.3),
+                    color: _isClosedStatus
+                        ? borderColor
+                        : AppColors.brandPrimary.withValues(alpha: 0.3),
                   ),
                 ),
                 child: Column(
@@ -789,13 +995,19 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
                         Icon(
                           Icons.schedule_rounded,
                           size: 18,
-                          color: _isClosedStatus ? textSecondary : AppColors.brandPrimary,
+                          color: _isClosedStatus
+                              ? textSecondary
+                              : AppColors.brandPrimary,
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          _isClosedStatus ? "FOLLOW-UP SCHEDULE (CLOSED)" : "FOLLOW-UP SCHEDULE & NEXT ACTION *",
+                          _isClosedStatus
+                              ? "FOLLOW-UP SCHEDULE (CLOSED)"
+                              : "FOLLOW-UP SCHEDULE & NEXT ACTION *",
                           style: AppTypography.badge(
-                            color: _isClosedStatus ? textSecondary : AppColors.brandPrimary,
+                            color: _isClosedStatus
+                                ? textSecondary
+                                : AppColors.brandPrimary,
                           ),
                         ),
                       ],
@@ -809,9 +1021,15 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
                       style: AppTypography.body(color: textPrimary),
                       maxLength: 255,
                       decoration: InputDecoration(
-                        labelText: _isClosedStatus ? "Next action (optional)" : "Next action *",
-                        hintText: "e.g. Share quotation over WhatsApp & follow up",
-                        prefixIcon: const Icon(Icons.task_alt_rounded, size: 20),
+                        labelText: _isClosedStatus
+                            ? "Next action (optional)"
+                            : "Next action *",
+                        hintText:
+                            "e.g. Share quotation over WhatsApp & follow up",
+                        prefixIcon: const Icon(
+                          Icons.task_alt_rounded,
+                          size: 20,
+                        ),
                         counterText: "",
                       ),
                     ),
@@ -826,7 +1044,10 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
                             onTap: _isClosedStatus ? null : _pickDate,
                             borderRadius: BorderRadius.circular(10),
                             child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 12,
+                              ),
                               decoration: BoxDecoration(
                                 color: cardBg,
                                 borderRadius: BorderRadius.circular(10),
@@ -837,16 +1058,22 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
                                   Icon(
                                     Icons.calendar_today_rounded,
                                     size: 18,
-                                    color: _isClosedStatus ? textSecondary : AppColors.brandPrimary,
+                                    color: _isClosedStatus
+                                        ? textSecondary
+                                        : AppColors.brandPrimary,
                                   ),
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: Text(
                                       _nextFollowUpDate != null
-                                          ? DateFormat('yyyy-MM-dd').format(_nextFollowUpDate!)
+                                          ? DateFormat(
+                                              'yyyy-MM-dd',
+                                            ).format(_nextFollowUpDate!)
                                           : "Follow-up date",
                                       style: AppTypography.bodySmall(
-                                        color: _nextFollowUpDate != null ? textPrimary : textSecondary,
+                                        color: _nextFollowUpDate != null
+                                            ? textPrimary
+                                            : textSecondary,
                                       ),
                                     ),
                                   ),
@@ -863,7 +1090,10 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
                             onTap: _isClosedStatus ? null : _pickTime,
                             borderRadius: BorderRadius.circular(10),
                             child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 12,
+                              ),
                               decoration: BoxDecoration(
                                 color: cardBg,
                                 borderRadius: BorderRadius.circular(10),
@@ -874,7 +1104,9 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
                                   Icon(
                                     Icons.access_time_rounded,
                                     size: 18,
-                                    color: _isClosedStatus ? textSecondary : AppColors.brandPrimary,
+                                    color: _isClosedStatus
+                                        ? textSecondary
+                                        : AppColors.brandPrimary,
                                   ),
                                   const SizedBox(width: 8),
                                   Expanded(
@@ -883,7 +1115,9 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
                                           ? "${_nextFollowUpTime!.hour.toString().padLeft(2, '0')}:${_nextFollowUpTime!.minute.toString().padLeft(2, '0')}"
                                           : "Exact time",
                                       style: AppTypography.bodySmall(
-                                        color: _nextFollowUpTime != null ? textPrimary : textSecondary,
+                                        color: _nextFollowUpTime != null
+                                            ? textPrimary
+                                            : textSecondary,
                                       ),
                                     ),
                                   ),
@@ -901,7 +1135,10 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
               const SizedBox(height: 14),
 
               // Site Location
-              Text("SITE LOCATION", style: AppTypography.badge(color: textSecondary)),
+              Text(
+                "SITE LOCATION",
+                style: AppTypography.badge(color: textSecondary),
+              ),
               const SizedBox(height: 6),
               TextFormField(
                 controller: _addressController,
@@ -941,13 +1178,18 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
               const SizedBox(height: 14),
 
               // Remark
-              Text("INITIAL CONVERSATION REMARK", style: AppTypography.badge(color: textSecondary)),
+              Text(
+                "INITIAL CONVERSATION REMARK",
+                style: AppTypography.badge(color: textSecondary),
+              ),
               const SizedBox(height: 6),
               TextFormField(
                 controller: _remarkController,
                 maxLines: 2,
                 style: AppTypography.body(color: textPrimary),
-                decoration: const InputDecoration(hintText: "Customer query, tariff rate, roof orientation..."),
+                decoration: const InputDecoration(
+                  hintText: "Customer query, tariff rate, roof orientation...",
+                ),
               ),
 
               const SizedBox(height: 24),
@@ -958,13 +1200,18 @@ class _AddLeadSheetState extends State<AddLeadSheet> {
                   backgroundColor: AppColors.brandPrimary,
                   foregroundColor: Colors.black,
                   padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
                 child: _isLoading
                     ? const SizedBox(
                         height: 20,
                         width: 20,
-                        child: CircularProgressIndicator(strokeWidth: 2, color: Colors.black),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.black,
+                        ),
                       )
                     : Text(
                         "Register Lead",

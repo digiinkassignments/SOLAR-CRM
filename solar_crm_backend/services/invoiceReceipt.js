@@ -25,6 +25,7 @@ async function record(db, invoiceId, data, userId) {
     await c.beginTransaction();
     const [[invoice]] = await c.query('SELECT * FROM invoices WHERE id=? FOR UPDATE', [invoiceId]);
     if (!invoice) throw Error('Invoice not found.');
+    if (['Draft','Credited','Cancelled','Void'].includes(invoice.status)) throw Error('Payments are unavailable for drafts or credited invoices.');
     if (key) {
       const [[previous]] = await c.query('SELECT * FROM invoice_payment_requests WHERE request_key=? FOR UPDATE', [key]);
       if (previous) {
@@ -32,9 +33,11 @@ async function record(db, invoiceId, data, userId) {
         await c.commit(); return JSON.parse(previous.result_json);
       }
     }
+    const [[credit]] = await c.query("SELECT COALESCE(SUM(amount),0) AS amount FROM customer_credit_notes WHERE invoice_id=?", [invoiceId]);
+    const credited = Math.round(Number(credit.amount) * 100);
     const paid = Math.round(Number(invoice.amount_paid || 0) * 100), payable = Math.round(Number(invoice.net_payable_amount || 0) * 100);
-    if (value > Math.max(0, payable - paid)) throw Error('Payment exceeds the outstanding invoice balance. Refresh the invoice before retrying.');
-    const total = paid + value, balance = Math.max(0, payable - total), status = balance === 0 ? 'Paid' : 'Partially Paid';
+    if (value > Math.max(0, payable - credited - paid)) throw Error('Payment exceeds the outstanding invoice balance. Refresh the invoice before retrying.');
+    const total = paid + value, balance = Math.max(0, payable - credited - total), status = balance === 0 ? 'Paid' : 'Partially Paid';
     const [payment] = await c.query('INSERT INTO invoice_payments(invoice_id,amount,payment_date,payment_mode,reference_number,notes,recorded_by) VALUES (?,?,?,?,?,?,?)', [invoiceId, value / 100, date, mode, reference || null, notes || null, userId]);
     await c.query('UPDATE invoices SET amount_paid=?,balance_due=?,payment_status=?,payment_date=?,updated_at=CURRENT_TIMESTAMP WHERE id=?', [total / 100, balance / 100, status, date, invoiceId]);
     if (invoice.lead_id) await c.query("INSERT INTO lead_activity_logs(lead_id,action_type,new_value,remark,performed_by) VALUES (?,'Payment Received',?,?,?)", [invoice.lead_id, `Rs ${value / 100}`, `Receipt against invoice ${invoice.invoice_number}; balance Rs ${balance / 100}`, userId]);

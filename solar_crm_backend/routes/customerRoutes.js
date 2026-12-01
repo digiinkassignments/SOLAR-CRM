@@ -11,6 +11,7 @@ const {
   createCustomer,
   updateCustomer,
   convertCustomerToProject,
+  bulkConvertCustomersToProjects,
 } = require('../controllers/customerController');
 
 const ROLE_SUPER_ADMIN = 1;
@@ -47,6 +48,7 @@ router.get('/:id', authorizeRoles(ROLE_SUPER_ADMIN, ROLE_MANAGER, ROLE_SALES), g
 router.post('/', authorizeRoles(ROLE_SUPER_ADMIN, ROLE_MANAGER), createCustomer);
 router.put('/:id', authorizeRoles(ROLE_SUPER_ADMIN, ROLE_MANAGER), updateCustomer);
 router.post('/:id/convert-to-project', authorizeRoles(ROLE_SUPER_ADMIN, ROLE_MANAGER), convertCustomerToProject);
+router.post('/bulk-convert-to-project', authorizeRoles(ROLE_SUPER_ADMIN, ROLE_MANAGER), bulkConvertCustomersToProjects);
 
 // 3. Delete Customer (Super Admin only)
 router.delete('/:id', authorizeRoles(ROLE_SUPER_ADMIN, ROLE_MANAGER), recycle.archive);

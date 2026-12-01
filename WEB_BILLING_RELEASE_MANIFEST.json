@@ -1,0 +1,43 @@
+{
+  "template": "capex-techno-commercial-and-project-tax-invoice",
+  "backup": "/var/www/solar_crm/backups/web-template-restore-20261127-144818",
+  "sources": {
+    "solar_crm_backend/services/customerOpening.js": "03ffcbe363d3cef5a760dd108139982ac06e5e4a97a81a14445ea6c90682cdb6",
+    "solar_crm_frontend/src/pages/Quotations/solarQuotationPdf.js": "9adcef88c71d296985d49b28662cadb117b75702ac3972b4f4fec29daf11d231",
+    "solar_crm_frontend/src/pages/Quotations/SolarQuotationDocument.jsx": "a5035dd9f8b325ff5792324bc88349b43e5fe78503736e19ae795b1ded2dc63c",
+    "solar_crm_frontend/src/pages/Quotations/DynamicWebQuotationView.jsx": "731a82556ac267f941e1181f1bc20a6f3da03eac41816766c252d48e23a006b5",
+    "solar_crm_frontend/src/pages/Invoices/SolarInvoiceDocument.jsx": "1c85eb7bc353a7588cc3612d5d328323b2feeffa6c9a949242c777aeb64f7c57",
+    "solar_crm_frontend/src/pages/Invoices/DynamicInvoiceView.jsx": "4cb77f31296987382aa1d498f1d6d7bca36028c943777d5933a98742dc505b79",
+    "solar_crm_frontend/src/pages/Invoices/invoiceDocumentHelpers.js": "dee82f71af363d389bc22d10fe7b6b568546750674a6d38b58725b85757eb987",
+    "solar_crm_frontend/src/pages/Invoices/solarInvoicePdf.js": "6afaed6449b5cad2c06d4b25852221c23fefa0750e9390c277e0b1ada2662103"
+  },
+  "dist": {
+    "apple-touch-icon.png": "6c126b3a8f2d8718aac7fd168000a0a386b6f50a2fbf3d0a18c53113803017d7",
+    "assets/html2pdf-hE_9PJvc.js": "5bf99684ace2681b3c312cfdae8c2059948d241c8644780cf718e2ba892b20ce",
+    "assets/index-BtRCdxrF.js": "3cd976047687dc80a21489b72a2ec40bc7752a2a36c85765f7d06b895e8bf377",
+    "assets/index-CdjddSZD.js": "cb6f336d9dd2720312dc695c2bba46631fdd4b31b42c94a1452220c7662c2782",
+    "assets/index-D6Quzb0p.css": "9afe47fc1a18bd647e52bb9579f91fc6fd3f389fe069b3391d04c3234b368500",
+    "assets/index.es-BSJays16.js": "3aef1ec6aef1920f241ce8c2ab259c115db592ddef311760d3fa36541dbbdbf3",
+    "assets/index.es-aXPod5D6.js": "6a6403e8a4486de5eef7435b2ddd6a79bebe8f7b3ae73ee315292de83723f900",
+    "assets/jspdf.es.min-CYm3MXPr.js": "4fb1e3fb4ddf8ddf07620ee6ee9a5b9c248ec768ff065631a79d206bf328cac8",
+    "assets/jspdf.es.min-CrOx2x42.js": "b078a0a30959470fe15545109dbea6e86fa0874939e33be64ab48ee68c4a4484",
+    "assets/login-banner-C7U2Ucrw.jpg": "be6ffcba18fe8047757032ff8c3e54e7cca29d9cc08dc92c9f505bfb6b28dd3d",
+    "assets/logo-B7XnDPbG.png": "cb3697e3389f379ab295b92dfef090fb3f134df576a193a6f4474c2d9c47699d",
+    "assets/papaparse.min-D6dJyHL3.js": "1371a9a0e2b7b10b24499f395cc6d7091ca7ed2e41cc9c774e58bc718f9878a8",
+    "assets/preload-helper-Czpn1I53.js": "aba87f2a53e45ecdc9113fc30387d16e449d1676428cf5f82dd624c1df97d152",
+    "assets/purify.es-BlAnjfs_.js": "6f8365ff136eb8332c8ae4d4a789314b2f4973777e3ca70ff99151c3642457d6",
+    "assets/quotationPresentation-GgzqqFrC.js": "10697ff0abe49b4d843a7be3f2dc3f1bc1d38d63b985b6d51a8805df4bea1b16",
+    "assets/rolldown-runtime-hePW80VL.js": "580ad8c58061a4dde99bde0a56905e382f0568516ee2f5b84dbfb52085709021",
+    "assets/solarInvoicePdf-C3511q2X.js": "3542246ca59fc15e13b3ed349a2d4126420f5130af9fb3f925a8e447a579ee24",
+    "assets/solarQuotationPdf-BDI5uFPd.js": "a322057f2e4f4be27fe9f5d2f16038c115ee25a3cb30f9535585edbd364315c1",
+    "assets/solarQuotationPdf-C-OCtEOV.js": "dcd289e2f40b271009c3df867cd633ae3dfe1bef173456bf95aae0534c7632d8",
+    "favicon-96x96.png": "9e2182ea12529fd8cf69edbe4fba59bb51f8c51ae93256c0f2d9a405cc249c21",
+    "favicon.ico": "a97d4fc82487de455710dd7cd54479171cb35d149936e7cd637fbcc187c4759a",
+    "favicon.svg": "0221db7785f6523c11f574784784e1cc6295f52f5755072aaac63a3ef8709494",
+    "icons.svg": "7ca2d67c9c3aebf50cdc8709ee8aacf8cdb8cc7ea6325ea94939caef5da1c53d",
+    "index.html": "30904c0ee916d627d52c2995c076c27a9b4ea56e4daf5bb65839d87993f046e3",
+    "site.webmanifest": "01196c5cede8fd702ddd731c2180e51bd28de5cffcfd238e4c8391d09f8edc0a",
+    "web-app-manifest-192x192.png": "0915142641fb39283d9de776861f60e2891f7f205ab6bbe7a53a08c8b7edc963",
+    "web-app-manifest-512x512.png": "b5974166acca16ce2fba64fe0b4fd7bcddce42b2fca0dc53206106afade2e06a"
+  }
+}

@@ -1,4 +1,5 @@
 import { useAuth } from "../../context/AuthContext";
+import QuotationEquipmentSettings from './QuotationEquipmentSettings';
 import QuotationHistoryDialog from "../../components/QuotationHistoryDialog";
 import { useEffect, useState } from "react";
 import { Alert, Box, Button, MenuItem, Paper, Stack, TextField, Typography } from "@mui/material";
@@ -13,6 +14,7 @@ export default function SalesWorkflowSettings() {
   const save = async () => { setBusy(true); try { const r=await api.put("/sales-workflow/settings",settings); toast.success(r.data.message); } catch(e) { toast.error(e.response?.data?.message||"Could not save."); } finally { setBusy(false); } };
   const review = async (row, decision) => { if(!notes[row.id]?.trim()){toast.error("Add a review note first.");return;}setBusy(true);try { const r=await api.post(`/quotation-governance/${row.id}/approval`,{decision,note:notes[row.id],revision_number:row.revision_number});toast.success(r.data.message);setPending(p=>p.filter(q=>q.id!==row.id)); } catch(e){toast.error(e.response?.data?.message||"Review failed.");}finally{setBusy(false);} };
   return <Stack spacing={2}>
+    <QuotationEquipmentSettings />
     {error&&<Alert severity="error">{error}</Alert>}
     {!isAdmin&&<Alert severity="info">Your team discount requests are shown below. Company discount limits, scheduling timezone and discount approval remain controlled by your administrator.</Alert>}
     <Paper variant="outlined" sx={{p:3,borderRadius:3}}><Typography variant="h6" fontWeight={800}>Sales workflow & approvals</Typography><Alert severity="info" sx={{my:2}}>New schedules use this company timezone. Changing it reinterprets existing local schedule times; review appointments before changing it. The discount limit applies to new or edited quotations, not historical documents.</Alert>{settings&&<Stack spacing={2}><TextField disabled={!isAdmin} select label="Company scheduling timezone" value={settings.timezone} onChange={e=>setSettings(p=>({...p,timezone:e.target.value}))}>{[...new Set([settings.timezone,"Asia/Kolkata","Asia/Dubai","Asia/Kathmandu","Europe/London","UTC"])].map(v=><MenuItem key={v} value={v}>{v}</MenuItem>)}</TextField><TextField disabled={!isAdmin} type="number" label="Discount allowed without administrator approval (%)" value={settings.discount_limit_pct} onChange={e=>setSettings(p=>({...p,discount_limit_pct:e.target.value}))} slotProps={{htmlInput:{min:0,max:100,step:0.01}}} helperText="Default 0%: every Sales/Manager discount requires approval. Administrators can approve or issue directly."/><Button variant="contained" disabled={busy || !isAdmin} onClick={save} sx={{alignSelf:"flex-start"}}>Save workflow settings</Button></Stack>}</Paper>

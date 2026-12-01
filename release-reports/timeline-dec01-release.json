@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-01",
+  "frontend_build": "index-BGJKSQV8.js",
+  "build_sha256": "cf1bd55b084ad99e68160e78eb9d24879317aafdeccfe76c0a2b832b22a7db5f",
+  "source_snapshot": "release-reports/timeline-dec01-build/src",
+  "live_backup": "/var/backups/solar-crm/timeline-dec01/before.tgz",
+  "verified": {
+    "lead_7_total": 5,
+    "latest_type": "Moved to Customers",
+    "latest_actor": "System",
+    "project_1": "PROJ-2026-00001",
+    "admin_report_http": 200,
+    "assigned_engineer_report_http": 200,
+    "other_engineer_report_http": 403
+  },
+  "notes": [
+    "Production build and backend syntax passed.",
+    "Live database tables already utf8mb4_unicode_ci; original connection settings restored.",
+    "Unrelated local/live source differences retained; deploy uses live source snapshot plus scoped changes.",
+    "Full desktop/mobile browser walkthrough not performed.",
+    "Historical duplicate conversion rows retained in DB but excluded from timeline/count."
+  ]
+}

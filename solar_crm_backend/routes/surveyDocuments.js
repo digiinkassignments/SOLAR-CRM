@@ -64,6 +64,8 @@ router.post('/:surveyId/documents', wrap(async (req, res) => {
       storedPath = path.join(directory, stored);
       await fs.writeFile(storedPath, req.file.buffer, { flag: 'wx', mode: 0o600 });
       const [result] = await req.db.query('INSERT INTO survey_documents(survey_id,category,stored_name,original_name,mime,size_bytes,uploaded_by) VALUES (?,?,?,?,?,?,?)', [req.params.surveyId, req.body.category, stored, path.basename(req.file.originalname).replace(/[\r\n]/g, '').slice(0, 255), type[1], req.file.size, req.user.id]);
+      const [[surveyLead]]=await req.db.query('SELECT lead_id FROM site_surveys WHERE id=?',[req.params.surveyId]);
+      await require('../services/leadActivityEvents').safe(req.db,{key:'document:survey_documents:'+result.insertId,leadId:surveyLead.lead_id,type:'Document Uploaded',actorId:req.user.id,text:`${req.body.category.replaceAll('_',' ')} document uploaded.`,relatedType:'survey',relatedId:Number(req.params.surveyId),metadata:{source_table:'survey_documents',document_id:result.insertId,category:req.body.category}});
       res.status(201).json({ success: true, data: { id: result.insertId }, message: 'Document saved.' });
     } catch (e) {
       if (storedPath) await fs.unlink(storedPath).catch(() => {});

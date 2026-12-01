@@ -1,3 +1,4 @@
+import api from '../api/axios';
 import React, { useState, useEffect } from "react";
 import {
   Drawer,
@@ -126,6 +127,7 @@ export default function WhatsAppDrawer({ open, onClose, lead, currentUser }) {
     const encodedText = encodeURIComponent(messageText || "");
     const url = `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${encodedText}`;
     window.open(url, "_blank", "noopener,noreferrer");
+    if (lead?.id) api.post(`/leads/${lead.id}/whatsapp-opened`).catch(() => console.warn('WhatsApp open activity could not be recorded.'));
   };
 
   const handleCopyText = () => {

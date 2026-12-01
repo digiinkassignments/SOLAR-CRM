@@ -1,0 +1,22 @@
+{
+  "generated_at": "2026-11-27T09:00:40.964Z",
+  "inspected": 14,
+  "changes": [],
+  "unmapped": [
+    {
+      "id": 124,
+      "status": "Project In Progress",
+      "reason": "No safe automatic mapping for status: Project In Progress"
+    },
+    {
+      "id": 125,
+      "status": "Project In Progress",
+      "reason": "No safe automatic mapping for status: Project In Progress"
+    },
+    {
+      "id": 126,
+      "status": "Project In Progress",
+      "reason": "No safe automatic mapping for status: Project In Progress"
+    }
+  ]
+}

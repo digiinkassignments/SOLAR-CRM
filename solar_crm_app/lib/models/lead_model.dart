@@ -1,4 +1,6 @@
 class LeadModel {
+  final List<Map<String, dynamic>> duplicateLinks;
+  final bool possibleDuplicate;
   final int id;
   final String leadCode;
   final String customerName;
@@ -32,6 +34,8 @@ class LeadModel {
   final String? createdAt;
 
   LeadModel({
+    this.duplicateLinks = const [],
+    this.possibleDuplicate = false,
     required this.id,
     required this.leadCode,
     required this.customerName,
@@ -90,6 +94,12 @@ class LeadModel {
     }
 
     return LeadModel(
+      duplicateLinks: (json['duplicate_links'] as List? ?? [])
+          .whereType<Map>()
+          .map((link) => Map<String, dynamic>.from(link))
+          .toList(),
+      possibleDuplicate:
+          json['possible_duplicate'] == true || json['possible_duplicate'] == 1,
       id: parseInt(json['id']),
       leadCode: json['lead_code']?.toString() ?? '',
       customerName: json['customer_name']?.toString() ?? 'Unnamed Lead',
@@ -100,7 +110,8 @@ class LeadModel {
       city: json['city']?.toString(),
       state: json['state']?.toString(),
       pincode: json['pincode']?.toString(),
-      electricityConsumerNumber: json['electricity_consumer_number']?.toString(),
+      electricityConsumerNumber: json['electricity_consumer_number']
+          ?.toString(),
       monthlyConsumptionUnits: json['monthly_consumption_units'] != null
           ? parseInt(json['monthly_consumption_units'])
           : null,
@@ -108,7 +119,9 @@ class LeadModel {
       solarRequirement: json['solar_requirement']?.toString() ?? 'Residential',
       interestStatus: json['interest_status']?.toString() ?? 'Pending',
       requiredKw: parseDouble(json['required_kw']),
-      sanctionedLoadKw: json['sanctioned_load_kw'] != null ? parseDouble(json['sanctioned_load_kw']) : null,
+      sanctionedLoadKw: json['sanctioned_load_kw'] != null
+          ? parseDouble(json['sanctioned_load_kw'])
+          : null,
       quotationAmount: parseDouble(json['quotation_amount']),
       status: json['status']?.toString() ?? 'New Lead',
       priority: json['priority']?.toString() ?? 'Medium',
@@ -117,7 +130,9 @@ class LeadModel {
       nextFollowUpDate: json['next_follow_up_date']?.toString(),
       nextFollowUpTime: json['next_follow_up_time']?.toString(),
       siteVisitDate: json['site_visit_date']?.toString(),
-      assignedTo: json['assigned_to'] != null ? parseInt(json['assigned_to']) : null,
+      assignedTo: json['assigned_to'] != null
+          ? parseInt(json['assigned_to'])
+          : null,
       assignedToName: json['assigned_to_name']?.toString(),
       createdByName: json['created_by_name']?.toString(),
       remark: json['remark']?.toString() ?? json['initial_remark']?.toString(),
@@ -197,15 +212,30 @@ class AiCopilotModel {
     }
 
     return AiCopilotModel(
-      winProbability: parseInt(json['win_probability'] ?? json['winProbability'] ?? json['win_rate']),
-      dealHealth: json['deal_health']?.toString() ?? json['dealHealth']?.toString() ?? 'Moderate Interest',
-      executiveAssessment: json['executive_summary']?.toString() ??
+      winProbability: parseInt(
+        json['win_probability'] ?? json['winProbability'] ?? json['win_rate'],
+      ),
+      dealHealth:
+          json['deal_health']?.toString() ??
+          json['dealHealth']?.toString() ??
+          'Moderate Interest',
+      executiveAssessment:
+          json['executive_summary']?.toString() ??
           json['executive_assessment']?.toString() ??
           json['assessment']?.toString() ??
           '',
-      recommendedSystem: json['recommended_system']?.toString() ?? json['recommendedSystem']?.toString() ?? '',
-      estimatedSubsidy: json['estimated_subsidy']?.toString() ?? json['subsidy']?.toString() ?? '',
-      estimatedSavings: json['estimated_savings']?.toString() ?? json['savings']?.toString() ?? '',
+      recommendedSystem:
+          json['recommended_system']?.toString() ??
+          json['recommendedSystem']?.toString() ??
+          '',
+      estimatedSubsidy:
+          json['estimated_subsidy']?.toString() ??
+          json['subsidy']?.toString() ??
+          '',
+      estimatedSavings:
+          json['estimated_savings']?.toString() ??
+          json['savings']?.toString() ??
+          '',
       keyObjectionTips: json['key_objection_tips']?.toString() ?? '',
       talkingPoints: parseList(
         json['calling_script'] ??
@@ -247,22 +277,28 @@ class LeadFollowupItem {
 
   factory LeadFollowupItem.fromJson(Map<String, dynamic> json) {
     return LeadFollowupItem(
-      id: json['id'] is int ? json['id'] : int.tryParse(json['id']?.toString() ?? '0') ?? 0,
+      id: json['id'] is int
+          ? json['id']
+          : int.tryParse(json['id']?.toString() ?? '0') ?? 0,
       note: json['note']?.toString() ?? json['remark']?.toString() ?? '',
       followupType: json['followup_type']?.toString() ?? 'Call',
-      status: json['status_after_followup']?.toString() ?? json['status']?.toString() ?? 'Pending',
+      status:
+          json['status_after_followup']?.toString() ??
+          json['status']?.toString() ??
+          'Pending',
       callOutcome: json['call_outcome']?.toString(),
       statusAfterFollowup: json['status_after_followup']?.toString(),
       nextAction: json['next_action']?.toString(),
-      nextFollowupDate: json['follow_up_date']?.toString() ??
+      nextFollowupDate:
+          json['follow_up_date']?.toString() ??
           json['next_followup_date']?.toString() ??
           json['next_follow_up_date']?.toString(),
       nextFollowUpTime: json['next_follow_up_time']?.toString(),
-      performedByName: json['created_by_name']?.toString() ??
+      performedByName:
+          json['created_by_name']?.toString() ??
           json['performed_by_name']?.toString() ??
           json['user_name']?.toString(),
       createdAt: json['created_at']?.toString() ?? '',
     );
   }
 }
-

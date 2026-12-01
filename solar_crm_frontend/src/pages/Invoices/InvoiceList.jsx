@@ -1,3 +1,5 @@
+import InvoiceCorrectionDialog from './InvoiceCorrectionDialog';
+import { getInvoiceTitle } from './invoiceDocumentHelpers';
 import {portalRole} from "../../utils/portalRoles";
 import { useState, useEffect, useCallback, useRef } from "react";
 import {
@@ -48,6 +50,9 @@ export default function InvoiceList() {
   const isSuperAdmin = [1,2].includes(Number(user?.role_id)) || roleName.includes("super") || roleName === "admin";
   const canCreateOrPay = portalRole(user)==='finance' || isSuperAdmin || user?.role_id === 2 || roleName.includes("manager");
   const canDeleteInvoice = isSuperAdmin || portalRole(user)==='finance';
+  const [editingDraft, setEditingDraft] = useState(null);
+  const [correctionInvoice, setCorrectionInvoice] = useState(null);
+  const [replacementInvoice, setReplacementInvoice] = useState(null);
   const [invoices, setInvoices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
@@ -109,7 +114,7 @@ export default function InvoiceList() {
   };
   const clearFilters = () => { beginLoading(); setSearch(""); setAppliedSearch(""); setStatusFilter("All"); };
   const handleToggleSelect = (id) => setSelectedIds((prev) => prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]);
-  const handleSelectAll = () => setSelectedIds(invoices.map((inv) => inv.id));
+  const handleSelectAll = () => setSelectedIds(invoices.filter(inv => inv.status === "Draft").map((inv) => inv.id));
   const handleDeselectAll = () => setSelectedIds([]);
   const handleBulkDelete = async () => {
     if (!selectedIds.length) return;
@@ -155,7 +160,7 @@ export default function InvoiceList() {
   };
   const handleShareWhatsApp = (inv) => {
     const url = `${window.location.origin}/invoice/${inv.public_token}`;
-    const text = `*TAX INVOICE: ${inv.invoice_number}*\nCustomer: ${inv.customer_name}\nSystem: ${inv.system_capacity_kw} kW (${inv.system_type})\nNet Invoice Amount: ${money(inv.net_payable_amount)}\nAmount Paid: ${money(inv.amount_paid)}\nBalance Due: ${money(inv.balance_due)}\nStatus: ${(inv.payment_status || "Unpaid").toUpperCase()}\n\nView & Download Official Invoice PDF:\n${url}`;
+    const text = `*${getInvoiceTitle(inv).toUpperCase()}: ${inv.invoice_number}*\nCustomer: ${inv.customer_name}\nSystem: ${inv.system_capacity_kw} kW (${inv.system_type})\nNet Invoice Amount: ${money(inv.net_payable_amount)}\nAmount Paid: ${money(inv.amount_paid)}\nBalance Due: ${money(inv.balance_due)}\nStatus: ${(inv.payment_status || "Unpaid").toUpperCase()}\n\nView & Download Official Invoice PDF:\n${url}`;
     window.open(`https://api.whatsapp.com/send?phone=91${inv.customer_phone}&text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
   };
   const openInvoice = (inv, download = false) => window.open(`/invoice/${inv.public_token}${download ? "?download=true" : ""}`, "_blank", "noopener,noreferrer");
@@ -165,9 +170,9 @@ export default function InvoiceList() {
     if (invoice) action(invoice);
   };
 
-  const totalInvoiced = invoices.reduce((sum, inv) => sum + (Number(inv.net_payable_amount) || 0), 0);
+  const totalInvoiced = invoices.filter(inv => inv.status !== "Draft" && inv.status !== "Credited").reduce((sum, inv) => sum + (Number(inv.net_payable_amount) || 0), 0);
   const totalPaid = invoices.reduce((sum, inv) => sum + (Number(inv.amount_paid) || 0), 0);
-  const totalBalance = invoices.reduce((sum, inv) => sum + (Number(inv.balance_due) || 0), 0);
+  const totalBalance = invoices.filter(inv => inv.status !== "Draft").reduce((sum, inv) => sum + (Number(inv.balance_due) || 0), 0);
   const isFiltered = Boolean(appliedSearch || statusFilter !== "All");
   const currentPage = Math.min(page, Math.max(0, Math.ceil(invoices.length / rowsPerPage) - 1));
   const visibleInvoices = invoices.slice(currentPage * rowsPerPage, (currentPage + 1) * rowsPerPage);
@@ -188,7 +193,7 @@ export default function InvoiceList() {
             <Typography sx={{ color: C.muted, fontSize: "0.84rem", mt: 0.4 }}>Track invoices, record payments and manage outstanding balances.</Typography>
           </Box>
         </Stack>
-        {canCreateOrPay && <Button variant="contained" startIcon={<AddIcon />} onClick={() => setOpenCreateModal(true)} sx={{ ...primaryButton, flexShrink: 0 }}>Create tax invoice</Button>}
+        {canCreateOrPay && <Button variant="contained" startIcon={<AddIcon />} onClick={() => setOpenCreateModal(true)} sx={{ ...primaryButton, flexShrink: 0 }}>Create invoice</Button>}
       </Box>
 
       <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))", xl: "repeat(4, minmax(0, 1fr))" }, gap: 2, mb: 2.5 }}>
@@ -234,8 +239,8 @@ export default function InvoiceList() {
           <Stack alignItems="center" sx={{ px: 2, py: 7, textAlign: "center" }}>
             <Box sx={{ display: "grid", placeItems: "center", width: 62, height: 62, bgcolor: C.bg, borderRadius: "16px", color: "#94A3B8", mb: 2 }}><ReceiptLongIcon sx={{ fontSize: 30 }} /></Box>
             <Typography sx={{ fontSize: "1rem", fontWeight: 800, color: C.primary }}>{isFiltered ? "No matching invoices" : "Your invoice register is ready"}</Typography>
-            <Typography sx={{ color: C.muted, fontSize: "0.83rem", maxWidth: 390, mt: 0.75, mb: 2.5 }}>{isFiltered ? "Try a different customer, invoice number or payment status." : "Create your first tax invoice or convert an existing quotation to start tracking payments."}</Typography>
-            {isFiltered ? <Button variant="outlined" onClick={clearFilters} sx={{ borderRadius: "8px" }}>Clear filters</Button> : canCreateOrPay && <Button variant="contained" startIcon={<AddIcon />} sx={primaryButton} onClick={() => setOpenCreateModal(true)}>Create tax invoice</Button>}
+            <Typography sx={{ color: C.muted, fontSize: "0.83rem", maxWidth: 390, mt: 0.75, mb: 2.5 }}>{isFiltered ? "Try a different customer, invoice number or payment status." : "Create your first invoice or convert an existing quotation to start tracking payments."}</Typography>
+            {isFiltered ? <Button variant="outlined" onClick={clearFilters} sx={{ borderRadius: "8px" }}>Clear filters</Button> : canCreateOrPay && <Button variant="contained" startIcon={<AddIcon />} sx={primaryButton} onClick={() => setOpenCreateModal(true)}>Create invoice</Button>}
           </Stack>
         ) : (
           <>
@@ -251,16 +256,16 @@ export default function InvoiceList() {
                   const balance = Number(invoice.balance_due) || 0;
                   const selected = selectedIds.includes(invoice.id);
                   return <TableRow key={invoice.id} hover selected={selected} sx={{ verticalAlign: "middle", "&:last-child td": { borderBottom: 0 }, "&:hover": { bgcolor: C.bg } }}>
-                    {canDeleteInvoice && <TableCell padding="checkbox"><Checkbox size="small" checked={selected} onChange={() => handleToggleSelect(invoice.id)} slotProps={{ input: { "aria-label": `Select invoice ${invoice.invoice_number}` } }} /></TableCell>}
-                    <TableCell><Button disabled={!invoice.public_token} onClick={() => openInvoice(invoice)} sx={{ p: 0, minWidth: 0, justifyContent: "flex-start", fontWeight: 800, fontSize: "0.81rem", color: C.primary, whiteSpace: "nowrap", "&:hover": { bgcolor: "transparent", color: C.blue } }}>{invoice.invoice_number || "Invoice"}</Button><Typography sx={{ fontSize: "0.71rem", color: C.muted, mt: 0.4, whiteSpace: "nowrap" }}>{dateLabel(invoice.invoice_date)}</Typography></TableCell>
+                    {canDeleteInvoice && <TableCell padding="checkbox"><Checkbox size="small" disabled={invoice.status !== "Draft"} checked={selected} onChange={() => handleToggleSelect(invoice.id)} slotProps={{ input: { "aria-label": `Select invoice ${invoice.invoice_number}` } }} /></TableCell>}
+                    <TableCell><Button disabled={!invoice.public_token || invoice.status === "Draft"} onClick={() => openInvoice(invoice)} sx={{ p: 0, minWidth: 0, justifyContent: "flex-start", fontWeight: 800, fontSize: "0.81rem", color: C.primary, whiteSpace: "nowrap", "&:hover": { bgcolor: "transparent", color: C.blue } }}>{invoice.invoice_number || "Invoice"}</Button><Typography sx={{ fontSize: "0.71rem", color: C.muted, mt: 0.4, whiteSpace: "nowrap" }}>{dateLabel(invoice.invoice_date)} · {invoice.status === "Draft" ? "Draft" : getInvoiceTitle(invoice)}{invoice.status === "Credited" ? " · Credited" : ""}</Typography></TableCell>
                     <TableCell sx={{ maxWidth: 245 }}><Typography sx={{ color: C.text, fontWeight: 700, fontSize: "0.83rem", overflowWrap: "anywhere" }}>{invoice.customer_name || "Customer not recorded"}</Typography><Typography sx={{ color: C.muted, fontSize: "0.72rem", mt: 0.4 }}>{invoice.customer_phone || "No phone"}{invoice.city ? ` · ${invoice.city}` : ""}</Typography></TableCell>
                     <TableCell sx={{ maxWidth: 210 }}><Stack direction="row" spacing={0.6} alignItems="center"><SolarIcon sx={{ fontSize: 16, color: C.muted }} /><Typography sx={{ fontSize: "0.8rem", fontWeight: 700, color: C.text, whiteSpace: "nowrap" }}>{invoice.system_capacity_kw ? `${invoice.system_capacity_kw} kW` : "Capacity not set"}</Typography></Stack><Typography sx={{ color: C.muted, fontSize: "0.71rem", mt: 0.4 }}>{invoice.system_type || "Type not set"}</Typography>{invoice.panel_specs && <Typography title={invoice.panel_specs} noWrap sx={{ maxWidth: 175, fontSize: "0.68rem", color: C.muted, mt: 0.25 }}>{invoice.panel_specs}</Typography>}</TableCell>
                     <TableCell align="right" className="money-cell" sx={{ color: C.primary }}>{money(invoice.net_payable_amount)}</TableCell>
                     <TableCell align="right" className="money-cell" sx={{ color: C.green }}>{money(invoice.amount_paid)}</TableCell>
                     <TableCell align="right" className="money-cell" sx={{ color: balance > 0 ? C.red : C.muted }}>{money(balance)}</TableCell>
-                    <TableCell><Chip size="small" label={invoice.payment_status || "Unpaid"} sx={{ height: 26, borderRadius: "6px", fontWeight: 700, fontSize: "0.69rem", bgcolor: paid ? C.greenSoft : partial ? C.amberSoft : C.redSoft, color: paid ? C.green : partial ? C.amber : C.red }} /></TableCell>
+                    <TableCell><Chip size="small" label={["Draft","Credited"].includes(invoice.status) ? invoice.status : invoice.payment_status || "Unpaid"} sx={{ height: 26, borderRadius: "6px", fontWeight: 700, fontSize: "0.69rem", bgcolor: paid ? C.greenSoft : partial ? C.amberSoft : C.redSoft, color: paid ? C.green : partial ? C.amber : C.red }} /></TableCell>
                     <TableCell align="right"><Stack direction="row" spacing={0.75} alignItems="center" justifyContent="flex-end">
-                      {balance > 0 && canCreateOrPay && <Button size="small" startIcon={<PaymentIcon sx={{ fontSize: "16px !important" }} />} onClick={() => setSelectedInvoiceForPayment(invoice)} sx={{ whiteSpace: "nowrap", borderRadius: "7px", minHeight: 33, px: 1, fontSize: "0.71rem", fontWeight: 700, bgcolor: C.greenSoft, color: "#15803D", "&:hover": { bgcolor: "#BBF7D0" } }}>Record payment</Button>}
+                      {balance > 0 && !["Draft","Credited"].includes(invoice.status) && canCreateOrPay && <Button size="small" startIcon={<PaymentIcon sx={{ fontSize: "16px !important" }} />} onClick={() => setSelectedInvoiceForPayment(invoice)} sx={{ whiteSpace: "nowrap", borderRadius: "7px", minHeight: 33, px: 1, fontSize: "0.71rem", fontWeight: 700, bgcolor: C.greenSoft, color: "#15803D", "&:hover": { bgcolor: "#BBF7D0" } }}>Record payment</Button>}
                       <Tooltip title="Invoice actions"><IconButton aria-label={`Actions for invoice ${invoice.invoice_number}`} aria-haspopup="menu" aria-expanded={actionMenu?.invoice.id === invoice.id ? true : undefined} onClick={(event) => setActionMenu({ anchorEl: event.currentTarget, invoice })} sx={{ width: 33, height: 33, borderRadius: "7px", border: `1px solid ${C.border}`, color: C.muted }}><MoreIcon fontSize="small" /></IconButton></Tooltip>
                     </Stack></TableCell>
                   </TableRow>;
@@ -274,14 +279,19 @@ export default function InvoiceList() {
       </Paper>
 
       <Menu anchorEl={actionMenu?.anchorEl || null} open={Boolean(actionMenu)} onClose={() => setActionMenu(null)} anchorOrigin={{ vertical: "bottom", horizontal: "right" }} transformOrigin={{ vertical: "top", horizontal: "right" }} slotProps={{ paper: { sx: { minWidth: 210, mt: 0.75, p: 0.5, border: `1px solid ${C.border}`, borderRadius: "10px", boxShadow: "0 12px 32px rgba(15,23,42,0.12)", "& .MuiMenuItem-root": { borderRadius: "6px", minHeight: 40 }, "& .MuiListItemText-primary": { fontSize: "0.8rem" } } } }}>
-        <MenuItem disabled={!actionMenu?.invoice.public_token} onClick={() => runMenuAction((invoice) => openInvoice(invoice))}><ListItemIcon><OpenInNewIcon fontSize="small" sx={{ color: C.blue }} /></ListItemIcon><ListItemText>View invoice</ListItemText></MenuItem>
-        <MenuItem disabled={!actionMenu?.invoice.public_token} onClick={() => runMenuAction((invoice) => openInvoice(invoice, true))}><ListItemIcon><PictureAsPdfIcon fontSize="small" sx={{ color: C.red }} /></ListItemIcon><ListItemText>Download PDF</ListItemText></MenuItem>
-        <MenuItem disabled={!actionMenu?.invoice.public_token || !actionMenu?.invoice.customer_phone} onClick={() => runMenuAction(handleShareWhatsApp)}><ListItemIcon><WhatsAppIcon fontSize="small" sx={{ color: C.green }} /></ListItemIcon><ListItemText>Share via WhatsApp</ListItemText></MenuItem>
-        <MenuItem onClick={() => runMenuAction(handleSendEmail)}><ListItemText>Send invoice by email</ListItemText></MenuItem>
-        <MenuItem disabled={!actionMenu?.invoice.public_token} onClick={() => runMenuAction((invoice) => handleCopyLink(invoice.public_token))}><ListItemIcon><ContentCopyIcon fontSize="small" /></ListItemIcon><ListItemText>Copy invoice link</ListItemText></MenuItem>
+        <MenuItem disabled={!actionMenu?.invoice.public_token || actionMenu?.invoice.status === "Draft"} onClick={() => runMenuAction((invoice) => openInvoice(invoice))}><ListItemIcon><OpenInNewIcon fontSize="small" sx={{ color: C.blue }} /></ListItemIcon><ListItemText>View invoice</ListItemText></MenuItem>
+        <MenuItem disabled={!actionMenu?.invoice.public_token || actionMenu?.invoice.status === "Draft"} onClick={() => runMenuAction((invoice) => openInvoice(invoice, true))}><ListItemIcon><PictureAsPdfIcon fontSize="small" sx={{ color: C.red }} /></ListItemIcon><ListItemText>Download PDF</ListItemText></MenuItem>
+        <MenuItem disabled={!actionMenu?.invoice.public_token || !actionMenu?.invoice.customer_phone || actionMenu?.invoice.status === "Draft"} onClick={() => runMenuAction(handleShareWhatsApp)}><ListItemIcon><WhatsAppIcon fontSize="small" sx={{ color: C.green }} /></ListItemIcon><ListItemText>Share via WhatsApp</ListItemText></MenuItem>
+        <MenuItem disabled={actionMenu?.invoice.status === "Draft"} onClick={() => runMenuAction(handleSendEmail)}><ListItemText>Send invoice by email</ListItemText></MenuItem>
+        <MenuItem disabled={!actionMenu?.invoice.public_token || actionMenu?.invoice.status === "Draft"} onClick={() => runMenuAction((invoice) => handleCopyLink(invoice.public_token))}><ListItemIcon><ContentCopyIcon fontSize="small" /></ListItemIcon><ListItemText>Copy invoice link</ListItemText></MenuItem>
         {canDeleteInvoice && <Divider />}
-        {canDeleteInvoice && <MenuItem onClick={() => runMenuAction((invoice) => handleDelete(invoice.id))} sx={{ color: C.red }}><ListItemIcon><DeleteOutlineIcon fontSize="small" sx={{ color: C.red }} /></ListItemIcon><ListItemText>Delete invoice</ListItemText></MenuItem>}
+        {canDeleteInvoice && actionMenu?.invoice.status === "Draft" && <MenuItem onClick={() => runMenuAction((invoice) => handleDelete(invoice.id))} sx={{ color: C.red }}><ListItemIcon><DeleteOutlineIcon fontSize="small" sx={{ color: C.red }} /></ListItemIcon><ListItemText>Delete draft</ListItemText></MenuItem>}
+        {canCreateOrPay && actionMenu?.invoice.status === 'Draft' && <MenuItem onClick={() => runMenuAction(invoice => setEditingDraft(invoice))}><ListItemText>Edit / issue draft</ListItemText></MenuItem>}
+        {actionMenu && <MenuItem onClick={() => runMenuAction(invoice => setCorrectionInvoice(invoice))}><ListItemText>Billing history / credit notes</ListItemText></MenuItem>}
       </Menu>
+      {editingDraft && <ConvertInvoiceModal open draftInvoice={editingDraft} onClose={() => setEditingDraft(null)} onInvoiceCreated={refreshInvoices} />}
+      {replacementInvoice && <ConvertInvoiceModal open replacesInvoice={replacementInvoice} onClose={() => setReplacementInvoice(null)} onInvoiceCreated={refreshInvoices} />}
+      {correctionInvoice && <InvoiceCorrectionDialog invoice={correctionInvoice} onClose={() => setCorrectionInvoice(null)} onChanged={refreshInvoices} canCorrect={canCreateOrPay} onReplacement={invoice => { setCorrectionInvoice(null); setReplacementInvoice(invoice); }} />}
       <ConvertInvoiceModal open={openCreateModal} onClose={() => setOpenCreateModal(false)} onInvoiceCreated={refreshInvoices} />
       {selectedInvoiceForPayment && <RecordPaymentModal open invoice={selectedInvoiceForPayment} onClose={() => setSelectedInvoiceForPayment(null)} onPaymentRecorded={() => { refreshInvoices(); setSelectedInvoiceForPayment(null); }} />}
     </Box>

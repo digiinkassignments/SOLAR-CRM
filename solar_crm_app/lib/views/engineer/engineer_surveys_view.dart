@@ -1,3 +1,4 @@
+import 'sheets/reschedule_survey_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -24,7 +25,10 @@ class _EngineerSurveysViewState extends State<EngineerSurveysView> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      Provider.of<SurveyProvider>(context, listen: false).fetchSurveys(isRefresh: true);
+      Provider.of<SurveyProvider>(
+        context,
+        listen: false,
+      ).fetchSurveys(isRefresh: true);
     });
   }
 
@@ -35,11 +39,17 @@ class _EngineerSurveysViewState extends State<EngineerSurveysView> {
   }
 
   void _onSearch(String query) {
-    Provider.of<SurveyProvider>(context, listen: false).fetchSurveys(search: query, isRefresh: true);
+    Provider.of<SurveyProvider>(
+      context,
+      listen: false,
+    ).fetchSurveys(search: query, isRefresh: true);
   }
 
   void _onFilterSelected(String filter) {
-    Provider.of<SurveyProvider>(context, listen: false).fetchSurveys(filter: filter, isRefresh: true);
+    Provider.of<SurveyProvider>(
+      context,
+      listen: false,
+    ).fetchSurveys(filter: filter, isRefresh: true);
   }
 
   Future<void> _makeCall(String phoneNumber) async {
@@ -54,7 +64,9 @@ class _EngineerSurveysViewState extends State<EngineerSurveysView> {
     final url = s.mapsUrl;
     if (url == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("No site coordinates or address recorded.")),
+        const SnackBar(
+          content: Text("No site coordinates or address recorded."),
+        ),
       );
       return;
     }
@@ -65,7 +77,9 @@ class _EngineerSurveysViewState extends State<EngineerSurveysView> {
     } else {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Could not launch Google Maps navigation.")),
+          const SnackBar(
+            content: Text("Could not launch Google Maps navigation."),
+          ),
         );
       }
     }
@@ -78,7 +92,10 @@ class _EngineerSurveysViewState extends State<EngineerSurveysView> {
   void _openCompleteSurveySheet(SurveyModel survey) async {
     final res = await CompleteSurveySheet.show(context, survey: survey);
     if (res == true && mounted) {
-      Provider.of<SurveyProvider>(context, listen: false).fetchSurveys(isRefresh: true);
+      Provider.of<SurveyProvider>(
+        context,
+        listen: false,
+      ).fetchSurveys(isRefresh: true);
     }
   }
 
@@ -86,8 +103,12 @@ class _EngineerSurveysViewState extends State<EngineerSurveysView> {
   Widget build(BuildContext context) {
     final provider = Provider.of<SurveyProvider>(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textPrimary = isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight;
-    final textSecondary = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
+    final textPrimary = isDark
+        ? AppColors.textPrimaryDark
+        : AppColors.textPrimaryLight;
+    final textSecondary = isDark
+        ? AppColors.textSecondaryDark
+        : AppColors.textSecondaryLight;
     final cardBg = isDark ? AppColors.darkCard : AppColors.lightCard;
     final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
 
@@ -104,7 +125,10 @@ class _EngineerSurveysViewState extends State<EngineerSurveysView> {
             // Top Workspace Header
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16.0,
+                  vertical: 12.0,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -122,10 +146,16 @@ class _EngineerSurveysViewState extends State<EngineerSurveysView> {
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: AppColors.emeraldGreen.withValues(alpha: 0.15),
+                              color: AppColors.emeraldGreen.withValues(
+                                alpha: 0.15,
+                              ),
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: const Icon(Icons.architecture_rounded, color: AppColors.emeraldGreen, size: 24),
+                            child: const Icon(
+                              Icons.architecture_rounded,
+                              color: AppColors.emeraldGreen,
+                              size: 24,
+                            ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -134,12 +164,16 @@ class _EngineerSurveysViewState extends State<EngineerSurveysView> {
                               children: [
                                 Text(
                                   "Site Surveys Workspace",
-                                  style: AppTypography.headingSmall(color: textPrimary),
+                                  style: AppTypography.headingSmall(
+                                    color: textPrimary,
+                                  ),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   "On-site technical feasibility, rooftop measurements & GPS verification.",
-                                  style: AppTypography.caption(color: textSecondary),
+                                  style: AppTypography.caption(
+                                    color: textSecondary,
+                                  ),
                                 ),
                               ],
                             ),
@@ -202,7 +236,8 @@ class _EngineerSurveysViewState extends State<EngineerSurveysView> {
                       onChanged: _onSearch,
                       style: AppTypography.body(color: textPrimary),
                       decoration: InputDecoration(
-                        hintText: "Search by customer name, lead code, phone...",
+                        hintText:
+                            "Search by customer name, lead code, phone...",
                         prefixIcon: const Icon(Icons.search_rounded, size: 20),
                         suffixIcon: _searchController.text.isNotEmpty
                             ? IconButton(
@@ -225,9 +260,15 @@ class _EngineerSurveysViewState extends State<EngineerSurveysView> {
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: AppColors.emeraldGreen, width: 1.5),
+                          borderSide: const BorderSide(
+                            color: AppColors.emeraldGreen,
+                            width: 1.5,
+                          ),
                         ),
-                        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 12,
+                        ),
                       ),
                     ),
 
@@ -245,16 +286,26 @@ class _EngineerSurveysViewState extends State<EngineerSurveysView> {
                             selected: isSelected,
                             onSelected: (_) => _onFilterSelected(f),
                             backgroundColor: cardBg,
-                            selectedColor: AppColors.emeraldGreen.withValues(alpha: 0.2),
+                            selectedColor: AppColors.emeraldGreen.withValues(
+                              alpha: 0.2,
+                            ),
                             labelStyle: TextStyle(
                               fontSize: 12,
-                              fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                              color: isSelected ? AppColors.emeraldGreen : textSecondary,
+                              fontWeight: isSelected
+                                  ? FontWeight.w800
+                                  : FontWeight.w600,
+                              color: isSelected
+                                  ? AppColors.emeraldGreen
+                                  : textSecondary,
                             ),
                             side: BorderSide(
-                              color: isSelected ? AppColors.emeraldGreen : borderColor,
+                              color: isSelected
+                                  ? AppColors.emeraldGreen
+                                  : borderColor,
                             ),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
                             showCheckmark: false,
                           ),
                         );
@@ -269,7 +320,9 @@ class _EngineerSurveysViewState extends State<EngineerSurveysView> {
             if (provider.isLoading && provider.surveys.isEmpty)
               const SliverFillRemaining(
                 child: Center(
-                  child: CircularProgressIndicator(color: AppColors.emeraldGreen),
+                  child: CircularProgressIndicator(
+                    color: AppColors.emeraldGreen,
+                  ),
                 ),
               )
             else if (provider.surveys.isEmpty)
@@ -281,7 +334,11 @@ class _EngineerSurveysViewState extends State<EngineerSurveysView> {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(Icons.assignment_turned_in_outlined, size: 48, color: textSecondary),
+                        Icon(
+                          Icons.assignment_turned_in_outlined,
+                          size: 48,
+                          color: textSecondary,
+                        ),
                         const SizedBox(height: 12),
                         Text(
                           "No site surveys found",
@@ -302,20 +359,17 @@ class _EngineerSurveysViewState extends State<EngineerSurveysView> {
               SliverPadding(
                 padding: const EdgeInsets.only(left: 16, right: 16, bottom: 80),
                 sliver: SliverList(
-                  delegate: SliverChildBuilderDelegate(
-                    (context, index) {
-                      final s = provider.surveys[index];
-                      return _buildSurveyCard(
-                        survey: s,
-                        cardBg: cardBg,
-                        borderColor: borderColor,
-                        textPrimary: textPrimary,
-                        textSecondary: textSecondary,
-                        isDark: isDark,
-                      );
-                    },
-                    childCount: provider.surveys.length,
-                  ),
+                  delegate: SliverChildBuilderDelegate((context, index) {
+                    final s = provider.surveys[index];
+                    return _buildSurveyCard(
+                      survey: s,
+                      cardBg: cardBg,
+                      borderColor: borderColor,
+                      textPrimary: textPrimary,
+                      textSecondary: textSecondary,
+                      isDark: isDark,
+                    );
+                  }, childCount: provider.surveys.length),
                 ),
               ),
           ],
@@ -412,7 +466,9 @@ class _EngineerSurveysViewState extends State<EngineerSurveysView> {
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Icon(
-                  survey.isCompleted ? Icons.verified_rounded : Icons.calendar_today_rounded,
+                  survey.isCompleted
+                      ? Icons.verified_rounded
+                      : Icons.calendar_today_rounded,
                   size: 20,
                   color: statusColor,
                 ),
@@ -424,7 +480,9 @@ class _EngineerSurveysViewState extends State<EngineerSurveysView> {
                   children: [
                     Text(
                       survey.customerName,
-                      style: AppTypography.bodyMedium(color: textPrimary).copyWith(fontWeight: FontWeight.w800),
+                      style: AppTypography.bodyMedium(
+                        color: textPrimary,
+                      ).copyWith(fontWeight: FontWeight.w800),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -462,7 +520,11 @@ class _EngineerSurveysViewState extends State<EngineerSurveysView> {
               const SizedBox(width: 4),
               Text(
                 "${survey.scheduledDate ?? 'Date TBD'}  ${survey.scheduledTime ?? ''}",
-                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: textPrimary),
+                style: TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: textPrimary,
+                ),
               ),
               if (survey.feasibilityVerdict != null) ...[
                 const SizedBox(width: 8),
@@ -471,10 +533,15 @@ class _EngineerSurveysViewState extends State<EngineerSurveysView> {
                     final Color verdictColor = survey.isFeasible
                         ? AppColors.emeraldGreen
                         : (survey.isFeasibleWithConditions
-                            ? AppColors.solarGold
-                            : (survey.isNotFeasible ? AppColors.errorRed : textSecondary));
+                              ? AppColors.solarGold
+                              : (survey.isNotFeasible
+                                    ? AppColors.errorRed
+                                    : textSecondary));
                     return Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 6,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: verdictColor.withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(4),
@@ -496,6 +563,25 @@ class _EngineerSurveysViewState extends State<EngineerSurveysView> {
 
           const SizedBox(height: 6),
 
+          if (survey.isScheduled)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton.icon(
+                icon: const Icon(Icons.edit_calendar_outlined),
+                label: const Text('Reschedule visit'),
+                onPressed: () async {
+                  final result = await showDialog<bool>(
+                    context: context,
+                    builder: (_) => RescheduleSurveyDialog(survey: survey),
+                  );
+                  if (result == true && mounted) {
+                    context.read<SurveyProvider>().fetchSurveys(
+                      isRefresh: true,
+                    );
+                  }
+                },
+              ),
+            ),
           // Address
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -505,7 +591,11 @@ class _EngineerSurveysViewState extends State<EngineerSurveysView> {
               Expanded(
                 child: Text(
                   survey.fullAddress,
-                  style: TextStyle(fontSize: 11, color: textSecondary, height: 1.3),
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: textSecondary,
+                    height: 1.3,
+                  ),
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -514,16 +604,25 @@ class _EngineerSurveysViewState extends State<EngineerSurveysView> {
           ),
 
           // Landmark if recorded
-          if (survey.landmark != null && survey.landmark!.trim().isNotEmpty) ...[
+          if (survey.landmark != null &&
+              survey.landmark!.trim().isNotEmpty) ...[
             const SizedBox(height: 4),
             Row(
               children: [
-                const Icon(Icons.near_me_outlined, size: 12, color: AppColors.skyBlue),
+                const Icon(
+                  Icons.near_me_outlined,
+                  size: 12,
+                  color: AppColors.skyBlue,
+                ),
                 const SizedBox(width: 4),
                 Expanded(
                   child: Text(
                     "Landmark: ${survey.landmark}",
-                    style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: AppColors.skyBlue),
+                    style: const TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.skyBlue,
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -537,11 +636,19 @@ class _EngineerSurveysViewState extends State<EngineerSurveysView> {
             const SizedBox(height: 4),
             Row(
               children: [
-                const Icon(Icons.gps_fixed_rounded, size: 11, color: AppColors.emeraldGreen),
+                const Icon(
+                  Icons.gps_fixed_rounded,
+                  size: 11,
+                  color: AppColors.emeraldGreen,
+                ),
                 const SizedBox(width: 4),
                 Text(
                   "Site GPS: ${survey.siteLatitude!.toStringAsFixed(5)}, ${survey.siteLongitude!.toStringAsFixed(5)}",
-                  style: const TextStyle(fontSize: 10, color: AppColors.emeraldGreen, fontWeight: FontWeight.w600),
+                  style: const TextStyle(
+                    fontSize: 10,
+                    color: AppColors.emeraldGreen,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ],
             ),
@@ -552,23 +659,39 @@ class _EngineerSurveysViewState extends State<EngineerSurveysView> {
             const SizedBox(height: 4),
             Row(
               children: [
-                const Icon(Icons.solar_power_outlined, size: 12, color: AppColors.skyBlue),
+                const Icon(
+                  Icons.solar_power_outlined,
+                  size: 12,
+                  color: AppColors.skyBlue,
+                ),
                 const SizedBox(width: 4),
                 Text(
                   "Project: ${survey.projectNumber ?? 'PRJ-${survey.projectId}'}",
-                  style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: AppColors.skyBlue),
+                  style: const TextStyle(
+                    fontSize: 10.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.skyBlue,
+                  ),
                 ),
-                if (survey.projectStage != null && survey.projectStage!.trim().isNotEmpty) ...[
+                if (survey.projectStage != null &&
+                    survey.projectStage!.trim().isNotEmpty) ...[
                   const SizedBox(width: 6),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1.5),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 5,
+                      vertical: 1.5,
+                    ),
                     decoration: BoxDecoration(
                       color: AppColors.skyBlue.withValues(alpha: 0.15),
                       borderRadius: BorderRadius.circular(4),
                     ),
                     child: Text(
                       survey.projectStage!,
-                      style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: AppColors.skyBlue),
+                      style: const TextStyle(
+                        fontSize: 9,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.skyBlue,
+                      ),
                     ),
                   ),
                 ],
@@ -583,7 +706,9 @@ class _EngineerSurveysViewState extends State<EngineerSurveysView> {
               width: double.infinity,
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: isDark ? const Color(0xFF18181B) : const Color(0xFFF4F4F5),
+                color: isDark
+                    ? const Color(0xFF18181B)
+                    : const Color(0xFFF4F4F5),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
@@ -603,32 +728,54 @@ class _EngineerSurveysViewState extends State<EngineerSurveysView> {
               if (survey.mobileNumber.isNotEmpty) ...[
                 IconButton(
                   onPressed: () => _makeCall(survey.mobileNumber),
-                  icon: const Icon(Icons.call_rounded, size: 18, color: AppColors.emeraldGreen),
+                  icon: const Icon(
+                    Icons.call_rounded,
+                    size: 18,
+                    color: AppColors.emeraldGreen,
+                  ),
                   tooltip: "Call Client",
                   style: IconButton.styleFrom(
-                    backgroundColor: AppColors.emeraldGreen.withValues(alpha: 0.1),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    backgroundColor: AppColors.emeraldGreen.withValues(
+                      alpha: 0.1,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 6),
               ],
               IconButton(
                 onPressed: () => _navigateToSite(survey),
-                icon: const Icon(Icons.navigation_rounded, size: 18, color: AppColors.skyBlue),
+                icon: const Icon(
+                  Icons.navigation_rounded,
+                  size: 18,
+                  color: AppColors.skyBlue,
+                ),
                 tooltip: "Navigate to Site (Google Maps)",
                 style: IconButton.styleFrom(
                   backgroundColor: AppColors.skyBlue.withValues(alpha: 0.1),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
               ),
               const SizedBox(width: 6),
               IconButton(
                 onPressed: () => _openDocumentsSheet(survey),
-                icon: const Icon(Icons.folder_shared_outlined, size: 18, color: Colors.deepPurpleAccent),
+                icon: const Icon(
+                  Icons.folder_shared_outlined,
+                  size: 18,
+                  color: Colors.deepPurpleAccent,
+                ),
                 tooltip: "Survey Documents & Photos",
                 style: IconButton.styleFrom(
-                  backgroundColor: Colors.deepPurpleAccent.withValues(alpha: 0.1),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  backgroundColor: Colors.deepPurpleAccent.withValues(
+                    alpha: 0.1,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
@@ -636,18 +783,29 @@ class _EngineerSurveysViewState extends State<EngineerSurveysView> {
                 child: ElevatedButton.icon(
                   onPressed: () => _openCompleteSurveySheet(survey),
                   icon: Icon(
-                    survey.isCompleted ? Icons.edit_note_rounded : Icons.check_circle_outline_rounded,
+                    survey.isCompleted
+                        ? Icons.edit_note_rounded
+                        : Icons.check_circle_outline_rounded,
                     size: 16,
                   ),
                   label: Text(
-                    survey.isCompleted ? "Review Feasibility" : "Fill Feasibility Form",
-                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800),
+                    survey.isCompleted
+                        ? "Review Feasibility"
+                        : "Fill Feasibility Form",
+                    style: const TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                    ),
                   ),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: survey.isCompleted ? const Color(0xFF0F172A) : AppColors.emeraldGreen,
+                    backgroundColor: survey.isCompleted
+                        ? const Color(0xFF0F172A)
+                        : AppColors.emeraldGreen,
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(vertical: 10),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                   ),
                 ),
               ),
@@ -658,4 +816,3 @@ class _EngineerSurveysViewState extends State<EngineerSurveysView> {
     );
   }
 }
-

@@ -14,6 +14,7 @@ class LeadCard extends StatelessWidget {
   final Function(LeadModel) onEdit;
   final Function(LeadModel)? onDelete;
   final Function(LeadModel)? onAssign;
+  final Function(LeadModel)? onScheduleSurvey;
 
   const LeadCard({
     super.key,
@@ -24,6 +25,7 @@ class LeadCard extends StatelessWidget {
     required this.onEdit,
     this.onDelete,
     this.onAssign,
+    this.onScheduleSurvey,
   });
 
   Color _getPriorityColor(String priority) {
@@ -51,9 +53,15 @@ class LeadCard extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardBg = isDark ? AppColors.darkCard : AppColors.lightCard;
     final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
-    final textPrimary = isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight;
-    final textSecondary = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
-    final surfaceColor = isDark ? AppColors.darkSurface : AppColors.lightSurface;
+    final textPrimary = isDark
+        ? AppColors.textPrimaryDark
+        : AppColors.textPrimaryLight;
+    final textSecondary = isDark
+        ? AppColors.textSecondaryDark
+        : AppColors.textSecondaryLight;
+    final surfaceColor = isDark
+        ? AppColors.darkSurface
+        : AppColors.lightSurface;
 
     final statusColor = Formatters.getStatusColor(lead.status);
     final priorityColor = _getPriorityColor(lead.priority);
@@ -76,11 +84,16 @@ class LeadCard extends StatelessWidget {
             Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.brandPrimary.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(6),
-                    border: Border.all(color: AppColors.brandPrimary.withValues(alpha: 0.3)),
+                    border: Border.all(
+                      color: AppColors.brandPrimary.withValues(alpha: 0.3),
+                    ),
                   ),
                   child: Text(
                     lead.leadCode,
@@ -89,7 +102,10 @@ class LeadCard extends StatelessWidget {
                 ),
                 const SizedBox(width: 6),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 6,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: priorityColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(6),
@@ -108,7 +124,10 @@ class LeadCard extends StatelessWidget {
                       const SizedBox(width: 4),
                       Text(
                         lead.priority,
-                        style: AppTypography.caption(color: priorityColor, fontWeight: FontWeight.bold),
+                        style: AppTypography.caption(
+                          color: priorityColor,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
                     ],
                   ),
@@ -118,11 +137,16 @@ class LeadCard extends StatelessWidget {
                   child: Align(
                     alignment: Alignment.centerRight,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: statusColor.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: statusColor.withValues(alpha: 0.3)),
+                        border: Border.all(
+                          color: statusColor.withValues(alpha: 0.3),
+                        ),
                       ),
                       child: Text(
                         lead.status,
@@ -139,90 +163,155 @@ class LeadCard extends StatelessWidget {
                   height: 36,
                   child: PopupMenuButton<String>(
                     padding: EdgeInsets.zero,
-                    icon: Icon(Icons.more_vert_rounded, color: textSecondary, size: 20),
-                    color: isDark ? AppColors.darkSurfaceElevated : AppColors.lightSurfaceElevated,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    side: BorderSide(color: borderColor),
-                  ),
-                  onSelected: (val) {
-                    if (val == 'details') onViewDetails(lead);
-                    if (val == 'copilot') onOpenCopilot(lead);
-                    if (val == 'log') onLogCall(lead);
-                    if (val == 'edit') onEdit(lead);
-                    if (val == 'assign' && onAssign != null) onAssign!(lead);
-                    if (val == 'delete' && onDelete != null) onDelete!(lead);
-                  },
-                  itemBuilder: (ctx) => [
-                    PopupMenuItem(
-                      value: 'details',
-                      child: Row(
-                        children: [
-                          const Icon(Icons.info_outline_rounded, size: 18),
-                          const SizedBox(width: 10),
-                          Text("View Lead Details", style: AppTypography.body(color: textPrimary)),
-                        ],
-                      ),
+                    icon: Icon(
+                      Icons.more_vert_rounded,
+                      color: textSecondary,
+                      size: 20,
                     ),
-                    PopupMenuItem(
-                      value: 'copilot',
-                      child: Row(
-                        children: [
-                          const Icon(Icons.auto_awesome_rounded, size: 18, color: AppColors.brandPrimary),
-                          const SizedBox(width: 10),
-                          Text("AI Deal Advisor", style: AppTypography.body(color: AppColors.brandPrimary, fontWeight: FontWeight.bold)),
-                        ],
-                      ),
+                    color: isDark
+                        ? AppColors.darkSurfaceElevated
+                        : AppColors.lightSurfaceElevated,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                      side: BorderSide(color: borderColor),
                     ),
-                    PopupMenuItem(
-                      value: 'log',
-                      child: Row(
-                        children: [
-                          const Icon(Icons.phone_in_talk_rounded, size: 18, color: AppColors.emeraldGreen),
-                          const SizedBox(width: 10),
-                          Text("Log Call / Followup", style: AppTypography.body(color: textPrimary)),
-                        ],
-                      ),
-                    ),
-                    PopupMenuItem(
-                      value: 'edit',
-                      child: Row(
-                        children: [
-                          const Icon(Icons.edit_outlined, size: 18),
-                          const SizedBox(width: 10),
-                          Text("Edit Lead", style: AppTypography.body(color: textPrimary)),
-                        ],
-                      ),
-                    ),
-                    if (onAssign != null)
+                    onSelected: (val) {
+                      if (val == 'details') onViewDetails(lead);
+                      if (val == 'copilot') onOpenCopilot(lead);
+                      if (val == 'log') onLogCall(lead);
+                      if (val == 'schedule' && onScheduleSurvey != null) {
+                        onScheduleSurvey!(lead);
+                      }
+                      if (val == 'edit') onEdit(lead);
+                      if (val == 'assign' && onAssign != null) onAssign!(lead);
+                      if (val == 'delete' && onDelete != null) onDelete!(lead);
+                    },
+                    itemBuilder: (ctx) => [
                       PopupMenuItem(
-                        value: 'assign',
+                        value: 'details',
                         child: Row(
                           children: [
-                            const Icon(Icons.person_add_alt_1_outlined, size: 18),
+                            const Icon(Icons.info_outline_rounded, size: 18),
                             const SizedBox(width: 10),
-                            Text("Assign Lead", style: AppTypography.body(color: textPrimary)),
+                            Text(
+                              "View Lead Details",
+                              style: AppTypography.body(color: textPrimary),
+                            ),
                           ],
                         ),
                       ),
-                    if (onDelete != null) ...[
-                      const PopupMenuDivider(),
                       PopupMenuItem(
-                        value: 'delete',
+                        value: 'copilot',
                         child: Row(
                           children: [
-                            const Icon(Icons.delete_outline_rounded, size: 18, color: AppColors.errorRed),
+                            const Icon(
+                              Icons.auto_awesome_rounded,
+                              size: 18,
+                              color: AppColors.brandPrimary,
+                            ),
                             const SizedBox(width: 10),
-                            Text("Delete Lead", style: AppTypography.body(color: AppColors.errorRed)),
+                            Text(
+                              "AI Deal Advisor",
+                              style: AppTypography.body(
+                                color: AppColors.brandPrimary,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ],
                         ),
                       ),
+                      PopupMenuItem(
+                        value: 'log',
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.phone_in_talk_rounded,
+                              size: 18,
+                              color: AppColors.emeraldGreen,
+                            ),
+                            const SizedBox(width: 10),
+                            Text(
+                              "Log Call / Followup",
+                              style: AppTypography.body(color: textPrimary),
+                            ),
+                          ],
+                        ),
+                      ),
+                      PopupMenuItem(
+                        value: 'edit',
+                        child: Row(
+                          children: [
+                            const Icon(Icons.edit_outlined, size: 18),
+                            const SizedBox(width: 10),
+                            Text(
+                              "Edit Lead",
+                              style: AppTypography.body(color: textPrimary),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (onScheduleSurvey != null)
+                        PopupMenuItem(
+                          value: 'schedule',
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.event_available_outlined,
+                                size: 18,
+                                color: AppColors.brandPrimary,
+                              ),
+                              const SizedBox(width: 10),
+                              Text(
+                                'Schedule Site Survey',
+                                style: AppTypography.body(color: textPrimary),
+                              ),
+                            ],
+                          ),
+                        ),
+                      if (onAssign != null)
+                        PopupMenuItem(
+                          value: 'assign',
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.person_add_alt_1_outlined,
+                                size: 18,
+                              ),
+                              const SizedBox(width: 10),
+                              Text(
+                                "Assign Lead",
+                                style: AppTypography.body(color: textPrimary),
+                              ),
+                            ],
+                          ),
+                        ),
+                      if (onDelete != null) ...[
+                        const PopupMenuDivider(),
+                        PopupMenuItem(
+                          value: 'delete',
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.delete_outline_rounded,
+                                size: 18,
+                                color: AppColors.errorRed,
+                              ),
+                              const SizedBox(width: 10),
+                              Text(
+                                "Delete Lead",
+                                style: AppTypography.body(
+                                  color: AppColors.errorRed,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
 
             const SizedBox(height: 10),
 
@@ -231,10 +320,16 @@ class LeadCard extends StatelessWidget {
               children: [
                 CircleAvatar(
                   radius: 20,
-                  backgroundColor: AppColors.brandPrimary.withValues(alpha: 0.15),
+                  backgroundColor: AppColors.brandPrimary.withValues(
+                    alpha: 0.15,
+                  ),
                   child: Text(
                     lead.initials,
-                    style: AppTypography.heading(size: 15, color: AppColors.brandPrimary, fontWeight: FontWeight.bold),
+                    style: AppTypography.heading(
+                      size: 15,
+                      color: AppColors.brandPrimary,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -246,20 +341,29 @@ class LeadCard extends StatelessWidget {
                         lead.customerName,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.heading(size: 16, color: textPrimary),
+                        style: AppTypography.heading(
+                          size: 16,
+                          color: textPrimary,
+                        ),
                       ),
                       const SizedBox(height: 2),
                       Row(
                         children: [
                           if (lead.city != null && lead.city!.isNotEmpty) ...[
-                            Icon(Icons.location_on_outlined, size: 13, color: textSecondary),
+                            Icon(
+                              Icons.location_on_outlined,
+                              size: 13,
+                              color: textSecondary,
+                            ),
                             const SizedBox(width: 3),
                             Flexible(
                               child: Text(
                                 "${lead.city}${lead.state != null ? ', ${lead.state}' : ''}",
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: AppTypography.caption(color: textSecondary),
+                                style: AppTypography.caption(
+                                  color: textSecondary,
+                                ),
                               ),
                             ),
                             const SizedBox(width: 8),
@@ -269,7 +373,9 @@ class LeadCard extends StatelessWidget {
                               "Source: ${lead.leadSource}",
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTypography.caption(color: textSecondary),
+                              style: AppTypography.caption(
+                                color: textSecondary,
+                              ),
                             ),
                           ),
                         ],
@@ -296,15 +402,25 @@ class LeadCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text("SOLAR CAPACITY", style: AppTypography.caption(color: textSecondary)),
+                        Text(
+                          "SOLAR CAPACITY",
+                          style: AppTypography.caption(color: textSecondary),
+                        ),
                         const SizedBox(height: 2),
                         Row(
                           children: [
-                            const Icon(Icons.solar_power_rounded, size: 15, color: AppColors.brandPrimary),
+                            const Icon(
+                              Icons.solar_power_rounded,
+                              size: 15,
+                              color: AppColors.brandPrimary,
+                            ),
                             const SizedBox(width: 4),
                             Text(
                               Formatters.formatKw(lead.requiredKw),
-                              style: AppTypography.body(color: textPrimary, fontWeight: FontWeight.bold),
+                              style: AppTypography.body(
+                                color: textPrimary,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ],
                         ),
@@ -317,14 +433,22 @@ class LeadCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text("QUOTATION", style: AppTypography.caption(color: textSecondary)),
+                        Text(
+                          "QUOTATION",
+                          style: AppTypography.caption(color: textSecondary),
+                        ),
                         const SizedBox(height: 2),
                         Text(
                           lead.quotationAmount > 0
-                              ? Formatters.formatCurrency(lead.quotationAmount, compact: true)
+                              ? Formatters.formatCurrency(
+                                  lead.quotationAmount,
+                                  compact: true,
+                                )
                               : "Pending",
                           style: AppTypography.body(
-                            color: lead.quotationAmount > 0 ? AppColors.emeraldGreen : textSecondary,
+                            color: lead.quotationAmount > 0
+                                ? AppColors.emeraldGreen
+                                : textSecondary,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -337,11 +461,17 @@ class LeadCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text("FOLLOW-UPS", style: AppTypography.caption(color: textSecondary)),
+                        Text(
+                          "FOLLOW-UPS",
+                          style: AppTypography.caption(color: textSecondary),
+                        ),
                         const SizedBox(height: 2),
                         Text(
                           "${lead.totalFollowups} Logged",
-                          style: AppTypography.body(color: textPrimary, fontWeight: FontWeight.bold),
+                          style: AppTypography.body(
+                            color: textPrimary,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ],
                     ),
@@ -359,13 +489,20 @@ class LeadCard extends StatelessWidget {
                   onTap: () => _makeCall(lead.mobileNumber),
                   borderRadius: BorderRadius.circular(10),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: surfaceColor,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(color: borderColor),
                     ),
-                    child: const Icon(Icons.call_rounded, size: 16, color: AppColors.emeraldGreen),
+                    child: const Icon(
+                      Icons.call_rounded,
+                      size: 16,
+                      color: AppColors.emeraldGreen,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -373,13 +510,20 @@ class LeadCard extends StatelessWidget {
                   onTap: () => _openWhatsApp(context, lead.mobileNumber),
                   borderRadius: BorderRadius.circular(10),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: surfaceColor,
                       borderRadius: BorderRadius.circular(10),
                       border: Border.all(color: borderColor),
                     ),
-                    child: const FaIcon(FontAwesomeIcons.whatsapp, size: 16, color: Color(0xFF25D366)),
+                    child: const FaIcon(
+                      FontAwesomeIcons.whatsapp,
+                      size: 16,
+                      color: Color(0xFF25D366),
+                    ),
                   ),
                 ),
                 const SizedBox(width: 8),
@@ -388,16 +532,25 @@ class LeadCard extends StatelessWidget {
                     onTap: () => onOpenCopilot(lead),
                     borderRadius: BorderRadius.circular(10),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.brandPrimary.withValues(alpha: 0.12),
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: AppColors.brandPrimary.withValues(alpha: 0.4)),
+                        border: Border.all(
+                          color: AppColors.brandPrimary.withValues(alpha: 0.4),
+                        ),
                       ),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(Icons.auto_awesome_rounded, size: 15, color: AppColors.brandPrimary),
+                          const Icon(
+                            Icons.auto_awesome_rounded,
+                            size: 15,
+                            color: AppColors.brandPrimary,
+                          ),
                           const SizedBox(width: 6),
                           Text(
                             "AI Copilot",
@@ -417,7 +570,10 @@ class LeadCard extends StatelessWidget {
                     onTap: () => onLogCall(lead),
                     borderRadius: BorderRadius.circular(10),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 8,
+                      ),
                       decoration: BoxDecoration(
                         color: surfaceColor,
                         borderRadius: BorderRadius.circular(10),
@@ -426,11 +582,18 @@ class LeadCard extends StatelessWidget {
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          const Icon(Icons.phone_in_talk_rounded, size: 15, color: AppColors.skyBlue),
+                          const Icon(
+                            Icons.phone_in_talk_rounded,
+                            size: 15,
+                            color: AppColors.skyBlue,
+                          ),
                           const SizedBox(width: 6),
                           Text(
                             "Log Call",
-                            style: AppTypography.caption(color: textPrimary, fontWeight: FontWeight.bold),
+                            style: AppTypography.caption(
+                              color: textPrimary,
+                              fontWeight: FontWeight.bold,
+                            ),
                           ),
                         ],
                       ),
@@ -446,7 +609,8 @@ class LeadCard extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    lead.assignedToName != null && lead.assignedToName!.isNotEmpty
+                    lead.assignedToName != null &&
+                            lead.assignedToName!.isNotEmpty
                         ? "Assigned: ${lead.assignedToName}"
                         : "Unassigned",
                     maxLines: 1,
@@ -463,18 +627,25 @@ class LeadCard extends StatelessWidget {
                 ],
               ],
             ),
-            if (lead.nextAction != null && lead.nextAction!.trim().isNotEmpty) ...[
+            if (lead.nextAction != null &&
+                lead.nextAction!.trim().isNotEmpty) ...[
               const SizedBox(height: 6),
               Row(
                 children: [
-                  const Icon(Icons.bolt_rounded, size: 13, color: AppColors.brandPrimaryHover),
+                  const Icon(
+                    Icons.bolt_rounded,
+                    size: 13,
+                    color: AppColors.brandPrimaryHover,
+                  ),
                   const SizedBox(width: 4),
                   Expanded(
                     child: Text(
                       lead.nextAction!,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.badge(color: AppColors.brandPrimaryHover),
+                      style: AppTypography.badge(
+                        color: AppColors.brandPrimaryHover,
+                      ),
                     ),
                   ),
                 ],
@@ -486,4 +657,3 @@ class LeadCard extends StatelessWidget {
     );
   }
 }
-

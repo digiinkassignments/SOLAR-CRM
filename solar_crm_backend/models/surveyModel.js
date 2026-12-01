@@ -325,6 +325,7 @@ const saveSurveyData = async (id, data, db) => {
 const completeSurvey = async (id, data, db = defaultDb, actorId = null) => {
   await ensureSurveyTable(db);
   await require('./projectModel').ensureProjectTables(db);
+  await require('../services/leadActivityEvents').prepare(db);
   const connection = await db.getConnection();
   try {
     await connection.beginTransaction();
@@ -336,6 +337,8 @@ const completeSurvey = async (id, data, db = defaultDb, actorId = null) => {
     await saveSurveyData(id, data, connection);
     const conversion = await require('../services/surveyConversion').convertFeasibleSurvey(connection, id, actorId);
     const survey = await getSurveyById(id, connection, true);
+    await require('../services/leadActivityEvents').enqueue(connection,{key:'survey:completed:'+id,leadId:reference.lead_id,type:'Survey Completed',actorId,text:`Site survey completed. Result: ${survey.feasibility_verdict || 'Not recorded'}; proposed capacity: ${survey.proposed_capacity_kw || 'Not recorded'} kW.`,relatedType:'survey',relatedId:Number(id),engineerIds:[survey.assigned_engineer_id],metadata:{verdict:survey.feasibility_verdict,capacity_kw:survey.proposed_capacity_kw,engineer_name:survey.engineer_name || 'Not recorded'}});
+
     await connection.commit();
     return { ...survey, ...(conversion || {}) };
   } catch (error) {
@@ -407,6 +410,7 @@ const approveSurveyAndCreateProject = async ({ surveyId, leadId, approvedBy }, d
     throw Object.assign(new Error('Only a completed Feasible survey can create a project. Save the feasibility report first.'), { status: 400 });
   }
   await require('./projectModel').ensureProjectTables(db);
+  await require('../services/leadActivityEvents').prepare(db);
   const connection = await db.getConnection();
   try {
     await connection.beginTransaction();

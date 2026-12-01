@@ -1,0 +1,72 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html,
+body {
+  width: 100%;
+  min-height: 100vh;
+  background-color: #F8FAFC;
+  color: #1E293B;
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+#root {
+  width: 100%;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Outfit', 'Inter', system-ui, sans-serif;
+}
+
+/* Custom Scrollbar matching #0F172A Navy Theme */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #F1F5F9;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #94A3B8;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #0F172A;
+}
+
+/* ============================================================
+   FIX: LAPTOP TRACKPAD GHOST CLICK / AUTO-SELECT ON DROPDOWNS
+   Prevents rapid trackpad tap-release from accidentally clicking
+   the menu item mounted directly under cursor on menu open.
+   ============================================================ */
+.MuiMenu-paper,
+.MuiPopover-paper {
+  animation: muiMenuDelayPointer 200ms ease-out !important;
+}
+
+@keyframes muiMenuDelayPointer {
+  0% {
+    pointer-events: none !important;
+  }
+  99% {
+    pointer-events: none !important;
+  }
+  100% {
+    pointer-events: auto !important;
+  }
+}
+
+

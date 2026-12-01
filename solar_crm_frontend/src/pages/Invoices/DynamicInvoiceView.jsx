@@ -7,37 +7,39 @@ import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import toast from "react-hot-toast";
 import api from "../../api/axios";
 import SolarInvoiceDocument from "./SolarInvoiceDocument";
-import { getInvoiceTotals, invoiceMoney, resolveInvoiceLogo, invoiceLogoAsPng } from "./invoiceDocumentHelpers";
+import { getInvoiceTitle, getInvoiceTotals, invoiceMoney, resolveInvoiceLogo, invoiceLogoAsPng } from "./invoiceDocumentHelpers";
 
 export default function DynamicInvoiceView() {
   const { token } = useParams();
   const [searchParams] = useSearchParams();
+  const creditToken = searchParams.get("credit");
+  const documentKey = `${token}:${creditToken || "invoice"}`;
   const [loaded, setLoaded] = useState({ token: null, invoice: null, error: null });
   const [failedLogo, setFailedLogo] = useState(null);
   const [downloading, setDownloading] = useState(false);
   const emailBusy = useRef(false);
   const pdfBusy = useRef(false);
   const autoDownloadedToken = useRef(null);
-  const invoice = loaded.token === token ? loaded.invoice : null;
-  const loading = loaded.token !== token;
+  const invoice = loaded.token === documentKey ? loaded.invoice : null;
+  const loading = loaded.token !== documentKey;
   const wantsDownload = searchParams.get("download") === "true";
   const resolvedLogo = resolveInvoiceLogo(invoice?.company);
   const logoSrc = resolvedLogo !== failedLogo ? resolvedLogo : null;
 
   useEffect(() => {
     const controller = new AbortController();
-    api.get(`/invoices/public/${token}`, { signal: controller.signal }).then((response) => {
+    api.get(`/invoices/public/${token}${creditToken ? `/credit-notes/${creditToken}` : ""}`, { signal: controller.signal }).then((response) => {
       if (controller.signal.aborted) return;
       if (!response.data?.success || !response.data?.data) {
-        setLoaded({ token, invoice: null, error: "Invoice not found or link unavailable." });
+        setLoaded({ token: documentKey, invoice: null, error: "Invoice not found or link unavailable." });
         return;
       }
-      setLoaded({ token, invoice: response.data.data, error: null });
+      setLoaded({ token: documentKey, invoice: response.data.data, error: null });
     }).catch((error) => {
-      if (!controller.signal.aborted) setLoaded({ token, invoice: null, error: error.response?.data?.message || "This invoice could not be loaded. Please try again." });
+      if (!controller.signal.aborted) setLoaded({ token: documentKey, invoice: null, error: error.response?.data?.message || "This invoice could not be loaded. Please try again." });
     });
     return () => controller.abort();
-  }, [token]);
+  }, [token, creditToken]);
 
   const downloadPdf = useCallback(async (mode = "download") => {
     if (!invoice || pdfBusy.current) return;
@@ -60,7 +62,7 @@ export default function DynamicInvoiceView() {
         const closed = setInterval(() => { if (preview.closed) { URL.revokeObjectURL(url); clearInterval(closed); } }, 1000);
         toast.success("Print-ready invoice opened.", { id: "invoice-pdf" });
       } else {
-        await pdf.save(`Tax_Invoice_${reference.replace(/[^a-z0-9_.-]/gi, "_")}.pdf`, { returnPromise: true });
+        await pdf.save(`${getInvoiceTitle(invoice).replaceAll(" ", "_")}_${reference.replace(/[^a-z0-9_.-]/gi, "_")}.pdf`, { returnPromise: true });
         toast.success("Invoice PDF downloaded.", { id: "invoice-pdf" });
       }
     } catch (error) {
@@ -74,9 +76,9 @@ export default function DynamicInvoiceView() {
   }, [invoice, logoSrc]);
 
   useEffect(() => {
-    if (!invoice || !wantsDownload || autoDownloadedToken.current === token) return;
+    if (!invoice || !wantsDownload || autoDownloadedToken.current === documentKey) return;
     const timer = setTimeout(() => {
-      autoDownloadedToken.current = token;
+      autoDownloadedToken.current = documentKey;
       downloadPdf();
     }, 300);
     return () => clearTimeout(timer);
@@ -86,6 +88,7 @@ export default function DynamicInvoiceView() {
   if (!invoice || loaded.error) return <Box sx={{ p: 3, pt: 8 }}><Paper elevation={0} sx={{ maxWidth: 480, mx: "auto", p: 3, border: "1px solid #DDDDDD", textAlign: "center" }}><Typography sx={{ fontSize: "1.1rem", fontWeight: 800, color: "#111111", mb: 1 }}>Invoice unavailable</Typography><Typography sx={{ color: "#666666", fontSize: "0.85rem", lineHeight: 1.7 }}>{loaded.error || "Contact the invoice issuer for an updated invoice link."}</Typography><Button onClick={() => window.location.reload()} sx={{ color: "#111111", textTransform: "none", mt: 2 }}>Try again</Button></Paper></Box>;
 
   const sendEmail = async () => {
+    if (invoice.document_type === "Credit Note") { toast.error("Share this credit note using its link."); return; }
     if (emailBusy.current) return;
     if (!localStorage.getItem("token")) { toast.error("Sign in to the CRM to send an invoice email."); return; }
     if (!invoice.customer_email) { toast.error("Save the customer's email address first."); return; }
@@ -101,18 +104,18 @@ export default function DynamicInvoiceView() {
   const shareWhatsApp = () => {
     const digits = String(invoice.customer_phone || "").replace(/\D/g, "");
     const phone = digits.length === 10 ? `91${digits}` : digits;
-    const publicUrl = `${window.location.origin}/invoice/${token}`;
-    const text = `Tax invoice: ${invoice.invoice_number}\nCustomer: ${invoice.customer_name}\nNet payable: ${invoiceMoney(totals.net)}\nAmount received: ${invoiceMoney(totals.paid)}\nBalance due: ${invoiceMoney(totals.balance)}\nPayment status: ${totals.status}\n\nView invoice and download PDF:\n${publicUrl}`;
+    const publicUrl = window.location.href;
+    const text = `${getInvoiceTitle(invoice)}: ${invoice.invoice_number}\nCustomer: ${invoice.customer_name}\nNet payable: ${invoiceMoney(totals.net)}\nAmount received: ${invoiceMoney(totals.paid)}\nBalance due: ${invoiceMoney(totals.balance)}\nPayment status: ${totals.status}\n\nView invoice and download PDF:\n${publicUrl}`;
     window.open(`https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
   };
 
   return (
     <Box className="invoice-public-page" sx={{ bgcolor: "#F3F3F3", minHeight: "100vh", px: { xs: 1, sm: 2 }, py: { xs: 1.5, sm: 3 } }}>
       <Box className="no-print" sx={{ maxWidth: 794, mx: "auto", mb: 2, p: 2, bgcolor: "#FFFFFF", border: "1px solid #DDDDDD", borderRadius: "9px", display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 1.5 }}>
-        <Box sx={{ minWidth: 0 }}><Typography sx={{ color: "#111111", fontWeight: 800, fontSize: "0.9rem", overflowWrap: "anywhere" }}>Invoice {invoice.invoice_number}</Typography><Typography sx={{ color: "#666666", fontSize: "0.74rem", mt: 0.35 }}>{totals.status} · Balance due {invoiceMoney(totals.balance)}</Typography></Box>
+        <Box sx={{ minWidth: 0 }}><Typography sx={{ color: "#111111", fontWeight: 800, fontSize: "0.9rem", overflowWrap: "anywhere" }}>{getInvoiceTitle(invoice)} {invoice.invoice_number}</Typography><Typography sx={{ color: "#666666", fontSize: "0.74rem", mt: 0.35 }}>{totals.status} · Balance due {invoiceMoney(totals.balance)}</Typography></Box>
         <Stack direction="row" useFlexGap flexWrap="wrap" spacing={1} sx={{ "& .MuiButton-root": { minHeight: 37, borderRadius: "7px", fontSize: "0.74rem", fontWeight: 700, textTransform: "none" } }}>
           <Button variant="outlined" startIcon={<WhatsAppIcon fontSize="small" />} disabled={!invoice.customer_phone} onClick={shareWhatsApp} sx={{ color: "#333333", borderColor: "#CCCCCC" }}>Share</Button>
-          <Button variant="outlined" onClick={sendEmail} sx={{ color: "#333333", borderColor: "#CCCCCC" }}>Send email</Button>
+          <Button variant="outlined" disabled={invoice.document_type === "Credit Note"} onClick={sendEmail} sx={{ color: "#333333", borderColor: "#CCCCCC" }}>Send email</Button>
           <Button variant="outlined" startIcon={<PrintIcon fontSize="small" />} onClick={() => downloadPdf("print")} sx={{ color: "#333333", borderColor: "#CCCCCC" }}>Print</Button>
           <Button variant="contained" startIcon={<DownloadIcon fontSize="small" />} disabled={downloading} onClick={downloadPdf} sx={{ color: "#FFFFFF", bgcolor: "#111111", boxShadow: "none", "&:hover": { bgcolor: "#333333", boxShadow: "none" } }}>{downloading ? "Preparing PDF…" : "Download PDF"}</Button>
         </Stack>

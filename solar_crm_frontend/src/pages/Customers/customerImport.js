@@ -8,7 +8,7 @@ export const importColumns = [
   'pincode',
   'solar_requirement',
   'Plant size',
-  'Final amount',
+  'Invoice amount',
   'Payment recieved',
   'lead_source',
   'notes',
@@ -18,6 +18,8 @@ export const importColumns = [
   'Refund Date',
   'Refund Mode',
   'Refund Reference',
+  'Amount basis',
+  'GST amount',
 ];
 export const importExample = [
   'Example Customer',
@@ -40,6 +42,7 @@ export const importExample = [
   '',
   '',
 ];
+importExample.push('final', '');
 const aliases = {
   name: 'customer_name',
   customer: 'customer_name',
@@ -76,6 +79,8 @@ const accepted = new Set([
   'refund_date',
   'refund_mode',
   'refund_reference',
+  'amount_basis',
+  'gst_amount',
 ]);
 export function normalizeImportRow(row) {
   const result = {};

@@ -37,6 +37,7 @@ router.use(verifyToken, (req, res, next) => {
 router.use(async (req, res, next) => {
   try {
     await w.ensure(req.db);
+    await require('../services/leadActivityEvents').prepare(req.db);
     next();
   } catch {
     res.status(503).json({
@@ -308,6 +309,7 @@ router.post('/resources/:type/:id/reschedule', wrap(async (req, res) => {
     await booking.available(c,current.assigned_to,b.date,b.time,row.id);
     if (current.status !== 'scheduled') fail('Survey is no longer scheduled.', 409);
     await c.query("UPDATE site_surveys SET scheduled_date=?,scheduled_time=?,status='scheduled' WHERE id=?", [b.date, b.time, row.id]);
+    await require('../services/leadActivityEvents').enqueue(c,{key:`survey:rescheduled:${row.id}:${b.date}:${b.time}:`+crypto.randomUUID(),leadId:current.lead_id,type:'Survey Rescheduled',actorId:req.user.id,text:`Survey rescheduled to ${b.date} at ${b.time}. Reason: ${String(b.reason).slice(0,4000)}`,relatedType:'survey',relatedId:row.id,oldValue:String(current.scheduled_date)+' '+current.scheduled_time,newValue:b.date+' '+b.time,engineerIds:[current.assigned_to],metadata:{date:b.date,time:b.time,reason:String(b.reason).slice(0,4000)}});
     await w.event(c, 'survey', row.id, 'Visit rescheduled', null, `${String(current.scheduled_date).slice(0, 10)} ${current.scheduled_time} -> ${b.date} ${b.time}; ${b.confirmation}; ${String(b.reason).slice(0, 4000)}`, req.user.id);
     await c.commit();
     res.json({
@@ -473,6 +475,11 @@ router.post('/entries/:entryId/submit', wrap(async (req, res) => {
       }
     }
     if (e.kind === 'survey') automaticConversion = await require('../services/surveyConversion').convertFeasibleSurvey(c, e.resource_id, req.user.id);
+    if (e.kind==='survey') {
+      const [[completed]]=await c.query('SELECT * FROM site_surveys WHERE id=?',[e.resource_id]);
+      await require('../services/leadActivityEvents').enqueue(c,{key:'survey:completed:'+e.resource_id,leadId:completed.lead_id,type:'Survey Completed',actorId:req.user.id,text:`Site survey completed. Result: ${completed.feasibility_verdict || 'Not recorded'}; proposed capacity: ${completed.proposed_capacity_kw || 'Not recorded'} kW.`,relatedType:'survey',relatedId:e.resource_id,engineerIds:[completed.assigned_engineer_id],metadata:{verdict:completed.feasibility_verdict,capacity_kw:completed.proposed_capacity_kw}});
+    }
+
     if (e.kind === 'work_log') {
       const [result] = await c.query('INSERT INTO installation_logs(project_id,log_date,phase,work_done,workers_count,hours_worked,crew_names,materials_used,issues_faced,progress_percent,safety_checklist,weather,supervisor_signoff,created_by) VALUES (?,?,?,?,?,?,?,?,?,?,?,NULL,0,?)', [e.resource_id, d.log_date, d.phase.slice(0, 80), d.work_done, d.workers_count, d.hours_worked, d.crew || null, d.materials_used || null, d.issues || null, d.progress_percent, JSON.stringify(d.checks), req.user.id]);
       await c.query('UPDATE crm_field_entries SET legacy_log_id=? WHERE id=?', [result.insertId, e.id]);
@@ -606,7 +613,9 @@ router.post('/entries/:entryId/files', async (req, res) => {
         await fs.writeFile(path.join(privateRoot, stored), b, {
           flag: 'wx'
         });
-        await c.query('INSERT INTO crm_field_files(entry_id,stored_name,original_name,mime,size_bytes,uploaded_by,sha256) VALUES (?,?,?,?,?,?,?)', [e.id, stored, path.basename(req.file.originalname).replace(/[\r\n]/g, '').slice(0, 255), ext === 'pdf' ? 'application/pdf' : 'image/' + (ext === 'jpg' ? 'jpeg' : ext), b.length, req.user.id, digest]);
+        const [uploadedFile] = await c.query('INSERT INTO crm_field_files(entry_id,stored_name,original_name,mime,size_bytes,uploaded_by,sha256) VALUES (?,?,?,?,?,?,?)', [e.id, stored, path.basename(req.file.originalname).replace(/[\r\n]/g, '').slice(0, 255), ext === 'pdf' ? 'application/pdf' : 'image/' + (ext === 'jpg' ? 'jpeg' : ext), b.length, req.user.id, digest]);
+        const [[resourceLead]]=await c.query(`SELECT lead_id FROM ${e.resource_type==='survey'?'site_surveys':'projects'} WHERE id=?`,[e.resource_id]);
+        await require('../services/leadActivityEvents').enqueue(c,{key:'document:crm_field_files:'+uploadedFile.insertId,leadId:resourceLead?.lead_id,type:'Document Uploaded',actorId:req.user.id,text:'Field photo or document evidence uploaded.',relatedType:e.resource_type,relatedId:e.resource_id,metadata:{source_table:'crm_field_files',document_id:uploadedFile.insertId,category:'field_evidence'}});
         committing=true;
         await c.commit();
         res.json({

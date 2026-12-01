@@ -1,0 +1,2 @@
+﻿import React from 'react';import {createRoot} from 'react-dom/client';import {ThemeProvider,createTheme,CssBaseline,Box} from '@mui/material';import BillingTaxReports from '../../../src/pages/Reports/BillingTaxReports';
+createRoot(document.getElementById('root')).render(<ThemeProvider theme={createTheme()}><CssBaseline/><Box sx={{p:2,bgcolor:'#F5F7FB'}}><BillingTaxReports/></Box></ThemeProvider>);

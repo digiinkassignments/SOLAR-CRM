@@ -60,6 +60,7 @@ async function ensure(db) {
           }
         }
         for (const [name, type] of [
+          ['import_amount_snapshot', 'LONGTEXT NULL'],
           ['refund_date', 'DATE NULL'],
           ['refund_mode', 'VARCHAR(50) NULL'],
           ['refund_reference', 'VARCHAR(100) NULL'],
@@ -93,6 +94,26 @@ function importFinancials(row) {
   const values = Object.fromEntries(keys.map((k) => [k, money(row[k])]));
   if (Object.values(values).some((v) => !Number.isSafeInteger(v)))
     return { error: 'Amounts must be non-negative with up to 2 decimal places.' };
+  const basis = String(row.amount_basis || 'final').trim().toLowerCase();
+  if (!['final', 'base'].includes(basis))
+    return { error: 'Amount basis must be final or base.' };
+  const gst = money(row.gst_amount);
+  if (!Number.isSafeInteger(gst)) return { error: 'GST amount must be non-negative with up to 2 decimal places.' };
+  if (basis === 'base') {
+    if (!['Commercial', 'Industrial'].includes(row.solar_requirement))
+      return { error: 'Base amount is supported only for Commercial or Industrial rows. Residential rows require the final amount.' };
+    if (row.gst_amount == null || row.gst_amount === '')
+      return { error: 'GST amount is required with base amount. Enter the actual GST from the original document.' };
+    values.invoice_amount += gst;
+    if (values.invoice_amount > 999999999999)
+      return { error: 'Final amount exceeds the supported limit.' };
+  } else if (gst > values.invoice_amount) {
+    return { error: 'Included GST cannot exceed the final amount.' };
+  }
+  const amountSnapshot = { basis, entered_amount: money(row.invoice_amount) / 100,
+    gst_amount: row.gst_amount == null || row.gst_amount === '' ? null : gst / 100,
+    final_amount: values.invoice_amount / 100, customer_type: row.solar_requirement || 'Residential',
+    source: 'historical_import', version: 1 };
   const excess = Math.max(
     0,
     values.payment_amount + values.loan_disbursed_amount - values.invoice_amount
@@ -118,6 +139,8 @@ function importFinancials(row) {
     return { error: 'Refund Reference must be text up to 100 characters.' };
   return {
     values,
+    amountSnapshot,
+    finalAmount: values.invoice_amount / 100,
     refundDue: (excess - values.refund_paid_amount) / 100,
     warning:
       excess > 0
@@ -135,7 +158,7 @@ async function getMany(db, customers, openings = [], options = {}) {
   const [invoices] = await db.query(
     `SELECT c.id AS ledger_customer_id,i.* FROM customers c JOIN invoices i
      ON i.customer_id=c.id OR i.lead_id IN (SELECT id FROM leads WHERE customer_id=c.id OR id=c.lead_id)
-     WHERE c.id IN (?) AND LOWER(COALESCE(i.status,'')) NOT IN ('cancelled','canceled','void')${require('../utils/managerScope').managerId(db) ? ` AND (i.lead_id IS NULL OR i.lead_id IN (SELECT ml.id FROM leads ml WHERE ${require('../utils/managerScope').leadFor(db.managerScopeId, 'ml')}))` : ''}`,
+     WHERE c.id IN (?) AND LOWER(COALESCE(i.status,'')) NOT IN ('cancelled','canceled','void','draft')${require('../utils/managerScope').managerId(db) ? ` AND (i.lead_id IS NULL OR i.lead_id IN (SELECT ml.id FROM leads ml WHERE ${require('../utils/managerScope').leadFor(db.managerScopeId, 'ml')}))` : ''}`,
     [ids]
   );
   const [tables] = await db.query(

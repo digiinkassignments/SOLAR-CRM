@@ -82,6 +82,9 @@ const createCustomer = async (req, res) => {
     const userId = req.user?.id || null;
 
     const { customer_name, mobile_number } = req.body;
+    req.body.solar_requirement = require('../services/quotationGstPolicy').customerType(
+      req.body.customer_type ?? req.body.solar_requirement
+    );
     if (!customer_name || !mobile_number) {
       return res.status(400).json({
         success: false,
@@ -158,6 +161,9 @@ const updateCustomer = async (req, res) => {
         .json({ success: false, message: 'Lead source must be text up to 150 characters.' });
     await require('../services/customerWorkspace').accessibleCustomer(db, id, req.user);
     const [[existing]] = await db.query('SELECT * FROM customers WHERE id=?', [id]);
+    req.body.solar_requirement = require('../services/quotationGstPolicy').customerType(
+      req.body.customer_type ?? req.body.solar_requirement ?? existing?.solar_requirement
+    );
     const phonesChanged =
       existing &&
       ['mobile_number', 'alternate_number'].some(
@@ -195,31 +201,49 @@ const deleteCustomer = require('./customerDeletionController').archive;
 const convertCustomerToProject = async (req, res) => {
   try {
     const db = req.db || defaultDb;
-    const id = Number(req.params.id);
-    await require('../services/customerWorkspace').accessibleCustomer(db, id, req.user);
-    const [[customer]] = await db.query('SELECT * FROM customers WHERE id=?', [id]);
-    if (!customer) return res.status(404).json({ success: false, message: 'Customer not found.' });
-    const [[existing]] = await db.query(
-      'SELECT id,project_number FROM projects WHERE is_deleted=0 AND ((lead_id IS NOT NULL AND lead_id=?) OR (customer_id IS NOT NULL AND customer_id=?)) ORDER BY id LIMIT 1',
-      [customer.lead_id || 0, id]
-    );
-    if (existing) return res.json({ success: true, existing: true, data: existing, message: 'Customer is already linked to a project.' });
-    const [opening = {}] = await require('../services/customerOpening').records(db, [id]);
-    const capacity = Number(opening.plant_size_kw || customer.plant_size_kw || req.body?.system_capacity_kw || 0);
-    if (!Number.isFinite(capacity) || capacity <= 0) return res.status(400).json({ success: false, message: 'Enter a positive plant size before converting this customer to a project.' });
-    const projectId = await require('../models/projectModel').createProject(db, {
-      lead_id: customer.lead_id || null, customer_id: id, customer_name: customer.customer_name,
-      customer_phone: customer.mobile_number, customer_address: customer.address, city: customer.city,
-      state: customer.state, pincode: customer.pincode, system_capacity_kw: capacity,
-      stage: 'Pre-Install Inspection', assigned_to: customer.assigned_to || null,
-      notes: 'Created from confirmed customer profile.',
-    }, req.user?.id || null);
-    if (customer.lead_id) await db.query("UPDATE leads SET customer_id=?,status=CASE WHEN status NOT IN ('Lost','Invalid') THEN 'Won' ELSE status END WHERE id=?", [id, customer.lead_id]);
-    await db.query('UPDATE projects SET customer_id=? WHERE id=?', [id, projectId]);
-    const [[project]] = await db.query('SELECT id,project_number FROM projects WHERE id=?', [projectId]);
-    return res.status(201).json({ success: true, existing: false, data: project, message: 'Customer converted to project successfully.' });
+    const { createProjectFromCustomer } = require('../services/createProjectFromCustomer');
+    const result = await createProjectFromCustomer(db, req.params.id, req.body || {}, req.user);
+    return res.status(result.existing ? 200 : 201).json({
+      success: true,
+      existing: result.existing,
+      data: result.data,
+      message: result.message,
+    });
   } catch (error) {
-    return res.status(error.status || 500).json({ success: false, message: error.status ? error.message : 'Could not convert customer to project.' });
+    return res.status(error.status || 500).json({
+      success: false,
+      message: error.status ? error.message : 'Could not convert customer to project.',
+    });
+  }
+};
+
+const bulkConvertCustomersToProjects = async (req, res) => {
+  try {
+    const db = req.db || defaultDb;
+    const { createProjectFromCustomer } = require('../services/createProjectFromCustomer');
+    const ids = Array.isArray(req.body?.customer_ids) ? req.body.customer_ids : [];
+    if (!ids.length) {
+      return res.status(400).json({ success: false, message: 'Select at least one customer.' });
+    }
+    const created = [];
+    const skipped = [];
+    const errors = [];
+    for (const cid of ids) {
+      try {
+        const result = await createProjectFromCustomer(db, cid, req.body || {}, req.user);
+        if (result.existing) skipped.push({ customer_id: cid, project: result.data });
+        else created.push({ customer_id: cid, project: result.data });
+      } catch (err) {
+        errors.push({ customer_id: cid, message: err.message || 'Failed' });
+      }
+    }
+    return res.status(200).json({
+      success: true,
+      data: { created, skipped, errors },
+      message: `Created ${created.length} project(s), skipped ${skipped.length}, failed ${errors.length}.`,
+    });
+  } catch (error) {
+    return res.status(500).json({ success: false, message: 'Bulk conversion failed.' });
   }
 };
 
@@ -230,4 +254,5 @@ module.exports = {
   updateCustomer,
   deleteCustomer,
   convertCustomerToProject,
+  bulkConvertCustomersToProjects,
 };

@@ -8,10 +8,6 @@ import '../../core/utils/formatters.dart';
 import '../../models/manager_dashboard_model.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/dashboard_provider.dart';
-import '../calculator/solar_calculator_view.dart';
-import '../finance/finance_view.dart';
-import '../stock/stock_list_view.dart';
-import '../financing/financing_hub_view.dart';
 
 class ManagerDashboardView extends StatefulWidget {
   final Function(int)? onNavigateTab;
@@ -32,7 +28,10 @@ class _ManagerDashboardViewState extends State<ManagerDashboardView> {
   }
 
   void _loadDashboard({bool isRefresh = false}) {
-    final dashboardProvider = Provider.of<DashboardProvider>(context, listen: false);
+    final dashboardProvider = Provider.of<DashboardProvider>(
+      context,
+      listen: false,
+    );
     dashboardProvider.fetchManagerDashboard(isRefresh: isRefresh);
   }
 
@@ -57,12 +56,18 @@ class _ManagerDashboardViewState extends State<ManagerDashboardView> {
     final dashboard = Provider.of<DashboardProvider>(context);
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final textPrimary = isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight;
-    final textSecondary = isDark ? AppColors.textSecondaryDark : AppColors.textSecondaryLight;
+    final textPrimary = isDark
+        ? AppColors.textPrimaryDark
+        : AppColors.textPrimaryLight;
+    final textSecondary = isDark
+        ? AppColors.textSecondaryDark
+        : AppColors.textSecondaryLight;
     final cardBg = isDark ? AppColors.darkCard : AppColors.lightCard;
     final borderColor = isDark ? AppColors.darkBorder : AppColors.lightBorder;
 
-    final todayFormatted = DateFormat("EEEE • d MMMM yyyy").format(DateTime.now());
+    final todayFormatted = DateFormat(
+      "EEEE • d MMMM yyyy",
+    ).format(DateTime.now());
     final stats = dashboard.managerStats;
 
     return Scaffold(
@@ -98,20 +103,31 @@ class _ManagerDashboardViewState extends State<ManagerDashboardView> {
                           style: AppTypography.caption(color: textSecondary),
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 3,
+                          ),
                           decoration: BoxDecoration(
                             color: AppColors.skyBlue.withValues(alpha: 0.12),
                             borderRadius: BorderRadius.circular(6),
-                            border: Border.all(color: AppColors.skyBlue.withValues(alpha: 0.25)),
+                            border: Border.all(
+                              color: AppColors.skyBlue.withValues(alpha: 0.25),
+                            ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Icon(Icons.groups_rounded, size: 13, color: AppColors.skyBlue),
+                              const Icon(
+                                Icons.groups_rounded,
+                                size: 13,
+                                color: AppColors.skyBlue,
+                              ),
                               const SizedBox(width: 4),
                               Text(
                                 "TEAM MANAGER",
-                                style: AppTypography.badge(color: AppColors.skyBlue),
+                                style: AppTypography.badge(
+                                  color: AppColors.skyBlue,
+                                ),
                               ),
                             ],
                           ),
@@ -151,15 +167,23 @@ class _ManagerDashboardViewState extends State<ManagerDashboardView> {
                   decoration: BoxDecoration(
                     color: AppColors.errorRed.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.errorRed.withValues(alpha: 0.3)),
+                    border: Border.all(
+                      color: AppColors.errorRed.withValues(alpha: 0.3),
+                    ),
                   ),
                   child: Column(
                     children: [
-                      const Icon(Icons.error_outline_rounded, color: AppColors.errorRed, size: 28),
+                      const Icon(
+                        Icons.error_outline_rounded,
+                        color: AppColors.errorRed,
+                        size: 28,
+                      ),
                       const SizedBox(height: 8),
                       Text(
                         dashboard.errorMessage!,
-                        style: AppTypography.bodySmall(color: AppColors.errorRed),
+                        style: AppTypography.bodySmall(
+                          color: AppColors.errorRed,
+                        ),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 12),
@@ -230,9 +254,13 @@ class _ManagerDashboardViewState extends State<ManagerDashboardView> {
                       child: _buildMetricCard(
                         title: "Overdue",
                         value: stats?.overdueFollowups.toString() ?? "0",
-                        subtitle: (stats?.overdueFollowups ?? 0) > 0 ? "Requires coaching" : "All clean",
+                        subtitle: (stats?.overdueFollowups ?? 0) > 0
+                            ? "Requires coaching"
+                            : "All clean",
                         icon: Icons.warning_amber_rounded,
-                        color: (stats?.overdueFollowups ?? 0) > 0 ? AppColors.errorRed : AppColors.textMutedDark,
+                        color: (stats?.overdueFollowups ?? 0) > 0
+                            ? AppColors.errorRed
+                            : AppColors.textMutedDark,
                         cardBg: cardBg,
                         borderColor: borderColor,
                         textPrimary: textPrimary,
@@ -258,7 +286,9 @@ class _ManagerDashboardViewState extends State<ManagerDashboardView> {
                     ),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(
-                      color: isDark ? const Color(0xFF334155) : const Color(0xFFBAE6FD),
+                      color: isDark
+                          ? const Color(0xFF334155)
+                          : const Color(0xFFBAE6FD),
                     ),
                   ),
                   child: Row(
@@ -269,7 +299,11 @@ class _ManagerDashboardViewState extends State<ManagerDashboardView> {
                           color: AppColors.emeraldGreen.withValues(alpha: 0.15),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.currency_rupee_rounded, color: AppColors.emeraldGreen, size: 24),
+                        child: const Icon(
+                          Icons.currency_rupee_rounded,
+                          color: AppColors.emeraldGreen,
+                          size: 24,
+                        ),
                       ),
                       const SizedBox(width: 14),
                       Expanded(
@@ -279,13 +313,19 @@ class _ManagerDashboardViewState extends State<ManagerDashboardView> {
                             Text(
                               "TEAM REVENUE GENERATED",
                               style: AppTypography.badge(
-                                color: isDark ? const Color(0xFF94A3B8) : const Color(0xFF0369A1),
+                                color: isDark
+                                    ? const Color(0xFF94A3B8)
+                                    : const Color(0xFF0369A1),
                               ),
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              Formatters.formatCurrency(stats?.teamRevenue ?? 0.0),
-                              style: AppTypography.headingLarge(color: textPrimary),
+                              Formatters.formatCurrency(
+                                stats?.teamRevenue ?? 0.0,
+                              ),
+                              style: AppTypography.headingLarge(
+                                color: textPrimary,
+                              ),
                             ),
                           ],
                         ),
@@ -294,9 +334,14 @@ class _ManagerDashboardViewState extends State<ManagerDashboardView> {
                         crossAxisAlignment: CrossAxisAlignment.end,
                         children: [
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
                             decoration: BoxDecoration(
-                              color: AppColors.emeraldGreen.withValues(alpha: 0.15),
+                              color: AppColors.emeraldGreen.withValues(
+                                alpha: 0.15,
+                              ),
                               borderRadius: BorderRadius.circular(6),
                             ),
                             child: Text(
@@ -320,86 +365,6 @@ class _ManagerDashboardViewState extends State<ManagerDashboardView> {
                 ),
 
                 const SizedBox(height: 16),
-
-                // 5. Quick Tools Hub
-                Text(
-                  "MANAGEMENT WORKSPACES",
-                  style: AppTypography.caption(color: textSecondary),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _buildQuickHubButton(
-                        icon: Icons.calculate_outlined,
-                        label: "Calculator",
-                        color: AppColors.solarGold,
-                        cardBg: cardBg,
-                        borderColor: borderColor,
-                        textPrimary: textPrimary,
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (_) => const SolarCalculatorView()),
-                          );
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _buildQuickHubButton(
-                        icon: Icons.receipt_long_outlined,
-                        label: "Finance",
-                        color: AppColors.emeraldGreen,
-                        cardBg: cardBg,
-                        borderColor: borderColor,
-                        textPrimary: textPrimary,
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (_) => const FinanceView()),
-                          );
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _buildQuickHubButton(
-                        icon: Icons.inventory_2_outlined,
-                        label: "Stock",
-                        color: AppColors.skyBlue,
-                        cardBg: cardBg,
-                        borderColor: borderColor,
-                        textPrimary: textPrimary,
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (_) => const StockListView()),
-                          );
-                        },
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: _buildQuickHubButton(
-                        icon: Icons.account_balance_outlined,
-                        label: "Subsidies",
-                        color: const Color(0xFF8B5CF6),
-                        cardBg: cardBg,
-                        borderColor: borderColor,
-                        textPrimary: textPrimary,
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(builder: (_) => const FinancingHubView()),
-                          );
-                        },
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 20),
 
                 // 6. Sales Representatives Performance Leaderboard
                 Row(
@@ -446,14 +411,16 @@ class _ManagerDashboardViewState extends State<ManagerDashboardView> {
                     ),
                   )
                 else
-                  ...stats!.teamPerformance.map((rep) => _buildRepPerformanceCard(
-                        rep: rep,
-                        cardBg: cardBg,
-                        borderColor: borderColor,
-                        textPrimary: textPrimary,
-                        textSecondary: textSecondary,
-                        isDark: isDark,
-                      )),
+                  ...stats!.teamPerformance.map(
+                    (rep) => _buildRepPerformanceCard(
+                      rep: rep,
+                      cardBg: cardBg,
+                      borderColor: borderColor,
+                      textPrimary: textPrimary,
+                      textSecondary: textSecondary,
+                      isDark: isDark,
+                    ),
+                  ),
 
                 const SizedBox(height: 20),
 
@@ -479,7 +446,9 @@ class _ManagerDashboardViewState extends State<ManagerDashboardView> {
                             padding: const EdgeInsets.all(12),
                             child: Text(
                               "No pipeline leads recorded.",
-                              style: AppTypography.bodySmall(color: textSecondary),
+                              style: AppTypography.bodySmall(
+                                color: textSecondary,
+                              ),
                             ),
                           ),
                         )
@@ -490,11 +459,16 @@ class _ManagerDashboardViewState extends State<ManagerDashboardView> {
                           children: stats!.statusBreakdown.map((item) {
                             final color = _getStatusColor(item.status);
                             return Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 10,
+                                vertical: 6,
+                              ),
                               decoration: BoxDecoration(
                                 color: color.withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(8),
-                                border: Border.all(color: color.withValues(alpha: 0.3)),
+                                border: Border.all(
+                                  color: color.withValues(alpha: 0.3),
+                                ),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -518,7 +492,10 @@ class _ManagerDashboardViewState extends State<ManagerDashboardView> {
                                   ),
                                   const SizedBox(width: 6),
                                   Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 5,
+                                      vertical: 1,
+                                    ),
                                     decoration: BoxDecoration(
                                       color: color.withValues(alpha: 0.2),
                                       borderRadius: BorderRadius.circular(4),
@@ -552,7 +529,10 @@ class _ManagerDashboardViewState extends State<ManagerDashboardView> {
                       style: AppTypography.caption(color: textSecondary),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 7,
+                        vertical: 2,
+                      ),
                       decoration: BoxDecoration(
                         color: (stats?.todaysFollowupsList.length ?? 0) > 0
                             ? AppColors.solarGold.withValues(alpha: 0.15)
@@ -591,80 +571,102 @@ class _ManagerDashboardViewState extends State<ManagerDashboardView> {
                     ),
                   )
                 else
-                  ...stats!.todaysFollowupsList.map((f) => Container(
-                        margin: const EdgeInsets.only(bottom: 8),
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(
-                          color: cardBg,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: f.isOverdue ? AppColors.errorRed.withValues(alpha: 0.4) : borderColor,
-                          ),
+                  ...stats!.todaysFollowupsList.map(
+                    (f) => Container(
+                      margin: const EdgeInsets.only(bottom: 8),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: cardBg,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: f.isOverdue
+                              ? AppColors.errorRed.withValues(alpha: 0.4)
+                              : borderColor,
                         ),
-                        child: Row(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: f.isOverdue
-                                    ? AppColors.errorRed.withValues(alpha: 0.15)
-                                    : AppColors.skyBlue.withValues(alpha: 0.15),
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Icon(
-                                f.isOverdue ? Icons.timer_off_rounded : Icons.schedule_rounded,
-                                size: 18,
-                                color: f.isOverdue ? AppColors.errorRed : AppColors.skyBlue,
-                              ),
+                      ),
+                      child: Row(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(8),
+                            decoration: BoxDecoration(
+                              color: f.isOverdue
+                                  ? AppColors.errorRed.withValues(alpha: 0.15)
+                                  : AppColors.skyBlue.withValues(alpha: 0.15),
+                              borderRadius: BorderRadius.circular(8),
                             ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      Text(
-                                        f.customerName,
-                                        style: AppTypography.bodyMedium(color: textPrimary)
-                                            .copyWith(fontWeight: FontWeight.w700),
-                                      ),
-                                      if (f.isOverdue) ...[
-                                        const SizedBox(width: 6),
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                                          decoration: BoxDecoration(
-                                            color: AppColors.errorRed.withValues(alpha: 0.15),
-                                            borderRadius: BorderRadius.circular(4),
+                            child: Icon(
+                              f.isOverdue
+                                  ? Icons.timer_off_rounded
+                                  : Icons.schedule_rounded,
+                              size: 18,
+                              color: f.isOverdue
+                                  ? AppColors.errorRed
+                                  : AppColors.skyBlue,
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Text(
+                                      f.customerName,
+                                      style: AppTypography.bodyMedium(
+                                        color: textPrimary,
+                                      ).copyWith(fontWeight: FontWeight.w700),
+                                    ),
+                                    if (f.isOverdue) ...[
+                                      const SizedBox(width: 6),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 5,
+                                          vertical: 1,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.errorRed.withValues(
+                                            alpha: 0.15,
                                           ),
-                                          child: const Text(
-                                            "OVERDUE",
-                                            style: TextStyle(
-                                              fontSize: 8,
-                                              fontWeight: FontWeight.w900,
-                                              color: AppColors.errorRed,
-                                            ),
+                                          borderRadius: BorderRadius.circular(
+                                            4,
                                           ),
                                         ),
-                                      ],
+                                        child: const Text(
+                                          "OVERDUE",
+                                          style: TextStyle(
+                                            fontSize: 8,
+                                            fontWeight: FontWeight.w900,
+                                            color: AppColors.errorRed,
+                                          ),
+                                        ),
+                                      ),
                                     ],
+                                  ],
+                                ),
+                                const SizedBox(height: 2),
+                                Text(
+                                  "Rep: ${f.repName ?? 'Unassigned'} • ${f.time ?? 'Today'}",
+                                  style: AppTypography.caption(
+                                    color: textSecondary,
                                   ),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    "Rep: ${f.repName ?? 'Unassigned'} • ${f.time ?? 'Today'}",
-                                    style: AppTypography.caption(color: textSecondary),
-                                  ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
-                            IconButton(
-                              onPressed: () => _makeCall(f.phone),
-                              icon: const Icon(Icons.phone_rounded, color: AppColors.emeraldGreen, size: 20),
-                              tooltip: "Call Customer",
+                          ),
+                          IconButton(
+                            onPressed: () => _makeCall(f.phone),
+                            icon: const Icon(
+                              Icons.phone_rounded,
+                              color: AppColors.emeraldGreen,
+                              size: 20,
                             ),
-                          ],
-                        ),
-                      )),
+                            tooltip: "Call Customer",
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
 
                 const SizedBox(height: 30),
               ],
@@ -734,49 +736,7 @@ class _ManagerDashboardViewState extends State<ManagerDashboardView> {
             const SizedBox(height: 2),
             Text(
               subtitle,
-              style: TextStyle(
-                fontSize: 10,
-                color: textSecondary,
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildQuickHubButton({
-    required IconData icon,
-    required String label,
-    required Color color,
-    required Color cardBg,
-    required Color borderColor,
-    required Color textPrimary,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(10),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
-        decoration: BoxDecoration(
-          color: cardBg,
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: borderColor),
-        ),
-        child: Column(
-          children: [
-            Icon(icon, color: color, size: 20),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                color: textPrimary,
-              ),
+              style: TextStyle(fontSize: 10, color: textSecondary),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -825,8 +785,9 @@ class _ManagerDashboardViewState extends State<ManagerDashboardView> {
                   children: [
                     Text(
                       rep.fullName,
-                      style: AppTypography.bodyMedium(color: textPrimary)
-                          .copyWith(fontWeight: FontWeight.w800),
+                      style: AppTypography.bodyMedium(
+                        color: textPrimary,
+                      ).copyWith(fontWeight: FontWeight.w800),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -842,7 +803,11 @@ class _ManagerDashboardViewState extends State<ManagerDashboardView> {
               if (rep.phone != null && rep.phone!.isNotEmpty) ...[
                 IconButton(
                   onPressed: () => _makeCall(rep.phone!),
-                  icon: const Icon(Icons.call_rounded, size: 18, color: AppColors.emeraldGreen),
+                  icon: const Icon(
+                    Icons.call_rounded,
+                    size: 18,
+                    color: AppColors.emeraldGreen,
+                  ),
                   tooltip: "Call Rep",
                   padding: EdgeInsets.zero,
                   constraints: const BoxConstraints(),
@@ -855,8 +820,8 @@ class _ManagerDashboardViewState extends State<ManagerDashboardView> {
                   color: rep.winRate >= 50
                       ? AppColors.emeraldGreen.withValues(alpha: 0.15)
                       : (rep.winRate > 20
-                          ? AppColors.solarGold.withValues(alpha: 0.15)
-                          : AppColors.skyBlue.withValues(alpha: 0.15)),
+                            ? AppColors.solarGold.withValues(alpha: 0.15)
+                            : AppColors.skyBlue.withValues(alpha: 0.15)),
                   borderRadius: BorderRadius.circular(6),
                 ),
                 child: Text(
@@ -866,7 +831,9 @@ class _ManagerDashboardViewState extends State<ManagerDashboardView> {
                     fontWeight: FontWeight.w800,
                     color: rep.winRate >= 50
                         ? AppColors.emeraldGreen
-                        : (rep.winRate > 20 ? AppColors.solarGold : AppColors.skyBlue),
+                        : (rep.winRate > 20
+                              ? AppColors.solarGold
+                              : AppColors.skyBlue),
                   ),
                 ),
               ),
@@ -878,11 +845,36 @@ class _ManagerDashboardViewState extends State<ManagerDashboardView> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildRepStatCol("Assigned", "${rep.totalAssigned}", textPrimary, textSecondary),
-              _buildRepStatCol("In Progress", "${rep.inProgress}", AppColors.solarGold, textSecondary),
-              _buildRepStatCol("Won", "${rep.converted}", AppColors.emeraldGreen, textSecondary),
-              _buildRepStatCol("Lost", "${rep.lost}", AppColors.errorRed, textSecondary),
-              _buildRepStatCol("Revenue", Formatters.formatCurrency(rep.revenue), textPrimary, textSecondary),
+              _buildRepStatCol(
+                "Assigned",
+                "${rep.totalAssigned}",
+                textPrimary,
+                textSecondary,
+              ),
+              _buildRepStatCol(
+                "In Progress",
+                "${rep.inProgress}",
+                AppColors.solarGold,
+                textSecondary,
+              ),
+              _buildRepStatCol(
+                "Won",
+                "${rep.converted}",
+                AppColors.emeraldGreen,
+                textSecondary,
+              ),
+              _buildRepStatCol(
+                "Lost",
+                "${rep.lost}",
+                AppColors.errorRed,
+                textSecondary,
+              ),
+              _buildRepStatCol(
+                "Revenue",
+                Formatters.formatCurrency(rep.revenue),
+                textPrimary,
+                textSecondary,
+              ),
             ],
           ),
         ],
@@ -890,7 +882,12 @@ class _ManagerDashboardViewState extends State<ManagerDashboardView> {
     );
   }
 
-  Widget _buildRepStatCol(String label, String value, Color valueColor, Color textSecondary) {
+  Widget _buildRepStatCol(
+    String label,
+    String value,
+    Color valueColor,
+    Color textSecondary,
+  ) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
@@ -934,4 +931,3 @@ class _ManagerDashboardViewState extends State<ManagerDashboardView> {
     }
   }
 }
-

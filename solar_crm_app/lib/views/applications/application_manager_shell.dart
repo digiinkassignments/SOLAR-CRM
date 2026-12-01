@@ -1,3 +1,4 @@
+import '../widgets/portal_navigation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
@@ -15,7 +16,8 @@ class ApplicationManagerShell extends StatefulWidget {
   const ApplicationManagerShell({super.key});
 
   @override
-  State<ApplicationManagerShell> createState() => _ApplicationManagerShellState();
+  State<ApplicationManagerShell> createState() =>
+      _ApplicationManagerShellState();
 }
 
 class _ApplicationManagerShellState extends State<ApplicationManagerShell> {
@@ -26,7 +28,9 @@ class _ApplicationManagerShellState extends State<ApplicationManagerShell> {
     final auth = Provider.of<AuthProvider>(context);
     final user = auth.user;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final primaryTextColor = isDark ? AppColors.textPrimaryDark : AppColors.textPrimaryLight;
+    final primaryTextColor = isDark
+        ? AppColors.textPrimaryDark
+        : AppColors.textPrimaryLight;
 
     final pages = [
       ApplicationDashboardView(
@@ -34,10 +38,36 @@ class _ApplicationManagerShellState extends State<ApplicationManagerShell> {
       ),
       const FinancingHubView(initialTab: 0), // PM Surya Ghar Subsidies
       const FinancingHubView(initialTab: 1), // Solar Loans Hub
-      const SettingsView(),                  // User Settings & Profile
+      const SettingsView(), // User Settings & Profile
     ];
 
+    const navigationItems = [
+      BottomNavigationBarItem(
+        icon: Icon(Icons.dashboard_outlined),
+        activeIcon: Icon(Icons.dashboard_rounded),
+        label: "Overview",
+      ),
+      BottomNavigationBarItem(
+        icon: Icon(Icons.account_balance_outlined),
+        activeIcon: Icon(Icons.account_balance_rounded),
+        label: "Subsidies",
+      ),
+      BottomNavigationBarItem(
+        icon: Icon(Icons.credit_score_outlined),
+        activeIcon: Icon(Icons.credit_score_rounded),
+        label: "Loans",
+      ),
+      BottomNavigationBarItem(
+        icon: Icon(Icons.settings_outlined),
+        activeIcon: Icon(Icons.settings_rounded),
+        label: "Settings",
+      ),
+    ];
     return Scaffold(
+      endDrawer: PortalMenu(
+        items: navigationItems,
+        onSelect: (index) => setState(() => _currentIndex = index),
+      ),
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
         title: InkWell(
@@ -83,40 +113,35 @@ class _ApplicationManagerShellState extends State<ApplicationManagerShell> {
           ),
         ],
       ),
-      body: IndexedStack(
-        index: _currentIndex,
-        children: pages,
-      ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentIndex,
-        onTap: (index) => setState(() => _currentIndex = index),
-        selectedItemColor: AppColors.emeraldGreen,
-        unselectedItemColor: isDark ? AppColors.textMutedDark : AppColors.textMutedLight,
-        type: BottomNavigationBarType.fixed,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.dashboard_outlined),
-            activeIcon: Icon(Icons.dashboard_rounded),
-            label: "Overview",
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.account_balance_outlined),
-            activeIcon: Icon(Icons.account_balance_rounded),
-            label: "Subsidies",
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.credit_score_outlined),
-            activeIcon: Icon(Icons.credit_score_rounded),
-            label: "Loans",
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.settings_outlined),
-            activeIcon: Icon(Icons.settings_rounded),
-            label: "Settings",
-          ),
-        ],
+      body: IndexedStack(index: _currentIndex, children: pages),
+      bottomNavigationBar: Builder(
+        builder: (context) => PortalNavigation(
+          currentIndex: _currentIndex,
+          onTap: (index) => setState(() => _currentIndex = index),
+          items: const [
+            BottomNavigationBarItem(
+              icon: Icon(Icons.dashboard_outlined),
+              activeIcon: Icon(Icons.dashboard_rounded),
+              label: "Overview",
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.account_balance_outlined),
+              activeIcon: Icon(Icons.account_balance_rounded),
+              label: "Subsidies",
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.credit_score_outlined),
+              activeIcon: Icon(Icons.credit_score_rounded),
+              label: "Loans",
+            ),
+            BottomNavigationBarItem(
+              icon: Icon(Icons.settings_outlined),
+              activeIcon: Icon(Icons.settings_rounded),
+              label: "Settings",
+            ),
+          ],
+        ),
       ),
     );
   }
 }
-
