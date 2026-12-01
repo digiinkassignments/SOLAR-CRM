@@ -1,5 +1,4 @@
 import LeadAlertSettings from './LeadAlertSettings';
-import CustomerTypeGstSettings from './CustomerTypeGstSettings';
 import useWorkspaceNavigate from "../../hooks/useWorkspaceNavigate";
 import SalesWorkflowSettings from "./SalesWorkflowSettings";
 import Integrations from "./Integrations";
@@ -818,7 +817,7 @@ const Settings = () => {
           {/* MAIN CONTENT RIGHT PANEL */}
           <Box sx={{ flex: 1, minWidth: 0, width: "100%" }}>
 
-            {activeTab === 0 && Number(authUser?.role_id) === 1 && <><CustomerTypeGstSettings /><LeadAlertSettings /></>}
+            {activeTab === 0 && Number(authUser?.role_id) === 1 && <LeadAlertSettings />}
 
             {/* TAB 0: GENERAL & COMPANY SETTINGS */}
             {activeTab === 0 && (
