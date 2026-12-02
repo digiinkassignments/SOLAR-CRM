@@ -1,3 +1,4 @@
+import CustomerNavigation from '../components/CustomerNavigation';
 import {leadNavigation, leadNavigationActive} from '../utils/leadNavigation';
 import { uiColors } from '../theme/tokens';
 import EventNoteOutlinedIcon from "@mui/icons-material/EventNoteOutlined";
@@ -59,7 +60,7 @@ const navigationSections = [
   },
   {
     subheader: "SALES & LEADS",
-    items: [{ title: "Lead Management", icon: <PhoneInTalkOutlinedIcon />, path: "/sales/leads", children: [] }],
+    items: [{ title: "Customers", path: "/sales/customers" }, { title: "Lead Management", icon: <PhoneInTalkOutlinedIcon />, path: "/sales/leads", children: [] }],
   },
   {
     subheader: "WORKSPACE",
@@ -242,6 +243,7 @@ const SalesSidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sideb
             }
           >
             {section.items.map((item) => {
+              if (item.path === '/sales/customers') return <CustomerNavigation key="customers" user={user} prefix="/sales" navigate={navigate} collapsed={collapsed} onNavigate={() => { if (mobileOpen) handleDrawerToggle?.(); }} />;
               if (item.children) {
                 const activeGroup = location.pathname.startsWith("/sales/leads");
                 return <Box key={item.title} sx={{ mb: 1 }}>

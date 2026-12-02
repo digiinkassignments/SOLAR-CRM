@@ -123,8 +123,8 @@ async function accessibleCustomer(db, id, user) {
     params = [id];
   let scope = '';
   if (role === 2) {
-    scope = ` AND ((l.is_deleted=0 AND l.assigned_to IN (SELECT id FROM users WHERE manager_id=? AND role_id=3 AND is_deleted=0)) OR (c.lead_id IS NULL AND c.assigned_to IN (SELECT id FROM users WHERE manager_id=? AND role_id=3 AND is_deleted=0)))`;
-    params.push(user.id, user.id);
+    scope = ` AND (c.assigned_to=? OR (l.is_deleted=0 AND l.assigned_to IN (SELECT id FROM users WHERE manager_id=? AND role_id=3 AND is_deleted=0)) OR (c.lead_id IS NULL AND c.assigned_to IN (SELECT id FROM users WHERE manager_id=? AND role_id=3 AND is_deleted=0)))`;
+    params.push(user.id, user.id, user.id);
   } else if (role === 3) {
     scope = ' AND (c.assigned_to=? OR c.created_by=?)';
     params.push(user.id, user.id);

@@ -230,6 +230,8 @@ const AppRoutes = () => {
             <Route path="/sales/leads/birthdays" element={<BirthdayEvents salesMode />} />
             <Route path="/sales/leads/:reference/view" element={<LeadRecordPage />} />
             <Route path="/sales/leads/:reference/history" element={<LeadRecordPage />} />
+            <Route path="/sales/customers" element={<CustomersList />} />
+            <Route path="/sales/customers/:id" element={<CustomerDetail />} />
             <Route path="/sales/calculator" element={<SolarCalculator />} />
             <Route path="/sales/quotations" element={<QuotationList />} />
             <Route path="/sales/invoices"   element={<InvoiceList />} />

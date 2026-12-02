@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Alert,
@@ -88,6 +88,7 @@ const labelFor = (key, value) =>
     owner: `Owner #${value}`,
     source: `Source: ${value}`,
     stage: value,
+    scope: value === "mine" ? "My Customers" : "All Customers",
   })[key];
 const download = (blob) => {
   const url = URL.createObjectURL(blob),
@@ -152,7 +153,7 @@ export default function CustomersList() {
     setError('');
     try {
       const r = await api.get('/customers/directory', {
-        params: Object.fromEntries(new URLSearchParams(query)),
+        params: { ...Object.fromEntries(new URLSearchParams(query)), scope: filters.scope || (role === 1 ? 'all' : filters.requirement ? 'authorized' : 'mine') },
       });
       if (seq === sequence.current) setData(r.data.data);
     } catch (e) {
@@ -161,7 +162,7 @@ export default function CustomersList() {
     } finally {
       if (seq === sequence.current) setLoading(false);
     }
-  }, [query]);
+  }, [query, role]);
   useEffect(() => {
     setSelected([]);
     load();
@@ -214,7 +215,7 @@ export default function CustomersList() {
             { responseType: 'blob' }
           )
         : await api.get('/customers/directory', {
-            params: { ...filters, export: 'csv' },
+            params: { ...filters, scope: filters.scope || (role === 1 ? 'all' : filters.requirement ? 'authorized' : 'mine'), export: 'csv' },
             responseType: 'blob',
           });
       download(r.data);
@@ -292,7 +293,7 @@ export default function CustomersList() {
               CUSTOMERS & COLLECTIONS
             </Typography>
             <Typography variant="h4" component="h1" fontWeight={700}>
-              Customer directory
+              {filters.requirement ? `${filters.requirement} Customers` : filters.scope === "mine" || role !== 1 ? "My Customers" : "All Customers"}
             </Typography>
             <Typography color="text.secondary" sx={{ mt: 1 }}>
               Manage customer records, collect pending payments and follow up on refunds.
@@ -557,7 +558,7 @@ export default function CustomersList() {
               <Paper key={c.id} variant="outlined" sx={{ p: 2.5, borderRadius: 3 }}>
                 <Button
                   sx={{ p: 0, fontWeight: 700 }}
-                  onClick={() => navigate(`${workspacePrefix(user)}/customers/${c.id}`)}
+                  onClick={() => navigate(`${(workspacePrefix(user) || (Number(user?.role_id) === 3 ? '/sales' : ''))}/customers/${c.id}`)}
                 >
                   {c.customer_name}
                 </Button>
@@ -707,7 +708,7 @@ export default function CustomersList() {
                             justifyContent: 'flex-start',
                             fontWeight: 700,
                           }}
-                          onClick={() => navigate(`${workspacePrefix(user)}/customers/${c.id}`)}
+                          onClick={() => navigate(`${(workspacePrefix(user) || (Number(user?.role_id) === 3 ? '/sales' : ''))}/customers/${c.id}`)}
                         >
                           {c.customer_name}
                         </Button>

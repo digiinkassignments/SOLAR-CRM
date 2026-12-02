@@ -1,3 +1,4 @@
+import CustomerNavigation from '../CustomerNavigation';
 import {leadNavigation, leadNavigationActive} from '../../utils/leadNavigation';
 import { uiColors } from '../../theme/tokens';
 import useWorkspaceNavigate from "../../hooks/useWorkspaceNavigate";
@@ -208,6 +209,7 @@ const Sidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sidebarWid
               return null;
             }
 
+            if (item.path === '/customers') return <CustomerNavigation key="customers" user={user} navigate={navigate} collapsed={collapsed} onNavigate={() => { if (mobileOpen) handleDrawerToggle?.(); }} />;
             const isLeadMgmt = item.title === "Lead Management";
             const isActive = location.pathname.startsWith(item.path);
             const isLocked = item.featureKey && !can(item.featureKey);

@@ -86,6 +86,7 @@ async function all(db, user, filters = {}) {
   const rows = await require('../models/customerModel').getCustomers(
     {
       directory: true,
+      workspace_scope: filters.scope || (Number(user.role_id) === 1 ? "all" : filters.requirement ? "authorized" : "mine"),
       search: filters.search,
       requirement: filters.requirement,
       role_id: user.role_id,

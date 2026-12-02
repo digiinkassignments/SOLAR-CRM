@@ -54,7 +54,7 @@ export default function CustomerDetail() {
   const { user } = useAuth();
   const canEdit = [1, 2].includes(Number(user?.role_id)) || portalRole(user) === 'finance';
   const canRecord = Number(user?.role_id) === 1 || portalRole(user) === 'finance';
-  const base = workspacePrefix(user);
+  const base = (workspacePrefix(user) || (Number(user?.role_id) === 3 ? '/sales' : ''));
   const [customer, setCustomer] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');

@@ -413,12 +413,17 @@ const getCustomers = async (filters = {}, db = defaultDb) => {
   const roleIdNum = Number(role_id);
   if (roleIdNum === 3) {
     // Sales sees assigned
-    sql += ` AND (c.assigned_to = ? OR c.created_by = ?)`;
-    params.push(user_id, user_id);
+    sql += filters.directory ? ` AND c.assigned_to = ?` : ` AND (c.assigned_to = ? OR c.created_by = ?)`;
+    params.push(...(filters.directory ? [user_id] : [user_id, user_id]));
   } else if (roleIdNum === 2) {
     // Manager sees team
-    sql += ` AND ((l.is_deleted=0 AND l.assigned_to IN (SELECT id FROM users WHERE manager_id=? AND role_id=3 AND is_deleted=0)) OR (c.lead_id IS NULL AND c.assigned_to IN (SELECT id FROM users WHERE manager_id=? AND role_id=3 AND is_deleted=0)))`;
-    params.push(user_id, user_id);
+    sql += ` AND (c.assigned_to=? OR (l.is_deleted=0 AND l.assigned_to IN (SELECT id FROM users WHERE manager_id=? AND role_id=3 AND is_deleted=0)) OR (c.lead_id IS NULL AND c.assigned_to IN (SELECT id FROM users WHERE manager_id=? AND role_id=3 AND is_deleted=0)))`;
+    params.push(user_id, user_id, user_id);
+  }
+
+  if (filters.workspace_scope === 'mine') {
+    sql += roleIdNum === 1 ? ' AND (c.assigned_to=? OR c.assigned_to IS NULL)' : ' AND c.assigned_to=?';
+    params.push(user_id);
   }
 
   if (city) {
