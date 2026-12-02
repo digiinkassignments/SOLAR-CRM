@@ -5,7 +5,7 @@ import QuotationTurnkeyScope from './QuotationTurnkeyScope';
 import { useAuth } from '../../context/AuthContext';
 import QuotationPaymentSchedule from './QuotationPaymentSchedule';
 import { solarTax } from "../../utils/solarTax";
-import { useState, useEffect, useMemo } from "react";
+import { Component, useState, useEffect, useMemo } from "react";
 import {
   Dialog,
   DialogTitle,
@@ -106,7 +106,7 @@ const QuotationDialog = ({
   );
   const [structureType, setStructureType] = useState("");
   const [bom, setBom] = useState(null);
-  const [bomConfirmation, setBomConfirmation] = useState(null);
+  const [residentialGst, setResidentialGst] = useState(null);
   const [equipment, setEquipment] = useState({ panel_model: calcData?.structured?.system?.panel_model || '', panel_wattage_wp: '', panel_count: '', panel_dcr: '', inverter_model: '', inverter_capacity_kw: '', inverter_phase: '', structure_remarks: '' });
 
   // Commercial / Pricing
@@ -163,7 +163,7 @@ const QuotationDialog = ({
     api
       .get("/leads?limit=150")
       .then((res) => {
-        if (active && res.data?.success) setLeadsList(res.data.data || []);
+        if (active && res.data?.success) setLeadsList(Array.isArray(res.data.data) ? res.data.data : []);
       })
       .catch(() => {
         if (active) setLeadsList([]);
@@ -171,7 +171,7 @@ const QuotationDialog = ({
 
     getStockItems({ page: 1, limit: 200, sort_by: "name", sort_order: "ASC" })
       .then((res) => {
-        if (active) setStockItems(res?.data || []);
+        if (active) setStockItems(Array.isArray(res?.data) ? res.data : []);
       })
       .catch(() => {
         if (active) setStockItems([]);
@@ -193,7 +193,7 @@ const QuotationDialog = ({
     setSelectedLeadId(leadId);
     const lead = selectableLeads.find((l) => String(l.id) === String(leadId));
     if (lead) {
-      setCustomerType(lead.solar_requirement || "");
+      setCustomerType(lead.solar_requirement || "");setResidentialGst(null);
       setCustomerName(lead.customer_name || "");
       setCustomerEmail(lead.email || "");
       setCustomerPhone(lead.mobile_number || lead.phone || "");
@@ -282,9 +282,9 @@ const QuotationDialog = ({
     customer_type: customerType, gst_mode: gstMode, base_price: itemSubtotal,
     structure_installation_cost: 0, discount_amount: effectiveDiscount,
     subsidy_amount: Number(subsidyAmount || 0), line_items: lineItems,
-    ...(gstOverride ? { gst_override: gstOverrideValue, gst_override_reason: gstOffReason } : {}),
+    ...(customerType === 'Residential' ? {gst_applicable: residentialGst ?? false} : gstOverride ? { gst_override: gstOverrideValue, gst_override_reason: gstOffReason } : {}),
   });
-  const gstApplicable = gstPreview.data?.policy.gst_applicable ?? true;
+  const gstApplicable = gstPreview.data?.policy?.gst_applicable ?? (customerType !== 'Residential' || Boolean(residentialGst));
   const tax = gstPreview.data?.tax || { gst: 0, total: subtotalBeforeGst, goodsValue: 0, serviceValue: 0, goodsTax: 0, serviceTax: 0 };
   const gstAmount = gstPreview.data?.gstAmount ?? 0;
   const totalAmount = gstPreview.data?.totalAmount ?? subtotalBeforeGst;
@@ -339,7 +339,7 @@ const QuotationDialog = ({
   const equipmentValue = { ...equipment, system_capacity_kw: systemCapacityKw, system_type: systemType, panel_brand: panelBrand, panel_type: panelType, inverter_brand: inverterBrand, structure_type: structureType };
   const handleSubmit = async () => {
     const bomLines = bom ?? seedBom(equipmentValue);
-    const reviewIssue = bomIssue(equipmentValue, bomLines, bomConfirmation, saveDraft);
+    const reviewIssue = bomIssue(equipmentValue, bomLines, null, saveDraft);
     if (reviewIssue) { toast.error(reviewIssue); setActiveTab(2); return; }
     const issue = equipmentIssue({ ...equipment, system_capacity_kw: systemCapacityKw }, saveDraft);
     if (issue) { toast.error(issue); setActiveTab(0); return; }
@@ -355,7 +355,7 @@ const QuotationDialog = ({
         calculation_id: calcData?.id || null,
         customer_type: customerType,
         status: saveDraft ? "Draft" : "Sent",
-        ...(gstOverride ? { gst_override: gstOverrideValue, gst_override_reason: gstOffReason } : {}),
+        ...(customerType === 'Residential' ? {gst_applicable: residentialGst ?? false} : gstOverride ? { gst_override: gstOverrideValue, gst_override_reason: gstOffReason } : {}),
         customer_name: customerName.trim(),
         customer_email: customerEmail.trim(),
         customer_phone: customerPhone.trim(),
@@ -369,7 +369,6 @@ const QuotationDialog = ({
         panel_type: panelType.trim(),
         ...equipment,
         bom_lines: bomRows(bomLines),
-        bom_confirmation: bomConfirmation,
         inverter_brand: inverterBrand.trim(),
         structure_type: structureType.trim(),
         base_price: itemSubtotal,
@@ -430,9 +429,9 @@ const QuotationDialog = ({
           customer_email: res.data.data?.customer_email || customerEmail.trim(),
           system_capacity_kw: res.data.data?.system_capacity_kw || Number(systemCapacityKw) || 0,
           system_type: res.data.data?.system_type || systemType || "Solar",
-          total_amount: res.data.data?.total_amount != null ? Number(res.data.data.total_amount) : Number(taxSummary?.total || 0),
+          total_amount: Number(res.data.data?.total_amount ?? totalAmount),
           subsidy_amount: res.data.data?.subsidy_amount != null ? Number(res.data.data.subsidy_amount) : Number(subsidyAmount || 0),
-          net_payable_amount: Number(res.data.data?.total_amount ?? taxSummary?.total ?? 0),
+          net_payable_amount: Number(res.data.data?.net_payable_amount ?? res.data.data?.total_amount ?? netPayable),
         };
         setCreatedQuotation(completeQuotationData);
         if (onQuotationCreated) {
@@ -462,7 +461,7 @@ const QuotationDialog = ({
     const publicUrl = `${window.location.origin}/quote/${createdQuotation.public_token || createdQuotation.id}`;
     const capacity = createdQuotation.system_capacity_kw || Number(systemCapacityKw) || 0;
     const sysType = createdQuotation.system_type || systemType || "Solar";
-    const totalCost = Number(createdQuotation.total_amount) || Number(taxSummary?.total) || Number(createdQuotation.net_payable_amount) || 0;
+    const totalCost = Number(createdQuotation.total_amount ?? createdQuotation.net_payable_amount ?? netPayable) || 0;
     const subsidy = Number(createdQuotation.subsidy_amount) || Number(subsidyAmount) || 0;
     const netPayable = totalCost;
 
@@ -881,7 +880,7 @@ const QuotationDialog = ({
             {/* LEFT COLUMN: ACTIVE STEP FORM */}
             <Box sx={{ minWidth: 0 }}>
               {/* TAB 0: CUSTOMER & SOLAR SYSTEM */}
-              {activeTab === 0 && <TextField select required fullWidth label="Customer type" value={customerType} onChange={event => setCustomerType(event.target.value)} sx={{ mb: 2 }}>
+              {activeTab === 0 && <TextField select required fullWidth label="Customer type" value={customerType} onChange={event => {setCustomerType(event.target.value);setResidentialGst(null);}} sx={{ mb: 2 }}>
                 {['Residential','Commercial','Industrial'].map(type => <MenuItem key={type} value={type}>{type}</MenuItem>)}
               </TextField>}
               {activeTab === 0 && (
@@ -1208,7 +1207,7 @@ const QuotationDialog = ({
                     setLineItems(items => items.map(item => ({ ...item, hsn_code: code })));
                   }} />
                   <Paper variant="outlined" sx={{ p: 2, borderRadius: 2 }}>
-                    <QuotationGstControls customerType={customerType} onType={setCustomerType}
+                    <QuotationGstControls customerType={customerType} onType={value=>{setCustomerType(value);setResidentialGst(null);}} applicable={gstApplicable} onApplicable={value=>{setResidentialGst(value);setGstMode('solar_composite');}}
                       mode={gstMode} onMode={setGstMode} preview={gstPreview} isAdmin={Number(gstUser?.role_id) === 1}
                       override={gstOverride} onOverride={setGstOverride} overrideValue={gstOverrideValue}
                       onOverrideValue={setGstOverrideValue} reason={gstOffReason} onReason={setGstOffReason}
@@ -1634,7 +1633,7 @@ const QuotationDialog = ({
               )}
 
               {/* TAB 2: SCOPE & TERMS */}
-              {activeTab === 2 && <QuotationBomReview value={equipmentValue} rows={bom} onChange={setBom} confirmation={bomConfirmation} onConfirm={setBomConfirmation} hasGst={gstApplicable} />}
+              {activeTab === 2 && <QuotationBomReview value={equipmentValue} rows={bom} onChange={setBom} hasGst={gstApplicable} />}
               {activeTab === 2 && (
                 <Stack spacing={2.5}>
                   <Paper
@@ -2027,7 +2026,21 @@ const QuotationDialog = ({
   );
 };
 
+class QuotationErrorBoundary extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch(error) { console.error('Quotation form could not render:', error); }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return <Dialog open onClose={this.props.onClose} fullWidth maxWidth="sm">
+      <DialogTitle>Quotation form could not load</DialogTitle>
+      <DialogContent><Alert severity="error">An unexpected error interrupted this form. Your CRM is still available. Close and reopen the form to try again. Unsaved entries may need to be entered again.</Alert></DialogContent>
+      <DialogActions><Button variant="outlined" onClick={this.props.onClose}>Close</Button><Button variant="contained" onClick={() => this.setState({ failed: false })}>Retry form</Button></DialogActions>
+    </Dialog>;
+  }
+}
+
 const CreateQuotationModal = (props) =>
-  props.open ? <QuotationDialog {...props} /> : null;
+  props.open ? <QuotationErrorBoundary onClose={props.onClose}><QuotationDialog {...props} /></QuotationErrorBoundary> : null;
 
 export default CreateQuotationModal;

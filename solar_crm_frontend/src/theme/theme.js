@@ -1,27 +1,28 @@
+import { uiColors } from './tokens';
 import { createTheme } from "@mui/material/styles";
 
 const theme = createTheme({
   palette: {
     mode: "light",
     primary: {
-      main: "#0F172A", // Slate 900
-      light: "#1E293B",
-      dark: "#020617",
+      main: uiColors.primary, // Slate 900
+      light: "#FFEDD5",
+      dark: uiColors.primaryDark,
       contrastText: "#FFFFFF",
     },
     secondary: {
-      main: "#F59E0B", // Solar Sun Amber Gold
+      main: uiColors.ink, // Solar Sun Amber Gold
       light: "#FBBF24",
       dark: "#D97706",
       contrastText: "#FFFFFF",
     },
     background: {
-      default: "#F8FAFC", // Slate 50 Off-white
+      default: uiColors.background, // Slate 50 Off-white
       paper: "#FFFFFF",
     },
     text: {
-      primary: "#1E293B", // Slate 800
-      secondary: "#64748B", // Slate 500
+      primary: uiColors.ink, // Slate 800
+      secondary: "#374151", // Slate 500
       disabled: "#94A3B8",
     },
     divider: "#E2E8F0",
@@ -48,19 +49,19 @@ const theme = createTheme({
   },
 
   typography: {
-    fontFamily: "'Inter', system-ui, -apple-system, sans-serif",
-    h1: { fontFamily: "'Outfit', 'Inter', sans-serif", fontWeight: 700, fontSize: "2rem" },
-    h2: { fontFamily: "'Outfit', 'Inter', sans-serif", fontWeight: 700, fontSize: "1.65rem" },
-    h3: { fontFamily: "'Outfit', 'Inter', sans-serif", fontWeight: 700, fontSize: "1.4rem" },
-    h4: { fontFamily: "'Outfit', 'Inter', sans-serif", fontWeight: 700, fontSize: "22px" }, // Page Titles (22px)
-    h5: { fontFamily: "'Outfit', 'Inter', sans-serif", fontWeight: 700, fontSize: "20px" },
-    h6: { fontFamily: "'Outfit', 'Inter', sans-serif", fontWeight: 600, fontSize: "16px" }, // Section Titles (16px)
-    subtitle1: { fontFamily: "'Outfit', 'Inter', sans-serif", fontWeight: 600, fontSize: "15px" }, // Section Subtitles (15px)
-    subtitle2: { fontFamily: "'Inter', sans-serif", fontWeight: 600, fontSize: "12px", color: "#475569" }, // Labels (12px)
-    body1: { fontFamily: "'Inter', sans-serif", fontWeight: 500, fontSize: "14px", lineHeight: 1.5 }, // Body/Inputs (14px)
-    body2: { fontFamily: "'Inter', sans-serif", fontWeight: 500, fontSize: "13px", lineHeight: 1.4 },
-    button: { fontFamily: "'Inter', sans-serif", textTransform: "none", fontWeight: 600, fontSize: "14px" },
-    caption: { fontFamily: "'Inter', sans-serif", fontSize: "12px", color: "#64748B" },
+    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
+    h1: { fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 700, fontSize: "2rem" },
+    h2: { fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 700, fontSize: "1.65rem" },
+    h3: { fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 700, fontSize: "1.4rem" },
+    h4: { fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 700, fontSize: "22px" }, // Page Titles (22px)
+    h5: { fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 700, fontSize: "20px" },
+    h6: { fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 600, fontSize: "16px" }, // Section Titles (16px)
+    subtitle1: { fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 600, fontSize: "15px" }, // Section Subtitles (15px)
+    subtitle2: { fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 600, fontSize: "12px", color: "#111827" }, // Labels (12px)
+    body1: { fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 500, fontSize: "14px", lineHeight: 1.5 }, // Body/Inputs (14px)
+    body2: { fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 500, fontSize: "13px", lineHeight: 1.4 },
+    button: { fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", textTransform: "none", fontWeight: 600, fontSize: "14px" },
+    caption: { fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontSize: "12px", color: "#374151" },
   },
 
   shape: {
@@ -81,8 +82,8 @@ const theme = createTheme({
     MuiButton: {
       styleOverrides: {
         root: {
-          height: 40,
-          borderRadius: 8,
+          minHeight: 40,
+          borderRadius: 12,
           textTransform: "none",
           fontWeight: 600,
           fontSize: "14px",
@@ -95,22 +96,22 @@ const theme = createTheme({
           },
         },
         containedPrimary: {
-          background: "linear-gradient(135deg, #0F172A 0%, #1E293B 100%)",
+          background: "linear-gradient(135deg, #C2410C 0%, #EA580C 100%)",
           color: "#FFFFFF",
           "&:hover": {
-            background: "linear-gradient(135deg, #1E293B 0%, #0F172A 100%)",
+            background: "linear-gradient(135deg, #9A3412 0%, #C2410C 100%)",
           },
         },
         containedSecondary: {
-          background: "linear-gradient(135deg, #F59E0B 0%, #D97706 100%)",
+          background: "linear-gradient(135deg, #172554 0%, #1E3A8A 100%)",
           color: "#FFFFFF",
           "&:hover": {
-            background: "linear-gradient(135deg, #D97706 0%, #B45309 100%)",
+            background: "linear-gradient(135deg, #1E3A8A 0%, #172554 100%)",
           },
         },
         outlinedPrimary: {
           borderColor: "#CBD5E1",
-          color: "#475569",
+          color: "#111827",
           backgroundColor: "#FFFFFF",
           "&:hover": {
             borderColor: "#0F172A",
@@ -124,12 +125,12 @@ const theme = createTheme({
     MuiOutlinedInput: {
       styleOverrides: {
         root: {
-          borderRadius: 6,
+          borderRadius: 12,
           fontSize: "13px",
           fontWeight: 500,
           backgroundColor: "#FFFFFF",
           "&:not(.MuiInputBase-multiline)": {
-            height: 40,
+            minHeight: 40,
           },
           "&.MuiInputBase-multiline": {
             height: "auto",
@@ -144,10 +145,10 @@ const theme = createTheme({
             borderColor: "#94A3B8",
           },
           "&.Mui-focused": {
-            boxShadow: "0 0 0 3px rgba(245, 158, 11, 0.15)",
+            boxShadow: "0 0 0 3px rgba(234, 88, 12, 0.12)",
           },
           "&.Mui-focused fieldset": {
-            borderColor: "#F59E0B",
+            borderColor: "#EA580C",
             borderWidth: "1.5px",
           },
         },
@@ -166,7 +167,7 @@ const theme = createTheme({
         root: {
           fontSize: "12px",
           fontWeight: 600,
-          color: "#475569",
+          color: "#111827",
           "&.Mui-focused": {
             color: "#D97706",
           },
@@ -219,7 +220,7 @@ const theme = createTheme({
     MuiChip: {
       styleOverrides: {
         root: {
-          borderRadius: 6,
+          borderRadius: 12,
           fontWeight: 700,
           fontSize: "11px",
         },
@@ -234,10 +235,10 @@ const theme = createTheme({
       styleOverrides: {
         root: {
           "& .MuiTableCell-head": {
-            backgroundColor: "#0F172A",
-            color: "#FFFFFF",
+            backgroundColor: uiColors.background,
+            color: "#52617B",
             fontWeight: 700,
-            fontSize: "12px",
+            fontSize: "11px",
             letterSpacing: "0.04em",
             textTransform: "uppercase",
             borderBottom: "none",
@@ -249,7 +250,7 @@ const theme = createTheme({
     MuiTableCell: {
       styleOverrides: {
         root: {
-          padding: "12px 16px",
+          padding: "14px 18px",
           borderColor: "#F1F5F9",
           fontSize: "13px",
         },
@@ -316,7 +317,7 @@ const theme = createTheme({
     MuiDialog: {
       styleOverrides: {
         paper: {
-          borderRadius: 16,
+          borderRadius: 24,
           boxShadow: "0 20px 25px -5px rgba(15, 23, 42, 0.15)",
         },
       },
@@ -324,4 +325,23 @@ const theme = createTheme({
   },
 });
 
+// Shared visual language for all role workspaces.
+theme.components.MuiCssBaseline = { styleOverrides: {
+  body: { backgroundColor: uiColors.background, color: uiColors.ink },
+  '.MuiButton-containedPrimary:not(.Mui-disabled)': { background: '#C2410C !important', color: '#FFFFFF !important', boxShadow: '0 5px 14px rgba(194,65,12,0.14)' },
+  '.MuiButton-containedPrimary:not(.Mui-disabled):hover': { background: '#9A3412 !important' },
+  '.MuiTableHead-root .MuiTableCell-head': { background: '#F5F7FB !important', color: '#111827 !important', borderBottom: '1px solid #E9EDF5', fontSize: 11, fontWeight: 700 },
+  '::selection': { background: '#FFEDD5', color: uiColors.primaryDark },
+  '*:focus-visible': { outline: '2px solid #EA580C', outlineOffset: 3 },
+  '@media (prefers-reduced-motion: reduce)': { '*, *::before, *::after': { animationDuration: '0.01ms !important', transitionDuration: '0.01ms !important' } },
+} };
+theme.components.MuiDialogTitle = { styleOverrides: { root: { padding: '24px', color: uiColors.ink, fontWeight: 800, borderBottom: '1px solid #E9EDF5' } } };
+theme.components.MuiDialogActions = { styleOverrides: { root: { padding: '18px 24px', gap: 12, borderTop: '1px solid #E9EDF5', flexWrap: 'wrap' } } };
+theme.components.MuiDialogContent = { styleOverrides: { root: { padding: '24px', '&.MuiDialogContent-root': { paddingTop: 24 } } } };
+theme.components.MuiIconButton = { styleOverrides: { root: { borderRadius: 12 } } };
+theme.components.MuiTab = { styleOverrides: { root: { textTransform: 'none', fontWeight: 700, minHeight: 46 } } };
+theme.components.MuiTooltip = { styleOverrides: { tooltip: { backgroundColor: uiColors.ink, borderRadius: 8, fontSize: 12 } } };
+theme.components.MuiStack = { defaultProps: { useFlexGap: true } };
+theme.components.MuiButtonGroup = { styleOverrides: { root: { flexWrap: 'wrap', rowGap: 8 } } };
+theme.components.MuiCardContent = { styleOverrides: { root: { padding: 20, '&:last-child': { paddingBottom: 20 } } } };
 export default theme;

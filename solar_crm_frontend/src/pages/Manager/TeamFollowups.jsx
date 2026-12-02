@@ -1,3 +1,4 @@
+import { uiColors } from '../../theme/tokens';
 import LeadActionDialog from "../../components/LeadActionDialog";
 import React, { useState, useEffect, useMemo } from "react";
 import { getTeamMembers } from "../../services/userServices";
@@ -56,8 +57,8 @@ import CloseIcon from "@mui/icons-material/Close";
 
 // SBI theme
 const COLORS = {
-  primary: "#0F172A",
-  primaryDark: "#020617",
+  primary: uiColors.primary,
+  primaryDark: uiColors.primaryDark,
   bg: "#F8FAFC",
   card: "#FFFFFF",
   border: "#E2E8F0",
@@ -65,8 +66,8 @@ const COLORS = {
   danger: "#DC2626",
   warning: "#D97706",
   info: "#0284C7",
-  textPrimary: "#0F172A",
-  textSecondary: "#64748B",
+  textPrimary: "#111827",
+  textSecondary: "#374151",
 };
 
 const getInitials = (name) => {
@@ -277,10 +278,10 @@ const TeamFollowups = () => {
             <EventNoteIcon sx={{ fontSize: 28 }} />
           </Box>
           <Box>
-            <Typography variant="h6" sx={{ fontWeight: 800, color: COLORS.textPrimary, fontSize: "1.15rem" }}>
+            <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827", fontSize: "1.15rem" }}>
               Team Follow-ups Tracker
             </Typography>
-            <Typography variant="body2" sx={{ color: COLORS.textSecondary, fontSize: "0.825rem", mt: 0.2 }}>
+            <Typography variant="body2" sx={{ color: "#111827", fontSize: "0.825rem", mt: 0.2 }}>
               Monitor overdue, upcoming, and completed follow-up activities across your team.
             </Typography>
           </Box>
@@ -333,10 +334,10 @@ const TeamFollowups = () => {
       <Grid container spacing={2} sx={{ mb: 3 }}>
         <Grid item xs={6} sm={3}>
           <Paper elevation={0} sx={{ p: 2, borderRadius: "12px", border: `1px solid ${COLORS.border}`, backgroundColor: COLORS.card }}>
-            <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontWeight: 700 }}>
+            <Typography variant="caption" sx={{ color: "#111827", fontWeight: 700 }}>
               TOTAL FOLLOW-UPS
             </Typography>
-            <Typography variant="h5" sx={{ fontWeight: 800, color: COLORS.textPrimary, mt: 0.5 }}>
+            <Typography variant="h5" sx={{ fontWeight: 800, color: "#111827", mt: 0.5 }}>
               {stats.total}
             </Typography>
           </Paper>
@@ -344,10 +345,10 @@ const TeamFollowups = () => {
 
         <Grid item xs={6} sm={3}>
           <Paper elevation={0} sx={{ p: 2, borderRadius: "12px", border: `1px solid ${COLORS.border}`, backgroundColor: COLORS.card }}>
-            <Typography variant="caption" sx={{ color: COLORS.danger, fontWeight: 700 }}>
+            <Typography variant="caption" sx={{ color: "#111827", fontWeight: 700 }}>
               OVERDUE / MISSED
             </Typography>
-            <Typography variant="h5" sx={{ fontWeight: 800, color: COLORS.danger, mt: 0.5 }}>
+            <Typography variant="h5" sx={{ fontWeight: 800, color: "#111827", mt: 0.5 }}>
               {stats.overdue}
             </Typography>
           </Paper>
@@ -355,10 +356,10 @@ const TeamFollowups = () => {
 
         <Grid item xs={6} sm={3}>
           <Paper elevation={0} sx={{ p: 2, borderRadius: "12px", border: `1px solid ${COLORS.border}`, backgroundColor: COLORS.card }}>
-            <Typography variant="caption" sx={{ color: COLORS.warning, fontWeight: 700 }}>
+            <Typography variant="caption" sx={{ color: "#111827", fontWeight: 700 }}>
               UPCOMING / PENDING
             </Typography>
-            <Typography variant="h5" sx={{ fontWeight: 800, color: COLORS.warning, mt: 0.5 }}>
+            <Typography variant="h5" sx={{ fontWeight: 800, color: "#111827", mt: 0.5 }}>
               {stats.pending}
             </Typography>
           </Paper>
@@ -366,10 +367,10 @@ const TeamFollowups = () => {
 
         <Grid item xs={6} sm={3}>
           <Paper elevation={0} sx={{ p: 2, borderRadius: "12px", border: `1px solid ${COLORS.border}`, backgroundColor: COLORS.card }}>
-            <Typography variant="caption" sx={{ color: COLORS.success, fontWeight: 700 }}>
+            <Typography variant="caption" sx={{ color: "#111827", fontWeight: 700 }}>
               COMPLETED
             </Typography>
-            <Typography variant="h5" sx={{ fontWeight: 800, color: COLORS.success, mt: 0.5 }}>
+            <Typography variant="h5" sx={{ fontWeight: 800, color: "#111827", mt: 0.5 }}>
               {stats.completed}
             </Typography>
           </Paper>
@@ -435,7 +436,7 @@ const TeamFollowups = () => {
       ) : processedFollowups.length === 0 ? (
         <Paper elevation={0} sx={{ p: 5, textAlign: "center", border: `1px solid ${COLORS.border}`, borderRadius: "12px", backgroundColor: COLORS.card }}>
           <EventNoteIcon sx={{ fontSize: 44, color: "#94A3B8", mb: 1 }} />
-          <Typography variant="h6" sx={{ color: COLORS.textPrimary, fontWeight: 700 }}>
+          <Typography variant="h6" sx={{ color: "#111827", fontWeight: 700 }}>
             No Follow-up Records Found
           </Typography>
         </Paper>
@@ -463,16 +464,16 @@ const TeamFollowups = () => {
                     return (
                       <TableRow key={item.id} hover>
                         <TableCell>
-                          <Typography variant="subtitle2" sx={{ fontWeight: 700, color: COLORS.primary }}>
+                          <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827" }}>
                             {item.customer_name}
                           </Typography>
-                          <Typography variant="caption" sx={{ color: COLORS.textSecondary }}>
+                          <Typography variant="caption" sx={{ color: "#111827" }}>
                             {item.lead_code} • {item.phone}
                           </Typography>
                         </TableCell>
 
                         <TableCell>
-                          <Typography variant="body2" sx={{ fontWeight: 600, color: COLORS.textPrimary }}>
+                          <Typography variant="body2" sx={{ fontWeight: 600, color: "#111827" }}>
                             📅 {item.date}
                           </Typography>
                         </TableCell>
@@ -504,7 +505,7 @@ const TeamFollowups = () => {
                         </TableCell>
 
                         <TableCell sx={{ maxWidth: 220 }}>
-                          <Typography variant="body2" noWrap sx={{ fontSize: "0.8rem", color: COLORS.textSecondary, fontStyle: "italic" }}>
+                          <Typography variant="body2" noWrap sx={{ fontSize: "0.8rem", color: "#111827", fontStyle: "italic" }}>
                             {renderRemark(item.remarks)}
                           </Typography>
                         </TableCell>
@@ -569,10 +570,10 @@ const TeamFollowups = () => {
                         {getInitials(item.customer_name)}
                       </Avatar>
                       <Box>
-                        <Typography variant="subtitle2" sx={{ fontWeight: 800, color: COLORS.textPrimary }}>
+                        <Typography variant="subtitle2" sx={{ fontWeight: 800, color: "#111827" }}>
                           {item.customer_name}
                         </Typography>
-                        <Typography variant="caption" sx={{ color: COLORS.primary, fontWeight: 700 }}>
+                        <Typography variant="caption" sx={{ color: "#111827", fontWeight: 700 }}>
                           {item.lead_code}
                         </Typography>
                       </Box>
@@ -596,16 +597,16 @@ const TeamFollowups = () => {
                   <Box sx={{ backgroundColor: "#F8FAFC", p: 1.2, borderRadius: "8px", mb: 2, border: "1px solid #F1F5F9" }}>
                     <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 0.5 }}>
                       <PhoneInTalkIcon sx={{ fontSize: 14, color: COLORS.primary }} />
-                      <Typography variant="caption" sx={{ fontWeight: 600, color: COLORS.textPrimary }}>
+                      <Typography variant="caption" sx={{ fontWeight: 600, color: "#111827" }}>
                         {item.phone}
                       </Typography>
                     </Box>
-                    <Typography variant="caption" sx={{ display: "block", color: COLORS.textSecondary, fontWeight: 500 }}>
+                    <Typography variant="caption" sx={{ display: "block", color: "#111827", fontWeight: 500 }}>
                       📅 Scheduled: <strong>{item.date}</strong>
                     </Typography>
                   </Box>
 
-                  <Typography variant="body2" sx={{ color: COLORS.textPrimary, fontStyle: "italic", fontSize: "0.825rem", mb: 2 }}>
+                  <Typography variant="body2" sx={{ color: "#111827", fontStyle: "italic", fontSize: "0.825rem", mb: 2 }}>
                     {renderRemark(item.remarks)}
                   </Typography>
 
@@ -614,7 +615,7 @@ const TeamFollowups = () => {
                   <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                     <Box sx={{ display: "flex", alignItems: "center", gap: 0.8 }}>
                       <PersonOutlinedIcon sx={{ fontSize: 16, color: COLORS.primary }} />
-                      <Typography variant="caption" sx={{ fontWeight: 700, color: COLORS.primaryDark }}>
+                      <Typography variant="caption" sx={{ fontWeight: 700, color: "#111827" }}>
                         {item.assigned_to_name}
                       </Typography>
                     </Box>
@@ -647,7 +648,7 @@ const TeamFollowups = () => {
           Log Manager Follow-up Remark
         </DialogTitle>
         <DialogContent dividers>
-          <Typography variant="body2" sx={{ mb: 2, color: COLORS.textSecondary }}>
+          <Typography variant="body2" sx={{ mb: 2, color: "#111827" }}>
             Adding note for <strong>{selectedItem?.customer_name}</strong> ({selectedItem?.lead_code}).
           </Typography>
 
@@ -708,15 +709,15 @@ const TeamFollowups = () => {
           {selectedItem && (
             <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
               <Box sx={{ backgroundColor: "#F8FAFC", p: 2, borderRadius: "10px", border: `1px solid ${COLORS.border}` }}>
-                <Typography variant="subtitle1" sx={{ fontWeight: 800, color: COLORS.textPrimary }}>
+                <Typography variant="subtitle1" sx={{ fontWeight: 800, color: "#111827" }}>
                   {selectedItem.customer_name} ({selectedItem.lead_code})
                 </Typography>
-                <Typography variant="caption" sx={{ color: COLORS.textSecondary }}>
+                <Typography variant="caption" sx={{ color: "#111827" }}>
                   Assigned Rep: <strong>{selectedItem.assigned_to_name}</strong> • Phone: {selectedItem.phone}
                 </Typography>
               </Box>
 
-              <Typography variant="caption" sx={{ fontWeight: 800, color: COLORS.primary }}>
+              <Typography variant="caption" sx={{ fontWeight: 800, color: "#111827" }}>
                 ACTIVITY LOGS & HISTORY
               </Typography>
 
@@ -726,7 +727,7 @@ const TeamFollowups = () => {
                 </Box>
               ) : historyList.length === 0 ? (
                 <Box sx={{ textAlign: "center", py: 3 }}>
-                  <Typography variant="body2" sx={{ color: COLORS.textSecondary }}>
+                  <Typography variant="body2" sx={{ color: "#111827" }}>
                     No follow-up entries logged for this lead yet.
                   </Typography>
                 </Box>
@@ -745,11 +746,11 @@ const TeamFollowups = () => {
                 >
                   {historyList.map((entry) => (
                     <Box key={entry.id}>
-                      <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontWeight: 600 }}>
+                      <Typography variant="caption" sx={{ color: "#111827", fontWeight: 600 }}>
                         📅 {entry.created_at ? new Date(entry.created_at).toLocaleString() : "—"}
                         {entry.followup_type ? ` • ${entry.followup_type}` : ""}
                       </Typography>
-                      <Typography variant="body2" sx={{ fontWeight: 600, color: COLORS.textPrimary, mt: 0.2 }}>
+                      <Typography variant="body2" sx={{ fontWeight: 600, color: "#111827", mt: 0.2 }}>
                         "{entry.note}"
                       </Typography>
                       <Box sx={{ display: "flex", alignItems: "center", gap: 1, mt: 0.5, flexWrap: "wrap" }}>
@@ -760,7 +761,7 @@ const TeamFollowups = () => {
                             sx={{ fontSize: "0.65rem", fontWeight: 700 }}
                           />
                         )}
-                        <Typography variant="caption" sx={{ color: COLORS.textSecondary }}>
+                        <Typography variant="caption" sx={{ color: "#111827" }}>
                           Logged by {entry.created_by_name || "Unknown"}
                         </Typography>
                       </Box>

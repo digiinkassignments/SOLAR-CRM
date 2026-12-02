@@ -1,3 +1,4 @@
+import { uiColors } from '../../../theme/tokens';
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import {
@@ -65,13 +66,13 @@ import {
 
 // Theme constants
 const COLORS = {
-  primary: "#0F172A", // Slate 900
+  primary: uiColors.primary, // Slate 900
   secondary: "#F59E0B", // Solar Amber
   background: "#F8FAFC",
   card: "#FFFFFF",
   border: "#E2E8F0",
-  textPrimary: "#0F172A",
-  textSecondary: "#64748B",
+  textPrimary: "#111827",
+  textSecondary: "#374151",
   textMuted: "#94A3B8",
   primaryDark: "#0F172A",
   success: "#10B981",
@@ -696,20 +697,14 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
   };
 
   const handleConfirmDocReject = () => {
-    if (!docRejectionReason.trim()) {
-      toast.error("Please enter a rejection reason.");
-      return;
-    }
+
     handleVerifyStatus(rejectingDocId, "rejected", docRejectionReason);
     setRejectModalOpen(false);
   };
 
   // Log Portal Rejection with Actionable Fix Task
   const handleLogRejectionSubmit = async () => {
-    if (!rejectionForm.rejection_reason.trim()) {
-      toast.error("Please provide the rejection reason from the portal.");
-      return;
-    }
+
     if (!rejectionForm.fix_task.trim()) {
       toast.error("Please define the actionable fix task for the team.");
       return;
@@ -808,8 +803,8 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
                 sx={{
                   fontSize: "0.8rem",
                   fontWeight: 600,
-                  color: COLORS.textMuted,
-                  "&:hover": { color: COLORS.primary },
+                  color: "#111827",
+                  "&:hover": { color: "#111827" },
                 }}
               >
                 Dashboard
@@ -820,9 +815,9 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
               sx={{
                 fontSize: "0.8rem",
                 fontWeight: 600,
-                color: COLORS.textMuted,
+                color: "#111827",
                 cursor: "pointer",
-                "&:hover": { color: COLORS.primary },
+                "&:hover": { color: "#111827" },
               }}
               onClick={() => navigate(hubPath)}
             >
@@ -833,7 +828,7 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
               sx={{
                 fontSize: "0.8rem",
                 fontWeight: 700,
-                color: COLORS.primaryDark,
+                color: "#111827",
               }}
             >
               {lead?.customer_name || lead?.name || `Lead #${leadId}`}
@@ -879,7 +874,7 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
                 variant="h6"
                 sx={{
                   fontWeight: 800,
-                  color: COLORS.primaryDark,
+                  color: "#111827",
                   fontSize: "1.25rem",
                 }}
               >
@@ -939,7 +934,7 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
                     href={`tel:${lead.mobile_number}`}
                     sx={{
                       fontSize: "0.8rem",
-                      color: COLORS.textSecondary,
+                      color: "#111827",
                       textDecoration: "none",
                       fontWeight: 600,
                     }}
@@ -952,7 +947,7 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
               {(lead?.city || lead?.state) && (
                 <Stack sx={{alignItems: "center", gap: 0.5}} direction="row"  >
                   <LocationOnOutlinedIcon sx={{ fontSize: 14, color: COLORS.textMuted }} />
-                  <Typography sx={{ fontSize: "0.8rem", color: COLORS.textSecondary, fontWeight: 500 }}>
+                  <Typography sx={{ fontSize: "0.8rem", color: "#111827", fontWeight: 500 }}>
                     {[lead?.address, lead?.city, lead?.state].filter(Boolean).join(", ")}
                   </Typography>
                 </Stack>
@@ -1063,14 +1058,14 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
                 sx={{
                   fontSize: "0.75rem",
                   fontWeight: 800,
-                  color: COLORS.textMuted,
+                  color: "#111827",
                   textTransform: "uppercase",
                   letterSpacing: "0.06em",
                 }}
               >
                 National Solar Portal Mirror Statuses {canEdit ? '(Click to advance stage)' : '(View only)'}
               </Typography>
-              <Typography sx={{ fontSize: "0.78rem", color: COLORS.textSecondary, mt: 0.2 }}>
+              <Typography sx={{ fontSize: "0.78rem", color: "#111827", mt: 0.2 }}>
                 Mandatory document rules apply before advancing to gated milestones.
               </Typography>
             </Box>
@@ -1193,7 +1188,7 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
                       <Typography
                         sx={{
                           fontSize: "0.62rem",
-                          color: COLORS.textMuted,
+                          color: "#111827",
                           fontWeight: 600,
                           mt: 0.3,
                         }}
@@ -1249,10 +1244,10 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
                   </Box>
 
                   <Box>
-                    <Typography sx={{ fontSize: "0.72rem", fontWeight: 800, color: COLORS.textMuted, textTransform: "uppercase" }}>
+                    <Typography sx={{ fontSize: "0.72rem", fontWeight: 800, color: "#111827", textTransform: "uppercase" }}>
                       Who do we chase? (Stage Responsibility)
                     </Typography>
-                    <Typography sx={{ fontSize: "0.88rem", fontWeight: 800, color: COLORS.primaryDark }}>
+                    <Typography sx={{ fontSize: "0.88rem", fontWeight: 800, color: "#111827" }}>
                       {isRejectedState
                         ? "Actionable Fix Task: Resolve rejection items & re-submit to portal"
                         : currentStageObj.chase}
@@ -1265,7 +1260,7 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
               <Grid size={{xs: 12, md: 5}}   >
                 <Stack sx={{alignItems: "center", justifyContent: { xs: "flex-start", md: "flex-end" }, gap: 2}} direction="row"   >
                   <Box sx={{ textAlign: { xs: "left", md: "right" } }}>
-                    <Typography sx={{ fontSize: "0.68rem", fontWeight: 700, color: COLORS.textMuted, textTransform: "uppercase" }}>
+                    <Typography sx={{ fontSize: "0.68rem", fontWeight: 700, color: "#111827", textTransform: "uppercase" }}>
                       Stage age and follow-up target
                     </Typography>
                     <Typography
@@ -1312,10 +1307,10 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
         >
           <Stack direction="row"   sx={{alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 1,  mb: 2 }}  >
             <Box>
-              <Typography sx={{ fontWeight: 800, fontSize: "1rem", color: COLORS.primaryDark }}>
+              <Typography sx={{ fontWeight: 800, fontSize: "1rem", color: "#111827" }}>
                 National Solar Portal Data Pack
               </Typography>
-              <Typography sx={{ fontSize: "0.78rem", color: COLORS.textSecondary }}>
+              <Typography sx={{ fontSize: "0.78rem", color: "#111827" }}>
                 One screen with every field the portal asks for. Click copy next to any field — staff type nothing twice.
               </Typography>
             </Box>
@@ -1342,11 +1337,11 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
             {/* Field 1: Applicant Name */}
             <Grid size={{xs: 12, sm: 6, md: 3}}    >
               <Box sx={{ p: 1.5, borderRadius: "8px", border: `1px solid ${COLORS.border}`, bgcolor: "#F8FAFC" }}>
-                <Typography sx={{ fontSize: "0.68rem", fontWeight: 700, color: COLORS.textMuted, textTransform: "uppercase" }}>
+                <Typography sx={{ fontSize: "0.68rem", fontWeight: 700, color: "#111827", textTransform: "uppercase" }}>
                   Applicant Name
                 </Typography>
                 <Stack direction="row"   sx={{alignItems: "center", justifyContent: "space-between",  mt: 0.5 }}>
-                  <Typography noWrap sx={{ fontSize: "0.85rem", fontWeight: 800, color: COLORS.primaryDark, maxWidth: "75%" }}>
+                  <Typography noWrap sx={{ fontSize: "0.85rem", fontWeight: 800, color: "#111827", maxWidth: "75%" }}>
                     {formData.bank_account_holder || lead?.customer_name || lead?.name || "N/A"}
                   </Typography>
                   <Tooltip title="Copy Applicant Name">
@@ -1365,11 +1360,11 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
             {/* Field 2: Consumer Number */}
             <Grid size={{xs: 12, sm: 6, md: 3}}    >
               <Box sx={{ p: 1.5, borderRadius: "8px", border: `1px solid ${COLORS.border}`, bgcolor: "#F8FAFC" }}>
-                <Typography sx={{ fontSize: "0.68rem", fontWeight: 700, color: COLORS.textMuted, textTransform: "uppercase" }}>
+                <Typography sx={{ fontSize: "0.68rem", fontWeight: 700, color: "#111827", textTransform: "uppercase" }}>
                   Consumer No. (CA No.) *
                 </Typography>
                 <Stack direction="row"   sx={{alignItems: "center", justifyContent: "space-between",  mt: 0.5 }}>
-                  <Typography noWrap sx={{ fontSize: "0.85rem", fontWeight: 800, color: COLORS.primaryDark, maxWidth: "75%", fontFamily: "monospace" }}>
+                  <Typography noWrap sx={{ fontSize: "0.85rem", fontWeight: 800, color: "#111827", maxWidth: "75%", fontFamily: "monospace" }}>
                     {formData.consumer_number || "Required"}
                   </Typography>
                   <Tooltip title="Copy Consumer No.">
@@ -1388,11 +1383,11 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
             {/* Field 3: PM Surya Ghar Application No */}
             <Grid size={{xs: 12, sm: 6, md: 3}}    >
               <Box sx={{ p: 1.5, borderRadius: "8px", border: `1px solid ${COLORS.border}`, bgcolor: "#F8FAFC" }}>
-                <Typography sx={{ fontSize: "0.68rem", fontWeight: 700, color: COLORS.textMuted, textTransform: "uppercase" }}>
+                <Typography sx={{ fontSize: "0.68rem", fontWeight: 700, color: "#111827", textTransform: "uppercase" }}>
                   PM Surya Ghar App No.
                 </Typography>
                 <Stack direction="row"   sx={{alignItems: "center", justifyContent: "space-between",  mt: 0.5 }}>
-                  <Typography noWrap sx={{ fontSize: "0.85rem", fontWeight: 800, color: COLORS.primaryDark, maxWidth: "75%", fontFamily: "monospace" }}>
+                  <Typography noWrap sx={{ fontSize: "0.85rem", fontWeight: 800, color: "#111827", maxWidth: "75%", fontFamily: "monospace" }}>
                     {formData.application_number || "Not Applied"}
                   </Typography>
                   <Tooltip title="Copy Application No.">
@@ -1411,11 +1406,11 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
             {/* Field 4: Plant Capacity */}
             <Grid size={{xs: 12, sm: 6, md: 3}}    >
               <Box sx={{ p: 1.5, borderRadius: "8px", border: `1px solid ${COLORS.border}`, bgcolor: "#F8FAFC" }}>
-                <Typography sx={{ fontSize: "0.68rem", fontWeight: 700, color: COLORS.textMuted, textTransform: "uppercase" }}>
+                <Typography sx={{ fontSize: "0.68rem", fontWeight: 700, color: "#111827", textTransform: "uppercase" }}>
                   Sanctioned Capacity (kW)
                 </Typography>
                 <Stack direction="row"   sx={{alignItems: "center", justifyContent: "space-between",  mt: 0.5 }}>
-                  <Typography sx={{ fontSize: "0.85rem", fontWeight: 800, color: COLORS.primaryDark }}>
+                  <Typography sx={{ fontSize: "0.85rem", fontWeight: 800, color: "#111827" }}>
                     {formData.sanctioned_capacity_kw ? `${formData.sanctioned_capacity_kw} kW` : "Not recorded"}
                   </Typography>
                   <Tooltip title="Copy Capacity">
@@ -1434,11 +1429,11 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
             {/* Field 5: DISCOM Name */}
             <Grid size={{xs: 12, sm: 6, md: 3}}    >
               <Box sx={{ p: 1.5, borderRadius: "8px", border: `1px solid ${COLORS.border}`, bgcolor: "#F8FAFC" }}>
-                <Typography sx={{ fontSize: "0.68rem", fontWeight: 700, color: COLORS.textMuted, textTransform: "uppercase" }}>
+                <Typography sx={{ fontSize: "0.68rem", fontWeight: 700, color: "#111827", textTransform: "uppercase" }}>
                   DISCOM Name
                 </Typography>
                 <Stack direction="row"   sx={{alignItems: "center", justifyContent: "space-between",  mt: 0.5 }}>
-                  <Typography noWrap sx={{ fontSize: "0.85rem", fontWeight: 800, color: COLORS.primaryDark }}>
+                  <Typography noWrap sx={{ fontSize: "0.85rem", fontWeight: 800, color: "#111827" }}>
                     {formData.discom_name || "Not recorded"}
                   </Typography>
                   <Tooltip title="Copy DISCOM">
@@ -1457,11 +1452,11 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
             {/* Field 6: DISCOM Circle / Division */}
             <Grid size={{xs: 12, sm: 6, md: 3}}    >
               <Box sx={{ p: 1.5, borderRadius: "8px", border: `1px solid ${COLORS.border}`, bgcolor: "#F8FAFC" }}>
-                <Typography sx={{ fontSize: "0.68rem", fontWeight: 700, color: COLORS.textMuted, textTransform: "uppercase" }}>
+                <Typography sx={{ fontSize: "0.68rem", fontWeight: 700, color: "#111827", textTransform: "uppercase" }}>
                   Sub-Division / Circle
                 </Typography>
                 <Stack direction="row"   sx={{alignItems: "center", justifyContent: "space-between",  mt: 0.5 }}>
-                  <Typography noWrap sx={{ fontSize: "0.85rem", fontWeight: 800, color: COLORS.primaryDark }}>
+                  <Typography noWrap sx={{ fontSize: "0.85rem", fontWeight: 800, color: "#111827" }}>
                     {formData.discom_division || lead?.city || "Jaipur Circle"}
                   </Typography>
                   <Tooltip title="Copy Division">
@@ -1480,11 +1475,11 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
             {/* Field 7: Installation Address */}
             <Grid size={{xs: 12, sm: 6, md: 3}}    >
               <Box sx={{ p: 1.5, borderRadius: "8px", border: `1px solid ${COLORS.border}`, bgcolor: "#F8FAFC" }}>
-                <Typography sx={{ fontSize: "0.68rem", fontWeight: 700, color: COLORS.textMuted, textTransform: "uppercase" }}>
+                <Typography sx={{ fontSize: "0.68rem", fontWeight: 700, color: "#111827", textTransform: "uppercase" }}>
                   Installation Address
                 </Typography>
                 <Stack direction="row"   sx={{alignItems: "center", justifyContent: "space-between",  mt: 0.5 }}>
-                  <Typography noWrap sx={{ fontSize: "0.85rem", fontWeight: 800, color: COLORS.primaryDark, maxWidth: "75%" }}>
+                  <Typography noWrap sx={{ fontSize: "0.85rem", fontWeight: 800, color: "#111827", maxWidth: "75%" }}>
                     {[lead?.address, lead?.city, lead?.state, lead?.pincode].filter(Boolean).join(", ") || "N/A"}
                   </Typography>
                   <Tooltip title="Copy Address">
@@ -1503,11 +1498,11 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
             {/* Field 8: Bank Name */}
             <Grid size={{xs: 12, sm: 6, md: 3}}    >
               <Box sx={{ p: 1.5, borderRadius: "8px", border: `1px solid ${COLORS.border}`, bgcolor: "#F8FAFC" }}>
-                <Typography sx={{ fontSize: "0.68rem", fontWeight: 700, color: COLORS.textMuted, textTransform: "uppercase" }}>
+                <Typography sx={{ fontSize: "0.68rem", fontWeight: 700, color: "#111827", textTransform: "uppercase" }}>
                   Bank Name
                 </Typography>
                 <Stack direction="row"   sx={{alignItems: "center", justifyContent: "space-between",  mt: 0.5 }}>
-                  <Typography noWrap sx={{ fontSize: "0.85rem", fontWeight: 800, color: COLORS.primaryDark }}>
+                  <Typography noWrap sx={{ fontSize: "0.85rem", fontWeight: 800, color: "#111827" }}>
                     {formData.bank_name || "State Bank of India"}
                   </Typography>
                   <Tooltip title="Copy Bank Name">
@@ -1526,11 +1521,11 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
             {/* Field 9: Bank Account Number */}
             <Grid size={{xs: 12, sm: 6, md: 3}}    >
               <Box sx={{ p: 1.5, borderRadius: "8px", border: `1px solid ${COLORS.border}`, bgcolor: "#F8FAFC" }}>
-                <Typography sx={{ fontSize: "0.68rem", fontWeight: 700, color: COLORS.textMuted, textTransform: "uppercase" }}>
+                <Typography sx={{ fontSize: "0.68rem", fontWeight: 700, color: "#111827", textTransform: "uppercase" }}>
                   Beneficiary / Loan Account No.
                 </Typography>
                 <Stack direction="row"   sx={{alignItems: "center", justifyContent: "space-between",  mt: 0.5 }}>
-                  <Typography noWrap sx={{ fontSize: "0.85rem", fontWeight: 800, color: COLORS.primaryDark, fontFamily: "monospace" }}>
+                  <Typography noWrap sx={{ fontSize: "0.85rem", fontWeight: 800, color: "#111827", fontFamily: "monospace" }}>
                     {formData.bank_account_no || "Pending verification"}
                   </Typography>
                   <Tooltip title="Copy Account No.">
@@ -1549,11 +1544,11 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
             {/* Field 10: Bank IFSC Code */}
             <Grid size={{xs: 12, sm: 6, md: 3}}    >
               <Box sx={{ p: 1.5, borderRadius: "8px", border: `1px solid ${COLORS.border}`, bgcolor: "#F8FAFC" }}>
-                <Typography sx={{ fontSize: "0.68rem", fontWeight: 700, color: COLORS.textMuted, textTransform: "uppercase" }}>
+                <Typography sx={{ fontSize: "0.68rem", fontWeight: 700, color: "#111827", textTransform: "uppercase" }}>
                   Bank IFSC Code
                 </Typography>
                 <Stack direction="row"   sx={{alignItems: "center", justifyContent: "space-between",  mt: 0.5 }}>
-                  <Typography noWrap sx={{ fontSize: "0.85rem", fontWeight: 800, color: COLORS.primaryDark, fontFamily: "monospace" }}>
+                  <Typography noWrap sx={{ fontSize: "0.85rem", fontWeight: 800, color: "#111827", fontFamily: "monospace" }}>
                     {formData.bank_ifsc || "SBIN0001234"}
                   </Typography>
                   <Tooltip title="Copy IFSC">
@@ -1572,11 +1567,11 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
             {/* Field 11: Module Make & DCR */}
             <Grid size={{xs: 12, sm: 6, md: 3}}    >
               <Box sx={{ p: 1.5, borderRadius: "8px", border: `1px solid ${COLORS.border}`, bgcolor: "#F8FAFC" }}>
-                <Typography sx={{ fontSize: "0.68rem", fontWeight: 700, color: COLORS.textMuted, textTransform: "uppercase" }}>
+                <Typography sx={{ fontSize: "0.68rem", fontWeight: 700, color: "#111827", textTransform: "uppercase" }}>
                   Solar Panel Model (DCR)
                 </Typography>
                 <Stack direction="row"   sx={{alignItems: "center", justifyContent: "space-between",  mt: 0.5 }}>
-                  <Typography noWrap sx={{ fontSize: "0.85rem", fontWeight: 800, color: COLORS.primaryDark }}>
+                  <Typography noWrap sx={{ fontSize: "0.85rem", fontWeight: 800, color: "#111827" }}>
                     {formData.panel_make_model || "Waaree 540W"}
                   </Typography>
                   <Tooltip title="Copy Panel Model">
@@ -1595,11 +1590,11 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
             {/* Field 12: Inverter Make & Model */}
             <Grid size={{xs: 12, sm: 6, md: 3}}    >
               <Box sx={{ p: 1.5, borderRadius: "8px", border: `1px solid ${COLORS.border}`, bgcolor: "#F8FAFC" }}>
-                <Typography sx={{ fontSize: "0.68rem", fontWeight: 700, color: COLORS.textMuted, textTransform: "uppercase" }}>
+                <Typography sx={{ fontSize: "0.68rem", fontWeight: 700, color: "#111827", textTransform: "uppercase" }}>
                   Inverter Make & Model
                 </Typography>
                 <Stack direction="row"   sx={{alignItems: "center", justifyContent: "space-between",  mt: 0.5 }}>
-                  <Typography noWrap sx={{ fontSize: "0.85rem", fontWeight: 800, color: COLORS.primaryDark }}>
+                  <Typography noWrap sx={{ fontSize: "0.85rem", fontWeight: 800, color: "#111827" }}>
                     {formData.inverter_make_model || "Growatt 5kW"}
                   </Typography>
                   <Tooltip title="Copy Inverter Model">
@@ -1632,16 +1627,16 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
                   backgroundColor: COLORS.card,
                 }}
               >
-                <Typography sx={{ fontWeight: 800, fontSize: "0.95rem", color: COLORS.primaryDark, mb: 0.5 }}>
+                <Typography sx={{ fontWeight: 800, fontSize: "0.95rem", color: "#111827", mb: 0.5 }}>
                   Portal Application & DISCOM Setup
                 </Typography>
-                <Typography sx={{ fontSize: "0.78rem", color: COLORS.textSecondary, mb: 2 }}>
+                <Typography sx={{ fontSize: "0.78rem", color: "#111827", mb: 2 }}>
                   Set electricity consumer connection details and sub-division routing
                 </Typography>
 
                 <Grid container spacing={2}>
                   <Grid size={{xs: 12, sm: 6}}   >
-                    <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.5 }}>
+                    <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: "#111827", mb: 0.5 }}>
                       Electricity Bill Consumer No. (CA No.) *
                     </Typography>
                     <TextField
@@ -1655,7 +1650,7 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
                   </Grid>
 
                   <Grid size={{xs: 12, sm: 6}}   >
-                    <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.5 }}>
+                    <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: "#111827", mb: 0.5 }}>
                       PM Surya Ghar Application No.
                     </Typography>
                     <TextField
@@ -1672,7 +1667,7 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
                   </Grid>
 
                   <Grid size={{xs: 12, sm: 6}}   >
-                    <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.5 }}>
+                    <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: "#111827", mb: 0.5 }}>
                       DISCOM Name
                     </Typography>
                     <TextField
@@ -1686,7 +1681,7 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
                   </Grid>
 
                   <Grid size={{xs: 12, sm: 6}}   >
-                    <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.5 }}>
+                    <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: "#111827", mb: 0.5 }}>
                       Sub-Division / Circle Office
                     </Typography>
                     <TextField
@@ -1700,7 +1695,7 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
                   </Grid>
 
                   <Grid size={{xs: 12, sm: 6}}   >
-                    <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.5 }}>
+                    <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: "#111827", mb: 0.5 }}>
                       Bank Name (DBT Beneficiary)
                     </Typography>
                     <TextField
@@ -1714,7 +1709,7 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
                   </Grid>
 
                   <Grid size={{xs: 12, sm: 6}}   >
-                    <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.5 }}>
+                    <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: "#111827", mb: 0.5 }}>
                       Beneficiary / Loan Account Number
                     </Typography>
                     <TextField
@@ -1728,7 +1723,7 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
                   </Grid>
 
                   <Grid size={{xs: 12, sm: 6}}   >
-                    <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.5 }}>
+                    <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: "#111827", mb: 0.5 }}>
                       Bank IFSC Code
                     </Typography>
                     <TextField
@@ -1742,7 +1737,7 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
                   </Grid>
 
                   <Grid size={{xs: 12, sm: 6}}   >
-                    <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.5 }}>
+                    <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: "#111827", mb: 0.5 }}>
                       Account Holder Name
                     </Typography>
                     <TextField
@@ -1756,7 +1751,7 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
                   </Grid>
 
                   <Grid size={{xs: 12}}  >
-                    <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.5 }}>
+                    <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: "#111827", mb: 0.5 }}>
                       Portal Remarks & Inspection Officer Notes
                     </Typography>
                     <TextField
@@ -1784,10 +1779,10 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
               >
                 <Stack direction="row"   sx={{alignItems: "center", justifyContent: "space-between",  mb: 1 }}>
                   <Box>
-                    <Typography sx={{ fontWeight: 800, fontSize: "0.95rem", color: COLORS.primaryDark }}>
+                    <Typography sx={{ fontWeight: 800, fontSize: "0.95rem", color: "#111827" }}>
                       Module & Inverter Details (DCR Compliance)
                     </Typography>
-                    <Typography sx={{ fontSize: "0.78rem", color: COLORS.textSecondary }}>
+                    <Typography sx={{ fontSize: "0.78rem", color: "#111827" }}>
                       Non-DCR panels are the #1 cause of MNRE subsidy rejections.
                     </Typography>
                   </Box>
@@ -1816,7 +1811,7 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
 
                 <Grid container spacing={2}>
                   <Grid size={{xs: 12, sm: 6}}   >
-                    <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.5 }}>
+                    <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: "#111827", mb: 0.5 }}>
                       Panel Make & Model *
                     </Typography>
                     <TextField
@@ -1830,7 +1825,7 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
                   </Grid>
 
                   <Grid size={{xs: 12, sm: 6}}   >
-                    <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.5 }}>
+                    <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: "#111827", mb: 0.5 }}>
                       Inverter Make & Model *
                     </Typography>
                     <TextField
@@ -1844,7 +1839,7 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
                   </Grid>
 
                   <Grid size={{xs: 12, sm: 6}}   >
-                    <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.5 }}>
+                    <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: "#111827", mb: 0.5 }}>
                       Inverter Serial Number
                     </Typography>
                     <TextField
@@ -1858,7 +1853,7 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
                   </Grid>
 
                   <Grid size={{xs: 12, sm: 6}}   >
-                    <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.5 }}>
+                    <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: "#111827", mb: 0.5 }}>
                       Panel Serial Numbers (Comma separated)
                     </Typography>
                     <TextField
@@ -1883,10 +1878,10 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
                   backgroundColor: COLORS.card,
                 }}
               >
-                <Typography sx={{ fontWeight: 800, fontSize: "0.95rem", color: COLORS.primaryDark, mb: 0.5 }}>
+                <Typography sx={{ fontWeight: 800, fontSize: "0.95rem", color: "#111827", mb: 0.5 }}>
                   Subsidy Financial Ledger
                 </Typography>
-                <Typography sx={{ fontSize: "0.78rem", color: COLORS.textSecondary, mb: 2 }}>
+                <Typography sx={{ fontSize: "0.78rem", color: "#111827", mb: 2 }}>
                   Tracks expected DBT subsidy, disbursement credit date, UTR reference, and customer balance.
                 </Typography>
 
@@ -1925,7 +1920,7 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
                   </Grid>
 
                   <Grid size={{xs: 12, sm: 6}}   >
-                    <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.5 }}>
+                    <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: "#111827", mb: 0.5 }}>
                       Subsidy Credit Date
                     </Typography>
                     <TextField
@@ -1939,7 +1934,7 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
                   </Grid>
 
                   <Grid size={{xs: 12, sm: 6}}   >
-                    <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.5 }}>
+                    <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: "#111827", mb: 0.5 }}>
                       Bank UTR / Transaction Ref No.
                     </Typography>
                     <TextField
@@ -1952,16 +1947,16 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
                     />
                   </Grid>
                   <Grid size={{ xs: 12 }}>
-                    <TextField fullWidth multiline minRows={2} label="Shortfall remark (required for a lower credit)"
+                    <TextField fullWidth multiline minRows={2} label="Shortfall note (optional)"
                       value={formData.shortfall_remark} onChange={e => setFormData(p => ({ ...p, shortfall_remark: e.target.value }))} />
                   </Grid>
                   <Grid size={{ xs: 12 }}>
-                    <TextField fullWidth multiline minRows={2} label="Super Admin correction reason (required to reopen credited subsidy)"
+                    <TextField fullWidth multiline minRows={2} label="Reason (optional)"
                       value={formData.correction_reason} onChange={e => setFormData(p => ({ ...p, correction_reason: e.target.value }))} />
                   </Grid>
 
                   <Grid size={{xs: 12, sm: 4}}   >
-                    <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.5 }}>
+                    <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: "#111827", mb: 0.5 }}>
                       Customer Quotation Total (₹)
                     </Typography>
                     <TextField
@@ -1976,7 +1971,7 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
                   </Grid>
 
                   <Grid size={{xs: 12, sm: 4}}   >
-                    <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.5 }}>
+                    <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: "#111827", mb: 0.5 }}>
                       Customer Paid (₹)
                     </Typography>
                     <TextField
@@ -1991,7 +1986,7 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
                   </Grid>
 
                   <Grid size={{xs: 12, sm: 4}}   >
-                    <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.5 }}>
+                    <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: "#111827", mb: 0.5 }}>
                       Customer Balance (₹)
                     </Typography>
                     <TextField
@@ -2030,10 +2025,10 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
               >
                 <Stack direction="row"   sx={{alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 1,  mb: 2 }}  >
                   <Box>
-                    <Typography sx={{ fontWeight: 800, fontSize: "0.95rem", color: COLORS.primaryDark }}>
+                    <Typography sx={{ fontWeight: 800, fontSize: "0.95rem", color: "#111827" }}>
                       Document Checklist & National Portal Vault
                     </Typography>
-                    <Typography sx={{ fontSize: "0.78rem", color: COLORS.textSecondary }}>
+                    <Typography sx={{ fontSize: "0.78rem", color: "#111827" }}>
                       Live camera scanner & file upload with stage progression rules
                     </Typography>
                   </Box>
@@ -2101,10 +2096,10 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
                               </Box>
 
                               <Box sx={{ overflow: "hidden" }}>
-                                <Typography noWrap sx={{ fontSize: "0.82rem", fontWeight: 800, color: COLORS.primaryDark }}>
+                                <Typography noWrap sx={{ fontSize: "0.82rem", fontWeight: 800, color: "#111827" }}>
                                   {docDef.label}
                                 </Typography>
-                                <Typography sx={{ fontSize: "0.7rem", color: COLORS.textSecondary, mt: 0.2 }}>
+                                <Typography sx={{ fontSize: "0.7rem", color: "#111827", mt: 0.2 }}>
                                   {docDef.desc}
                                 </Typography>
 
@@ -2121,7 +2116,7 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
                                         color: isVerified ? "#15803D" : isRejected ? "#B91C1C" : "#B45309",
                                       }}
                                     />
-                                    <Typography sx={{ fontSize: "0.68rem", color: COLORS.textMuted }}>
+                                    <Typography sx={{ fontSize: "0.68rem", color: "#111827" }}>
                                       {new Date(uploadedDoc.uploaded_at).toLocaleDateString()}
                                     </Typography>
                                   </Stack>
@@ -2264,10 +2259,10 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
               >
                 <Stack direction="row"   sx={{alignItems: "center", justifyContent: "space-between",  mb: 1.5 }}>
                   <Box>
-                    <Typography sx={{ fontWeight: 800, fontSize: "0.95rem", color: COLORS.primaryDark }}>
+                    <Typography sx={{ fontWeight: 800, fontSize: "0.95rem", color: "#111827" }}>
                       Rejection Log & Actionable Fix Tasks
                     </Typography>
-                    <Typography sx={{ fontSize: "0.78rem", color: COLORS.textSecondary }}>
+                    <Typography sx={{ fontSize: "0.78rem", color: "#111827" }}>
                       Identifies recurring errors (wrong photo, name mismatch, bank details) and tracks fixes.
                     </Typography>
                   </Box>
@@ -2287,10 +2282,10 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
                 {rejections.length === 0 ? (
                   <Box sx={{ p: 3, textAlign: "center", bgcolor: "#F8FAFC", borderRadius: "10px", border: `1px dashed ${COLORS.border}` }}>
                     <CheckCircleOutlinedIcon sx={{ fontSize: 32, color: "#16A34A", mb: 0.5 }} />
-                    <Typography sx={{ fontSize: "0.82rem", fontWeight: 700, color: COLORS.textPrimary }}>
+                    <Typography sx={{ fontSize: "0.82rem", fontWeight: 700, color: "#111827" }}>
                       No Rejections Recorded
                     </Typography>
-                    <Typography sx={{ fontSize: "0.72rem", color: COLORS.textSecondary }}>
+                    <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>
                       This project has passed all portal inspection and documentation criteria cleanly.
                     </Typography>
                   </Box>
@@ -2320,7 +2315,7 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
                                   color: isPending ? "#B91C1C" : "#15803D",
                                 }}
                               />
-                              <Typography sx={{ fontSize: "0.72rem", color: COLORS.textMuted }}>
+                              <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>
                                 Stage: {rej.stage_at_rejection}
                               </Typography>
                             </Stack>
@@ -2337,12 +2332,12 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
                             />
                           </Stack>
 
-                          <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.primaryDark, mt: 0.5 }}>
+                          <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mt: 0.5 }}>
                             Reason: {rej.rejection_reason}
                           </Typography>
 
                           <Box sx={{ mt: 1, p: 1, borderRadius: "6px", bgcolor: "#FFFFFF", border: `1px solid ${COLORS.border}` }}>
-                            <Typography sx={{ fontSize: "0.72rem", fontWeight: 800, color: COLORS.textPrimary }}>
+                            <Typography sx={{ fontSize: "0.72rem", fontWeight: 800, color: "#111827" }}>
                               Fix Task Assigned: {rej.fix_task}
                             </Typography>
                           </Box>
@@ -2387,7 +2382,7 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
           </Stack>
         </DialogTitle>
         <DialogContent>
-          <Typography sx={{ fontSize: "0.82rem", color: COLORS.textSecondary, mb: 2 }}>
+          <Typography sx={{ fontSize: "0.82rem", color: "#111827", mb: 2 }}>
             You cannot advance to stage <strong>{blockerData.targetStage?.label}</strong> because mandatory portal documents are missing. Please upload or scan them below:
           </Typography>
 
@@ -2409,7 +2404,7 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
                   <Typography sx={{ fontSize: "0.82rem", fontWeight: 800, color: "#B91C1C" }}>
                     {item.label}
                   </Typography>
-                  <Typography sx={{ fontSize: "0.7rem", color: COLORS.textMuted }}>
+                  <Typography sx={{ fontSize: "0.7rem", color: "#111827" }}>
                     Required for: {item.requiredForStage}
                   </Typography>
                 </Box>
@@ -2462,13 +2457,13 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
           </Stack>
         </DialogTitle>
         <DialogContent>
-          <Typography sx={{ fontSize: "0.78rem", color: COLORS.textSecondary, mb: 2 }}>
-            Record the rejection reason from the National Solar Portal and create an actionable fix task for your team.
+          <Typography sx={{ fontSize: "0.78rem", color: "#111827", mb: 2 }}>
+            Optionally record the rejection reason from the National Solar Portal and create an actionable fix task for your team.
           </Typography>
 
           <Stack spacing={2}>
             <Box>
-              <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.5 }}>
+              <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: "#111827", mb: 0.5 }}>
                 Rejection Category *
               </Typography>
               <Select
@@ -2489,8 +2484,8 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
             </Box>
 
             <Box>
-              <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.5 }}>
-                Exact Rejection Reason from Portal *
+              <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: "#111827", mb: 0.5 }}>
+                Reason (optional)
               </Typography>
               <TextField
                 fullWidth
@@ -2504,7 +2499,7 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
             </Box>
 
             <Box>
-              <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.5 }}>
+              <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: "#111827", mb: 0.5 }}>
                 Actionable Fix Task for Team *
               </Typography>
               <TextField
@@ -2544,7 +2539,7 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
           Reject Document File
         </DialogTitle>
         <DialogContent>
-          <Typography sx={{ fontSize: "0.78rem", color: COLORS.textSecondary, mb: 1.5 }}>
+          <Typography sx={{ fontSize: "0.78rem", color: "#111827", mb: 1.5 }}>
             Specify why this document is rejected (e.g. blurred image, wrong name, expired bill):
           </Typography>
           <TextField

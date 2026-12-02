@@ -1,3 +1,4 @@
+import {compactLeadControls} from './compactLeadControls';
 import { useCallback, useEffect, useState } from 'react';
 import { Alert, Box, Button, Checkbox, Dialog, DialogActions, DialogContent, DialogTitle, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
 import api from '../../api/axios';
@@ -84,17 +85,16 @@ export default function LeadLifecycleTools({ selectedIds, leads, users, roleId, 
     finally { setBusy(false); }
   }
   return <>
-    <Paper variant="outlined" sx={{ p: 1.5, mb: 2, borderRadius: 2 }}>
-      <Stack direction="row" alignItems="center" useFlexGap flexWrap="wrap" gap={1}>
+    <Paper variant="outlined" sx={{ ...compactLeadControls,p:1,mb:2,borderRadius:2,boxShadow:'none','& .MuiTypography-root':{fontSize:12},'& .MuiCheckbox-root':{p:.5} }}>
+      <Stack direction="row" alignItems="center" useFlexGap flexWrap="wrap" spacing={1}>
         <Checkbox checked={allSelected} indeterminate={!allSelected && selectedIds.length > 0} onChange={() => allSelected ? onClear() : onSelectAll()} inputProps={{ 'aria-label': 'Select leads on this page' }} />
         <Typography fontWeight={700}>{selectedIds.length ? `${selectedIds.length} selected (max 100 per batch)` : 'Select leads for bulk actions'}</Typography>
         {selectedIds.length > 0 && <><Button onClick={onClear} disabled={busy}>Clear</Button>
           {manager && <Button variant="outlined" disabled={busy} onClick={() => openBulk('assign')}>Assign</Button>}
           <Button variant="outlined" disabled={busy} onClick={() => openBulk('status')}>Change status</Button>
-          <Button variant="outlined" disabled={busy} onClick={() => bulk('export')}>Export selected CSV</Button>
+          {superAdmin && <Button variant="outlined" disabled={busy} onClick={() => bulk('export')}>Export selected CSV</Button>}
           {superAdmin && <Button color="error" variant="outlined" disabled={busy} onClick={() => openBulk('delete')}>Delete selected</Button>}
         </>}
-        {superAdmin && !selectedIds.length && <Button onClick={showAudit}>Lifecycle audit</Button>}
       </Stack>
       {error && !mode && !target && !auditOpen && <Alert severity="error">{error}</Alert>}
     </Paper>
@@ -106,7 +106,7 @@ export default function LeadLifecycleTools({ selectedIds, leads, users, roleId, 
         {!results && <>
           {mode === 'delete' ? <Alert severity="error">Selected leads and their stored history will be permanently deleted where no linked business records block deletion.</Alert> : mode === 'assign' ? <TextField select required label="Assign to" value={assignedTo} onChange={event => setAssignedTo(event.target.value)}>{users.filter(user => Number(user.role_id) === 3).map(user => <MenuItem key={user.id} value={user.id}>{user.full_name}</MenuItem>)}</TextField>
             : <TextField select required label="Status" value={status} onChange={event => setStatus(event.target.value)}>{statuses.map(value => <MenuItem key={value} value={value}>{value}</MenuItem>)}</TextField>}
-          {mode !== 'delete' && <TextField required label="Reason for this batch" multiline minRows={3} value={reason} onChange={event => setReason(event.target.value)} inputProps={{ maxLength: 4000 }} />}
+          {mode !== 'delete' && <TextField label="Reason (optional)" multiline minRows={3} value={reason} onChange={event => setReason(event.target.value)} inputProps={{ maxLength: 4000 }} />}
           {mode === 'status' && status === 'On Hold' && <Stack spacing={2} direction={{ xs: 'column', sm: 'row' }}>
             <TextField required type="date" label="Revisit date (IST)" InputLabelProps={{ shrink: true }} value={revisitDate} onChange={event => setRevisitDate(event.target.value)} />
             <TextField required type="time" label="Revisit time (IST)" InputLabelProps={{ shrink: true }} value={revisitTime} onChange={event => setRevisitTime(event.target.value)} />
@@ -116,7 +116,7 @@ export default function LeadLifecycleTools({ selectedIds, leads, users, roleId, 
           {results.map(row => <Alert key={row.id} severity={row.success ? 'success' : 'error'}>Lead {row.id}: {row.message}{row.code === 'STATUS_CONTRADICTION' && ' Open this lead individually to review the conflicting discussion.'}</Alert>)}
         </>}
       </Stack></DialogContent><DialogActions><Button disabled={busy} onClick={() => setMode('')}>Close</Button>
-        {!results && <Button variant="contained" color={mode === 'delete' ? 'error' : 'primary'} disabled={busy || (mode !== 'delete' && !reason.trim()) || selectedIds.length > 100 || (mode === 'assign' && !assignedTo) || (mode === 'status' && status === 'On Hold' && (!revisitDate || !revisitTime))} onClick={() => bulk()}>{busy ? 'Processing...' : mode === 'delete' ? 'Delete selected' : 'Apply to selection'}</Button>}
+        {!results && <Button variant="contained" color={mode === 'delete' ? 'error' : 'primary'} disabled={busy || selectedIds.length > 100 || (mode === 'assign' && !assignedTo) || (mode === 'status' && status === 'On Hold' && (!revisitDate || !revisitTime))} onClick={() => bulk()}>{busy ? 'Processing...' : mode === 'delete' ? 'Delete selected' : 'Apply to selection'}</Button>}
       </DialogActions>
     </Dialog>
     <Dialog open={archiveOpen} onClose={() => !busy && setArchiveOpen(false)} fullWidth maxWidth="md">

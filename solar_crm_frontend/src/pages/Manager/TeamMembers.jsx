@@ -1,3 +1,4 @@
+import { uiColors } from '../../theme/tokens';
 import React, { useState, useEffect, useMemo } from "react";
 import { getTeamMembers } from "../../services/userServices";
 import {
@@ -56,8 +57,8 @@ const API_BASE_URL =
 
 // SBI Theme — cyan (primary) + indigo (primaryDark), matches Admin Leads / Admin Dashboard / Manager Leads
 const COLORS = {
-  primary: "#0F172A",
-  primaryDark: "#020617",
+  primary: uiColors.primary,
+  primaryDark: uiColors.primaryDark,
   primaryTint: "rgba(245, 158, 11, 0.12)",
   primaryShadow: "rgba(15, 23, 42, 0.18)",
   bg: "#F5F7FA",
@@ -67,8 +68,8 @@ const COLORS = {
   danger: "#DC2626",
   warning: "#D97706",
   info: "#0284C7",
-  textPrimary: "#0F172A",
-  textSecondary: "#64748B",
+  textPrimary: "#111827",
+  textSecondary: "#374151",
 };
 
 const getInitials = (name) => {
@@ -233,10 +234,10 @@ const TeamMembers = () => {
             <GroupsOutlinedIcon sx={{ fontSize: 28 }} />
           </Box>
           <Box>
-            <Typography variant="h6" sx={{ fontWeight: 800, color: COLORS.textPrimary, fontSize: "1.15rem", lineHeight: 1.2 }}>
+            <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827", fontSize: "1.15rem", lineHeight: 1.2 }}>
               Sales Team Directory & Analytics
             </Typography>
-            <Typography variant="body2" sx={{ color: COLORS.textSecondary, fontSize: "0.825rem", mt: 0.3 }}>
+            <Typography variant="body2" sx={{ color: "#111827", fontSize: "0.825rem", mt: 0.3 }}>
               Track sales representatives, conversion metrics, and workload distribution.
             </Typography>
           </Box>
@@ -297,11 +298,11 @@ const TeamMembers = () => {
         }}
       >
         <Paper elevation={0} sx={{ p: 2, borderRadius: "12px", border: `1px solid ${COLORS.border}`, backgroundColor: COLORS.card }}>
-          <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontWeight: 700, letterSpacing: "0.03em" }}>
+          <Typography variant="caption" sx={{ color: "#111827", fontWeight: 700, letterSpacing: "0.03em" }}>
             TOTAL SALES REPS
           </Typography>
           <Box sx={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", mt: 0.5 }}>
-            <Typography variant="h5" sx={{ fontWeight: 800, color: COLORS.textPrimary }}>
+            <Typography variant="h5" sx={{ fontWeight: 800, color: "#111827" }}>
               {globalStats.totalReps}
             </Typography>
             <Chip label={`${globalStats.activeReps} Active`} size="small" sx={{ bgcolor: "#DCFCE7", color: COLORS.success, fontWeight: 700, height: 20, fontSize: "0.68rem" }} />
@@ -309,29 +310,29 @@ const TeamMembers = () => {
         </Paper>
 
         <Paper elevation={0} sx={{ p: 2, borderRadius: "12px", border: `1px solid ${COLORS.border}`, backgroundColor: COLORS.card }}>
-          <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontWeight: 700, letterSpacing: "0.03em" }}>
+          <Typography variant="caption" sx={{ color: "#111827", fontWeight: 700, letterSpacing: "0.03em" }}>
             TOTAL MANAGED LEADS
           </Typography>
-          <Typography variant="h5" sx={{ fontWeight: 800, color: COLORS.primaryDark, mt: 0.5 }}>
+          <Typography variant="h5" sx={{ fontWeight: 800, color: "#111827", mt: 0.5 }}>
             {globalStats.totalLeads}
           </Typography>
         </Paper>
 
         <Paper elevation={0} sx={{ p: 2, borderRadius: "12px", border: `1px solid ${COLORS.border}`, backgroundColor: COLORS.card }}>
-          <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontWeight: 700, letterSpacing: "0.03em" }}>
+          <Typography variant="caption" sx={{ color: "#111827", fontWeight: 700, letterSpacing: "0.03em" }}>
             TOTAL CONVERTED (WON)
           </Typography>
-          <Typography variant="h5" sx={{ fontWeight: 800, color: COLORS.success, mt: 0.5 }}>
+          <Typography variant="h5" sx={{ fontWeight: 800, color: "#111827", mt: 0.5 }}>
             {globalStats.totalWon}
           </Typography>
         </Paper>
 
         <Paper elevation={0} sx={{ p: 2, borderRadius: "12px", border: `1px solid ${COLORS.border}`, backgroundColor: COLORS.card }}>
-          <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontWeight: 700, letterSpacing: "0.03em" }}>
+          <Typography variant="caption" sx={{ color: "#111827", fontWeight: 700, letterSpacing: "0.03em" }}>
             TEAM CONVERSION RATE
           </Typography>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1, mt: 0.5 }}>
-            <Typography variant="h5" sx={{ fontWeight: 800, color: COLORS.info }}>
+            <Typography variant="h5" sx={{ fontWeight: 800, color: "#111827" }}>
               {globalStats.avgConversion}%
             </Typography>
             <LinearProgress
@@ -433,10 +434,10 @@ const TeamMembers = () => {
       ) : processedTeam.length === 0 ? (
         <Paper elevation={0} sx={{ p: 6, textAlign: "center", border: `1px solid ${COLORS.border}`, borderRadius: "12px", backgroundColor: COLORS.card }}>
           <GroupsOutlinedIcon sx={{ fontSize: 48, color: "#94A3B8", mb: 1 }} />
-          <Typography variant="h6" sx={{ color: COLORS.textPrimary, fontWeight: 700 }}>
+          <Typography variant="h6" sx={{ color: "#111827", fontWeight: 700 }}>
             No Sales Team Members Found
           </Typography>
-          <Typography variant="body2" sx={{ color: COLORS.textSecondary, mt: 0.5 }}>
+          <Typography variant="body2" sx={{ color: "#111827", mt: 0.5 }}>
             Try adjusting your search query or status filter parameters.
           </Typography>
         </Paper>
@@ -508,10 +509,10 @@ const TeamMembers = () => {
                               {getInitials(member.full_name)}
                             </Avatar>
                             <Box sx={{ minWidth: 0 }}>
-                              <Typography variant="subtitle2" sx={{ fontWeight: 700, color: COLORS.textPrimary, fontSize: "0.875rem", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                              <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827", fontSize: "0.875rem", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                                 {member.full_name}
                               </Typography>
-                              <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontSize: "0.725rem" }}>
+                              <Typography variant="caption" sx={{ color: "#111827", fontSize: "0.725rem" }}>
                                 ID: #{String(member.id).padStart(4, "0")}
                               </Typography>
                             </Box>
@@ -519,10 +520,10 @@ const TeamMembers = () => {
                         </TableCell>
 
                         <TableCell>
-                          <Typography variant="body2" sx={{ fontSize: "0.8rem", color: COLORS.textPrimary, fontWeight: 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: 200 }}>
+                          <Typography variant="body2" sx={{ fontSize: "0.8rem", color: "#111827", fontWeight: 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", maxWidth: 200 }}>
                             {member.email || "N/A"}
                           </Typography>
-                          <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontSize: "0.75rem" }}>
+                          <Typography variant="caption" sx={{ color: "#111827", fontSize: "0.75rem" }}>
                             {member.phone || "N/A"}
                           </Typography>
                         </TableCell>
@@ -543,7 +544,7 @@ const TeamMembers = () => {
                         </TableCell>
 
                         <TableCell align="center">
-                          <Typography variant="subtitle2" sx={{ fontWeight: 800, color: COLORS.textPrimary }}>
+                          <Typography variant="subtitle2" sx={{ fontWeight: 800, color: "#111827" }}>
                             {member.total_assigned || 0}
                           </Typography>
                         </TableCell>
@@ -561,7 +562,7 @@ const TeamMembers = () => {
                         </TableCell>
 
                         <TableCell align="center">
-                          <Typography variant="body2" sx={{ fontWeight: 800, color: COLORS.primary }}>
+                          <Typography variant="body2" sx={{ fontWeight: 800, color: "#111827" }}>
                             {convRate}%
                           </Typography>
                         </TableCell>
@@ -655,7 +656,7 @@ const TeamMembers = () => {
                     </Avatar>
 
                     <Box sx={{ flexGrow: 1, overflow: "hidden" }}>
-                      <Typography variant="subtitle1" sx={{ fontWeight: 700, color: COLORS.textPrimary, fontSize: "0.975rem", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                      <Typography variant="subtitle1" sx={{ fontWeight: 700, color: "#111827", fontSize: "0.975rem", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                         {member.full_name}
                       </Typography>
                       <Box sx={{ display: "flex", alignItems: "center", gap: 1, mt: 0.3 }}>
@@ -671,7 +672,7 @@ const TeamMembers = () => {
                             borderRadius: "4px",
                           }}
                         />
-                        <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontSize: "0.725rem" }}>
+                        <Typography variant="caption" sx={{ color: "#111827", fontSize: "0.725rem" }}>
                           ID: #{String(member.id).padStart(4, "0")}
                         </Typography>
                       </Box>
@@ -687,13 +688,13 @@ const TeamMembers = () => {
                   <Box sx={{ backgroundColor: "#F8FAFC", p: 1.2, borderRadius: "8px", display: "flex", flexDirection: "column", gap: 0.8, mb: 2, border: "1px solid #F1F5F9" }}>
                     <Box sx={{ display: "flex", alignItems: "center", gap: 1, color: COLORS.textSecondary }}>
                       <MailOutlineOutlinedIcon sx={{ fontSize: "0.95rem", color: COLORS.primary }} />
-                      <Typography variant="caption" sx={{ fontWeight: 500, fontSize: "0.775rem", color: COLORS.textPrimary, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                      <Typography variant="caption" sx={{ fontWeight: 500, fontSize: "0.775rem", color: "#111827", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                         {member.email || "N/A"}
                       </Typography>
                     </Box>
                     <Box sx={{ display: "flex", alignItems: "center", gap: 1, color: COLORS.textSecondary }}>
                       <PhoneOutlinedIcon sx={{ fontSize: "0.95rem", color: COLORS.primary }} />
-                      <Typography variant="caption" sx={{ fontWeight: 500, fontSize: "0.775rem", color: COLORS.textPrimary }}>
+                      <Typography variant="caption" sx={{ fontWeight: 500, fontSize: "0.775rem", color: "#111827" }}>
                         {member.phone || "N/A"}
                       </Typography>
                     </Box>
@@ -702,10 +703,10 @@ const TeamMembers = () => {
                   {/* Individual Progress Bar */}
                   <Box sx={{ mb: 1.8 }}>
                     <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 0.5 }}>
-                      <Typography variant="caption" sx={{ fontSize: "0.7rem", fontWeight: 700, color: COLORS.textSecondary }}>
+                      <Typography variant="caption" sx={{ fontSize: "0.7rem", fontWeight: 700, color: "#111827" }}>
                         CONVERSION EFFICIENCY
                       </Typography>
-                      <Typography variant="caption" sx={{ fontSize: "0.7rem", fontWeight: 800, color: COLORS.primary }}>
+                      <Typography variant="caption" sx={{ fontSize: "0.7rem", fontWeight: 800, color: "#111827" }}>
                         {convRate}%
                       </Typography>
                     </Box>
@@ -722,26 +723,26 @@ const TeamMembers = () => {
                   <Box sx={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 1, textAlign: "center" }}>
                     <Paper elevation={0} sx={{ p: 1, bgcolor: "#F1F5F9", borderRadius: "8px", border: "1px solid #E2E8F0" }}>
                       <AssignmentTurnedInOutlinedIcon sx={{ fontSize: 16, color: COLORS.textSecondary, mb: 0.2 }} />
-                      <Typography variant="caption" sx={{ color: COLORS.textSecondary, display: "block", fontSize: "0.65rem", fontWeight: 600 }}>Total</Typography>
-                      <Typography variant="subtitle2" sx={{ fontWeight: 800, color: COLORS.textPrimary, fontSize: "0.875rem" }}>{member.total_assigned || 0}</Typography>
+                      <Typography variant="caption" sx={{ color: "#111827", display: "block", fontSize: "0.65rem", fontWeight: 600 }}>Total</Typography>
+                      <Typography variant="subtitle2" sx={{ fontWeight: 800, color: "#111827", fontSize: "0.875rem" }}>{member.total_assigned || 0}</Typography>
                     </Paper>
 
                     <Paper elevation={0} sx={{ p: 1, bgcolor: "#DCFCE7", borderRadius: "8px", border: "1px solid #BBF7D0" }}>
                       <TrendingUpOutlinedIcon sx={{ fontSize: 16, color: COLORS.success, mb: 0.2 }} />
                       <Typography variant="caption" sx={{ color: "#166534", display: "block", fontSize: "0.65rem", fontWeight: 600 }}>Won</Typography>
-                      <Typography variant="subtitle2" sx={{ fontWeight: 800, color: COLORS.success, fontSize: "0.875rem" }}>{member.converted || 0}</Typography>
+                      <Typography variant="subtitle2" sx={{ fontWeight: 800, color: "#111827", fontSize: "0.875rem" }}>{member.converted || 0}</Typography>
                     </Paper>
 
                     <Paper elevation={0} sx={{ p: 1, bgcolor: "#E0F2FE", borderRadius: "8px", border: "1px solid #BAE6FD" }}>
                       <GroupsOutlinedIcon sx={{ fontSize: 16, color: COLORS.info, mb: 0.2 }} />
                       <Typography variant="caption" sx={{ color: "#075985", display: "block", fontSize: "0.65rem", fontWeight: 600 }}>Active</Typography>
-                      <Typography variant="subtitle2" sx={{ fontWeight: 800, color: COLORS.info, fontSize: "0.875rem" }}>{member.in_progress || 0}</Typography>
+                      <Typography variant="subtitle2" sx={{ fontWeight: 800, color: "#111827", fontSize: "0.875rem" }}>{member.in_progress || 0}</Typography>
                     </Paper>
 
                     <Paper elevation={0} sx={{ p: 1, bgcolor: "#FEF3C7", borderRadius: "8px", border: "1px solid #FDE68A" }}>
                       <EventNoteOutlinedIcon sx={{ fontSize: 16, color: COLORS.warning, mb: 0.2 }} />
                       <Typography variant="caption" sx={{ color: "#92400E", display: "block", fontSize: "0.65rem", fontWeight: 600 }}>Today</Typography>
-                      <Typography variant="subtitle2" sx={{ fontWeight: 800, color: COLORS.warning, fontSize: "0.875rem" }}>{member.today_followups || 0}</Typography>
+                      <Typography variant="subtitle2" sx={{ fontWeight: 800, color: "#111827", fontSize: "0.875rem" }}>{member.today_followups || 0}</Typography>
                     </Paper>
                   </Box>
                 </CardContent>
@@ -756,7 +757,7 @@ const TeamMembers = () => {
         <DialogTitle sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", pb: 1 }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
             <LeaderboardOutlinedIcon sx={{ color: COLORS.primary }} />
-            <Typography variant="h6" sx={{ fontWeight: 800, color: COLORS.primaryDark, fontSize: "1.05rem" }}>
+            <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827", fontSize: "1.05rem" }}>
               Sales Representative Overview
             </Typography>
           </Box>
@@ -776,39 +777,39 @@ const TeamMembers = () => {
                   {getInitials(selectedMember.full_name)}
                 </Avatar>
                 <Box>
-                  <Typography variant="h6" sx={{ fontWeight: 800, color: COLORS.textPrimary, fontSize: "1.1rem" }}>
+                  <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827", fontSize: "1.1rem" }}>
                     {selectedMember.full_name}
                   </Typography>
-                  <Typography variant="body2" sx={{ color: COLORS.textSecondary, fontSize: "0.825rem" }}>
+                  <Typography variant="body2" sx={{ color: "#111827", fontSize: "0.825rem" }}>
                     {selectedMember.email} • {selectedMember.phone || "No Phone"}
                   </Typography>
                 </Box>
               </Box>
 
               {/* Performance Breakdown Grid */}
-              <Typography variant="subtitle2" sx={{ fontWeight: 700, color: COLORS.primaryDark }}>
+              <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827" }}>
                 Detailed Lead Breakdown
               </Typography>
 
               <Box sx={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 1.5 }}>
                 <Paper elevation={0} sx={{ p: 1.5, bgcolor: "#F1F5F9", borderRadius: "8px", border: "1px solid #E2E8F0" }}>
-                  <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontWeight: 600 }}>TOTAL ASSIGNED LEADS</Typography>
-                  <Typography variant="h6" sx={{ fontWeight: 800, color: COLORS.textPrimary }}>{selectedMember.total_assigned || 0}</Typography>
+                  <Typography variant="caption" sx={{ color: "#111827", fontWeight: 600 }}>TOTAL ASSIGNED LEADS</Typography>
+                  <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827" }}>{selectedMember.total_assigned || 0}</Typography>
                 </Paper>
 
                 <Paper elevation={0} sx={{ p: 1.5, bgcolor: "#DCFCE7", borderRadius: "8px", border: "1px solid #BBF7D0" }}>
                   <Typography variant="caption" sx={{ color: "#166534", fontWeight: 600 }}>CONVERTED / WON</Typography>
-                  <Typography variant="h6" sx={{ fontWeight: 800, color: COLORS.success }}>{selectedMember.converted || 0}</Typography>
+                  <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827" }}>{selectedMember.converted || 0}</Typography>
                 </Paper>
 
                 <Paper elevation={0} sx={{ p: 1.5, bgcolor: "#E0F2FE", borderRadius: "8px", border: "1px solid #BAE6FD" }}>
                   <Typography variant="caption" sx={{ color: "#075985", fontWeight: 600 }}>ACTIVE PIPELINE</Typography>
-                  <Typography variant="h6" sx={{ fontWeight: 800, color: COLORS.info }}>{selectedMember.in_progress || 0}</Typography>
+                  <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827" }}>{selectedMember.in_progress || 0}</Typography>
                 </Paper>
 
                 <Paper elevation={0} sx={{ p: 1.5, bgcolor: "#FEF3C7", borderRadius: "8px", border: "1px solid #FDE68A" }}>
                   <Typography variant="caption" sx={{ color: "#92400E", fontWeight: 600 }}>TODAY'S FOLLOW-UPS</Typography>
-                  <Typography variant="h6" sx={{ fontWeight: 800, color: COLORS.warning }}>{selectedMember.today_followups || 0}</Typography>
+                  <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827" }}>{selectedMember.today_followups || 0}</Typography>
                 </Paper>
               </Box>
             </Box>

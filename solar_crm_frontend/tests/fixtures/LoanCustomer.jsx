@@ -1,0 +1,2 @@
+﻿import React from 'react';import {createRoot} from 'react-dom/client';import {MemoryRouter} from 'react-router-dom';import {ThemeProvider} from '@mui/material';import theme from '../../src/theme/theme';import LoansList from '../../src/pages/Loans/LoansList';
+export function mount(){const el=document.createElement('div');document.body.replaceChildren(el);createRoot(el).render(<ThemeProvider theme={theme}><MemoryRouter><LoansList/></MemoryRouter></ThemeProvider>);}

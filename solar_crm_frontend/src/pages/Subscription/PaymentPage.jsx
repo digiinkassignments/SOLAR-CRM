@@ -1,3 +1,4 @@
+import { uiColors } from '../../theme/tokens';
 // ============================================================
 // PAYMENT PAGE — LOCK PAGE (Clean & Professional)
 // Client account lock / subscription expiry page
@@ -48,7 +49,7 @@ const THEME = {
   dangerSoft: "#FEF2F2",
   success: "#16A34A",
   successSoft: "#F0FDF4",
-  textPrimary: "#0F172A",
+  textPrimary: "#111827",
   textSecondary: "#475569",
   textMuted: "#64748B",
   border: "#E2E8F0",

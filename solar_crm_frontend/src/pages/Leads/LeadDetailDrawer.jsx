@@ -25,6 +25,8 @@ import {
   WhatsApp as WhatsAppIcon,
 } from '@mui/icons-material';
 import api from '../../api/axios';
+import {useNavigate,useLocation} from 'react-router-dom';
+import AddLeadNote from './AddLeadNote';
 import LeadActivityPanel from './LeadActivityPanel';
 import { formatStepDateTime, getInitials, getStageInfo } from './AllLeadsTable';
 
@@ -52,6 +54,9 @@ export default function LeadDetailDrawer({
   onOpenMenu,
   onLeadUpdated,
 }) {
+  const navigate=useNavigate();
+  const location=useLocation();
+  const prefix=location.pathname.startsWith('/manager')?'/manager':location.pathname.startsWith('/sales')?'/sales':'';
   const [tab, setTab] = useState(0);
   const [detail, setDetail] = useState(null);
   const [logs, setLogs] = useState([]);
@@ -95,6 +100,8 @@ export default function LeadDetailDrawer({
 
   const currentLead = detail || lead;
   if (!currentLead) return null;
+  const projectEntry=logs.find(entry=>entry.related_type==='project'&&Number(entry.related_id)===Number(currentLead.linked_project?.id));
+  const openLinked=kind=>navigate(prefix==='/sales'?`/sales/leads/${currentLead.id}/activity/${projectEntry.id}/${kind}`:`${prefix}/${kind==='customer'?'customers':'projects'}/${kind==='customer'?currentLead.customer_id:currentLead.linked_project?.project_uuid||currentLead.linked_project?.id}`);
 
   const stage = getStageInfo(currentLead.status);
   const leadCode = currentLead.lead_code || `LD${String(currentLead.id).padStart(6, '0')}`;
@@ -257,7 +264,7 @@ export default function LeadDetailDrawer({
           >
             WhatsApp
           </Button>
-          <Button
+          {currentLead.status==='Won'?<><Button variant="outlined" size="small" disabled={!currentLead.customer_id||(prefix==='/sales'&&!projectEntry)} onClick={()=>openLinked('customer')}>Open customer</Button><Button variant="outlined" size="small" disabled={!currentLead.linked_project||(prefix==='/sales'&&!projectEntry)} onClick={()=>openLinked('project')}>Open project</Button></>:<Button
             variant="outlined"
             size="small"
             startIcon={<QuoteIcon sx={{ fontSize: 16 }} />}
@@ -271,7 +278,8 @@ export default function LeadDetailDrawer({
             }}
           >
             Create quotation
-          </Button>
+          </Button>}
+          <AddLeadNote leadId={currentLead.id} onSaved={()=>{onLeadUpdated?.();}}/>
         </Stack>
 
         {/* PIPELINE (8 segments in 2 rows of 4) */}
@@ -439,7 +447,7 @@ export default function LeadDetailDrawer({
               {latestLog ? (
                 <Box sx={{ p: 1.5, borderRadius: '8px', bgcolor: '#F8FAFC', border: '1px solid #E2E8F0' }}>
                   <Typography sx={{ fontSize: '0.82rem', fontWeight: 600, color: '#0F172A' }}>
-                    {latestLog.note || latestLog.title || latestLog.activity_type || 'Update'}
+                    {latestLog.text || latestLog.note || latestLog.title || latestLog.activity_type || 'Update'}
                   </Typography>
                   <Typography sx={{ fontSize: '0.72rem', color: '#64748B', mt: 0.4 }}>
                     {latestLog.actor_name || latestLog.created_by_name || 'System'} · {formatStepDateTime(latestLog.created_at)}
@@ -466,7 +474,7 @@ export default function LeadDetailDrawer({
                   {earlierLogs.map((item) => (
                     <Box key={item.id} sx={{ p: 1.25, borderRadius: '8px', bgcolor: '#F8FAFC', border: '1px solid #E2E8F0' }}>
                       <Typography sx={{ fontSize: '0.8rem', color: '#0F172A' }}>
-                        {item.note || item.title || item.activity_type}
+                        {item.text || item.note || item.title || item.activity_type}
                       </Typography>
                       <Typography sx={{ fontSize: '0.7rem', color: '#64748B', mt: 0.25 }}>
                         {item.actor_name || item.created_by_name || 'System'} · {formatStepDateTime(item.created_at)}
@@ -479,42 +487,7 @@ export default function LeadDetailDrawer({
 
             <Divider />
 
-            {/* Add update */}
-            <Box>
-              <Typography sx={{ fontSize: '0.78rem', fontWeight: 800, color: '#475569', textTransform: 'uppercase', mb: 1 }}>
-                Add update
-              </Typography>
-              <TextField
-                fullWidth
-                multiline
-                minRows={2}
-                size="small"
-                placeholder="Write a note or call update..."
-                value={updateText}
-                onChange={(e) => setUpdateText(e.target.value)}
-              />
-              <Stack direction="row" spacing={1} sx={{ mt: 1.25 }}>
-                <Button
-                  variant="contained"
-                  size="small"
-                  disabled={!updateText.trim() || savingUpdate}
-                  onClick={handleSaveUpdate}
-                  sx={{ textTransform: 'none', fontWeight: 700, bgcolor: '#0F172A' }}
-                >
-                  {savingUpdate ? 'Saving...' : 'Save update'}
-                </Button>
-                {onReschedule && (
-                  <Button
-                    variant="outlined"
-                    size="small"
-                    onClick={() => onReschedule(currentLead)}
-                    sx={{ textTransform: 'none', fontWeight: 700, borderColor: '#CBD5E1', color: '#0F172A' }}
-                  >
-                    Set next step
-                  </Button>
-                )}
-              </Stack>
-            </Box>
+            <AddLeadNote leadId={currentLead.id} onSaved={onLeadUpdated}/>
           </Stack>
         )}
 

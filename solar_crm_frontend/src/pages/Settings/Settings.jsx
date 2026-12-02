@@ -1,10 +1,13 @@
+import CompanyEnquiryQR from '../../components/CompanyEnquiryQR';
+import { uiColors } from '../../theme/tokens';
 import LeadAlertSettings from './LeadAlertSettings';
+import CustomerTypeGstSettings from './CustomerTypeGstSettings';
 import useWorkspaceNavigate from "../../hooks/useWorkspaceNavigate";
 import SalesWorkflowSettings from "./SalesWorkflowSettings";
 import Integrations from "./Integrations";
 import HubOutlinedIcon from "@mui/icons-material/HubOutlined";
 import React, { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import {
   Box,
   Typography,
@@ -87,14 +90,14 @@ const API_BASE_URL =
   "";
 
 const COLORS = {
-  primary: "#0F172A",
-  primaryDark: "#020617",
+  primary: uiColors.primary,
+  primaryDark: uiColors.primaryDark,
   accent: "#2563EB",
   bg: "#F8FAFC",
   card: "#FFFFFF",
   border: "#E2E8F0",
-  textPrimary: "#0F172A",
-  textSecondary: "#64748B",
+  textPrimary: "#111827",
+  textSecondary: "#374151",
   success: "#16A34A",
   danger: "#DC2626",
   warning: "#D97706",
@@ -129,7 +132,7 @@ const cardSx = {
 
 const sectionTitleSx = {
   fontWeight: 700,
-  color: COLORS.primaryDark,
+  color: "#111827",
   fontSize: "1rem",
   letterSpacing: "-0.2px",
 };
@@ -137,6 +140,11 @@ const sectionTitleSx = {
 const Settings = () => {
   const navigate = useWorkspaceNavigate();
   const [activeTab, setActiveTab] = useState(0);
+  const settingsLocation = useLocation();
+  useEffect(() => {
+    const tab = new URLSearchParams(settingsLocation.search).get('tab');
+    if (tab !== null && [0,1,5,6,7,10,11].includes(Number(tab))) setActiveTab(Number(tab));
+  }, [settingsLocation.search]);
   const [searchQuery, setSearchQuery] = useState("");
   const { user: authUser, token } = useAuth();
 
@@ -396,8 +404,6 @@ const Settings = () => {
     website: "",
 
     gst_number: "",
-    gst_registered: true,
-    gst_default_applicable: true,
     pan_number: "",
 
     address: "",
@@ -470,8 +476,6 @@ const Settings = () => {
         lead_notifications: Boolean(data.lead_notifications),
         weekly_reports: Boolean(data.weekly_reports),
         system_notifications: Boolean(data.system_notifications),
-        gst_registered: data.gst_registered !== 0,
-        gst_default_applicable: data.gst_default_applicable !== 0,
       }));
     } catch (error) {
       showNotification(
@@ -817,7 +821,7 @@ const Settings = () => {
           {/* MAIN CONTENT RIGHT PANEL */}
           <Box sx={{ flex: 1, minWidth: 0, width: "100%" }}>
 
-            {activeTab === 0 && Number(authUser?.role_id) === 1 && <LeadAlertSettings />}
+            {activeTab === 0 && Number(authUser?.role_id) === 1 && <><Paper sx={{p:2.5,mb:3}}><Typography variant="h6" sx={{mb:1}}>Company enquiry form</Typography><Typography sx={{mb:2}}>Share your company QR in videos or messages. Enquiries are saved in All Leads.</Typography><CompanyEnquiryQR/></Paper><CustomerTypeGstSettings /><LeadAlertSettings /></>}
 
             {/* TAB 0: GENERAL & COMPANY SETTINGS */}
             {activeTab === 0 && (
@@ -893,10 +897,10 @@ const Settings = () => {
                     </Avatar>
                   </Badge>
                   <Box>
-                    <Typography variant="subtitle2" sx={{ fontWeight: 700, color: COLORS.textPrimary }}>
+                    <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827" }}>
                       Company Logo
                     </Typography>
-                    <Typography variant="caption" sx={{ color: COLORS.textSecondary }}>
+                    <Typography variant="caption" sx={{ color: "#111827" }}>
                       Upload JPEG, PNG, or WEBP logo (Max 2MB). Used across invoices & portal header.
                     </Typography>
                   </Box>
@@ -949,10 +953,6 @@ const Settings = () => {
                       size="small"
                       sx={fieldSx}
                     />
-                  </Grid>
-                  <Grid item xs={12} sm={6}>
-                    <FormControlLabel control={<Switch checked={Boolean(settings.gst_registered)} onChange={handleChange} name="gst_registered" />} label="Company is GST registered" />
-                    <FormControlLabel control={<Switch checked={Boolean(settings.gst_default_applicable)} onChange={handleChange} name="gst_default_applicable" />} label="GST applicable by default" />
                   </Grid>
                 </Grid>
 
@@ -1343,7 +1343,7 @@ const Settings = () => {
                         control={<Switch checked={Boolean(settings.enable_2fa)} onChange={handleChange} name="enable_2fa" />}
                         label={<Typography sx={{ fontWeight: 600, fontSize: "0.85rem" }}>Enforce Two-Factor Authentication (2FA)</Typography>}
                       />
-                      <Typography variant="caption" sx={{ color: COLORS.textSecondary, display: "block", mt: 0.5 }}>
+                      <Typography variant="caption" sx={{ color: "#111827", display: "block", mt: 0.5 }}>
                         Requires team members to verify an OTP code sent via email upon login.
                       </Typography>
                     </Box>
@@ -1355,7 +1355,7 @@ const Settings = () => {
                         control={<Switch checked={Boolean(settings.strong_password)} onChange={handleChange} name="strong_password" />}
                         label={<Typography sx={{ fontWeight: 600, fontSize: "0.85rem" }}>Enforce Strict Password Policy</Typography>}
                       />
-                      <Typography variant="caption" sx={{ color: COLORS.textSecondary, display: "block", mt: 0.5 }}>
+                      <Typography variant="caption" sx={{ color: "#111827", display: "block", mt: 0.5 }}>
                         Requires passwords with minimum 8 characters, special symbols, and capital letters.
                       </Typography>
                     </Box>
@@ -1397,7 +1397,7 @@ const Settings = () => {
                         control={<Switch checked={Boolean(settings.lead_notifications)} onChange={handleChange} name="lead_notifications" />}
                         label={<Typography sx={{ fontWeight: 600, fontSize: "0.85rem" }}>Instant Lead Assignment Alerts</Typography>}
                       />
-                      <Typography variant="caption" sx={{ color: COLORS.textSecondary, display: "block", mt: 0.5 }}>
+                      <Typography variant="caption" sx={{ color: "#111827", display: "block", mt: 0.5 }}>
                         Send immediate notification to sales reps when a new lead is assigned to them.
                       </Typography>
                     </Box>
@@ -1409,7 +1409,7 @@ const Settings = () => {
                         control={<Switch checked={Boolean(settings.email_notifications)} onChange={handleChange} name="email_notifications" />}
                         label={<Typography sx={{ fontWeight: 600, fontSize: "0.85rem" }}>Email Transaction Reports</Typography>}
                       />
-                      <Typography variant="caption" sx={{ color: COLORS.textSecondary, display: "block", mt: 0.5 }}>
+                      <Typography variant="caption" sx={{ color: "#111827", display: "block", mt: 0.5 }}>
                         Send email confirmations when invoices and payment receipts are logged.
                       </Typography>
                     </Box>
@@ -1421,7 +1421,7 @@ const Settings = () => {
                         control={<Switch checked={Boolean(settings.weekly_reports)} onChange={handleChange} name="weekly_reports" />}
                         label={<Typography sx={{ fontWeight: 600, fontSize: "0.85rem" }}>Weekly Pipeline Summary Digest</Typography>}
                       />
-                      <Typography variant="caption" sx={{ color: COLORS.textSecondary, display: "block", mt: 0.5 }}>
+                      <Typography variant="caption" sx={{ color: "#111827", display: "block", mt: 0.5 }}>
                         Weekly analytical digest of won contracts, revenue, and active stages delivered to admins.
                       </Typography>
                     </Box>
@@ -1433,7 +1433,7 @@ const Settings = () => {
                         control={<Switch checked={Boolean(settings.system_notifications)} onChange={handleChange} name="system_notifications" />}
                         label={<Typography sx={{ fontWeight: 600, fontSize: "0.85rem" }}>In-App Push Bell Notifications</Typography>}
                       />
-                      <Typography variant="caption" sx={{ color: COLORS.textSecondary, display: "block", mt: 0.5 }}>
+                      <Typography variant="caption" sx={{ color: "#111827", display: "block", mt: 0.5 }}>
                         Show bell alerts for follow-up reminders, task deadlines, and quote visits.
                       </Typography>
                     </Box>
@@ -1508,7 +1508,7 @@ const Settings = () => {
                 <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2 }}>
                   <Box>
                     <Typography sx={sectionTitleSx}>Custom Lead Form Fields</Typography>
-                    <Typography variant="caption" sx={{ color: COLORS.textSecondary }}>
+                    <Typography variant="caption" sx={{ color: "#111827" }}>
                       Define custom properties and metadata fields captured across lead entries.
                     </Typography>
                   </Box>
@@ -1542,7 +1542,7 @@ const Settings = () => {
                 ) : customFields.length === 0 ? (
                   <Box sx={{ textAlign: "center", py: 4 }}>
                     <TuneOutlinedIcon sx={{ fontSize: 40, color: "#CBD5E1", mb: 1 }} />
-                    <Typography variant="body2" sx={{ color: COLORS.textSecondary }}>No custom fields configured yet.</Typography>
+                    <Typography variant="body2" sx={{ color: "#111827" }}>No custom fields configured yet.</Typography>
                   </Box>
                 ) : (
                   <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
@@ -1550,7 +1550,7 @@ const Settings = () => {
                       <Box key={field.id} sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", p: 1.5, borderRadius: "10px", border: `1px solid ${COLORS.border}`, backgroundColor: "#FFFFFF" }}>
                         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
                           <Box>
-                            <Typography variant="body2" sx={{ fontWeight: 600, color: COLORS.textPrimary }}>{field.field_name}</Typography>
+                            <Typography variant="body2" sx={{ fontWeight: 600, color: "#111827" }}>{field.field_name}</Typography>
                             <Box sx={{ display: "flex", gap: 0.8, mt: 0.4 }}>
                               <Chip label={field.field_type} size="small" sx={{ fontSize: "0.68rem", height: 20, backgroundColor: "#EFF6FF", color: COLORS.primary }} />
                               {field.is_required ? <Chip label="Required" size="small" sx={{ fontSize: "0.68rem", height: 20, backgroundColor: "#FEF2F2", color: "#DC2626" }} /> : null}
@@ -1599,10 +1599,10 @@ const Settings = () => {
                         <SourceOutlinedIcon sx={{ color: COLORS.primary, fontSize: "1.25rem" }} />
                       </Box>
                       <Box>
-                        <Typography sx={{ fontWeight: 800, fontSize: "1.05rem", color: COLORS.textPrimary }}>
+                        <Typography sx={{ fontWeight: 800, fontSize: "1.05rem", color: "#111827" }}>
                           Lead Sources ({leadSourcesList.length})
                         </Typography>
-                        <Typography variant="body2" sx={{ color: COLORS.textSecondary, fontSize: "0.8rem", mt: 0.25 }}>
+                        <Typography variant="body2" sx={{ color: "#111827", fontSize: "0.8rem", mt: 0.25 }}>
                           Configure acquisition channels (Website, Calls, Referrals). Reflects instantly in lead forms and filters.
                         </Typography>
                       </Box>
@@ -1637,7 +1637,7 @@ const Settings = () => {
                     </Box>
                   ) : leadSourcesList.length === 0 ? (
                     <Box sx={{ textAlign: "center", py: 5 }}>
-                      <Typography variant="body2" sx={{ color: COLORS.textSecondary }}>No lead sources configured yet.</Typography>
+                      <Typography variant="body2" sx={{ color: "#111827" }}>No lead sources configured yet.</Typography>
                     </Box>
                   ) : (
                     <Box sx={{ display: "flex", flexDirection: "column", gap: 1.25, width: "100%" }}>
@@ -1763,10 +1763,10 @@ const Settings = () => {
                         <ViewKanbanOutlinedIcon sx={{ color: "#2563EB", fontSize: "1.25rem" }} />
                       </Box>
                       <Box>
-                        <Typography sx={{ fontWeight: 800, fontSize: "1.05rem", color: COLORS.textPrimary }}>
+                        <Typography sx={{ fontWeight: 800, fontSize: "1.05rem", color: "#111827" }}>
                           Sales Pipeline Stages ({pipelineStatusesList.length})
                         </Typography>
-                        <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontSize: "0.8rem", mt: 0.25, display: "block" }}>
+                        <Typography variant="caption" sx={{ color: "#111827", fontSize: "0.8rem", mt: 0.25, display: "block" }}>
                           Sequential stages from initial Lead to Closed Deal. Reorder sequence using arrow controls.
                         </Typography>
                       </Box>
@@ -1801,7 +1801,7 @@ const Settings = () => {
                     </Box>
                   ) : pipelineStatusesList.length === 0 ? (
                     <Box sx={{ textAlign: "center", py: 5 }}>
-                      <Typography variant="body2" sx={{ color: COLORS.textSecondary }}>No pipeline stages configured yet.</Typography>
+                      <Typography variant="body2" sx={{ color: "#111827" }}>No pipeline stages configured yet.</Typography>
                     </Box>
                   ) : (
                     <Box sx={{ display: "flex", flexDirection: "column", gap: 1.25, width: "100%" }}>
@@ -2074,7 +2074,7 @@ const Settings = () => {
               />
 
               <Box>
-                <Typography variant="caption" sx={{ fontWeight: 600, color: COLORS.textSecondary, mb: 1, display: "block" }}>
+                <Typography variant="caption" sx={{ fontWeight: 600, color: "#111827", mb: 1, display: "block" }}>
                   Badge Color
                 </Typography>
                 <Box sx={{ display: "flex", gap: 1, alignItems: "center" }}>
@@ -2126,7 +2126,7 @@ const Settings = () => {
                   label={
                     <Box>
                       <Typography sx={{ fontSize: "0.85rem", fontWeight: 600 }}>Mark as "Won" Stage</Typography>
-                      <Typography variant="caption" sx={{ color: COLORS.textSecondary, display: "block" }}>
+                      <Typography variant="caption" sx={{ color: "#111827", display: "block" }}>
                         Leads reaching this stage count as successfully converted sales.
                       </Typography>
                     </Box>
@@ -2142,7 +2142,7 @@ const Settings = () => {
                   label={
                     <Box>
                       <Typography sx={{ fontSize: "0.85rem", fontWeight: 600 }}>Mark as "Lost / Dropped" Stage</Typography>
-                      <Typography variant="caption" sx={{ color: COLORS.textSecondary, display: "block" }}>
+                      <Typography variant="caption" sx={{ color: "#111827", display: "block" }}>
                         Leads reaching this stage count as closed lost or disqualified.
                       </Typography>
                     </Box>

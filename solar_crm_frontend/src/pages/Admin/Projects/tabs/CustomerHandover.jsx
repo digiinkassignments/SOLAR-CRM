@@ -1,3 +1,4 @@
+import { uiColors } from '../../../../theme/tokens';
 import AmcPlanManager from '../../../../components/AmcPlanManager';
 import { useState, useEffect, useCallback, useMemo } from "react";
 import axios from "axios";
@@ -52,7 +53,7 @@ import WhatsAppIcon from "@mui/icons-material/WhatsApp";
 import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 
 const COLORS = {
-  primary: "#0F172A",
+  primary: uiColors.primary,
   secondary: "#F59E0B",
   success: "#10B981",
   error: "#EF4444",
@@ -60,8 +61,8 @@ const COLORS = {
   bg: "#F8FAFC",
   cardBg: "#FFFFFF",
   border: "#E2E8F0",
-  textPrimary: "#1E293B",
-  textSecondary: "#64748B",
+  textPrimary: "#111827",
+  textSecondary: "#374151",
   textMuted: "#94A3B8",
 };
 
@@ -604,7 +605,7 @@ export default function CustomerHandover({ project, projectId }) {
               >
                 <HandshakeIcon sx={{ color: "#D97706", fontSize: 24 }} />
               </Box>
-              <Typography variant="h6" sx={{ fontWeight: 800, color: COLORS.textPrimary }}>
+              <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827" }}>
                 Customer handover
               </Typography>
               <Chip
@@ -619,7 +620,7 @@ export default function CustomerHandover({ project, projectId }) {
                 }}
               />
             </Stack>
-            <Typography variant="body2" sx={{ color: COLORS.textSecondary, fontSize: "0.85rem" }}>
+            <Typography variant="body2" sx={{ color: "#111827", fontSize: "0.85rem" }}>
               Operational training, cloud monitoring app onboarding, warranty activation & signed customer acceptance dossier.
             </Typography>
           </Box>
@@ -682,10 +683,10 @@ export default function CustomerHandover({ project, projectId }) {
                 <ReceiptLongIcon sx={{ color: financials.balanceDue > 0 ? "#DC2626" : "#16A34A" }} />
               </Box>
               <Box>
-                <Typography sx={{ fontSize: "0.72rem", fontWeight: 800, color: COLORS.textMuted, textTransform: "uppercase" }}>
+                <Typography sx={{ fontSize: "0.72rem", fontWeight: 800, color: "#111827", textTransform: "uppercase" }}>
                   Payment Clearance Gate
                 </Typography>
-                <Typography variant="subtitle2" sx={{ fontWeight: 800, color: COLORS.textPrimary }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 800, color: "#111827" }}>
                   {financials.balanceDue > 0 ? "Commercial Hold" : "Payment Cleared (100%)"}
                 </Typography>
               </Box>
@@ -693,21 +694,21 @@ export default function CustomerHandover({ project, projectId }) {
           </Grid>
 
           <Grid size={{ xs: 6, sm: 3, md: 2 }}>
-            <Typography sx={{ fontSize: "0.72rem", color: COLORS.textSecondary }}>Contract Total</Typography>
-            <Typography variant="body1" sx={{ fontWeight: 800, color: COLORS.textPrimary }}>
+            <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>Contract Total</Typography>
+            <Typography variant="body1" sx={{ fontWeight: 800, color: "#111827" }}>
               ₹{financials.contractValue.toLocaleString("en-IN")}
             </Typography>
           </Grid>
 
           <Grid size={{ xs: 6, sm: 3, md: 2 }}>
-            <Typography sx={{ fontSize: "0.72rem", color: COLORS.textSecondary }}>Amount Paid</Typography>
+            <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>Amount Paid</Typography>
             <Typography variant="body1" sx={{ fontWeight: 800, color: "#16A34A" }}>
               ₹{financials.amountPaid.toLocaleString("en-IN")}
             </Typography>
           </Grid>
 
           <Grid size={{ xs: 6, sm: 3, md: 2 }}>
-            <Typography sx={{ fontSize: "0.72rem", color: COLORS.textSecondary }}>Balance Due</Typography>
+            <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>Balance Due</Typography>
             <Typography
               variant="body1"
               sx={{
@@ -793,7 +794,7 @@ export default function CustomerHandover({ project, projectId }) {
           sx={{
             fontSize: "0.8rem",
             fontWeight: 800,
-            color: COLORS.primary,
+            color: "#111827",
             textTransform: "uppercase",
             letterSpacing: "0.04em",
             mb: 1.5,
@@ -818,18 +819,18 @@ export default function CustomerHandover({ project, projectId }) {
             >
               <Stack direction="row" spacing={1}  sx={{alignItems: "center",  mb: 1 }}>
                 <SolarPowerIcon sx={{ color: "#2563EB", fontSize: 20 }} />
-                <Typography sx={{ fontWeight: 800, fontSize: "0.85rem", color: COLORS.textPrimary }}>
+                <Typography sx={{ fontWeight: 800, fontSize: "0.85rem", color: "#111827" }}>
                   Solar PV Modules
                 </Typography>
               </Stack>
-              <Typography sx={{ fontSize: "1.2rem", fontWeight: 900, color: COLORS.primary }}>
+              <Typography sx={{ fontSize: "1.2rem", fontWeight: 900, color: "#111827" }}>
                 {formData.module_warranty_years} Years
               </Typography>
-              <Typography sx={{ fontSize: "0.72rem", color: COLORS.textSecondary, mb: 1 }}>
+              <Typography sx={{ fontSize: "0.72rem", color: "#111827", mb: 1 }}>
                 Linear Degradation Performance Warranty
               </Typography>
               <Divider sx={{ my: 1 }} />
-              <Typography sx={{ fontSize: "0.72rem", color: COLORS.textMuted }}>
+              <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>
                 Valid Until:{" "}
                 <strong style={{ color: COLORS.textPrimary }}>
                   {formatDate(formData.module_warranty_end)}
@@ -853,18 +854,18 @@ export default function CustomerHandover({ project, projectId }) {
             >
               <Stack direction="row" spacing={1}  sx={{alignItems: "center",  mb: 1 }}>
                 <ElectricBoltIcon sx={{ color: "#D97706", fontSize: 20 }} />
-                <Typography sx={{ fontWeight: 800, fontSize: "0.85rem", color: COLORS.textPrimary }}>
+                <Typography sx={{ fontWeight: 800, fontSize: "0.85rem", color: "#111827" }}>
                   Grid Inverter
                 </Typography>
               </Stack>
-              <Typography sx={{ fontSize: "1.2rem", fontWeight: 900, color: COLORS.primary }}>
+              <Typography sx={{ fontSize: "1.2rem", fontWeight: 900, color: "#111827" }}>
                 {formData.inverter_warranty_years} Years
               </Typography>
-              <Typography sx={{ fontSize: "0.72rem", color: COLORS.textSecondary, mb: 1 }}>
+              <Typography sx={{ fontSize: "0.72rem", color: "#111827", mb: 1 }}>
                 Manufacturer Replacement Warranty
               </Typography>
               <Divider sx={{ my: 1 }} />
-              <Typography sx={{ fontSize: "0.72rem", color: COLORS.textMuted }}>
+              <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>
                 Valid Until:{" "}
                 <strong style={{ color: COLORS.textPrimary }}>
                   {formatDate(formData.inverter_warranty_end)}
@@ -888,18 +889,18 @@ export default function CustomerHandover({ project, projectId }) {
             >
               <Stack direction="row" spacing={1}  sx={{alignItems: "center",  mb: 1 }}>
                 <BuildIcon sx={{ color: "#059669", fontSize: 20 }} />
-                <Typography sx={{ fontWeight: 800, fontSize: "0.85rem", color: COLORS.textPrimary }}>
+                <Typography sx={{ fontWeight: 800, fontSize: "0.85rem", color: "#111827" }}>
                   EPC Workmanship
                 </Typography>
               </Stack>
-              <Typography sx={{ fontSize: "1.2rem", fontWeight: 900, color: COLORS.primary }}>
+              <Typography sx={{ fontSize: "1.2rem", fontWeight: 900, color: "#111827" }}>
                 {formData.workmanship_warranty_years} Years
               </Typography>
-              <Typography sx={{ fontSize: "0.72rem", color: COLORS.textSecondary, mb: 1 }}>
+              <Typography sx={{ fontSize: "0.72rem", color: "#111827", mb: 1 }}>
                 Structure, Fasteners & Waterproofing
               </Typography>
               <Divider sx={{ my: 1 }} />
-              <Typography sx={{ fontSize: "0.72rem", color: COLORS.textMuted }}>
+              <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>
                 Valid Until:{" "}
                 <strong style={{ color: COLORS.textPrimary }}>
                   {formatDate(formData.workmanship_warranty_end)}
@@ -923,18 +924,18 @@ export default function CustomerHandover({ project, projectId }) {
             >
               <Stack direction="row" spacing={1}  sx={{alignItems: "center",  mb: 1 }}>
                 <SupportAgentIcon sx={{ color: "#7C3AED", fontSize: 20 }} />
-                <Typography sx={{ fontWeight: 800, fontSize: "0.85rem", color: COLORS.textPrimary }}>
+                <Typography sx={{ fontWeight: 800, fontSize: "0.85rem", color: "#111827" }}>
                   Free Scheduled AMC
                 </Typography>
               </Stack>
-              <Typography sx={{ fontSize: "1.2rem", fontWeight: 900, color: COLORS.primary }}>
+              <Typography sx={{ fontSize: "1.2rem", fontWeight: 900, color: "#111827" }}>
                 {formData.amc_warranty_years} Year free service period
               </Typography>
-              <Typography sx={{ fontSize: "0.72rem", color: COLORS.textSecondary, mb: 1 }}>
+              <Typography sx={{ fontSize: "0.72rem", color: "#111827", mb: 1 }}>
                 Confirm included visits and services in the agreed handover terms.
               </Typography>
               <Divider sx={{ my: 1 }} />
-              <Typography sx={{ fontSize: "0.72rem", color: COLORS.textMuted }}>
+              <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>
                 Valid Until:{" "}
                 <strong style={{ color: COLORS.textPrimary }}>
                   {formatDate(formData.amc_warranty_end)}
@@ -961,7 +962,7 @@ export default function CustomerHandover({ project, projectId }) {
           >
             <Stack direction="row" spacing={1.5}  sx={{alignItems: "center",  mb: 2 }}>
               <SchoolIcon sx={{ color: COLORS.primary }} />
-              <Typography variant="subtitle1" sx={{ fontWeight: 800, color: COLORS.textPrimary }}>
+              <Typography variant="subtitle1" sx={{ fontWeight: 800, color: "#111827" }}>
                 Customer Training & Mobile App Onboarding
               </Typography>
             </Stack>
@@ -978,10 +979,10 @@ export default function CustomerHandover({ project, projectId }) {
                 }}
               >
                 <Box>
-                  <Typography sx={{ fontSize: "0.85rem", fontWeight: 700, color: COLORS.textPrimary }}>
+                  <Typography sx={{ fontSize: "0.85rem", fontWeight: 700, color: "#111827" }}>
                     Plant Operations & Safety Briefing
                   </Typography>
-                  <Typography sx={{ fontSize: "0.72rem", color: COLORS.textSecondary }}>
+                  <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>
                     Inverter shutoff, trip sequence, generation meter check
                   </Typography>
                 </Box>
@@ -1008,10 +1009,10 @@ export default function CustomerHandover({ project, projectId }) {
                 }}
               >
                 <Box>
-                  <Typography sx={{ fontSize: "0.85rem", fontWeight: 700, color: COLORS.textPrimary }}>
+                  <Typography sx={{ fontSize: "0.85rem", fontWeight: 700, color: "#111827" }}>
                     Mobile Monitoring App Walkthrough
                   </Typography>
-                  <Typography sx={{ fontSize: "0.72rem", color: COLORS.textSecondary }}>
+                  <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>
                     Daily kWh graph, real-time kW output, carbon offset stats
                   </Typography>
                 </Box>
@@ -1030,7 +1031,7 @@ export default function CustomerHandover({ project, projectId }) {
               <Grid container spacing={1.5}>
                 <Grid size={6}>
                   <Box sx={{ p: 1.5, borderRadius: "8px", backgroundColor: "#F8FAFC", border: `1px solid ${COLORS.border}` }}>
-                    <Typography sx={{ fontSize: "0.7rem", color: COLORS.textMuted }}>App Access Shared</Typography>
+                    <Typography sx={{ fontSize: "0.7rem", color: "#111827" }}>App Access Shared</Typography>
                     <Typography sx={{ fontSize: "0.85rem", fontWeight: 800, color: formData.monitoring_app_access_shared ? "#16A34A" : "#DC2626" }}>
                       {formData.monitoring_app_access_shared ? "Yes (Shared on WhatsApp)" : "No"}
                     </Typography>
@@ -1039,7 +1040,7 @@ export default function CustomerHandover({ project, projectId }) {
 
                 <Grid size={6}>
                   <Box sx={{ p: 1.5, borderRadius: "8px", backgroundColor: "#F8FAFC", border: `1px solid ${COLORS.border}` }}>
-                    <Typography sx={{ fontSize: "0.7rem", color: COLORS.textMuted }}>Emergency Helpline</Typography>
+                    <Typography sx={{ fontSize: "0.7rem", color: "#111827" }}>Emergency Helpline</Typography>
                     <Typography sx={{ fontSize: "0.85rem", fontWeight: 800, color: formData.emergency_contact_given ? "#16A34A" : "#DC2626" }}>
                       {formData.emergency_contact_given ? "Yes (Sticker Pasted)" : "No"}
                     </Typography>
@@ -1048,8 +1049,8 @@ export default function CustomerHandover({ project, projectId }) {
 
                 <Grid size={6}>
                   <Box sx={{ p: 1.5, borderRadius: "8px", backgroundColor: "#F8FAFC", border: `1px solid ${COLORS.border}` }}>
-                    <Typography sx={{ fontSize: "0.7rem", color: COLORS.textMuted }}>Handover Date</Typography>
-                    <Typography sx={{ fontSize: "0.85rem", fontWeight: 800, color: COLORS.textPrimary }}>
+                    <Typography sx={{ fontSize: "0.7rem", color: "#111827" }}>Handover Date</Typography>
+                    <Typography sx={{ fontSize: "0.85rem", fontWeight: 800, color: "#111827" }}>
                       {formatDate(formData.handover_date)}
                     </Typography>
                   </Box>
@@ -1057,7 +1058,7 @@ export default function CustomerHandover({ project, projectId }) {
 
                 <Grid size={6}>
                   <Box sx={{ p: 1.5, borderRadius: "8px", backgroundColor: "#F8FAFC", border: `1px solid ${COLORS.border}` }}>
-                    <Typography sx={{ fontSize: "0.7rem", color: COLORS.textMuted }}>1st Scheduled Service Due</Typography>
+                    <Typography sx={{ fontSize: "0.7rem", color: "#111827" }}>1st Scheduled Service Due</Typography>
                     <Typography sx={{ fontSize: "0.85rem", fontWeight: 800, color: "#2563EB" }}>
                       {formatDate(formData.first_service_due_date)}
                     </Typography>
@@ -1066,8 +1067,8 @@ export default function CustomerHandover({ project, projectId }) {
               </Grid>
 
               <Box sx={{ p: 1.5, borderRadius: "8px", backgroundColor: "#F8FAFC", border: `1px solid ${COLORS.border}` }}>
-                <Typography sx={{ fontSize: "0.7rem", color: COLORS.textMuted }}>Handover Manager</Typography>
-                <Typography sx={{ fontSize: "0.85rem", fontWeight: 800, color: COLORS.textPrimary }}>
+                <Typography sx={{ fontSize: "0.7rem", color: "#111827" }}>Handover Manager</Typography>
+                <Typography sx={{ fontSize: "0.85rem", fontWeight: 800, color: "#111827" }}>
                   {formData.handover_manager || ""}
                 </Typography>
               </Box>
@@ -1089,7 +1090,7 @@ export default function CustomerHandover({ project, projectId }) {
           >
             <Stack direction="row" spacing={1.5}  sx={{alignItems: "center",  mb: 2 }}>
               <PictureAsPdfIcon sx={{ color: "#DC2626" }} />
-              <Typography variant="subtitle1" sx={{ fontWeight: 800, color: COLORS.textPrimary }}>
+              <Typography variant="subtitle1" sx={{ fontWeight: 800, color: "#111827" }}>
                 Statutory Document Dossier (Delivered to Client)
               </Typography>
             </Stack>
@@ -1159,7 +1160,7 @@ export default function CustomerHandover({ project, projectId }) {
               sx={{
                 fontSize: "0.75rem",
                 fontWeight: 800,
-                color: COLORS.primary,
+                color: "#111827",
                 textTransform: "uppercase",
                 letterSpacing: "0.04em",
                 mb: 1.5,
@@ -1179,10 +1180,10 @@ export default function CustomerHandover({ project, projectId }) {
               >
                 <Stack sx={{ justifyContent: "space-between", alignItems: "center" }} direction="row"  >
                   <Box>
-                    <Typography sx={{ fontSize: "0.85rem", fontWeight: 800, color: COLORS.textPrimary }}>
+                    <Typography sx={{ fontSize: "0.85rem", fontWeight: 800, color: "#111827" }}>
                       Customer acceptance record
                     </Typography>
-                    <Typography sx={{ fontSize: "0.72rem", color: COLORS.textSecondary }}>
+                    <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>
                       Signatory: {formData.signature_signatory_name || "Customer"}{formData.signature_phone ? ` (${formData.signature_phone})` : ""}
                     </Typography>
                   </Box>
@@ -1213,7 +1214,7 @@ export default function CustomerHandover({ project, projectId }) {
                 </Box>
               )}
 
-              <Typography sx={{ fontSize: "0.75rem", color: COLORS.textSecondary }}>
+              <Typography sx={{ fontSize: "0.75rem", color: "#111827" }}>
                 Overall handover: {activeStatus}. Customer acceptance alone does not complete handover; training, app onboarding and payment clearance must also be completed.
               </Typography>
               <Grid container spacing={1.5}>
@@ -1274,7 +1275,7 @@ export default function CustomerHandover({ project, projectId }) {
                 sx={{
                   fontSize: "0.75rem",
                   fontWeight: 800,
-                  color: COLORS.primary,
+                  color: "#111827",
                   textTransform: "uppercase",
                   letterSpacing: "0.04em",
                 }}
@@ -1331,7 +1332,7 @@ export default function CustomerHandover({ project, projectId }) {
                   border: `1px solid ${COLORS.border}`,
                 }}
               >
-                <Typography sx={{ fontSize: "0.72rem", fontWeight: 700, color: COLORS.textMuted, textTransform: "uppercase", mb: 0.6 }}>
+                <Typography sx={{ fontSize: "0.72rem", fontWeight: 700, color: "#111827", textTransform: "uppercase", mb: 0.6 }}>
                   Customer Feedback Link
                 </Typography>
                 <Stack sx={{ minWidth: 0, alignItems: "stretch" }} spacing={1}>
@@ -1407,7 +1408,7 @@ export default function CustomerHandover({ project, projectId }) {
                 <Stack direction="row"   sx={{justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 1,  mb: 1 }}  >
                   <Stack sx={{ alignItems: "center" }} direction="row" spacing={1.5} >
                     <Rating value={Number(formData.customer_rating) || 0} readOnly precision={0.5} />
-                    <Typography sx={{ fontWeight: 800, fontSize: "0.85rem", color: COLORS.textPrimary }}>
+                    <Typography sx={{ fontWeight: 800, fontSize: "0.85rem", color: "#111827" }}>
                       {formData.customer_rating ? `${formData.customer_rating} / 5 Rating` : "No rating submitted"}
                     </Typography>
                   </Stack>
@@ -1442,12 +1443,12 @@ export default function CustomerHandover({ project, projectId }) {
                 </Typography>
 
                 <Stack direction="row"   sx={{justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 1,  mt: 1 }}  >
-                  <Typography sx={{ fontSize: "0.7rem", color: COLORS.textMuted, fontWeight: 600 }}>
+                  <Typography sx={{ fontSize: "0.7rem", color: "#111827", fontWeight: 600 }}>
                     Reviewer: {formData.customer_reviewer_name || formData.signature_signatory_name || project?.customer_name || "Customer"}
                   </Typography>
 
                   {formData.review_submitted_at && (
-                    <Typography sx={{ fontSize: "0.7rem", color: COLORS.textMuted, fontWeight: 600 }}>
+                    <Typography sx={{ fontSize: "0.7rem", color: "#111827", fontWeight: 600 }}>
                       Submitted: {new Date(formData.review_submitted_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
                     </Typography>
                   )}
@@ -1456,10 +1457,10 @@ export default function CustomerHandover({ project, projectId }) {
 
               {formData.remarks && (
                 <Box sx={{ mt: 1.5, pt: 1.5, borderTop: `1px dashed ${COLORS.border}` }}>
-                  <Typography sx={{ fontSize: "0.72rem", fontWeight: 700, color: COLORS.textMuted }}>
+                  <Typography sx={{ fontSize: "0.72rem", fontWeight: 700, color: "#111827" }}>
                     Supervisor Handover Notes:
                   </Typography>
-                  <Typography sx={{ fontSize: "0.78rem", color: COLORS.textPrimary }}>
+                  <Typography sx={{ fontSize: "0.78rem", color: "#111827" }}>
                     {formData.remarks}
                   </Typography>
                 </Box>
@@ -1496,7 +1497,7 @@ export default function CustomerHandover({ project, projectId }) {
                   value={paymentFormData.contract_value}
                   onChange={(e) => setPaymentFormData({ ...paymentFormData, contract_value: e.target.value })}
                   InputProps={{
-                    startAdornment: <Typography sx={{ fontSize: "0.85rem", color: COLORS.textMuted, mr: 0.5 }}>₹</Typography>,
+                    startAdornment: <Typography sx={{ fontSize: "0.85rem", color: "#111827", mr: 0.5 }}>₹</Typography>,
                   }}
                 />
               </Grid>
@@ -1509,7 +1510,7 @@ export default function CustomerHandover({ project, projectId }) {
                   value={paymentFormData.amount_paid}
                   onChange={(e) => setPaymentFormData({ ...paymentFormData, amount_paid: e.target.value })}
                   InputProps={{
-                    startAdornment: <Typography sx={{ fontSize: "0.85rem", color: COLORS.textMuted, mr: 0.5 }}>₹</Typography>,
+                    startAdornment: <Typography sx={{ fontSize: "0.85rem", color: "#111827", mr: 0.5 }}>₹</Typography>,
                   }}
                 />
               </Grid>
@@ -1523,7 +1524,7 @@ export default function CustomerHandover({ project, projectId }) {
                   value={paymentFormData.new_collection}
                   onChange={(e) => setPaymentFormData({ ...paymentFormData, new_collection: e.target.value })}
                   InputProps={{
-                    startAdornment: <Typography sx={{ fontSize: "0.85rem", color: COLORS.textMuted, mr: 0.5 }}>₹</Typography>,
+                    startAdornment: <Typography sx={{ fontSize: "0.85rem", color: "#111827", mr: 0.5 }}>₹</Typography>,
                   }}
                   helperText="Enter additional payment collected now"
                 />
@@ -1558,7 +1559,7 @@ export default function CustomerHandover({ project, projectId }) {
               <Grid size={12}>
                 <Paper elevation={0} sx={{ p: 1.5, bgcolor: "#F8FAFC", border: "1px dashed #CBD5E1", borderRadius: "8px" }}>
                   <Stack sx={{ justifyContent: "space-between", alignItems: "center" }} direction="row"  >
-                    <Typography sx={{ fontSize: "0.82rem", color: COLORS.textSecondary }}>Net Balance After Collection:</Typography>
+                    <Typography sx={{ fontSize: "0.82rem", color: "#111827" }}>Net Balance After Collection:</Typography>
                     <Typography
                       sx={{
                         fontSize: "1rem",
@@ -1634,7 +1635,7 @@ export default function CustomerHandover({ project, projectId }) {
                 sx={{
                   fontSize: "0.75rem",
                   fontWeight: 800,
-                  color: COLORS.primary,
+                  color: "#111827",
                   textTransform: "uppercase",
                   letterSpacing: "0.04em",
                   mb: 1.5,
@@ -1644,7 +1645,7 @@ export default function CustomerHandover({ project, projectId }) {
               </Typography>
               <Grid container spacing={2}>
                 <Grid size={{ xs: 12, sm: 4 }}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textSecondary, mb: 0.6 }}>
+                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
                     Customer Handover Date *
                   </Typography>
                   <TextField
@@ -1659,7 +1660,7 @@ export default function CustomerHandover({ project, projectId }) {
                 </Grid>
 
                 <Grid size={{ xs: 12, sm: 4 }}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textSecondary, mb: 0.6 }}>
+                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
                     Warranty Start Date *
                   </Typography>
                   <TextField
@@ -1674,7 +1675,7 @@ export default function CustomerHandover({ project, projectId }) {
                 </Grid>
 
                 <Grid size={{ xs: 12, sm: 4 }}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textSecondary, mb: 0.6 }}>
+                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
                     1st Routine Service Date
                   </Typography>
                   <TextField
@@ -1745,7 +1746,7 @@ export default function CustomerHandover({ project, projectId }) {
                 sx={{
                   fontSize: "0.75rem",
                   fontWeight: 800,
-                  color: COLORS.primary,
+                  color: "#111827",
                   textTransform: "uppercase",
                   letterSpacing: "0.04em",
                   mb: 1.5,
@@ -1828,7 +1829,7 @@ export default function CustomerHandover({ project, projectId }) {
                 sx={{
                   fontSize: "0.75rem",
                   fontWeight: 800,
-                  color: COLORS.primary,
+                  color: "#111827",
                   textTransform: "uppercase",
                   letterSpacing: "0.04em",
                   mb: 1.5,
@@ -1853,7 +1854,7 @@ export default function CustomerHandover({ project, projectId }) {
                       });
                     }}
                   />
-                  <Typography sx={{ fontSize: "0.7rem", color: COLORS.textMuted, mt: 0.5 }}>
+                  <Typography sx={{ fontSize: "0.7rem", color: "#111827", mt: 0.5 }}>
                     Expires: {formatDate(formData.module_warranty_end)}
                   </Typography>
                 </Grid>
@@ -1874,7 +1875,7 @@ export default function CustomerHandover({ project, projectId }) {
                       });
                     }}
                   />
-                  <Typography sx={{ fontSize: "0.7rem", color: COLORS.textMuted, mt: 0.5 }}>
+                  <Typography sx={{ fontSize: "0.7rem", color: "#111827", mt: 0.5 }}>
                     Expires: {formatDate(formData.inverter_warranty_end)}
                   </Typography>
                 </Grid>
@@ -1895,7 +1896,7 @@ export default function CustomerHandover({ project, projectId }) {
                       });
                     }}
                   />
-                  <Typography sx={{ fontSize: "0.7rem", color: COLORS.textMuted, mt: 0.5 }}>
+                  <Typography sx={{ fontSize: "0.7rem", color: "#111827", mt: 0.5 }}>
                     Expires: {formatDate(formData.workmanship_warranty_end)}
                   </Typography>
                 </Grid>
@@ -1916,7 +1917,7 @@ export default function CustomerHandover({ project, projectId }) {
                       });
                     }}
                   />
-                  <Typography sx={{ fontSize: "0.7rem", color: COLORS.textMuted, mt: 0.5 }}>
+                  <Typography sx={{ fontSize: "0.7rem", color: "#111827", mt: 0.5 }}>
                     Expires: {formatDate(formData.amc_warranty_end)}
                   </Typography>
                 </Grid>
@@ -1931,7 +1932,7 @@ export default function CustomerHandover({ project, projectId }) {
                 sx={{
                   fontSize: "0.75rem",
                   fontWeight: 800,
-                  color: COLORS.primary,
+                  color: "#111827",
                   textTransform: "uppercase",
                   letterSpacing: "0.04em",
                   mb: 1.5,
@@ -1952,7 +1953,7 @@ export default function CustomerHandover({ project, projectId }) {
                         />
                       }
                       label={
-                        <Typography sx={{ fontSize: "0.82rem", fontWeight: 600, color: COLORS.textPrimary }}>
+                        <Typography sx={{ fontSize: "0.82rem", fontWeight: 600, color: "#111827" }}>
                           {doc.label}
                         </Typography>
                       }
@@ -1970,7 +1971,7 @@ export default function CustomerHandover({ project, projectId }) {
                 sx={{
                   fontSize: "0.75rem",
                   fontWeight: 800,
-                  color: COLORS.primary,
+                  color: "#111827",
                   textTransform: "uppercase",
                   letterSpacing: "0.04em",
                   mb: 1.5,
@@ -2063,7 +2064,7 @@ export default function CustomerHandover({ project, projectId }) {
                 sx={{
                   fontSize: "0.75rem",
                   fontWeight: 800,
-                  color: COLORS.primary,
+                  color: "#111827",
                   textTransform: "uppercase",
                   letterSpacing: "0.04em",
                   mb: 1.5,
@@ -2082,10 +2083,10 @@ export default function CustomerHandover({ project, projectId }) {
                   border: `1px solid ${COLORS.border}`,
                 }}
               >
-                <Typography sx={{ fontSize: "0.74rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.4 }}>
+                <Typography sx={{ fontSize: "0.74rem", fontWeight: 700, color: "#111827", mb: 0.4 }}>
                   Customer Online Review Link (Copy & Share via WhatsApp)
                 </Typography>
-                <Typography sx={{ fontSize: "0.7rem", color: COLORS.textSecondary, mb: 1 }}>
+                <Typography sx={{ fontSize: "0.7rem", color: "#111827", mb: 1 }}>
                   Customer opens this link on their phone, selects stars, and writes their review. It automatically syncs here.
                 </Typography>
                 <Stack sx={{ minWidth: 0, alignItems: "stretch" }} spacing={1}>
@@ -2133,7 +2134,7 @@ export default function CustomerHandover({ project, projectId }) {
               <Grid container spacing={2}>
                 <Grid size={{ xs: 12 }}>
                   <Stack direction="row" spacing={1.5}  sx={{alignItems: "center", flexWrap: "wrap", gap: 1,  mb: 1 }}  >
-                    <Typography sx={{ fontSize: "0.82rem", fontWeight: 700, color: COLORS.textPrimary }}>
+                    <Typography sx={{ fontSize: "0.82rem", fontWeight: 700, color: "#111827" }}>
                       Customer Star Rating:
                     </Typography>
                     <Rating
@@ -2154,7 +2155,7 @@ export default function CustomerHandover({ project, projectId }) {
                 </Grid>
 
                 <Grid size={{ xs: 12 }}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textSecondary, mb: 0.6 }}>
+                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
                     Customer Feedback / Testimonial (Non-Editable)
                   </Typography>
                   <TextField
@@ -2175,13 +2176,13 @@ export default function CustomerHandover({ project, projectId }) {
                       },
                     }}
                   />
-                  <Typography sx={{ fontSize: "0.7rem", color: COLORS.textMuted, mt: 0.5 }}>
+                  <Typography sx={{ fontSize: "0.7rem", color: "#111827", mt: 0.5 }}>
                     * Customer ratings and comments are submitted directly by the client to maintain compliance and authenticity.
                   </Typography>
                 </Grid>
 
                 <Grid size={12}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textSecondary, mb: 0.6 }}>
+                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
                     Supervisor Handover Remarks (Internal Team Notes)
                   </Typography>
                   <TextField

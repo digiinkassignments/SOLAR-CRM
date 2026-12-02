@@ -71,11 +71,7 @@ const createLeadController = async (req, res) => {
           message: "Required Solar Capacity in kW is mandatory when status is 'Interested'.",
         });
     }
-    if (interest_status === 'Not Interested' && (!remark || !remark.trim())) {
-      return res
-        .status(400)
-        .json({ success: false, message: "Remark is mandatory when status is 'Not Interested'." });
-    }
+
 
     await salesWorkflow.ensure(req.db);
     const taskError = salesWorkflow.validTask(
@@ -168,6 +164,7 @@ const getLeadsController = async (req, res) => {
     const roleId = req.user ? req.user.role_id : null;
     const userId = req.user ? req.user.id : null;
     const result = await require('../services/leadListWorkspace').list(req.db, req.query, roleId, userId, getLeads, duplicates);
+    require('../services/leadReference').decorate(result.data,req);
     return res
       .status(200)
       .json({ success: true, message: 'Leads fetched successfully.', ...result });
@@ -205,6 +202,7 @@ const getLeadByIdController = async (req, res) => {
     if (rows.length === 0)
       return res.status(404).json({ success: false, message: 'Lead not found.' });
 
+    require('../services/leadReference').decorate(rows,req);
     await duplicates.decorate(req.db, 'lead', rows);
     await require('../services/leadCardActivity').decorate(req.db, rows, roleId);
     await require('../services/leadAlerts').decorate(req.db, rows);
@@ -291,11 +289,7 @@ const updateLeadController = async (req, res) => {
           message: "Required Solar Capacity in kW is mandatory when status is 'Interested'.",
         });
     }
-    if (interest_status === 'Not Interested' && (!remark || !remark.trim())) {
-      return res
-        .status(400)
-        .json({ success: false, message: "Remark is mandatory when status is 'Not Interested'." });
-    }
+
 
     // NEW: Manager sirf apni team ko hi assign kar sake, generic edit-form se bhi
     // (dedicated /assign endpoint mein pehle se hi ye check tha, ab yahan bhi zaroori hai
@@ -341,7 +335,7 @@ const updateLeadController = async (req, res) => {
       await require('../models/customerModel').createOrLinkCustomerFromLead(id, userId, req.db);
     const priorAt=require('../services/leadStateSummary').localAt(existingRows[0].next_follow_up_date,existingRows[0].next_follow_up_time);
     const nextAt=require('../services/leadStateSummary').localAt(payload.next_follow_up_date,payload.next_follow_up_time);
-    if (nextAt && nextAt!==priorAt) await require('../services/leadActivityEvents').safe(req.db,{key:`followup:scheduled:${id}:${nextAt}`,leadId:Number(id),type:'Follow-up Scheduled',actorId:userId,text:`Next follow-up scheduled for ${nextAt} (IST).`,oldValue:priorAt,newValue:nextAt,notify:false});
+    if (nextAt && nextAt!==priorAt) await require('../services/leadActivityEvents').safe(req.db,{key:`followup:scheduled:${id}:${nextAt}`,leadId:Number(id),type:priorAt?'Follow-up Rescheduled':'Follow-up Scheduled',metadata:{previous_follow_up_at:priorAt,next_follow_up_at:nextAt,next_action:payload.next_action,reason:req.body.reason || null},actorId:userId,text:`Next follow-up scheduled for ${nextAt} (IST).`,oldValue:priorAt,newValue:nextAt,notify:false});
     return res.status(200).json({ success: true, message: 'Lead updated successfully.' });
   } catch (error) {
     if (!error.status) console.error('Lead operation failed:', error.code || error.name);
@@ -380,18 +374,6 @@ const updateLeadStatusController = async (req, res) => {
     if (existingRows.length === 0)
       return res.status(404).json({ success: false, message: 'Lead not found.' });
     const existing = existingRows[0];
-
-    if (status === 'Not Interested') {
-      const effectiveRemark = remark || existing.remark;
-      if (!effectiveRemark || !effectiveRemark.trim()) {
-        return res
-          .status(400)
-          .json({
-            success: false,
-            message: "Remark is mandatory when marking a lead as 'Not Interested'.",
-          });
-      }
-    }
 
     if (status === 'Quotation Sent') {
       const effectiveAmount = quotation_amount ?? existing.quotation_amount;
@@ -613,8 +595,8 @@ const addFollowupController = async (req, res) => {
     const roleId = req.user.role_id;
     const userId = req.user.id;
 
-    if (!note || !note.trim())
-      return res.status(400).json({ success: false, message: 'Follow-up note is required.' });
+    if ((!note || !note.trim()) && !req.body.call_outcome && !req.body.next_action && !req.body.next_follow_up_date && !req.body.follow_up_date)
+      return res.status(400).json({ success: false, message: 'Enter a note or log an outcome and next action.' });
 
     if (Number(roleId) !== ROLE_SUPER_ADMIN) {
       const allowed = await isLeadAccessibleByUser(id, roleId, userId, req.db);
@@ -858,11 +840,10 @@ const getBirthdayEventsController = async (req, res) => {
 // ======================================
 const sendClientWishController = async (req, res) => {
   try {
-    const { lead_id, wish_type = 'birthday', channel = 'whatsapp', custom_message } = req.body;
-    if (!lead_id) {
-      return res.status(400).json({ success: false, message: 'lead_id is required.' });
-    }
-
+    const {lead_id,channel='whatsapp',custom_message,card_image,subject}=req.body;
+    const wish_type=req.body.wish_type||req.body.event_type||'birthday';
+    if(!lead_id||!['birthday','anniversary'].includes(wish_type))return res.status(400).json({success:false,message:'Choose a lead and valid greeting type.'});
+    if(Number(req.user.role_id)!==ROLE_SUPER_ADMIN&&!await isLeadAccessibleByUser(lead_id,req.user.role_id,req.user.id,req.db))return res.status(403).json({success:false,message:'You do not have access to this lead.'});
     const leadRows = await getLeadById(lead_id, req.db);
     if (!leadRows || leadRows.length === 0) {
       return res.status(404).json({ success: false, message: 'Lead not found.' });
@@ -882,9 +863,9 @@ const sendClientWishController = async (req, res) => {
 
       // Log activity
       await req.db.query(
-        `INSERT INTO lead_activity_logs (lead_id, action_type, remark, performed_by) VALUES (?, 'Follow-up Added', ?, ?)`,
-        [lead_id, `${eventName} greeting generated via WhatsApp`, req.user.id]
-      );
+        `INSERT INTO lead_activity_logs (lead_id, action_type, remark, performed_by) VALUES (?, ?, ?, ?)`,
+        [lead_id, `${eventName} Greeting Prepared`, `${eventName} greeting prepared for WhatsApp`, req.user.id]
+      ).catch(error=>console.error('Greeting history deferred:',error.code||error.name));
 
       return res.status(200).json({
         success: true,
@@ -901,41 +882,13 @@ const sendClientWishController = async (req, res) => {
           .json({ success: false, message: 'Lead does not have an email address.' });
       }
 
-      if (process.env.MAIL_HOST && process.env.MAIL_USER && process.env.MAIL_PASS) {
-        const transporter = nodemailer.createTransport({
-          host: process.env.MAIL_HOST,
-          port: process.env.MAIL_PORT || 587,
-          secure: false,
-          auth: { user: process.env.MAIL_USER, pass: process.env.MAIL_PASS },
-        });
-
-        await transporter.sendMail({
-          from: process.env.MAIL_FROM || `"Solar CRM" <${process.env.MAIL_USER}>`,
-          to: lead.email,
-          subject: `🎉 Happy ${eventName}, ${lead.customer_name}! | Warm Wishes from Solar Team`,
-          html: `
-            <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff;">
-              <div style="text-align: center; margin-bottom: 20px;">
-                <h1 style="color: #0f172a; margin-bottom: 6px;">🎉 Happy ${eventName}! ☀️</h1>
-                <p style="color: #64748b; font-size: 14px; margin-top: 0;">Warm wishes from your Solar Partner</p>
-              </div>
-              <div style="background-color: #f8fafc; border-radius: 8px; padding: 20px; color: #334155; line-height: 1.6; font-size: 15px;">
-                <p>Dear <strong>${lead.customer_name}</strong>,</p>
-                <p>${defaultText.replace(/\n/g, '<br/>')}</p>
-              </div>
-              <div style="text-align: center; margin-top: 24px; border-top: 1px solid #e2e8f0; padding-top: 16px; font-size: 12px; color: #94a3b8;">
-                Solar CRM Platform · Automated Customer Relationship Management
-              </div>
-            </div>
-          `,
-        });
-      }
+      await require('../services/greetingMail').send({db:req.db,lead,type:wish_type,message:custom_message,cardImage:card_image,subject});
 
       // Log activity
       await req.db.query(
-        `INSERT INTO lead_activity_logs (lead_id, action_type, remark, performed_by) VALUES (?, 'Follow-up Added', ?, ?)`,
-        [lead_id, `${eventName} greeting email sent to ${lead.email}`, req.user.id]
-      );
+        `INSERT INTO lead_activity_logs (lead_id, action_type, remark, performed_by) VALUES (?, ?, ?, ?)`,
+        [lead_id, `${eventName} Email Sent`, `${eventName} greeting email sent to ${lead.email}`, req.user.id]
+      ).catch(error=>console.error('Greeting history deferred:',error.code||error.name));
 
       return res.status(200).json({
         success: true,
@@ -949,8 +902,8 @@ const sendClientWishController = async (req, res) => {
   } catch (error) {
     console.error('sendClientWishController error:', error);
     return res
-      .status(500)
-      .json({ success: false, message: 'Failed to send greeting wish: ' + error.message });
+      .status(error.status||502)
+      .json({ success: false, message: error.status?error.message:'Email could not be sent. Please try again or check the system mail configuration.' });
   }
 };
 

@@ -4,6 +4,8 @@ const { canonical } = require('./leadStateSummary');
 const alertFilters = ['', 'any', 'overdue', 'unassigned', 'no_contact', 'followup_today', 'no_followup', 'survey_soon', 'quote_idle', 'duplicate'];
 const stepFilters = ['', 'call', 'survey', 'quotation', 'followup', 'handover', 'reopen'];
 async function list(db, query, roleId, userId, fetchLeads, duplicates) {
+  const inactive = query.status_group === 'inactive';
+  if (query.status_group && !inactive) throw Object.assign(new Error('Invalid lead status group.'), {status:400});
   const alert = String(query.alert_filter || '');
   const step = String(query.next_step_type || '');
   if (!alertFilters.includes(alert) || !stepFilters.includes(step)) throw Object.assign(new Error('Invalid lead alert or next-step filter.'), {status:400});
@@ -14,7 +16,7 @@ async function list(db, query, roleId, userId, fetchLeads, duplicates) {
     await duplicates.decorate(db,'lead',rows);
     await alerts.decorate(db,rows,config,now);
   }
-  if (!alert && !step && !query.status && query.sort_by!=='next_action_due') {
+  if (!inactive && !alert && !step && !query.status && query.sort_by!=='next_action_due') {
     const result = await fetchLeads(query,roleId,userId,db);
     await decorate(result.data);
     return result;
@@ -30,7 +32,7 @@ async function list(db, query, roleId, userId, fetchLeads, duplicates) {
     for (const row of result.data) {
       const codes = row.alert_codes || [];
       const alertMatch = !alert || (alert==='any' ? codes.length>0 : alert==='overdue' ? codes.some(c=>['followup_overdue','survey_overdue'].includes(c)) : codes.includes(alert));
-      if ((!query.status || row.status===canonical(query.status)) && alertMatch && (!step || row.next_step_type===step)) matches.push(row);
+      if ((!inactive || ['On Hold', 'Lost', 'Invalid'].includes(row.status)) && (!query.status || row.status===canonical(query.status)) && alertMatch && (!step || row.next_step_type===step)) matches.push(row);
     }
     if (!result.data.length || batch*200>=Number(result.total)) break;
     batch++;

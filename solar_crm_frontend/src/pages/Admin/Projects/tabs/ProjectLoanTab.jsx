@@ -1,3 +1,4 @@
+import { uiColors } from '../../../../theme/tokens';
 import React, { useState, useEffect } from "react";
 import {
   Box,
@@ -54,11 +55,11 @@ import {
 } from "../../../../services/loanService";
 
 const COLORS = {
-  primary: "#0F172A",
+  primary: uiColors.primary,
   secondary: "#F59E0B",
   card: "#FFFFFF",
   border: "#E2E8F0",
-  textPrimary: "#0F172A",
+  textPrimary: "#111827",
   textSecondary: "#475569",
   textMuted: "#94A3B8",
 };
@@ -155,6 +156,7 @@ export default function ProjectLoanTab({ project, projectId }) {
     try {
       const payload = {
         ...formData,
+        customer_id: project?.customer_id,
         lead_id: project?.lead_id,
         project_id: project?.id || projectId,
         customer_name: project?.customer_name,
@@ -270,10 +272,7 @@ export default function ProjectLoanTab({ project, projectId }) {
   // Submit Moving Backward with reason
   const handleConfirmBackward = async () => {
     if (!loan || !backwardTargetStage) return;
-    if (!backwardReasonText.trim()) {
-      toast.error("Please enter a short reason for moving back.");
-      return;
-    }
+
 
     setSavingBackward(true);
     try {
@@ -302,10 +301,7 @@ export default function ProjectLoanTab({ project, projectId }) {
   // Submit Side Status
   const handleSaveSideStatus = async () => {
     if (!loan) return;
-    if (!sideStatusReason.trim()) {
-      toast.error("Please enter a reason.");
-      return;
-    }
+
 
     setSavingSideStatus(true);
     try {
@@ -390,7 +386,7 @@ export default function ProjectLoanTab({ project, projectId }) {
   if (loading) {
     return (
       <Paper sx={{ p: 4, textAlign: "center", borderRadius: "14px", border: `1px solid ${COLORS.border}` }}>
-        <Typography sx={{ fontSize: "0.85rem", color: COLORS.textMuted }}>Loading loan &amp; financing data...</Typography>
+        <Typography sx={{ fontSize: "0.85rem", color: "#111827" }}>Loading loan &amp; financing data...</Typography>
       </Paper>
     );
   }
@@ -408,10 +404,10 @@ export default function ProjectLoanTab({ project, projectId }) {
         }}
       >
         <AccountBalanceIcon sx={{ fontSize: 44, color: COLORS.textMuted, mb: 1.5 }} />
-        <Typography sx={{ fontWeight: 800, fontSize: "1.1rem", color: COLORS.textPrimary }}>
+        <Typography sx={{ fontWeight: 800, fontSize: "1.1rem", color: "#111827" }}>
           No Solar Loan Linked to this Project
         </Typography>
-        <Typography sx={{ fontSize: "0.82rem", color: COLORS.textSecondary, mt: 0.5, mb: 2.5, maxWidth: 480, mx: "auto" }}>
+        <Typography sx={{ fontSize: "0.82rem", color: "#111827", mt: 0.5, mb: 2.5, maxWidth: 480, mx: "auto" }}>
           Track Jan Samarth portal login, bank verification, sanction letter, and EPC disbursement for this customer.
         </Typography>
         <Button
@@ -519,7 +515,7 @@ export default function ProjectLoanTab({ project, projectId }) {
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", mb: 2.5, flexWrap: "wrap", gap: 1.5 }}>
         <Box>
           <Stack sx={{ alignItems: "center" }} direction="row"  spacing={1}>
-            <Typography sx={{ fontWeight: 800, fontSize: "1.2rem", color: COLORS.textPrimary }}>
+            <Typography sx={{ fontWeight: 800, fontSize: "1.2rem", color: "#111827" }}>
               {loan.bank_name}
             </Typography>
             {isRejectedOrWithdrawn ? (
@@ -550,7 +546,7 @@ export default function ProjectLoanTab({ project, projectId }) {
               />
             )}
           </Stack>
-          <Typography sx={{ fontSize: "0.78rem", color: COLORS.textSecondary, mt: 0.5 }}>
+          <Typography sx={{ fontSize: "0.78rem", color: "#111827", mt: 0.5 }}>
             Application ARN: <strong>{loan.portal_application_no || "Eligibility & Docs"}</strong> • Applied: {loan.applied_date ? loan.applied_date.slice(0, 10) : "Recent"}
           </Typography>
         </Box>
@@ -602,7 +598,7 @@ export default function ProjectLoanTab({ project, projectId }) {
 
       {/* 5-Stage Interactive Stepper */}
       <Box sx={{ mb: 3.5 }}>
-        <Typography sx={{ fontSize: "0.75rem", fontWeight: 800, color: COLORS.primary, textTransform: "uppercase", mb: 1.2 }}>
+        <Typography sx={{ fontSize: "0.75rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", mb: 1.2 }}>
           5-Stage Solar Loan Pipeline (Click any step to advance or adjust)
         </Typography>
         <Grid container spacing={1}>
@@ -633,7 +629,7 @@ export default function ProjectLoanTab({ project, projectId }) {
                   <Typography sx={{ fontSize: "0.76rem", fontWeight: 700, color: isCurrent ? cfg.color : COLORS.textPrimary, mt: 0.2 }}>
                     {cfg.label}
                   </Typography>
-                  <Typography sx={{ fontSize: "0.65rem", color: COLORS.textMuted, mt: 0.5, lineHeight: 1.2 }}>
+                  <Typography sx={{ fontSize: "0.65rem", color: "#111827", mt: 0.5, lineHeight: 1.2 }}>
                     {cfg.needed}
                   </Typography>
                 </Paper>
@@ -647,15 +643,15 @@ export default function ProjectLoanTab({ project, projectId }) {
       <Grid container spacing={2} sx={{ mb: 3 }}>
         <Grid size={{ xs: 6, sm: 3 }}>
           <Box sx={{ p: 2, borderRadius: "10px", bgcolor: "#F8FAFC", border: `1px solid ${COLORS.border}` }}>
-            <Typography sx={{ fontSize: "0.7rem", color: COLORS.textMuted, fontWeight: 700 }}>LOAN REQUESTED</Typography>
-            <Typography sx={{ fontSize: "1.1rem", fontWeight: 800, color: COLORS.textPrimary, mt: 0.3 }}>
+            <Typography sx={{ fontSize: "0.7rem", color: "#111827", fontWeight: 700 }}>LOAN REQUESTED</Typography>
+            <Typography sx={{ fontSize: "1.1rem", fontWeight: 800, color: "#111827", mt: 0.3 }}>
               ₹{Number(loan.loan_amount_applied || 0).toLocaleString("en-IN")}
             </Typography>
           </Box>
         </Grid>
         <Grid size={{ xs: 6, sm: 3 }}>
           <Box sx={{ p: 2, borderRadius: "10px", bgcolor: "#F8FAFC", border: `1px solid ${COLORS.border}` }}>
-            <Typography sx={{ fontSize: "0.7rem", color: COLORS.textMuted, fontWeight: 700 }}>SANCTIONED AMOUNT</Typography>
+            <Typography sx={{ fontSize: "0.7rem", color: "#111827", fontWeight: 700 }}>SANCTIONED AMOUNT</Typography>
             <Typography sx={{ fontSize: "1.1rem", fontWeight: 800, color: loan.sanctioned_amount > 0 ? "#16A34A" : COLORS.textMuted, mt: 0.3 }}>
               {loan.sanctioned_amount > 0 ? `₹${Number(loan.sanctioned_amount).toLocaleString("en-IN")}` : "Pending"}
             </Typography>
@@ -663,7 +659,7 @@ export default function ProjectLoanTab({ project, projectId }) {
         </Grid>
         <Grid size={{ xs: 6, sm: 3 }}>
           <Box sx={{ p: 2, borderRadius: "10px", bgcolor: "#F8FAFC", border: `1px solid ${COLORS.border}` }}>
-            <Typography sx={{ fontSize: "0.7rem", color: COLORS.textMuted, fontWeight: 700 }}>DISBURSED TO INSTALLER</Typography>
+            <Typography sx={{ fontSize: "0.7rem", color: "#111827", fontWeight: 700 }}>DISBURSED TO INSTALLER</Typography>
             <Typography sx={{ fontSize: "1.1rem", fontWeight: 800, color: loan.disbursed_amount > 0 ? "#059669" : COLORS.textMuted, mt: 0.3 }}>
               {loan.disbursed_amount > 0 ? `₹${Number(loan.disbursed_amount).toLocaleString("en-IN")}` : "₹0"}
             </Typography>
@@ -671,7 +667,7 @@ export default function ProjectLoanTab({ project, projectId }) {
         </Grid>
         <Grid size={{ xs: 6, sm: 3 }}>
           <Box sx={{ p: 2, borderRadius: "10px", bgcolor: "#F8FAFC", border: `1px solid ${COLORS.border}` }}>
-            <Typography sx={{ fontSize: "0.7rem", color: COLORS.textMuted, fontWeight: 700 }}>ESTIMATED MONTHLY EMI</Typography>
+            <Typography sx={{ fontSize: "0.7rem", color: "#111827", fontWeight: 700 }}>ESTIMATED MONTHLY EMI</Typography>
             <Typography sx={{ fontSize: "1.1rem", fontWeight: 800, color: "#2563EB", mt: 0.3 }}>
               ₹{Number(loan.monthly_emi || 0).toLocaleString("en-IN")}/mo
             </Typography>
@@ -717,7 +713,7 @@ export default function ProjectLoanTab({ project, projectId }) {
 
       {/* Documents Vault */}
       <Box>
-        <Typography sx={{ fontSize: "0.75rem", fontWeight: 800, color: COLORS.primary, textTransform: "uppercase", mb: 1.5 }}>
+        <Typography sx={{ fontSize: "0.75rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", mb: 1.5 }}>
           Loan Documents &amp; Sanction Letter
         </Typography>
         <Grid container spacing={2}>
@@ -737,7 +733,7 @@ export default function ProjectLoanTab({ project, projectId }) {
                   }}
                 >
                   <Box>
-                    <Typography sx={{ fontSize: "0.82rem", fontWeight: 700, color: COLORS.textPrimary }}>
+                    <Typography sx={{ fontSize: "0.82rem", fontWeight: 700, color: "#111827" }}>
                       {docName}
                     </Typography>
                     <Typography sx={{ fontSize: "0.72rem", color: doc ? "#16A34A" : COLORS.textMuted }}>
@@ -774,7 +770,7 @@ export default function ProjectLoanTab({ project, projectId }) {
           Advance to Stage: {advanceTargetStage}
         </DialogTitle>
         <DialogContent sx={{ py: 2 }}>
-          <Typography sx={{ fontSize: "0.8rem", color: COLORS.textSecondary, mb: 2 }}>
+          <Typography sx={{ fontSize: "0.8rem", color: "#111827", mb: 2 }}>
             Complete the required items below to advance this loan to <strong>{advanceTargetStage}</strong>:
           </Typography>
 
@@ -901,8 +897,8 @@ export default function ProjectLoanTab({ project, projectId }) {
           Move Loan Backward
         </DialogTitle>
         <DialogContent sx={{ py: 2 }}>
-          <Typography sx={{ fontSize: "0.82rem", color: COLORS.textSecondary, mb: 1.5 }}>
-            Moving this loan back from <strong>{loan?.loan_stage}</strong> to <strong>{backwardTargetStage}</strong>. Please enter a short reason:
+          <Typography sx={{ fontSize: "0.82rem", color: "#111827", mb: 1.5 }}>
+            Moving this loan back from <strong>{loan?.loan_stage}</strong> to <strong>{backwardTargetStage}</strong>. A reason is optional:
           </Typography>
           <TextField
             fullWidth
@@ -910,7 +906,7 @@ export default function ProjectLoanTab({ project, projectId }) {
             multiline
             rows={3}
             placeholder="e.g. Lender requested revised quotation or co-applicant KYC documents..."
-            required
+            
             value={backwardReasonText}
             onChange={(e) => setBackwardReasonText(e.target.value)}
           />
@@ -942,7 +938,7 @@ export default function ProjectLoanTab({ project, projectId }) {
           Mark as Rejected or Withdrawn
         </DialogTitle>
         <DialogContent sx={{ py: 2 }}>
-          <Typography sx={{ fontSize: "0.8rem", color: COLORS.textSecondary, mb: 1.5 }}>
+          <Typography sx={{ fontSize: "0.8rem", color: "#111827", mb: 1.5 }}>
             The card will keep showing stage <strong>{loan?.loan_stage}</strong> as where it stopped.
           </Typography>
 
@@ -963,9 +959,9 @@ export default function ProjectLoanTab({ project, projectId }) {
             size="small"
             multiline
             rows={3}
-            label="Reason *"
+            label="Reason (optional)"
             placeholder="e.g. CIBIL score below 650, or customer opted for cash payment..."
-            required
+            
             value={sideStatusReason}
             onChange={(e) => setSideStatusReason(e.target.value)}
           />
@@ -997,7 +993,7 @@ export default function ProjectLoanTab({ project, projectId }) {
           Try Another Lender
         </DialogTitle>
         <DialogContent sx={{ py: 2 }}>
-          <Typography sx={{ fontSize: "0.82rem", color: COLORS.textSecondary, mb: 2 }}>
+          <Typography sx={{ fontSize: "0.82rem", color: "#111827", mb: 2 }}>
             Choose a new bank or NBFC for <strong>{project?.customer_name}</strong>. Previous KYC documents remain saved in the vault.
           </Typography>
 

@@ -1,3 +1,4 @@
+import { uiColors } from '../../theme/tokens';
 import React, { useState, useEffect } from "react";
 import {
   Box,
@@ -62,8 +63,8 @@ const API_BASE_URL =
   "";
 
 const COLORS = {
-  primary: "#0F172A",
-  primaryDark: "#020617",
+  primary: uiColors.primary,
+  primaryDark: uiColors.primaryDark,
   bg: "#F5F7FA",
   card: "#FFFFFF",
   border: "#E5E7EB",
@@ -72,8 +73,8 @@ const COLORS = {
   danger: "#DC2626",
   warning: "#D97706",
   info: "#0284C7",
-  textPrimary: "#0F172A",
-  textSecondary: "#64748B",
+  textPrimary: "#111827",
+  textSecondary: "#374151",
 };
 
 const SlideTransition = (props) => <Slide {...props} direction="left" />;
@@ -106,7 +107,7 @@ const cardSx = {
 
 const sectionTitleSx = {
   fontWeight: 700,
-  color: COLORS.primaryDark,
+  color: "#111827",
   fontSize: "1rem",
   letterSpacing: "-0.2px",
 };
@@ -633,10 +634,10 @@ const handleUpdatePassword = async () => {
                     />
                   )}
 
-                  <Typography variant="h6" sx={{ fontWeight: 700, color: COLORS.textPrimary, fontSize: "1.05rem", lineHeight: 1.2 }}>
+                  <Typography variant="h6" sx={{ fontWeight: 700, color: "#111827", fontSize: "1.05rem", lineHeight: 1.2 }}>
                     {profileData?.full_name}
                   </Typography>
-                  <Typography variant="body2" sx={{ color: COLORS.textSecondary, fontSize: "0.8rem", mb: 1 }}>
+                  <Typography variant="body2" sx={{ color: "#111827", fontSize: "0.8rem", mb: 1 }}>
                     @{profileData?.username}
                   </Typography>
 
@@ -719,14 +720,14 @@ const handleUpdatePassword = async () => {
                   <Box sx={{ display: "flex", justifyContent: "space-around", alignItems: "center", flexWrap: "wrap", gap: 1, textAlign: "left" }}>
                     <Box sx={{ display: "flex", alignItems: "center", gap: 0.8 }}>
                       <MailOutlineOutlinedIcon sx={{ fontSize: "0.95rem", color: COLORS.primary }} />
-                      <Typography variant="body2" sx={{ color: COLORS.textPrimary, fontWeight: 500, fontSize: "0.8rem" }}>
+                      <Typography variant="body2" sx={{ color: "#111827", fontWeight: 500, fontSize: "0.8rem" }}>
                         {profileData?.email || "N/A"}
                       </Typography>
                     </Box>
 
                     <Box sx={{ display: "flex", alignItems: "center", gap: 0.8 }}>
                       <PhoneOutlinedIcon sx={{ fontSize: "0.95rem", color: COLORS.primary }} />
-                      <Typography variant="body2" sx={{ color: COLORS.textPrimary, fontWeight: 500, fontSize: "0.8rem" }}>
+                      <Typography variant="body2" sx={{ color: "#111827", fontWeight: 500, fontSize: "0.8rem" }}>
                         {profileData?.phone || "N/A"}
                       </Typography>
                     </Box>
@@ -804,14 +805,14 @@ const handleUpdatePassword = async () => {
 
                       <Box sx={{ flexGrow: 1, width: "100%" }}>
                         <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%" }}>
-                          <Typography variant="subtitle2" sx={{ fontWeight: 700, color: COLORS.textPrimary, fontSize: "0.875rem" }}>
+                          <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827", fontSize: "0.875rem" }}>
                             {item.label}
                           </Typography>
-                          <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontWeight: 600, backgroundColor: "#F1F5F9", px: 1, py: 0.3, borderRadius: "4px", fontSize: "0.75rem" }}>
+                          <Typography variant="caption" sx={{ color: "#111827", fontWeight: 600, backgroundColor: "#F1F5F9", px: 1, py: 0.3, borderRadius: "4px", fontSize: "0.75rem" }}>
                             {item.date}
                           </Typography>
                         </Box>
-                        <Typography variant="caption" sx={{ color: COLORS.textSecondary, mt: 0.2, display: "block", fontSize: "0.775rem" }}>
+                        <Typography variant="caption" sx={{ color: "#111827", mt: 0.2, display: "block", fontSize: "0.775rem" }}>
                           {item.description}
                         </Typography>
                       </Box>
@@ -1079,7 +1080,7 @@ const handleUpdatePassword = async () => {
           </DialogTitle>
 
           <DialogContent sx={{ pt: 1, pb: 2, display: "flex", flexDirection: "column", alignItems: "center" }}>
-            <Typography variant="caption" sx={{ color: COLORS.textSecondary, mb: 2, textAlign: "center", display: "block" }}>
+            <Typography variant="caption" sx={{ color: "#111827", mb: 2, textAlign: "center", display: "block" }}>
               Drag to reposition or adjust zoom to fit nicely in the circular profile avatar.
             </Typography>
 
@@ -1135,10 +1136,10 @@ const handleUpdatePassword = async () => {
             {/* Zoom Slider Controls */}
             <Box sx={{ width: "100%", mt: 3, px: 2 }}>
               <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 0.5 }}>
-                <Typography variant="caption" sx={{ fontWeight: 700, color: COLORS.textPrimary }}>
+                <Typography variant="caption" sx={{ fontWeight: 700, color: "#111827" }}>
                   Zoom Level
                 </Typography>
-                <Typography variant="caption" sx={{ fontWeight: 600, color: COLORS.textSecondary }}>
+                <Typography variant="caption" sx={{ fontWeight: 600, color: "#111827" }}>
                   {Math.round(zoomLevel * 100)}%
                 </Typography>
               </Box>

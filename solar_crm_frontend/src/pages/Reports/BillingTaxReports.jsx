@@ -1,3 +1,4 @@
+import {loadCompanyBranding,companyLogoData,drawCompanyPdfHeader,drawCompanyPdfFooter} from '../../utils/companyDocumentBranding';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Box, Button, Chip, CircularProgress, FormControl, InputLabel, MenuItem, Paper, Select, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TablePagination, TableRow, TextField, Typography } from '@mui/material';
 import { DownloadOutlined, ReceiptLongOutlined, RefreshOutlined } from '@mui/icons-material';
@@ -40,14 +41,15 @@ export default function BillingTaxReports({period='all',compact=false}) {
         XLSX.writeFile(book,`Solar_${view}_billing.xlsx`);
       } else {
         const {jsPDF}=await import('jspdf'),pdf=new jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+        const company=await loadCompanyBranding(),logoSrc=await companyLogoData(company);
         const title=view==='gst'?'Commercial GST summary':view==='non-gst'?'Non-GST documents':'Invoice revenue: with and without GST';
-        const pageTitle=()=>{pdf.setFont('helvetica','bold');pdf.setFontSize(16);pdf.text(title,12,16);pdf.setFont('helvetica','normal');pdf.setFontSize(9);pdf.text(`Period: ${dates.from||'All time'} to ${dates.to||'All time'} | INR | Asia/Kolkata`,12,24);};
-        pageTitle();let y=34;summary.slice(3).forEach(([k,v])=>{const lines=pdf.splitTextToSize(`${k}: ${v}`,270);if(y+lines.length*5>192){pdf.addPage();pageTitle();y=34;}pdf.text(lines,12,y);y+=lines.length*5+3;});
-        pdf.addPage();pageTitle();y=34;
+        const pageTitle=()=>{let top=drawCompanyPdfHeader(pdf,company,{logoSrc,x:12,y:10,width:270,compact:true})+5;pdf.setFont('helvetica','bold');pdf.setFontSize(13);pdf.text(title,12,top);pdf.setFont('helvetica','normal');pdf.setFontSize(8);pdf.text(`Period: ${dates.from||'All time'} to ${dates.to||'All time'} | INR | Asia/Kolkata`,12,top+6);return top+15;};
+        let y=pageTitle();summary.slice(3).forEach(([k,v])=>{const lines=pdf.splitTextToSize(`${k}: ${v}`,270);if(y+lines.length*5>185){pdf.addPage();y=pageTitle();}pdf.text(lines,12,y);y+=lines.length*5+3;});
+        pdf.addPage();y=pageTitle();
         const widths=[22,36,35,25,22,28,30,30,30], labels=['Document','Number','Customer','Type','Date','Issuer','Without GST','GST','With GST'];
-        const draw=(values,heading=false)=>{const wrapped=values.map((v,i)=>pdf.splitTextToSize(String(v??''),widths[i]-3)),height=Math.max(...wrapped.map(a=>a.length))*4+4;if(y+height>195){pdf.addPage();pageTitle();y=34;draw(labels,true);}let x=12;pdf.setFontSize(8);pdf.setFont('helvetica',heading?'bold':'normal');if(heading){pdf.setFillColor(235,240,248);pdf.rect(12,y-3,278,height,'F');}wrapped.forEach((lines,i)=>{pdf.text(lines,x+1,y+1);x+=widths[i];});y+=height;};
+        const draw=(values,heading=false)=>{const wrapped=values.map((v,i)=>pdf.splitTextToSize(String(v??''),widths[i]-3)),height=Math.max(...wrapped.map(a=>a.length))*4+4;if(y+height>185){pdf.addPage();y=pageTitle();draw(labels,true);}let x=12;pdf.setFontSize(8);pdf.setFont('helvetica',heading?'bold':'normal');if(heading){pdf.setFillColor(235,240,248);pdf.rect(12,y-3,278,height,'F');}wrapped.forEach((lines,i)=>{pdf.text(lines,x+1,y+1);x+=widths[i];});y+=height;};
         draw(labels,true);report.rows.forEach(r=>draw([r.document_kind,r.document_number,r.customer_name,r.customer_type,r.document_date,r.issuing_user,Number(r.amount_without_gst).toLocaleString('en-IN'),Number(r.gst_amount).toLocaleString('en-IN'),Number(r.amount_with_gst).toLocaleString('en-IN')]));
-        for(let i=1;i<=pdf.getNumberOfPages();i++){pdf.setPage(i);pdf.setFontSize(8);pdf.text(`Solar CRM | Page ${i} of ${pdf.getNumberOfPages()}`,12,204);}
+        for(let i=1;i<=pdf.getNumberOfPages();i++){pdf.setPage(i);drawCompanyPdfFooter(pdf,company,{page:i,total:pdf.getNumberOfPages(),x:12});}
         pdf.save(`Solar_${view}_billing.pdf`);
       }
     } catch(e) {setError(e.response?.data?.message||'Export failed. Try a smaller date range or download CSV.');}
@@ -62,7 +64,7 @@ export default function BillingTaxReports({period='all',compact=false}) {
     {data&&!loading&&<Box sx={{display:'grid',gridTemplateColumns:{xs:'1fr',sm:'repeat(3,1fr)'},gap:1.5}}>{[['Without GST',summary.amount_without_gst],['GST amount',summary.gst_amount],['With GST / final',summary.amount_with_gst]].map(([label,value])=><Box key={label} sx={{p:1.5,bgcolor:'#F5F8FC',borderRadius:2}}><Typography variant="body2" sx={{color:'text.secondary'}}>{label}</Typography><Typography sx={{fontWeight:700,fontSize:'1.15rem',mt:0.5}}>{currency(value)}</Typography></Box>)}</Box>}
     {summary?.tax_unknown>0&&<Alert severity="warning" sx={{mt:1}}>Legacy credit-note GST splits need review. Open Financials for details.</Alert>}
   </Paper>;
-  return <Paper variant="outlined" sx={{p:{xs:2,md:2.5},mb:3,borderRadius:3,borderColor:'#DDE5EF'}}>
+  return <Paper variant="outlined" sx={{minWidth:0,maxWidth:'100%',p:{xs:2,md:2.5},mb:3,borderRadius:3,borderColor:'#DDE5EF'}}>
     <Box sx={{display:"flex",flexWrap:"wrap",gap:1.5,alignItems:"center",mb:1.5}}><Box sx={{display:"flex",gap:1,alignItems:"center",flex:"1 1 220px"}}><ReceiptLongOutlined color="primary"/><Typography variant="h6" sx={{fontWeight:700,fontSize:{xs:"1.1rem",sm:"1.25rem"}}}>GST & invoice revenue</Typography></Box><Chip size="small" label="Saved document values" variant="outlined"/></Box>
     <Typography variant="body2" color="text.secondary" sx={{mb:2}}>Compare issued invoice revenue with and without GST. Quotations and opening balances are excluded from revenue; credit notes appear as negative values.</Typography>
     <Stack direction="row" useFlexGap sx={{mb:2,flexWrap:"wrap",gap:1.5}}>

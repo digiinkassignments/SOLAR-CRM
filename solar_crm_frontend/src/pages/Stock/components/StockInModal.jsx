@@ -1,3 +1,4 @@
+import { uiColors } from '../../../theme/tokens';
 import { useState, useEffect } from "react";
 import {
   Dialog, DialogTitle, DialogContent, DialogActions,
@@ -12,14 +13,14 @@ import toast from "react-hot-toast";
 import { createStockTransaction, getStockItemByBarcode } from "../../../services/stockService";
 
 const COLORS = {
-  primary: "#0F172A",
-  primaryDark: "#020617",
-  primarySoft: "#F1F5F9",
+  primary: uiColors.primary,
+  primaryDark: uiColors.primaryDark,
+  primarySoft: uiColors.primarySoft,
   card: "#FFFFFF",
   border: "#E2E8F0",
   borderStrong: "#CBD5E1",
-  textPrimary: "#1E293B",
-  textSecondary: "#64748B",
+  textPrimary: "#111827",
+  textSecondary: "#374151",
   success: "#16A34A",
   successSoft: "#DCFCE7",
 };
@@ -41,7 +42,7 @@ const controlSx = {
     },
   },
   "& .MuiInputBase-input": {
-    fontFamily: "'Inter', sans-serif",
+    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
     fontSize: "0.8125rem",
     py: 0.8,
     "&.MuiInputBase-inputMultiline": {
@@ -53,7 +54,7 @@ const controlSx = {
     display: "flex",
     alignItems: "center",
     fontSize: "0.8125rem",
-    fontFamily: "'Inter', sans-serif",
+    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
     py: 0.8,
   },
 };
@@ -63,11 +64,11 @@ const FieldLabel = ({ children }) => (
     sx={{
       fontSize: "0.6875rem",
       fontWeight: 600,
-      color: COLORS.textSecondary,
+      color: "#111827",
       textTransform: "uppercase",
       letterSpacing: "0.05em",
       mb: 0.6,
-      fontFamily: "'Inter', sans-serif",
+      fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
     }}
   >
     {children}
@@ -211,7 +212,7 @@ const StockInModal = ({ open, onClose, onSuccess, items = [], preSelectedItem = 
         sx={{
           fontSize: "1.0625rem",
           fontWeight: 700,
-          fontFamily: "'Inter', sans-serif",
+          fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
           py: 2,
           px: 3,
           borderBottom: `1px solid ${COLORS.border}`,
@@ -236,7 +237,7 @@ const StockInModal = ({ open, onClose, onSuccess, items = [], preSelectedItem = 
           >
             <TrendingUpIcon sx={{ fontSize: 18 }} />
           </Box>
-          <Typography variant="h6" sx={{ fontSize: "1.05rem", fontWeight: 700, color: COLORS.textPrimary, fontFamily: "'Outfit', sans-serif" }}>
+          <Typography variant="h6" sx={{ fontSize: "1.05rem", fontWeight: 700, color: "#111827", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
             Stock IN — Purchase / Inward Entry
           </Typography>
         </Box>

@@ -107,9 +107,9 @@ const createLead = async (data, createdBy, db = defaultDb) => {
   }
 
   await db.query(
-    `INSERT INTO lead_activity_logs (lead_id, action_type, new_value, remark, performed_by)
-     VALUES (?, 'Lead Created', ?, 'New lead registered', ?)`,
-    [leadId, leadCode, createdBy]
+    `INSERT INTO lead_activity_logs (lead_id, action_type, new_value, remark, performed_by,metadata)
+     VALUES (?, 'Lead Created', ?, 'New lead registered', ?,?)`,
+    [leadId, leadCode, createdBy, JSON.stringify({source:lead_source || null,initial_note:remark || null})]
   );
 
   if (!db.deferCustomerLink && String(status).toLowerCase() === 'won') {
@@ -161,6 +161,8 @@ const getLeads = async (params, roleId, userId, db = defaultDb) => {
     sort_by = 'newest',
     visit_filter = '',
     followup_filter = '',
+    calendar_filter = '',
+    calendar_date = '',
   } = params;
 
   const safePage = Math.max(1, Math.floor(Number(page) || 1));
@@ -203,6 +205,10 @@ const getLeads = async (params, roleId, userId, db = defaultDb) => {
     whereConditions.push('l.lead_source = ?');
     queryParams.push(lead_source);
   }
+  if (role === ROLE_SUPER_ADMIN && params.workspace_scope === 'mine') {
+    whereConditions.push('(l.assigned_to = ? OR l.assigned_to IS NULL)');
+    queryParams.push(userId);
+  }
   if (assigned_to) {
     whereConditions.push('l.assigned_to = ?');
     queryParams.push(assigned_to);
@@ -220,6 +226,17 @@ const getLeads = async (params, roleId, userId, db = defaultDb) => {
     whereConditions.push(
       "l.status NOT IN ('Won','Lost','Invalid','Not Interested') AND (l.next_follow_up_date IS NULL OR l.next_action IS NULL OR l.next_action='' OR l.next_follow_up_time IS NULL)"
     );
+  if (calendar_filter) {
+    const today = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+    const target = /^\d{4}-\d{2}-\d{2}$/.test(calendar_date) ? calendar_date : today;
+    whereConditions.push("l.status NOT IN ('Won','Lost','Invalid','Not Interested')");
+    if (['today','date','overdue','upcoming'].includes(calendar_filter)) {
+      const op = calendar_filter==='overdue' ? '<' : calendar_filter==='upcoming' ? '>' : '=';
+      whereConditions.push(`DATE(l.next_follow_up_date) ${op} ?`); queryParams.push(target);
+    } else if (calendar_filter==='not_set') whereConditions.push('l.next_follow_up_date IS NULL');
+    else if (calendar_filter==='all') whereConditions.push("(l.next_follow_up_date IS NOT NULL OR EXISTS (SELECT 1 FROM lead_followups cf WHERE cf.lead_id=l.id AND cf.followup_type NOT IN ('Note','Manual Remark')))");
+    else throw Object.assign(new Error('Invalid follow-up filter.'),{status:400});
+  }
   if (solar_requirement) {
     whereConditions.push('l.solar_requirement = ?');
     queryParams.push(solar_requirement);
@@ -473,7 +490,20 @@ const getTeamFollowupsList = async (managerId, db = defaultDb) => {
 // 4. Update Lead (full edit)
 // ======================================
 const updateLead = async (id, data, updatedBy, db = defaultDb) => {
+  await require('../services/leadActivityTimeline').ensure(db);
   await ensureLeadEventColumns(db);
+  if (db.getConnection) {
+    const connection = await db.getConnection();
+    try {
+      await connection.beginTransaction();
+      const result = await updateLead(id, data, updatedBy, connection);
+      await connection.commit();
+      return result;
+    } catch (error) {
+      await connection.rollback();
+      throw error;
+    } finally { connection.release(); }
+  }
   const {
     customer_name,
     mobile_number,
@@ -500,16 +530,30 @@ const updateLead = async (id, data, updatedBy, db = defaultDb) => {
 
   // Current lead details nikal lo (assignment + current status)
   const [currentRows] = await db.query(
-    `SELECT assigned_to, assigned_by, status, next_action, next_follow_up_time FROM leads WHERE id=? AND is_deleted=0`,
+    `SELECT * FROM leads WHERE id=? AND is_deleted=0 FOR UPDATE`,
     [id]
   );
   const previousAssignedTo = currentRows[0]?.assigned_to ?? null;
   const previousAssignedBy = currentRows[0]?.assigned_by ?? null;
   const oldStatus = currentRows[0]?.status || 'New Lead';
-  const effectiveStatus = newStatus || oldStatus;
   const stateRules = require('../services/leadStateSummary');
-  if (stateRules.canonical(effectiveStatus) !== stateRules.canonical(oldStatus)) {
-    throw Object.assign(new Error('Use Change status with a reason to change the pipeline stage.'), { status: 409 });
+  const effectiveStatus = stateRules.canonical(newStatus || oldStatus);
+  const statusChanged = effectiveStatus !== stateRules.canonical(oldStatus);
+  const statusReason = String(data.reason || '').trim();
+  if (statusReason.length > 4000) throw Object.assign(new Error('Reason must be 4,000 characters or less.'), { status: 400 });
+  if (statusChanged) {
+    const lead = currentRows[0];
+    if (!lead) throw Object.assign(new Error('Lead not found.'), { status: 404 });
+    const summary = (await stateRules.load(db, [lead])).get(Number(id));
+    const fail = message => { throw Object.assign(new Error(message), { status: 409 }); };
+    if (summary.status === 'Won') fail('A won lead must be managed through its customer and project workspace.');
+    if (summary.next_survey?.status === 'scheduled' && ['On Hold','Lost','Invalid'].includes(effectiveStatus)) fail('Cancel the scheduled survey before closing or holding this lead.');
+    await stateRules.validateChange(db, lead, effectiveStatus, statusReason);
+    if (effectiveStatus === 'Quotation Sent' && !summary.linked_quotation) fail('Send a quotation before using Quotation Sent.');
+    if (effectiveStatus === 'On Hold') {
+      const revisit = stateRules.localAt(data.next_follow_up_date, data.next_follow_up_time);
+      if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(String(data.next_follow_up_time || '')) || !revisit || new Date(revisit).getTime() <= Date.now()) fail('On Hold requires a future revisit date and exact time.');
+    }
   }
 
   const newAssignedTo = assigned_to || null;
@@ -533,7 +577,7 @@ const updateLead = async (id, data, updatedBy, db = defaultDb) => {
       required_kw=?, remark=?, lead_source=?, priority=?, next_follow_up_date=?, next_action=?, next_follow_up_time=?,
       site_visit_date=?, quotation_amount=?, assigned_to=?, assigned_by=?,
       status = COALESCE(?, status),
-      closed_at = COALESCE(?, closed_at)
+      closed_at = CASE WHEN ? THEN ? ELSE closed_at END
     WHERE id=? AND is_deleted=0
     `,
     [
@@ -564,7 +608,8 @@ const updateLead = async (id, data, updatedBy, db = defaultDb) => {
       quotation_amount || null,
       newAssignedTo,
       newAssignedBy,
-      newStatus || null,
+      newStatus ? effectiveStatus : null,
+      statusChanged,
       closedAt,
       id,
     ]
@@ -591,20 +636,18 @@ const updateLead = async (id, data, updatedBy, db = defaultDb) => {
   }
 
   // Status badla ho to log karo
-  if (newStatus && String(newStatus).toLowerCase() !== String(oldStatus).toLowerCase()) {
-    const isWon = String(newStatus).toLowerCase() === 'won';
+  if (statusChanged) {
+    const isWon = effectiveStatus === 'Won';
     const actionType =
-      isWon || String(newStatus).toLowerCase() === 'lost' ? 'Lead Closed' : 'Status Changed';
-    await db.query(
-      `INSERT INTO lead_activity_logs (lead_id, action_type, old_value, new_value, remark, performed_by)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-      [id, actionType, oldStatus, newStatus, `Status updated to ${newStatus}`, updatedBy]
-    );
+      isWon ? 'Lead Won' : effectiveStatus === 'Lost' ? 'Lead Lost' : effectiveStatus === 'On Hold' ? 'On Hold' : 'Status Changed';
+    await require('../services/leadActivityTimeline').record(db, {
+      leadId: id, eventType: actionType, oldValue: stateRules.canonical(oldStatus), newValue: effectiveStatus,
+      actorId: updatedBy, text: '', metadata: { reason: statusReason || null },
+    });
   }
 
   await db.query(
-    `INSERT INTO lead_activity_logs (lead_id, action_type, remark, performed_by)
-     VALUES (?, 'Lead Updated', 'Lead information updated', ?)`,
+    `INSERT INTO crm_lead_activity_audit (lead_id,event_type,actor_id) VALUES (?, 'Lead Updated', ?)`,
     [id, updatedBy]
   );
 
@@ -673,7 +716,9 @@ const updateLeadStatus = async (id, payload, performedBy, db = defaultDb) => {
 
   const isWon = String(newStatus).toLowerCase() === 'won';
   let actionType = 'Status Changed';
-  if (isWon || String(newStatus).toLowerCase() === 'lost') actionType = 'Lead Closed';
+  if (isWon) actionType = 'Lead Won';
+  else if (String(newStatus).toLowerCase() === 'lost') actionType = 'Lead Lost';
+  else if (newStatus === 'On Hold') actionType = 'On Hold';
   else if (String(newStatus).toLowerCase() === 'quotation sent' && quotation_amount)
     actionType = 'Quotation Sent';
   else if (String(newStatus).toLowerCase() === 'site visit scheduled' && site_visit_date)
@@ -753,16 +798,18 @@ const addFollowup = async (leadId, data, createdBy, db = defaultDb) => {
     const [[leadStatus]] = await db.query('SELECT status FROM leads WHERE id=? AND is_deleted=0', [leadId]);
     const rules = require('../services/leadStateSummary');
     if (rules.canonical(data.status_after_followup) !== rules.canonical(leadStatus?.status)) {
-      throw Object.assign(new Error('Log the call separately. Use Change status with a reason to change the pipeline stage.'), { status: 409 });
+      throw Object.assign(new Error('Log the call separately. Use Change status to change the pipeline stage.'), { status: 409 });
     }
   }
-  const { note, followup_type, status_after_followup, follow_up_date, next_follow_up_date } = data;
+  const note=String(data.note || '');
+  const { followup_type, status_after_followup, follow_up_date, next_follow_up_date } = data;
+  if(!['Call','Phone Call','WhatsApp','Meeting','Site Visit','Site visit','Note','Manual Remark'].includes(followup_type||'Call'))throw Object.assign(new Error('Choose a supported activity mode.'),{status:400});
+  require('../services/activityV2').validate({eventType:followup_type||'Call',text:note,metadata:data});
   const effectiveFollowupDate = follow_up_date || next_follow_up_date || null;
   const activityTimeline = require('../services/leadActivityTimeline');
   if (db.getConnection) await activityTimeline.ensure(db);
 
   await require('../services/leadActivityEvents').prepare(db);
-  const [[previousTask]]=await db.query('SELECT next_follow_up_date,next_follow_up_time FROM leads WHERE id=?',[leadId]);
   const [result] = await db.query(
     `INSERT INTO lead_followups (lead_id, note, followup_type, status_after_followup, follow_up_date, created_by)
      VALUES (?, ?, ?, ?, ?, ?)`,
@@ -788,22 +835,19 @@ const addFollowup = async (leadId, data, createdBy, db = defaultDb) => {
     updates.push('next_follow_up_date=?');
     queryParams.push(effectiveFollowupDate);
   }
+  if (data.next_follow_up_time) { updates.push('next_follow_up_time=?'); queryParams.push(data.next_follow_up_time); }
+  if (data.next_action) { updates.push('next_action=?'); queryParams.push(data.next_action); }
+  updates.push('updated_at=CURRENT_TIMESTAMP');
   queryParams.push(leadId);
   await db.query(`UPDATE leads SET ${updates.join(', ')} WHERE id=?`, queryParams);
 
   await db.query(
     `INSERT INTO lead_activity_logs (lead_id, action_type, new_value, remark, performed_by, visibility, metadata, editable_until)
-     VALUES (?, 'Follow-up Added', ?, ?, ?, ?, ?, DATE_ADD(NOW(), INTERVAL 10 MINUTE))`,
-     [leadId, followup_type || 'Call', note.substring(0, 200), createdBy,
+     VALUES (?, 'Follow-up Added', ?, ?, ?, ?, ?, NULL)`,
+     [leadId, followup_type || 'Call', String(note || ''), createdBy,
       data.visibility === 'internal' ? 'internal' : 'all', JSON.stringify({ followup_type: followup_type || 'Call', call_outcome: data.call_outcome || null, next_action: data.next_action || null, next_follow_up_date: effectiveFollowupDate, next_follow_up_time: data.next_follow_up_time || null, status_from: data.status_from || null, status_to: data.status_to || null })]
   );
 
-  const nextAt=require('../services/leadStateSummary').localAt(effectiveFollowupDate,data.next_follow_up_time || previousTask?.next_follow_up_time);
-  const previousAt=require('../services/leadStateSummary').localAt(previousTask?.next_follow_up_date,previousTask?.next_follow_up_time);
-  if (nextAt && nextAt!==previousAt && !data.suppressScheduledEvent) {
-    await require('../services/leadActivityEvents').enqueue(db,{key:`followup:scheduled:${leadId}:${nextAt}`,leadId,type:'Follow-up Scheduled',actorId:createdBy,text:`Next follow-up scheduled for ${nextAt} (IST).`,oldValue:previousAt,newValue:nextAt,metadata:{due_at:nextAt},notify:false});
-    if (previousAt && ['Connected','Meeting completed'].includes(data.call_outcome)) await require('../services/leadActivityEvents').enqueue(db,{key:`followup:completed:${leadId}:${previousAt}`,leadId,type:'Follow-up Completed',actorId:createdBy,text:`Scheduled follow-up ${previousAt} completed with outcome ${data.call_outcome}.`,metadata:{due_at:previousAt,call_outcome:data.call_outcome},notify:false});
-  }
   return result;
 };
 
@@ -840,7 +884,7 @@ const deleteLead = async (id, deletedBy, db = defaultDb) => {
   const [result] = await db.query(`UPDATE leads SET is_deleted=1 WHERE id=?`, [id]);
   await db.query(
     `INSERT INTO lead_activity_logs (lead_id, action_type, remark, performed_by)
-     VALUES (?, 'Lead Closed', 'Lead soft deleted', ?)`,
+     VALUES (?, 'Lead Deleted', 'Lead soft deleted', ?)`,
     [id, deletedBy]
   );
   return result;
@@ -856,7 +900,7 @@ const bulkDeleteLeads = async (ids, deletedBy, db = defaultDb) => {
     try {
       await db.query(
         `INSERT INTO lead_activity_logs (lead_id, action_type, remark, performed_by)
-         VALUES (?, 'Lead Closed', 'Lead bulk soft deleted', ?)`,
+         VALUES (?, 'Lead Deleted', 'Lead bulk soft deleted', ?)`,
         [id, deletedBy]
       );
     } catch (e) {}

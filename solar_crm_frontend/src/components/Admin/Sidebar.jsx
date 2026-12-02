@@ -1,3 +1,5 @@
+import {leadNavigation, leadNavigationActive} from '../../utils/leadNavigation';
+import { uiColors } from '../../theme/tokens';
 import useWorkspaceNavigate from "../../hooks/useWorkspaceNavigate";
 import React, { useState, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -71,12 +73,7 @@ const Sidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sidebarWid
     }
   }, [location.pathname]);
 
-  const leadSubItems = [
-    { title: "Today's Follow-up", icon: <EventNoteOutlinedIcon sx={{ fontSize: 17 }} />, path: "/leads/today-followups", badge: "Daily" },
-    { title: "All Leads", icon: <FormatListBulletedOutlinedIcon sx={{ fontSize: 17 }} />, path: "/leads" },
-    { title: "+ Add Lead", icon: <PersonAddOutlinedIcon sx={{ fontSize: 17 }} />, path: "/leads?create=true" },
-    { title: "Birthdays / Events", icon: <CakeOutlinedIcon sx={{ fontSize: 17 }} />, path: "/leads/birthdays", badge: "Wishes" },
-  ];
+  const leadSubItems = leadNavigation(user?.id, '', user?.role_id).map(({Icon, ...item}) => ({...item, icon: <Icon sx={{fontSize: 17}} />}));
 
   const avatarSrc = useMemo(() => {
     const imgPath = user?.profile_image;
@@ -119,7 +116,7 @@ const Sidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sidebarWid
     {isSection:true,title:'FINANCE OPERATIONS'},
     ...['/customers','/quotations','/invoices','/calculator','/stock'].map(path=>baseNavigationMenuItems.find(item=>item.path===path)),
     { title: 'Subsidy Tracker', icon: <AccountBalanceIcon />, path: '/subsidies' },
-  ] : [baseNavigationMenuItems[0],{isSection:true,title:'APPLICATION OPERATIONS'},baseNavigationMenuItems.find(item=>item.path==='/subsidies')];
+  ] : [baseNavigationMenuItems[0],{isSection:true,title:'APPLICATION OPERATIONS'},baseNavigationMenuItems.find(item=>item.path==='/projects'),baseNavigationMenuItems.find(item=>item.path==='/subsidies')];
   const navigationMenuItems = portal ? portalMenu : isManager ? [...baseNavigationMenuItems.filter(item => item.path !== "/users"),
     { isSection: true, title: "TEAM OPERATIONS" },
     { title: "Sales Team", icon: <GroupOutlinedIcon />, path: "/team" },
@@ -133,7 +130,7 @@ const Sidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sidebarWid
   };
 
   const drawerContent = (
-    <Box sx={{ display: "flex", flexDirection: "column", height: "100%", backgroundColor: "#0F172A", color: "#FFFFFF" }}>
+    <Box sx={{ display: "flex", flexDirection: "column", height: "100%", backgroundColor: "#FFFFFF", color: uiColors.ink }}>
       {/* Brand Header */}
       <Box sx={{ p: collapsed ? 1.5 : 2.5, display: "flex", alignItems: "center", gap: 1.5, justifyContent: collapsed ? "center" : "flex-start" }}>
         <Box
@@ -144,24 +141,24 @@ const Sidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sidebarWid
             width: 38,
             height: 38,
             objectFit: "contain",
-            borderRadius: "8px",
+            borderRadius: "12px",
             bgcolor: "#FFFFFF",
             p: 0.4,
           }}
         />
         {!collapsed && (
           <Box sx={{ overflow: "hidden" }}>
-            <Typography variant="h6" noWrap sx={{ fontFamily: "'Outfit', sans-serif", fontWeight: 700, fontSize: "1.1rem", color: "#FFFFFF", lineHeight: 1.1 }}>
+            <Typography variant="h6" noWrap sx={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 700, fontSize: "1.1rem", color: "#111827", lineHeight: 1.1 }}>
               Solar CRM
             </Typography>
-            <Typography variant="caption" sx={{ fontFamily: "'Inter', sans-serif", color: "#F59E0B", fontSize: "0.68rem", fontWeight: 700, letterSpacing: "0.06em", display: "block" }}>
+            <Typography variant="caption" sx={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", color: "#111827", fontSize: "0.68rem", fontWeight: 700, letterSpacing: "0.06em", display: "block" }}>
               {portal === 'finance' ? 'FINANCE PORTAL' : portal ? 'APPLICATION MANAGER' : 'ENTERPRISE PLATFORM'}
             </Typography>
           </Box>
         )}
       </Box>
 
-      <Divider sx={{ borderColor: "rgba(255,255,255,0.08)" }} />
+      <Divider sx={{ borderColor: "#E9EDF5" }} />
 
       {/* Navigation List */}
       <Box
@@ -182,10 +179,10 @@ const Sidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sidebarWid
                 <Box key={item.title} sx={{ mt: 2.2, mb: 0.8, px: collapsed ? 0.5 : 0.8 }}>
                   {!collapsed ? (
                     <Box>
-                      <Divider sx={{ mb: 1.2, borderColor: "rgba(255,255,255,0.08)" }} />
+                      <Divider sx={{ mb: 1.2, borderColor: "#E9EDF5" }} />
                       <Typography
                         sx={{
-                          fontFamily: "'Inter', sans-serif",
+                          fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                           color: "#64748B",
                           fontSize: "0.65rem",
                           fontWeight: 700,
@@ -225,31 +222,31 @@ const Sidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sidebarWid
                     }}
                     sx={{
                       minHeight: 44,
-                      borderRadius: "8px",
+                      borderRadius: "12px",
                       px: 1.8,
                       justifyContent: "flex-start",
-                      backgroundColor: isActive ? "rgba(245,158,11,0.12)" : "transparent",
-                      color: isActive ? "#F59E0B" : "#94A3B8",
-                      borderLeft: isActive ? "4px solid #F59E0B" : "4px solid transparent",
+                      backgroundColor: isActive ? "rgba(234,88,12,0.12)" : "transparent",
+                      color: isActive ? uiColors.primary : "#64748B",
+                      borderLeft: isActive ? "4px solid #C2410C" : "4px solid transparent",
                       "&:hover": {
-                        backgroundColor: isActive ? "rgba(245,158,11,0.18)" : "rgba(255,255,255,0.06)",
-                        color: "#FFFFFF",
+                        backgroundColor: isActive ? "rgba(234,88,12,0.18)" : "rgba(255,255,255,0.06)",
+                        color: uiColors.ink,
                       },
                       transition: "all 0.2s ease-in-out",
                     }}
                   >
-                    <ListItemIcon sx={{ minWidth: 36, justifyContent: "center", color: isActive ? "#F59E0B" : "#94A3B8" }}>
+                    <ListItemIcon sx={{ minWidth: 36, justifyContent: "center", color: isActive ? uiColors.primary : "#64748B" }}>
                       {item.icon}
                     </ListItemIcon>
                     <ListItemText
                       primary={
                         <Typography
                           sx={{
-                            fontFamily: "'Inter', sans-serif",
+                            fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                             fontSize: "0.88rem",
                             fontWeight: isActive ? 600 : 500,
                             whiteSpace: "nowrap",
-                            color: isActive ? "#F59E0B" : "#94A3B8",
+                            color: isActive ? uiColors.primary : "#64748B",
                           }}
                         >
                           {item.title}
@@ -257,25 +254,21 @@ const Sidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sidebarWid
                       }
                     />
                     {leadsMenuOpen ? (
-                      <ExpandLessIcon sx={{ fontSize: 18, color: isActive ? "#F59E0B" : "#94A3B8" }} />
+                      <ExpandLessIcon sx={{ fontSize: 18, color: isActive ? uiColors.primary : "#64748B" }} />
                     ) : (
-                      <ExpandMoreIcon sx={{ fontSize: 18, color: isActive ? "#F59E0B" : "#94A3B8" }} />
+                      <ExpandMoreIcon sx={{ fontSize: 18, color: isActive ? uiColors.primary : "#64748B" }} />
                     )}
                   </ListItemButton>
 
                   <Collapse in={leadsMenuOpen} timeout="auto" unmountOnExit>
-                    <List component="div" disablePadding sx={{ pt: 0.5, pb: 0.5 }}>
+                    <List component="div" disablePadding sx={{ pt: 0.5, pb: 0.5, maxHeight: 360, overflowY: "auto", "&::-webkit-scrollbar": { width: 4 }, "&::-webkit-scrollbar-thumb": { bgcolor: "#CBD5E1", borderRadius: 4 } }}>
                       {leadSubItems.map((sub) => {
-                        const isSubActive =
-                          sub.path.includes("?")
-                            ? location.pathname === "/leads" && location.search.includes("create=true")
-                            : sub.path === "/leads"
-                            ? location.pathname === "/leads" && !location.search.includes("create=true")
-                            : location.pathname === sub.path;
+                        const isSubActive = leadNavigationActive(location, sub.path);
 
                         return (
                           <ListItemButton
                             key={sub.title}
+                            selected={isSubActive}
                             onClick={() => {
                               navigate(sub.path);
                               if (mobileOpen && handleDrawerToggle) handleDrawerToggle();
@@ -287,28 +280,28 @@ const Sidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sidebarWid
                               pr: 1.5,
                               mb: 0.3,
                               justifyContent: "flex-start",
-                              backgroundColor: isSubActive ? "rgba(245,158,11,0.18)" : "transparent",
-                              color: isSubActive ? "#F59E0B" : "#94A3B8",
-                              borderLeft: isSubActive ? "2px solid #F59E0B" : "2px solid rgba(255,255,255,0.08)",
+                              backgroundColor: isSubActive ? "rgba(234,88,12,0.18)" : "transparent",
+                              color: isSubActive ? uiColors.primary : "#64748B",
+                              borderLeft: isSubActive ? "2px solid #C2410C" : "2px solid #E9EDF5",
                               "&:hover": {
-                                backgroundColor: isSubActive ? "rgba(245,158,11,0.22)" : "rgba(255,255,255,0.06)",
-                                color: "#FFFFFF",
+                                backgroundColor: isSubActive ? "rgba(234,88,12,0.22)" : "rgba(255,255,255,0.06)",
+                                color: uiColors.ink,
                               },
                               transition: "all 0.15s ease",
                             }}
                           >
-                            <ListItemIcon sx={{ minWidth: 26, justifyContent: "center", color: isSubActive ? "#F59E0B" : "#94A3B8" }}>
+                            <ListItemIcon sx={{ minWidth: 26, justifyContent: "center", color: isSubActive ? uiColors.primary : "#64748B" }}>
                               {sub.icon}
                             </ListItemIcon>
                             <ListItemText
                               primary={
                                 <Typography
                                   sx={{
-                                    fontFamily: "'Inter', sans-serif",
+                                    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                                     fontSize: "0.8rem",
                                     fontWeight: isSubActive ? 600 : 500,
                                     whiteSpace: "nowrap",
-                                    color: isSubActive ? "#F59E0B" : "#94A3B8",
+                                    color: isSubActive ? uiColors.primary : "#64748B",
                                   }}
                                 >
                                   {sub.title}
@@ -323,8 +316,8 @@ const Sidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sidebarWid
                                   fontSize: "0.62rem",
                                   height: 18,
                                   fontWeight: 700,
-                                  bgcolor: isSubActive ? "rgba(245,158,11,0.25)" : "rgba(255,255,255,0.08)",
-                                  color: isSubActive ? "#F59E0B" : "#94A3B8",
+                                  bgcolor: isSubActive ? "rgba(234,88,12,0.25)" : "#E9EDF5",
+                                  color: isSubActive ? uiColors.primary : "#64748B",
                                 }}
                               />
                             )}
@@ -347,22 +340,22 @@ const Sidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sidebarWid
                 }}
                 sx={{
                   minHeight: 44,
-                  borderRadius: "8px",
+                  borderRadius: "12px",
                   px: collapsed ? 1 : 1.8,
                   justifyContent: collapsed ? "center" : "flex-start",
-                  backgroundColor: isActive ? "rgba(245,158,11,0.15)" : "transparent",
-                  color: isActive ? "#F59E0B" : isLocked ? "rgba(255,255,255,0.3)" : "#94A3B8",
-                  borderLeft: collapsed ? "none" : isActive ? "4px solid #F59E0B" : "4px solid transparent",
-                  borderBottom: collapsed && isActive ? "2px solid #F59E0B" : "none",
+                  backgroundColor: isActive ? "#FFEDD5" : "transparent",
+                  color: isActive ? uiColors.primary : isLocked ? "rgba(255,255,255,0.3)" : "#64748B",
+                  borderLeft: collapsed ? "none" : isActive ? "4px solid #C2410C" : "4px solid transparent",
+                  borderBottom: collapsed && isActive ? "2px solid #C2410C" : "none",
                   cursor: isLocked ? "not-allowed" : "pointer",
                   "&:hover": {
-                    backgroundColor: isLocked ? "transparent" : isActive ? "rgba(245,158,11,0.2)" : "rgba(255,255,255,0.06)",
+                    backgroundColor: isLocked ? "transparent" : isActive ? "#FFEDD5" : "rgba(255,255,255,0.06)",
                     color: isLocked ? "rgba(255,255,255,0.3)" : "#FFFFFF",
                   },
                   transition: "all 0.2s ease-in-out",
                 }}
               >
-                <ListItemIcon sx={{ minWidth: collapsed ? 0 : 36, justifyContent: "center", color: isActive ? "#F59E0B" : isLocked ? "rgba(255,255,255,0.25)" : "#94A3B8" }}>
+                <ListItemIcon sx={{ minWidth: collapsed ? 0 : 36, justifyContent: "center", color: isActive ? uiColors.primary : isLocked ? "rgba(255,255,255,0.25)" : "#64748B" }}>
                   {isLocked ? <LockOutlinedIcon fontSize="small" /> : item.icon}
                 </ListItemIcon>
                 {!collapsed && (
@@ -370,11 +363,11 @@ const Sidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sidebarWid
                     primary={
                       <Typography
                         sx={{
-                          fontFamily: "'Inter', sans-serif",
+                          fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                           fontSize: "0.88rem",
                           fontWeight: isActive ? 600 : 500,
                           whiteSpace: "nowrap",
-                          color: isActive ? "#F59E0B" : isLocked ? "rgba(255,255,255,0.3)" : "#94A3B8",
+                          color: isActive ? uiColors.primary : isLocked ? "rgba(255,255,255,0.3)" : "#64748B",
                         }}
                       >
                         {item.title}
@@ -403,8 +396,8 @@ const Sidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sidebarWid
         </List>
       </Box>
 
-      {/* Fixed Bottom — User Card + Logout */}
-      <Box sx={{ flexShrink: 0, p: collapsed ? 1 : 2, borderTop: "1px solid rgba(255,255,255,0.08)", backgroundColor: "#0F172A" }}>
+      {/* Fixed Bottom - User Card + Logout */}
+      <Box sx={{ flexShrink: 0, p: collapsed ? 1 : 2, borderTop: "1px solid #E9EDF5", backgroundColor: "#FFFFFF" }}>
         <Tooltip title={collapsed ? `${fullName} (${roleName})` : ""} placement="right" arrow>
           <Box
             onClick={() => navigate("/profile")}
@@ -427,22 +420,22 @@ const Sidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sidebarWid
               overlap="circular"
               anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
               variant="dot"
-              sx={{ "& .MuiBadge-badge": { backgroundColor: "#22C55E", color: "#22C55E", boxShadow: "0 0 0 2px #0F172A", width: 10, height: 10, borderRadius: "50%" } }}
+              sx={{ "& .MuiBadge-badge": { backgroundColor: "#22C55E", color: "#22C55E", boxShadow: "0 0 0 2px #FFFFFF", width: 10, height: 10, borderRadius: "50%" } }}
             >
               <Avatar
                 src={avatarSrc || undefined}
                 slotProps={{ img: { onError: (e) => { e.target.style.display = "none"; } } }}
-                sx={{ width: 36, height: 36, background: "linear-gradient(135deg, #F59E0B 0%, #D97706 100%)", fontSize: "0.85rem", fontWeight: 700, color: "#FFFFFF" }}
+                sx={{ width: 36, height: 36, background: "linear-gradient(135deg, #C2410C 0%, #9A3412 100%)", fontSize: "0.85rem", fontWeight: 700, color: "#FFFFFF" }}
               >
                 {avatarInitials}
               </Avatar>
             </Badge>
             {!collapsed && (
               <Box sx={{ overflow: "hidden" }}>
-                <Typography variant="subtitle2" noWrap sx={{ fontFamily: "'Outfit', sans-serif", fontWeight: 600, fontSize: "0.85rem", color: "#FFFFFF" }}>
+                <Typography variant="subtitle2" noWrap sx={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 600, fontSize: "0.85rem", color: "#111827" }}>
                   {fullName}
                 </Typography>
-                <Typography variant="caption" sx={{ fontFamily: "'Inter', sans-serif", color: "#F59E0B", fontSize: "0.72rem", display: "block", fontWeight: 600 }}>
+                <Typography variant="caption" sx={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", color: "#111827", fontSize: "0.72rem", display: "block", fontWeight: 600 }}>
                   {roleName}
                 </Typography>
               </Box>
@@ -450,14 +443,14 @@ const Sidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sidebarWid
           </Box>
         </Tooltip>
 
-        <Divider sx={{ mb: 1.5, borderColor: "rgba(255,255,255,0.08)" }} />
+        <Divider sx={{ mb: 1.5, borderColor: "#E9EDF5" }} />
 
         <Tooltip title={collapsed ? "Logout" : ""} placement="right" arrow>
           <ListItemButton
             onClick={() => setLogoutDialogOpen(true)}
             sx={{
               minHeight: 40,
-              borderRadius: "8px",
+              borderRadius: "12px",
               color: "#F87171",
               justifyContent: collapsed ? "center" : "flex-start",
               px: collapsed ? 1 : 1.8,
@@ -468,7 +461,7 @@ const Sidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sidebarWid
               <LogoutOutlinedIcon fontSize="small" />
             </ListItemIcon>
             {!collapsed && (
-              <ListItemText primary="Logout" slotProps={{ primary: { fontFamily: "'Inter', sans-serif", fontSize: "0.85rem", fontWeight: 600 } }} />
+              <ListItemText primary="Logout" slotProps={{ primary: { fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontSize: "0.85rem", fontWeight: 600 } }} />
             )}
           </ListItemButton>
         </Tooltip>
@@ -489,9 +482,9 @@ const Sidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sidebarWid
             "& .MuiDrawer-paper": {
               boxSizing: "border-box",
               width: 260,
-              borderRight: "1px solid rgba(255,255,255,0.08)",
-              backgroundColor: "#0F172A",
-              color: "#FFFFFF",
+              borderRight: "1px solid #E9EDF5",
+              backgroundColor: "#FFFFFF",
+              color: uiColors.ink,
               borderRadius: "0px !important",
               boxShadow: "none",
             },
@@ -507,9 +500,9 @@ const Sidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sidebarWid
             "& .MuiDrawer-paper": {
               boxSizing: "border-box",
               width: sidebarWidth,
-              borderRight: "1px solid rgba(255,255,255,0.08)",
-              backgroundColor: "#0F172A",
-              color: "#FFFFFF",
+              borderRight: "1px solid #E9EDF5",
+              backgroundColor: "#FFFFFF",
+              color: uiColors.ink,
               borderRadius: "0px !important",
               boxShadow: "none",
               transition: "width 0.25s cubic-bezier(0.4, 0, 0.2, 1)",

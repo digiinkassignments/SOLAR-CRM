@@ -405,11 +405,10 @@ async function archive(db, id, body, user, tenant) {
   await ensure(db);
   await require('./customerWorkspace').accessibleCustomer(db, id, user);
   if (
-    typeof body.reason !== 'string' ||
-    !String(body.reason || '').trim() ||
-    String(body.reason).length > 1000
+    (body.reason != null && typeof body.reason !== 'string') ||
+    String(body.reason || '').length > 1000
   )
-    fail('Deletion reason is required (up to 1000 characters).');
+    fail('Reason must be at most 1000 characters.');
   const c = await db.getConnection(),
     token = crypto.randomUUID();
   let snap,
@@ -426,7 +425,7 @@ async function archive(db, id, body, user, tenant) {
     if (body.preview_token !== fingerprint(snap))
       fail('Linked records changed. Refresh the deletion preview and export again.', 409);
     await verifyFiles(c, snap);
-    snap.reason = String(body.reason).trim();
+    snap.reason = String(body.reason || '').trim();
     await fs.mkdir(path.join(archiveRoot, token), { recursive: true, mode: 0o700 });
     // Persist a recovery journal before moving any files. Outside the public uploads root.
     await fs.writeFile(path.join(archiveRoot, token, 'journal.enc'), seal(snap), { mode: 0o600 });

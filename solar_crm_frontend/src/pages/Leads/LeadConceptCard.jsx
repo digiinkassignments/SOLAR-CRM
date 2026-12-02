@@ -1,67 +1,29 @@
-import { LeadAlerts, leadDate } from './LeadSummaryViews';
-import { leadCardPalette } from './leadCardPalette';
-import { Box, Button, Checkbox, Chip, IconButton, Paper, Stack, Typography } from '@mui/material';
+import EditOutlined from '@mui/icons-material/EditOutlined';
+import {compactLeadControls} from './compactLeadControls';
+import {Box,Button,Checkbox,Chip,IconButton,Paper,Typography} from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
+import {LeadAlerts,leadDate} from './LeadSummaryViews';
+import {leadCardPalette} from './leadCardPalette';
 import LeadIcon from './LeadIcon';
+import LeadInlineRemark from './LeadInlineRemark';
+export function LeadDataBox({label,value}){return <Box sx={{display:'flex',alignItems:'baseline',gap:.8,minWidth:0,py:.6}}><Box sx={{color:'#94A3B8',display:'flex',alignSelf:'center',flexShrink:0}}><LeadIcon name={label} size={16}/></Box><Typography component="span" sx={{fontSize:11,fontWeight:800,color:'#334155',flexShrink:0}}>{label}:</Typography><Typography component="span" sx={{fontSize:12,fontWeight:400,overflowWrap:'anywhere',color:value?'#334155':'#94A3B8',minWidth:0}}>{value===0?'0':value||'Not recorded'}</Typography></Box>}
+export default function LeadConceptCard({lead,selected,selectable,onSelect,onCall,onWhatsApp,onQuote,onMenu,onActivity,onPrimary,onCustomer,onProject,onEdit,onView,onFollowup,hideActions=false}){
+ const p=leadCardPalette(lead.status),remark=lead.latest_remark,latest=lead.latest_activity;
+ const fields=[['Phone',lead.mobile_number,'#2563EB','#EFF6FF'],['Email',lead.email,'#7C3AED','#F5F3FF'],['Location',[lead.city,lead.state].filter(Boolean).join(', '),'#BE185D','#FDF2F8'],['Source',lead.lead_source,'#0F766E','#F0FDFA'],['Assigned to',lead.assigned_to_name||'Unassigned','#4338CA','#EEF2FF'],['Requirement',`${lead.solar_requirement||'Residential'}${lead.required_kw?` - ${lead.required_kw} kW`:''}`,'#B45309','#FFFBEB'],['Priority',lead.priority,'#BE123C','#FFF1F2'],['Next follow-up',leadDate(lead.next_follow_up_at||lead.next_step_at||lead.next_step?.at),'#0369A1','#F0F9FF'],['Quotation value',lead.quotation_amount!=null?`INR ${Number(lead.quotation_amount).toLocaleString('en-IN')}`:null,'#15803D','#F0FDF4']];
+ const additional=[
+  ...(lead.alternate_number?[['Alternate phone',lead.alternate_number]]:[]),
+  ...(lead.latest_survey?[['Survey status',lead.latest_survey.status],['Engineer',lead.latest_survey.engineer_name||'Unassigned'],...(lead.survey_at?[['Survey date',leadDate(lead.survey_at)]]:[])]:[]),
+  ...(lead.linked_quotation?[['Quotation',lead.linked_quotation.quotation_number],['Quote status',lead.linked_quotation.status]]:[]),
+  ...(lead.linked_project?[['Project',lead.linked_project.project_number]]:[]),
+  ...(lead.latest_activity_at?[['Last activity',leadDate(lead.latest_activity_at)]]:[]),
+ ];
 
-const stages = ['New', 'Contacted', 'Qualified', 'Survey Scheduled', 'Survey Done', 'Quotation', 'Negotiation', 'Won'];
-const positions = { 'New Lead': 0, Contacted: 1, Qualified: 2, 'Site Survey Scheduled': 3, 'Site Visit Scheduled': 3, 'Site Survey Done': 4, 'Survey Completed': 4, 'Quotation Sent': 5, Negotiation: 6, Won: 7 };
-const shortDate = value => value ? new Date(value).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata' }) : '';
-function Field({ label, children }) { return <Box sx={{ minWidth: 0 }}><Typography sx={{ display: 'flex', alignItems: 'center', gap: .6, fontSize: 11, fontWeight: 700, color: '#596170', letterSpacing: '.04em', textTransform: 'uppercase' }}><LeadIcon name={label} size={15} />{label}</Typography><Typography sx={{ fontSize: 14, fontWeight: 600, overflowWrap: 'anywhere' }}>{children || 'Not recorded'}</Typography></Box>; }
-
-export default function LeadConceptCard({ lead, selected, selectable, onSelect, onCall, onWhatsApp, onQuote, onMenu, onActivity, onPrimary, onCustomer, onProject, hideActions = false }) {
-  const index = lead.pipeline_index ?? positions[lead.status];
-  const palette = leadCardPalette(lead.status);
-  const survey = lead.next_survey;
-  const followup = lead.effective_next_follow_up_date || lead.next_follow_up_date;
-  const latest = lead.latest_activity;
-  const nextStep = lead.next_step;
-  const dateTime = value => {
-    if (!value) return 'No next step set';
-    if (/^\d{4}-\d{2}-\d{2}$/.test(String(value))) return shortDate(value);
-    const parsed = new Date(value);
-    return Number.isNaN(parsed.getTime()) ? String(value) : parsed.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-  };
-  return <Paper variant="outlined" sx={{ mb: 2.5, borderRadius: 3, overflow: 'hidden', borderColor: selected ? '#4f46e5' : palette.border, borderTop: `4px solid ${palette.accent}`, color: '#17202f', boxShadow: '0 3px 12px rgba(15,23,42,.04)', '&:hover': { boxShadow: '0 6px 22px rgba(15,23,42,.08)' } }}>
-    <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" spacing={2} sx={{ p: { xs: 2, md: 2.5 }, bgcolor: palette.tint, borderBottom: `1px solid ${palette.border}` }}>
-      <Stack direction="row" alignItems="center" spacing={1} useFlexGap sx={{ minWidth: 0, flexWrap: 'wrap', width: { xs: '100%', md: 'auto' } }}>
-        {selectable && <Checkbox checked={selected} onChange={onSelect} size="small" slotProps={{ input: { 'aria-label': `Select ${lead.customer_name}` } }} />}
-        <Typography sx={{ display: 'flex', alignItems: 'center', gap: .7, fontSize: 19, fontWeight: 800, overflowWrap: 'anywhere', flexBasis: { xs: '100%', sm: 'auto' }, flexShrink: 0, maxWidth: '100%' }}><LeadIcon name="name" size={21} />{lead.customer_name || 'Untitled lead'}</Typography>
-        <Typography variant="caption" color="text.secondary" sx={{ display: 'inline-flex', alignItems: 'center', gap: .4 }}><LeadIcon name="id" size={14} />{lead.lead_code || `LE${lead.id}`}</Typography>
-        <Chip size="small" icon={<LeadIcon name={lead.status || 'New Lead'} />} label={lead.status || 'New Lead'} sx={{ bgcolor: palette.badge, color: palette.text, fontWeight: 800, height: 32, border: `1px solid ${palette.border}`, '& .MuiChip-icon': { color: 'inherit' } }} />
-        <LeadAlerts lead={lead} />
-        <Chip size="small" icon={<LeadIcon name="requirement" />} label={`${lead.solar_requirement || 'Residential'}${lead.required_kw ? ` ${lead.required_kw} kW` : ''}`} />
-      </Stack>
-      {!hideActions && <Stack direction="row" spacing={1} sx={{ flexShrink: 0, flexWrap: 'wrap', gap: .5, '& .MuiButton-root': { textTransform: 'none', borderRadius: 2, fontWeight: 700, minHeight: 44 } }}>
-        <Button startIcon={<LeadIcon name="call" />} variant="outlined" color="inherit" onClick={onCall} disabled={!lead.mobile_number}>Call</Button>
-        <Button startIcon={<LeadIcon name="whatsapp" />} variant="outlined" sx={{ color: '#166534', bgcolor: '#f0fdf4', borderColor: '#86efac' }} onClick={onWhatsApp} disabled={!lead.mobile_number}>WhatsApp</Button>
-        <Button startIcon={<LeadIcon name={lead.primary_action?.type || 'quotation'} />} variant="contained" onClick={onPrimary || onQuote} disabled={lead.primary_action?.type === 'call' && !lead.mobile_number} sx={{ bgcolor: '#111827' }}>{lead.primary_action?.type === 'project' && !onProject ? 'View activity' : lead.primary_action?.label || 'Quote'}</Button>
-        <IconButton sx={{ width: 44, height: 44 }} onClick={onMenu} aria-label={`Actions for ${lead.customer_name}`}><MoreVertIcon /></IconButton>
-      </Stack>}
-    </Stack>
-    <Box sx={{ display: { xs: 'none', sm: 'block' }, px: { xs: 2, md: 2.5 }, pt: 2, overflowX: 'auto' }}>
-      <Box role="list" aria-label="Lead pipeline" sx={{ display: 'grid', gridTemplateColumns: 'repeat(8,minmax(88px,1fr))', gap: .75, minWidth: 740 }}>
-        {stages.map((stage, i) => <Box key={stage} role="listitem" aria-current={index === i ? 'step' : undefined} sx={{ borderTop: '4px solid', borderColor: index === i ? '#5546e8' : index > i ? '#20a15b' : '#e5e7eb', pt: 1, pb: 2 }}><Typography sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: .4, textAlign: 'center', fontSize: 11, fontWeight: 700, color: index === i ? '#443795' : index > i ? '#267049' : '#616977' }}><LeadIcon name={stage} size={14} />{stage}</Typography></Box>)}
-      </Box>
-    </Box>
-    <Box sx={{ display: { xs: 'block', sm: 'none' }, mx: 2, my: 2, p: 1.5, bgcolor: '#eef2ff', borderRadius: 2 }}>
-      <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#3730a3' }}><LeadIcon name={stages[index] || lead.status} sx={{ mr: .6 }} />{index == null ? `${lead.status} - previous stage not recorded` : `${stages[index]} - Step ${index + 1} of 8`}</Typography>
-    </Box>
-    <Box sx={{ mx: { xs: 2, md: 2.5 }, p: 2, bgcolor: palette.tint, border: `1px solid ${palette.border}`, borderLeft: `4px solid ${palette.accent}`, borderRadius: 2, display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', md: '1fr 1.4fr 1.2fr 1.5fr 2.5fr' }, gap: 2 }}>
-      <Box><Field label="Next step">{nextStep?.label || 'No next step set'}</Field>{nextStep?.tone === 'warning' && !nextStep.at && <Typography variant="caption" sx={{ color: '#92400e' }}>No next step set</Typography>}</Box>
-      {nextStep?.at && <Field label="When">{dateTime(nextStep.at)}</Field>}
-      {(nextStep?.fields || []).map(field => <Field key={field.label} label={field.label}>{['Scheduled on','Sent on','Valid until','Closed on','Revisit date'].includes(field.label) && field.value !== 'Not recorded' ? dateTime(field.value) : field.value}</Field>)}
-      {!hideActions && lead.status === 'Won' && onCustomer && lead.customer_id && <Button onClick={onCustomer}>Open customer</Button>}
-      {!hideActions && lead.status === 'Won' && onProject && lead.linked_project && <Button onClick={onProject}>Open project</Button>}
-    </Box>
-    <Box sx={{ p: { xs: 2, md: 2.5 }, display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', md: 'repeat(5,minmax(0,1fr))' }, gap: 2 }}>
-      <Field label="Phone">{lead.mobile_number}</Field><Field label="Location">{[lead.city, lead.state].filter(Boolean).join(', ')}</Field><Field label="Source">{lead.lead_source}</Field>
-      <Box><Field label="Assigned to">{lead.assigned_to_name || 'Unassigned'}</Field><Typography variant="caption" color="text.secondary"><LeadIcon name="added by" size={13} sx={{ mr: .4 }} />Added by: {lead.created_by_name || 'Not recorded'}</Typography></Box>
-      <Field label="Next follow-up">{leadDate(lead.next_follow_up_at)}</Field>
-    </Box>
-    <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ sm: 'center' }} spacing={2} sx={{ px: 2.5, py: 1.75, bgcolor: palette.tint, borderTop: `1px solid ${palette.border}` }}>
-      <Typography variant="body2" sx={{ overflowWrap: 'anywhere' }}><LeadIcon name="latest" sx={{ mr: .6 }} /><strong>Latest:</strong> {latest ? `${latest.remark || latest.action_type} - ${latest.actor_name} - ${leadDate(latest.created_at)}` : 'No activity recorded'}</Typography>
-      {!hideActions && <Button startIcon={<LeadIcon name="activity" />} variant="outlined" color="inherit" onClick={onActivity} sx={{ flexShrink: 0, textTransform: 'none', fontWeight: 700, borderRadius: 2 }}>View activity ({lead.activity_count || 0} updates)</Button>}
-    </Stack>
-  </Paper>;
+ return <Paper variant="outlined" sx={{...compactLeadControls,mb:2,borderRadius:'14px',overflow:'hidden',borderColor:'#111827',borderWidth:selected?2:1,boxShadow:'none','& .MuiIconButton-root':{...compactLeadControls['& .MuiIconButton-root'],border:'1px solid #E2E8F0',borderRadius:'9px'}}}>
+ <Box sx={{p:{xs:1.75,md:2},display:'flex',justifyContent:'space-between',alignItems:'flex-start',gap:2,flexWrap:'wrap',bgcolor:'#FFFFFF',borderBottom:'1px solid #F1F5F9'}}><Box sx={{minWidth:0,flex:1}}><Box sx={{display:'flex',gap:1,alignItems:'center',flexWrap:'wrap',mb:1}}><Chip size="small" label={lead.lead_code||`LE${lead.id}`} sx={{bgcolor:'#fff',fontWeight:700}}/><Chip size="small" label={lead.status} sx={{bgcolor:p.badge,color:p.text,fontWeight:800}}/><LeadAlerts lead={lead}/></Box><Box sx={{display:'flex',gap:1,alignItems:'center'}}>{selectable&&<Checkbox checked={selected} onChange={onSelect} size="small" slotProps={{input:{'aria-label':`Select ${lead.customer_name}`}}}/>}<Box aria-hidden="true" sx={{width:32,height:32,borderRadius:'50%',bgcolor:'#FFF7ED',color:'#C2410C',display:'grid',placeItems:'center',flexShrink:0,fontSize:14,fontWeight:600}}>{lead.customer_name?.[0]||'L'}</Box><Button onClick={onEdit} disabled={!onEdit} aria-label={`Edit ${lead.customer_name}`} sx={{'&&':{height:'auto',minHeight:0,p:0,fontSize:18,fontWeight:900,whiteSpace:'normal'},p:0,minWidth:0,fontSize:18,fontWeight:900,color:'#111827',textAlign:'left',justifyContent:'flex-start',overflowWrap:'anywhere'}}>{lead.customer_name||'Untitled lead'}</Button></Box><Box sx={{display:'flex',gap:1,flexWrap:'wrap',mt:1.25}}><Typography sx={{fontSize:10,fontWeight:400,'& strong':{fontWeight:800},color:'#64748B',bgcolor:'#F8FAFC',px:1,py:.6,borderRadius:'5px'}}><strong>Created by:</strong> {lead.created_by_name||'System'} - {leadDate(lead.created_at)}</Typography><Typography sx={{fontSize:10,fontWeight:400,'& strong':{fontWeight:800},color:'#64748B',bgcolor:'#F8FAFC',px:1,py:.6,borderRadius:'5px'}}><strong>Updated by:</strong> {lead.updated_by_name||latest?.actor_name||'System'} - {leadDate(lead.last_updated_at||lead.updated_at)}</Typography></Box></Box>
+ {!hideActions&&<Box sx={{display:'flex',gap:1,flexWrap:'wrap',alignItems:'center'}}>{onCall&&<Button size="small" variant="outlined" onClick={onCall} disabled={!lead.mobile_number} startIcon={<LeadIcon name="call"/>}>Call</Button>}{onWhatsApp&&<Button size="small" variant="outlined" onClick={onWhatsApp} disabled={!lead.mobile_number} sx={{color:'#15803D',borderColor:'#86EFAC',bgcolor:'#F0FDF4'}} startIcon={<LeadIcon name="whatsapp"/>}>WhatsApp</Button>}{onEdit&&<Button size="small" variant="outlined" onClick={onEdit} startIcon={<EditOutlined/>}>Edit</Button>}{onView&&<Button size="small" variant="outlined" onClick={onView}>View</Button>}{onMenu&&<IconButton onClick={onMenu} aria-label={`Actions for ${lead.customer_name}`}><MoreVertIcon/></IconButton>}</Box>}</Box>
+ <Box sx={{p:{xs:1.75,md:2}}}><Box sx={{display:'grid',gridTemplateColumns:{xs:'1fr',sm:'repeat(2,minmax(0,1fr))',lg:'repeat(3,minmax(0,1fr))'},columnGap:2,rowGap:.7}}>{fields.map(([label,value,color,bg])=><LeadDataBox key={label} {...{label,value,color,bg}}/>)}</Box>
+ {additional.length>0&&<Box sx={{display:'grid',gridTemplateColumns:{xs:'1fr',sm:'repeat(2,minmax(0,1fr))',lg:'repeat(3,minmax(0,1fr))'},columnGap:2,rowGap:.7,mt:1,pt:1,borderTop:'1px solid #EDF0F5'}}>{additional.map(([label,value])=><LeadDataBox key={label} label={label} value={value}/>)}</Box>}
+ <Box sx={{mt:1.5,pt:1.5,borderTop:'1px solid #EDF0F5'}}><Box sx={{display:'flex',gap:2,justifyContent:'space-between',alignItems:'center',flexWrap:'wrap'}}><Box><Typography sx={{fontSize:11,fontWeight:800,color:'#334155',mb:.5}}>NEXT STEP</Typography><Typography sx={{fontSize:12,fontWeight:400}}>{lead.next_step?.label||lead.next_action||'No next step set'}</Typography><Typography sx={{fontSize:10,color:'#64748B',mt:.3}}>{leadDate(lead.next_step_at||lead.next_step?.at)}</Typography></Box>{!hideActions&&onPrimary&&!(onCall&&lead.primary_action?.type==='call')&&<Button variant="outlined" onClick={onPrimary}>{lead.primary_action?.label||'View history'}</Button>}</Box>{lead.next_step?.fields?.length>0&&<Box sx={{display:'flex',gap:1,flexWrap:'wrap',mt:1.25}}>{lead.next_step.fields.map(f=><Typography key={f.label} sx={{fontSize:12,fontWeight:400,'& strong':{fontWeight:800}}}><strong>{f.label}:</strong> {f.value}</Typography>)}</Box>}{!hideActions&&lead.status==='Won'&&<Box sx={{display:'flex',gap:1,mt:1}}>{onCustomer&&lead.customer_id&&<Button variant="outlined" size="small" onClick={onCustomer}>Open customer</Button>}{onProject&&lead.linked_project&&<Button variant="outlined" size="small" onClick={onProject}>Open project</Button>}</Box>}</Box>
+ <Box sx={{mt:2,pt:2,borderTop:'1px solid #E2E8F0'}}><Box sx={{display:'flex',gap:1,alignItems:'center',justifyContent:'space-between',flexWrap:'wrap'}}><Typography sx={{fontSize:12,fontWeight:800}}>Latest remark</Typography>{!hideActions&&<Box sx={{display:'flex',gap:1,flexWrap:'wrap'}}>{onFollowup&&!['Won','Lost','Invalid'].includes(lead.status)&&<Button variant="outlined" size="small" onClick={onFollowup}>Add follow-up</Button>}{onActivity&&<Button variant="outlined" size="small" onClick={onActivity}>History ({lead.activity_count||0})</Button>}</Box>}</Box><Typography sx={{fontSize:13,mt:1,whiteSpace:'pre-wrap',overflowWrap:'anywhere'}}>{remark?.text||lead.initial_remark||'No remarks added yet.'}</Typography>{(remark||lead.initial_remark)&&<Typography sx={{fontSize:11,color:'#64748B',mt:.75}}>{remark?.actor_name||lead.created_by_name||'System'} - {leadDate(remark?.created_at||lead.created_at)}</Typography>}{!hideActions&&<LeadInlineRemark leadId={lead.id}/>}</Box>
+ </Box></Paper>;
 }

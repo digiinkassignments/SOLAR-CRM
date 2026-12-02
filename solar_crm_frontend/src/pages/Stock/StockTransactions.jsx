@@ -80,7 +80,7 @@ const StockTransactions = () => {
       {/* Top Header */}
       <Box sx={{ mb: 3, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 2 }}>
         <Box>
-          <Typography variant="h4" sx={{ fontFamily: "'Outfit', sans-serif", fontWeight: 700, color: "#0F172A", display: "flex", alignItems: "center", gap: 1.5 }}>
+          <Typography variant="h4" sx={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 700, color: "#0F172A", display: "flex", alignItems: "center", gap: 1.5 }}>
             <ReceiptLongIcon sx={{ color: "#3B82F6", fontSize: 32 }} /> Stock Transaction History
           </Typography>
           <Typography variant="body2" color="textSecondary" sx={{ mt: 0.5 }}>
@@ -102,7 +102,7 @@ const StockTransactions = () => {
         <Grid item xs={12} sm={4}>
           <Paper sx={{ p: 2.5, borderRadius: "12px", borderLeft: "4px solid #3B82F6", backgroundColor: "#FFFFFF" }}>
             <Typography variant="caption" sx={{ fontWeight: 700, color: "#64748B" }}>TOTAL TRANSACTIONS LOGGED</Typography>
-            <Typography variant="h4" sx={{ fontWeight: 700, color: "#0F172A", my: 0.5, fontFamily: "'Outfit', sans-serif" }}>
+            <Typography variant="h4" sx={{ fontWeight: 700, color: "#0F172A", my: 0.5, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
               {totalCount}
             </Typography>
             <Typography variant="caption" color="textSecondary">All historical stock movements</Typography>
@@ -112,7 +112,7 @@ const StockTransactions = () => {
         <Grid item xs={12} sm={4}>
           <Paper sx={{ p: 2.5, borderRadius: "12px", borderLeft: "4px solid #16A34A", backgroundColor: "#FFFFFF" }}>
             <Typography variant="caption" sx={{ fontWeight: 700, color: "#15803D" }}>PAGE INWARD PURCHASES (IN)</Typography>
-            <Typography variant="h4" sx={{ fontWeight: 700, color: "#16A34A", my: 0.5, fontFamily: "'Outfit', sans-serif" }}>
+            <Typography variant="h4" sx={{ fontWeight: 700, color: "#16A34A", my: 0.5, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
               ₹{totalInValue.toLocaleString("en-IN")}
             </Typography>
             <Typography variant="caption" color="textSecondary">Stock added to warehouse</Typography>
@@ -122,7 +122,7 @@ const StockTransactions = () => {
         <Grid item xs={12} sm={4}>
           <Paper sx={{ p: 2.5, borderRadius: "12px", borderLeft: "4px solid #DC2626", backgroundColor: "#FFFFFF" }}>
             <Typography variant="caption" sx={{ fontWeight: 700, color: "#B91C1C" }}>PAGE OUTWARD DISPATCHES (OUT)</Typography>
-            <Typography variant="h4" sx={{ fontWeight: 700, color: "#DC2626", my: 0.5, fontFamily: "'Outfit', sans-serif" }}>
+            <Typography variant="h4" sx={{ fontWeight: 700, color: "#DC2626", my: 0.5, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
               ₹{totalOutValue.toLocaleString("en-IN")}
             </Typography>
             <Typography variant="caption" color="textSecondary">Stock issued for projects/leads</Typography>
@@ -248,7 +248,7 @@ const StockTransactions = () => {
                   "&.Mui-focused fieldset": { borderColor: "#0F172A", borderWidth: "1.5px" },
                 },
                 "& input": {
-                  fontFamily: "'Inter', sans-serif",
+                  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                   fontSize: "0.8125rem",
                   colorScheme: "light",
                 },
@@ -278,7 +278,7 @@ const StockTransactions = () => {
                   "&.Mui-focused fieldset": { borderColor: "#0F172A", borderWidth: "1.5px" },
                 },
                 "& input": {
-                  fontFamily: "'Inter', sans-serif",
+                  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                   fontSize: "0.8125rem",
                   colorScheme: "light",
                 },

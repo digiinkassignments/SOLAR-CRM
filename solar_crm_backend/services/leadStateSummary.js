@@ -39,9 +39,9 @@ function summarize(lead, { surveys = [], quotations = [], projects = [], history
   }
   if (PIPELINE.includes(status) && status !== 'Won') {
     if (quoteStatus === 'accepted') { status = 'Won'; source = 'accepted_quotation'; }
-    else if (survey?.status === 'scheduled') { status = 'Site Survey Scheduled'; source = 'scheduled_survey'; }
+    else if (survey?.status === 'scheduled' && !['Quotation Sent', 'Negotiation'].includes(stored) && quoteStatus !== 'sent') { status = 'Site Survey Scheduled'; source = 'scheduled_survey'; }
     else {
-      const transition = orderedHistory.find(item => ['Status Changed', 'Lead Closed', 'Lead Reopened', 'Survey Cancelled'].includes(item.action_type) && canonical(item.new_value) === stored && String(item.remark || '').trim());
+      const transition = orderedHistory.find(item => ['Status Changed', 'Lead Closed', 'Lead Won', 'Lead Lost', 'On Hold', 'Lead Reopened', 'Survey Cancelled'].includes(item.action_type) && canonical(item.new_value) === stored);
       const manualOverride = transition && epoch(transition.created_at) > Math.max(epoch(quote?.created_at), epoch(survey?.completed_at));
       if (!manualOverride && quote && ['sent', 'rejected', 'expired'].includes(quoteStatus) && epoch(quote.created_at) >= epoch(survey?.completed_at) && stored !== 'Negotiation') {
         status = quoteStatus === 'sent' ? 'Quotation Sent' : stored;
@@ -104,7 +104,7 @@ function summarize(lead, { surveys = [], quotations = [], projects = [], history
     stored_status: lead.status, status, status_source: source,
     pipeline_status: pipelineStatus, pipeline_index: pipelineStatus ? PIPELINE.indexOf(pipelineStatus) : null,
     next_step: next, next_step_type: next.type, next_step_at: next.at, next_step_owner: next.owner,
-    primary_action: primary, survey_id: survey?.id || null, next_survey: status === 'Site Survey Scheduled' ? survey : null,
+    primary_action: primary, survey_id: survey?.id || null, next_survey: survey?.status === 'scheduled' && !SIDE.includes(status) ? survey : null, latest_survey: survey,
     survey_engineer_id: survey?.assigned_engineer_id || null,
     survey_at: survey ? localAt(survey.scheduled_date, survey.scheduled_time) : null,
     survey_slot: survey?.scheduled_time || null, scheduled_by: survey?.scheduled_by_name || null,
@@ -121,7 +121,7 @@ async function load(db, leads) {
   const [surveys] = await db.query(`SELECT s.id,s.lead_id,s.status,s.scheduled_date,s.scheduled_time,s.site_notes,s.created_at,s.updated_at,s.completed_at,s.feasibility_verdict,s.proposed_capacity_kw,s.assigned_engineer_id,u.full_name AS engineer_name,c.full_name AS scheduled_by_name FROM site_surveys s LEFT JOIN users u ON u.id=s.assigned_engineer_id LEFT JOIN users c ON c.id=s.created_by WHERE s.lead_id IN (${marks}) ORDER BY s.updated_at DESC,s.id DESC`, ids);
   const [quotations] = await db.query(`SELECT id,lead_id,quotation_number,status,total_amount,net_payable_amount,created_at,valid_until FROM quotations WHERE lead_id IN (${marks}) ORDER BY created_at DESC,id DESC`, ids);
   const [projects] = await db.query(`SELECT id,lead_id,project_uuid,project_number,customer_id FROM projects WHERE is_deleted=0 AND lead_id IN (${marks}) ORDER BY id DESC`, ids);
-  const [history] = await db.query(`SELECT id,lead_id,action_type,old_value,new_value,remark,created_at FROM lead_activity_logs WHERE is_deleted=0 AND lead_id IN (${marks}) AND action_type IN ('Status Changed','Lead Closed','Lead Reopened','Survey Cancelled','Status Reconciled') ORDER BY created_at DESC,id DESC`, ids);
+  const [history] = await db.query(`SELECT id,lead_id,action_type,old_value,new_value,remark,created_at FROM lead_activity_logs WHERE is_deleted=0 AND lead_id IN (${marks}) AND action_type IN ('Status Changed','Lead Closed','Lead Won','Lead Lost','On Hold','Lead Reopened','Survey Cancelled','Status Reconciled') ORDER BY created_at DESC,id DESC`, ids);
   const grouped = source => {
     const map = new Map();
     for (const item of source) { const key = Number(item.lead_id); if (!map.has(key)) map.set(key, []); map.get(key).push(item); }
@@ -134,14 +134,6 @@ async function validateChange(db, lead, requested, reason) {
   const target = canonical(requested);
   const fail = message => { throw Object.assign(new Error(message), { status: 409 }); };
   if (![...PIPELINE, ...SIDE].includes(target)) fail('Choose a supported pipeline status.');
-  if (target !== canonical(lead.status)) {
-    const current = canonical(lead.status);
-    const fromIndex = PIPELINE.indexOf(current);
-    const toIndex = PIPELINE.indexOf(target);
-    const movingBack = fromIndex >= 0 && toIndex >= 0 && toIndex < fromIndex;
-    const requiresReason = movingBack || SIDE.includes(target);
-    if (requiresReason && !String(reason || '').trim()) fail('Enter a reason for this status change.');
-  }
   const state = (await load(db, [lead])).get(Number(lead.id));
   if (state.next_survey?.status === 'scheduled' && ![...SIDE, 'Site Survey Scheduled'].includes(target)) fail('A survey is booked. Complete or cancel the survey before changing this pipeline stage.');
   if (target === 'Site Survey Scheduled' && !state.next_survey) fail('Schedule a site survey to enter this stage.');

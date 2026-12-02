@@ -68,7 +68,7 @@ const Navbar = ({ handleDrawerToggle, handleToggleCollapse, collapsed, sidebarWi
 
   // Component States
   const [profileDialogOpen, setProfileDialogOpen] = useState(false);
-  const [currentTime, setCurrentTime] = useState(new Date());
+
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   useEffect(() => {
@@ -117,13 +117,7 @@ const Navbar = ({ handleDrawerToggle, handleToggleCollapse, collapsed, sidebarWi
     return () => window.removeEventListener("storage", handleStorageChange);
   }, [authUser]);
 
-  // Real-time Clock updating every second
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentTime(new Date());
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
+
 
   const fullName = user?.full_name || user?.name || "User";
   const roleName = user?.role_name || user?.role || "Administrator";
@@ -165,18 +159,7 @@ const Navbar = ({ handleDrawerToggle, handleToggleCollapse, collapsed, sidebarWi
   const pageMeta = /\/(finance|applications)\/dashboard$/.test(location.pathname) ? {title:portalRole(user)==='finance'?'Finance Dashboard':'Application Manager Dashboard',breadcrumb:'Dashboard'} : getPageMetadata(location.pathname.replace(/^\/(manager|finance|applications)(?=\/)/, ""));
 
   // Formatting Date and Time
-  const dayName = currentTime.toLocaleDateString("en-US", { weekday: "long" });
-  const formattedDate = currentTime.toLocaleDateString("en-GB", {
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-  });
-  const formattedTime = currentTime.toLocaleTimeString("en-US", {
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: true,
-  });
+
 
   // Handle Profile Navigation Confirmation
   const handleOpenProfileConfirm = () => {
@@ -261,55 +244,7 @@ const Navbar = ({ handleDrawerToggle, handleToggleCollapse, collapsed, sidebarWi
             </Box>
           </Box>
 
-          {/* CENTER SECTION: Enterprise Vertical Stack Date & Time Widget */}
-          <Box
-            sx={{
-              display: { xs: "none", lg: "flex" },
-              alignItems: "center",
-              gap: 1.5,
-              backgroundColor: "#FFFFFF",
-              border: "1px solid #E5E7EB",
-              borderRadius: "10px",
-              px: 2.5,
-              height: "56px",
-              boxShadow: "0 1px 3px 0 rgba(0, 0, 0, 0.03)",
-            }}
-          >
-            <AccessTimeOutlinedIcon sx={{ color: "#005BAC", fontSize: "1.4rem", flexShrink: 0 }} />
-
-            <Box sx={{ display: "flex", flexDirection: "column", justifyContent: "center" }}>
-              <Typography
-                variant="caption"
-                sx={{
-                  fontWeight: 600,
-                  fontSize: "0.75rem",
-                  color: "#64748B",
-                  lineHeight: 1.1,
-                }}
-              >
-                <Box component="span" sx={{ color: "#1E293B", fontWeight: 700 }}>
-                  {dayName}
-                </Box>
-                {" • "}
-                {formattedDate}
-              </Typography>
-
-              <Typography
-                variant="body2"
-                sx={{
-                  fontWeight: 700,
-                  fontSize: "1.05rem",
-                  color: "#005BAC",
-                  fontVariantNumeric: "tabular-nums",
-                  lineHeight: 1.2,
-                  letterSpacing: "-0.01em",
-                  mt: 0.2,
-                }}
-              >
-                {formattedTime}
-              </Typography>
-            </Box>
-          </Box>
+          <GlobalSearch />
 
           {/* RIGHT SECTION: Interactive Profile Area + Fullscreen */}
           <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 1.2, sm: 2 } }}>
@@ -318,6 +253,7 @@ const Navbar = ({ handleDrawerToggle, handleToggleCollapse, collapsed, sidebarWi
               <IconButton
                 onClick={toggleFullscreen}
                 sx={{
+                  display: { xs: 'none', sm: 'inline-flex' },
                   color: "#475569",
                   backgroundColor: "#F8FAFC",
                   border: "1px solid #E2E8F0",
@@ -448,3 +384,4 @@ const Navbar = ({ handleDrawerToggle, handleToggleCollapse, collapsed, sidebarWi
 };
 
 export default Navbar;
+import GlobalSearch from '../GlobalSearch';

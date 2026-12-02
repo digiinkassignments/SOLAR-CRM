@@ -1,3 +1,4 @@
+import {drawCompanyPdfHeader,drawCompanyPdfFooter} from '../../utils/companyDocumentBranding';
 import { quotationHasGst, quotationPayable } from './quotationPresentation';
 import { savedQuotationScope } from './quotationSavedScope';
 import { jsPDF } from 'jspdf';
@@ -28,7 +29,7 @@ export function createSolarQuotationPdf({ quotation: q, company = {}, logoSrc, l
   const lines = (value, x, top, width, options = {}) => { const { size = 9, bold = false, grey = 24, leading = 4.3, align = 'left' } = options; const result = wrap(value, width, size, bold); result.forEach((line, index) => text(line, x, top + index * leading, { size, bold, grey, align })); return top + result.length * leading; };
   const rule = (top, dark = false) => { pdf.setDrawColor(dark ? 30 : 180); pdf.setLineWidth(dark ? .45 : .18); pdf.line(L, top, R, top); };
   const footer = () => { rule(FOOT - 4); text(companyName, L, FOOT, { size: 7.5, grey: 100 }); text(`${ref}  |  Page ${pdf.internal.getCurrentPageInfo().pageNumber}`, R, FOOT, { size: 7.5, grey: 100, align: 'right' }); };
-  const page = () => { pdf.addPage(); y = 16; };
+  const page = () => { pdf.addPage(); y = drawCompanyPdfHeader(pdf,company,{logoSrc,y:10,width:180,showTax:showGst,compact:true})+7; };
   const ensure = height => { if (y + height > BOTTOM) page(); };
   const heading = label => { ensure(17); text(label, L, y, { size: 12, bold: true }); y += 6.5; rule(y, true); y += 5; };
   const paragraph = (value, options = {}) => { const { size = 9, leading = 4.5, grey = 35 } = options; clean(value).split('\n').forEach(raw => { if (!raw.trim()) { y += 2; return; } wrap(raw, W, size).forEach(line => { ensure(leading); text(line, L, y, { size, grey }); y += leading; }); }); };
@@ -55,10 +56,7 @@ export function createSolarQuotationPdf({ quotation: q, company = {}, logoSrc, l
   const companyAddress = [company.address || company.company_address, company.city, company.state, company.pincode].filter(Boolean).join(', ');
   const customerAddress = [q.customer_address, q.city, q.state, q.pincode].filter(Boolean).join(', ');
 
-  let companyY = y;
-  if (logoSrc) { try { const image = pdf.getImageProperties(logoSrc); const scale = Math.min(37 / image.width, 16 / image.height); pdf.addImage(logoSrc, image.fileType, L, companyY, image.width * scale, image.height * scale); companyY += image.height * scale + 3; } catch { /* text identity remains available */ } }
-  companyY = lines(companyName, L, companyY, 108, { size: 16, bold: true, leading: 6.2 }) + 1;
-  [companyAddress, company.company_phone ? `Phone: ${company.company_phone}` : '', company.company_email, company.website, showGst && company.gst_number ? `GSTIN: ${company.gst_number}` : ''].filter(Boolean).forEach(item => { companyY = lines(item, L, companyY, 106, { size: 8.5, grey: 80, leading: 4.1 }); });
+  const companyY=drawCompanyPdfHeader(pdf,company,{logoSrc,y,width:106,showTax:showGst});
   text('CAPEX OFFER', R, 17, { size: 19, bold: true, align: 'right' }); text(`Offer No: ${ref}`, R, 28, { size: 9, bold: true, align: 'right' }); text(`Dated: ${date(q.created_at)}`, R, 34, { size: 9, grey: 75, align: 'right' }); text(`Valid until: ${date(q.valid_until)}`, R, 40, { size: 9, grey: 75, align: 'right' });
   y = Math.max(companyY, 48) + 4; rule(y, true); y += 8; text('FOR', L, y, { size: 8, bold: true, grey: 95 }); y += 5; y = lines(q.customer_name || 'Customer', L, y, W, { size: 15, bold: true, leading: 6 }); if (customerAddress) y = lines(customerAddress, L, y + 1, W, { size: 9.5, grey: 75, leading: 4.4 }); if (q.customer_phone || q.customer_email) y = lines([q.customer_phone, q.customer_email].filter(Boolean).join('  |  '), L, y + 1, W, { size: 9, grey: 75 }); y += 7;
   text('SUBJECT', L, y, { size: 9, bold: true, grey: 85 }); y += 5; y = lines(`TECHNO-COMMERCIAL OFFER FOR ${capacity.toUpperCase()} ${String(q.system_type || 'GRID-CONNECTED').toUpperCase()} ROOFTOP SOLAR PV PLANT`, L, y, W, { size: 11, bold: true, leading: 5.2 }); y += 6;
@@ -113,7 +111,7 @@ export function createSolarQuotationPdf({ quotation: q, company = {}, logoSrc, l
   ensure(92); heading(`${lineItems.length ? '5' : '4'}. Contact Details and Proposal Acceptance`); paragraph(`For any clarification on this proposal, please contact ${companyName}${company.company_phone ? ` on ${company.company_phone}` : ''}${company.company_email ? ` or write to ${company.company_email}` : ''}.`, { size: 9.5, leading: 4.7 });
   const financial = aiInsights?.financial_highlights; if (financial) { const estimates = [['Indicative annual generation', financial.annual_units_generated], ['Indicative annual savings', financial.annual_savings], ['Estimated payback period', financial.estimated_payback_years], ['Estimated 25-year savings', financial.lifetime_savings_25yr]].filter(([, value]) => value !== null && value !== undefined && value !== ''); if (estimates.length) { y += 7; text('Indicative performance estimates', L, y, { size: 10, bold: true }); y += 6; table([{ label: 'Parameter', width: 85 }, { label: 'Estimate', width: 95 }], estimates, 10); y += 2; paragraph('These are indicative estimates based on the recorded system details and are subject to final site conditions, irradiation, shading, electricity usage and approvals.', { size: 8.2, grey: 85, leading: 4 }); } }
   y += 15; ensure(56); rule(y, true); y += 10; text(`FOR ${companyName.toUpperCase()}`, L, y, { size: 9, bold: true, grey: 75 }); text('PROPOSAL ACCEPTED BY CUSTOMER', 112, y, { size: 9, bold: true, grey: 75 }); y += 28; text('Authorized signatory', L, y, { size: 9.5, bold: true }); if (isAccepted) { text(q.customer_signature_name || q.customer_name || 'Customer', 112, y - 17, { size: 11, bold: true }); text(`Accepted on ${date(q.accepted_at)}`, 112, y - 10, { size: 8.8, grey: 75 }); text('Customer acceptance recorded digitally', 112, y, { size: 9.5, bold: true }); } else text('Signature, name and date', 112, y, { size: 9.5, grey: 75 });
-  const pageCount = pdf.internal.getNumberOfPages(); for (let index = 1; index <= pageCount; index += 1) { pdf.setPage(index); rule(FOOT - 4); text(companyName, L, FOOT, { size: 7.5, grey: 100 }); text(`${ref}  |  Page ${index} of ${pageCount}`, R, FOOT, { size: 7.5, grey: 100, align: 'right' }); }
+  const pageCount=pdf.internal.getNumberOfPages();for(let index=1;index<=pageCount;index++){pdf.setPage(index);drawCompanyPdfFooter(pdf,company,{reference:ref,page:index,total:pageCount});}
   return pdf;
 }
 

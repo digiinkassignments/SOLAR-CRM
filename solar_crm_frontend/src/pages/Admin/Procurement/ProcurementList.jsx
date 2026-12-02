@@ -1,3 +1,4 @@
+import { uiColors } from '../../../theme/tokens';
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -59,13 +60,13 @@ import api from "../../../utils/api";
 
 // Theme constants
 const COLORS = {
-  primary: "#0F172A",
+  primary: uiColors.primary,
   secondary: "#F59E0B",
   background: "#F8FAFC",
   card: "#FFFFFF",
   border: "#E2E8F0",
-  textPrimary: "#0F172A",
-  textSecondary: "#64748B",
+  textPrimary: "#111827",
+  textSecondary: "#374151",
   textMuted: "#94A3B8",
   primaryDark: "#0F172A",
 };
@@ -473,7 +474,7 @@ export default function ProcurementList() {
           <Stack
             direction="row"
             alignItems="center"
-            gap={0.5}
+            spacing={0.5}
             sx={{ cursor: "pointer" }}
             onClick={() => navigate("/dashboard")}
           >
@@ -484,8 +485,8 @@ export default function ProcurementList() {
               sx={{
                 fontSize: "0.75rem",
                 fontWeight: 600,
-                color: COLORS.textMuted,
-                "&:hover": { color: COLORS.primary },
+                color: "#111827",
+                "&:hover": { color: "#111827" },
               }}
             >
               Dashboard
@@ -495,7 +496,7 @@ export default function ProcurementList() {
             sx={{
               fontSize: "0.75rem",
               fontWeight: 700,
-              color: COLORS.primaryDark,
+              color: "#111827",
             }}
           >
             Procurement
@@ -525,7 +526,7 @@ export default function ProcurementList() {
               variant="h6"
               sx={{
                 fontWeight: 800,
-                color: COLORS.textPrimary,
+                color: "#111827",
                 fontSize: "1.15rem",
                 letterSpacing: "-0.01em",
               }}
@@ -535,7 +536,7 @@ export default function ProcurementList() {
             <Typography
               variant="body2"
               sx={{
-                color: COLORS.textSecondary,
+                color: "#111827",
                 fontSize: "0.78rem",
                 mt: 0.2,
               }}
@@ -547,7 +548,7 @@ export default function ProcurementList() {
           <Stack
             direction="row"
             alignItems="center"
-            gap={1}
+            spacing={1}
             sx={{ flexShrink: 0, flexWrap: "wrap" }}
           >
             {/* View Toggle */}
@@ -578,7 +579,7 @@ export default function ProcurementList() {
             >
               <ToggleButton value="box">
                 <Tooltip title="Box / Card View">
-                  <Stack direction="row" alignItems="center" gap={0.6}>
+                  <Stack direction="row" alignItems="center" spacing={0.6}>
                     <ViewListOutlinedIcon sx={{ fontSize: 17 }} />
                     <Typography sx={{ fontSize: "0.74rem", fontWeight: 700 }}>
                       Box
@@ -588,7 +589,7 @@ export default function ProcurementList() {
               </ToggleButton>
               <ToggleButton value="table">
                 <Tooltip title="Table View">
-                  <Stack direction="row" alignItems="center" gap={0.6}>
+                  <Stack direction="row" alignItems="center" spacing={0.6}>
                     <TableChartOutlinedIcon sx={{ fontSize: 17 }} />
                     <Typography sx={{ fontSize: "0.74rem", fontWeight: 700 }}>
                       Table
@@ -691,7 +692,7 @@ export default function ProcurementList() {
                     sx={{
                       fontSize: "0.72rem",
                       fontWeight: 700,
-                      color: COLORS.textSecondary,
+                      color: "#111827",
                       textTransform: "uppercase",
                       letterSpacing: "0.04em",
                     }}
@@ -702,7 +703,7 @@ export default function ProcurementList() {
                     sx={{
                       fontSize: "1.6rem",
                       fontWeight: 900,
-                      color: COLORS.primaryDark,
+                      color: "#111827",
                       mt: 0.3,
                     }}
                   >
@@ -760,7 +761,7 @@ export default function ProcurementList() {
                     sx={{
                       fontSize: "0.72rem",
                       fontWeight: 700,
-                      color: COLORS.textSecondary,
+                      color: "#111827",
                       textTransform: "uppercase",
                       letterSpacing: "0.04em",
                     }}
@@ -829,7 +830,7 @@ export default function ProcurementList() {
                     sx={{
                       fontSize: "0.72rem",
                       fontWeight: 700,
-                      color: COLORS.textSecondary,
+                      color: "#111827",
                       textTransform: "uppercase",
                       letterSpacing: "0.04em",
                     }}
@@ -898,7 +899,7 @@ export default function ProcurementList() {
                     sx={{
                       fontSize: "0.72rem",
                       fontWeight: 700,
-                      color: COLORS.textSecondary,
+                      color: "#111827",
                       textTransform: "uppercase",
                       letterSpacing: "0.04em",
                     }}
@@ -1148,7 +1149,7 @@ export default function ProcurementList() {
               variant="h6"
               sx={{
                 fontWeight: 700,
-                color: COLORS.textPrimary,
+                color: "#111827",
                 fontSize: "1.05rem",
               }}
             >
@@ -1157,7 +1158,7 @@ export default function ProcurementList() {
             <Typography
               variant="body2"
               sx={{
-                color: COLORS.textSecondary,
+                color: "#111827",
                 fontSize: "0.82rem",
                 mt: 0.5,
                 mb: 2.5,
@@ -1246,7 +1247,7 @@ export default function ProcurementList() {
                               fontWeight: 800,
                               fontSize: "0.82rem",
                               backgroundColor: "#F1F5F9",
-                              color: COLORS.primaryDark,
+                              color: "#111827",
                               px: 1.1,
                               py: 0.35,
                               borderRadius: "6px",
@@ -1264,7 +1265,7 @@ export default function ProcurementList() {
                           variant="subtitle1"
                           sx={{
                             fontWeight: 800,
-                            color: COLORS.textPrimary,
+                            color: "#111827",
                             fontSize: "0.95rem",
                             lineHeight: 1.25,
                             mb: 0.4,
@@ -1277,7 +1278,7 @@ export default function ProcurementList() {
                           <Stack
                             direction="row"
                             alignItems="center"
-                            gap={0.6}
+                            spacing={0.6}
                             sx={{ mb: 1.2 }}
                           >
                             <PhoneIcon
@@ -1288,11 +1289,11 @@ export default function ProcurementList() {
                               href={`tel:${po.vendor_phone}`}
                               sx={{
                                 fontSize: "0.76rem",
-                                color: COLORS.textSecondary,
+                                color: "#111827",
                                 textDecoration: "none",
                                 fontWeight: 500,
                                 "&:hover": {
-                                  color: COLORS.primary,
+                                  color: "#111827",
                                   textDecoration: "underline",
                                 },
                               }}
@@ -1315,7 +1316,7 @@ export default function ProcurementList() {
                           <Stack
                             direction="row"
                             alignItems="center"
-                            gap={0.6}
+                            spacing={0.6}
                             sx={{ mb: 0.3 }}
                           >
                             <EngineeringOutlinedIcon
@@ -1325,7 +1326,7 @@ export default function ProcurementList() {
                               sx={{
                                 fontSize: "0.75rem",
                                 fontWeight: 700,
-                                color: COLORS.primaryDark,
+                                color: "#111827",
                               }}
                             >
                               {po.project_number || "Direct Order"}
@@ -1335,7 +1336,7 @@ export default function ProcurementList() {
                             <Typography
                               sx={{
                                 fontSize: "0.72rem",
-                                color: COLORS.textSecondary,
+                                color: "#111827",
                                 ml: 2.2,
                               }}
                             >
@@ -1356,7 +1357,7 @@ export default function ProcurementList() {
                               sx={{
                                 fontSize: "0.68rem",
                                 fontWeight: 700,
-                                color: COLORS.textMuted,
+                                color: "#111827",
                                 textTransform: "uppercase",
                               }}
                             >
@@ -1366,7 +1367,7 @@ export default function ProcurementList() {
                               sx={{
                                 fontSize: "1.05rem",
                                 fontWeight: 900,
-                                color: COLORS.primaryDark,
+                                color: "#111827",
                               }}
                             >
                               {formatCurrency(po.total_amount)}
@@ -1393,7 +1394,7 @@ export default function ProcurementList() {
                         <Stack
                           direction="row"
                           alignItems="center"
-                          gap={0.6}
+                          spacing={0.6}
                           sx={{ mb: 1.5 }}
                         >
                           <CalendarTodayIcon
@@ -1402,7 +1403,7 @@ export default function ProcurementList() {
                           <Typography
                             sx={{
                               fontSize: "0.74rem",
-                              color: COLORS.textSecondary,
+                              color: "#111827",
                             }}
                           >
                             Expected: {formatDate(po.expected_delivery_date)}
@@ -1574,7 +1575,7 @@ export default function ProcurementList() {
                               fontFamily: "monospace",
                               fontWeight: 800,
                               fontSize: "0.78rem",
-                              color: COLORS.primaryDark,
+                              color: "#111827",
                             }}
                           >
                             {po.po_number}
@@ -1585,7 +1586,7 @@ export default function ProcurementList() {
                             sx={{
                               fontWeight: 700,
                               fontSize: "0.82rem",
-                              color: COLORS.textPrimary,
+                              color: "#111827",
                             }}
                           >
                             {po.vendor_name}
@@ -1594,7 +1595,7 @@ export default function ProcurementList() {
                             <Typography
                               sx={{
                                 fontSize: "0.72rem",
-                                color: COLORS.textSecondary,
+                                color: "#111827",
                               }}
                             >
                               {po.vendor_phone}
@@ -1606,7 +1607,7 @@ export default function ProcurementList() {
                             sx={{
                               fontWeight: 600,
                               fontSize: "0.8rem",
-                              color: COLORS.primaryDark,
+                              color: "#111827",
                             }}
                           >
                             {po.project_number || "—"}
@@ -1615,7 +1616,7 @@ export default function ProcurementList() {
                             <Typography
                               sx={{
                                 fontSize: "0.72rem",
-                                color: COLORS.textSecondary,
+                                color: "#111827",
                               }}
                             >
                               {po.customer_name}
@@ -1638,7 +1639,7 @@ export default function ProcurementList() {
                             sx={{
                               fontWeight: 800,
                               fontSize: "0.82rem",
-                              color: COLORS.primaryDark,
+                              color: "#111827",
                             }}
                           >
                             {formatCurrency(po.total_amount)}
@@ -1649,7 +1650,7 @@ export default function ProcurementList() {
                           <Typography
                             sx={{
                               fontSize: "0.78rem",
-                              color: COLORS.textSecondary,
+                              color: "#111827",
                             }}
                           >
                             {formatDate(po.expected_delivery_date)}
@@ -1743,7 +1744,7 @@ export default function ProcurementList() {
                   sx={{
                     fontSize: "0.75rem",
                     fontWeight: 700,
-                    color: COLORS.textPrimary,
+                    color: "#111827",
                     mb: 0.5,
                   }}
                 >
@@ -1781,7 +1782,7 @@ export default function ProcurementList() {
                   sx={{
                     fontSize: "0.75rem",
                     fontWeight: 700,
-                    color: COLORS.textPrimary,
+                    color: "#111827",
                     mb: 0.5,
                   }}
                 >
@@ -1814,7 +1815,7 @@ export default function ProcurementList() {
                   sx={{
                     fontSize: "0.75rem",
                     fontWeight: 700,
-                    color: COLORS.textPrimary,
+                    color: "#111827",
                     mb: 0.5,
                   }}
                 >
@@ -1846,7 +1847,7 @@ export default function ProcurementList() {
                   sx={{
                     fontSize: "0.75rem",
                     fontWeight: 700,
-                    color: COLORS.textPrimary,
+                    color: "#111827",
                     mb: 0.5,
                   }}
                 >
@@ -1879,7 +1880,7 @@ export default function ProcurementList() {
                   sx={{
                     fontSize: "0.75rem",
                     fontWeight: 700,
-                    color: COLORS.textPrimary,
+                    color: "#111827",
                     mb: 0.5,
                   }}
                 >
@@ -1912,7 +1913,7 @@ export default function ProcurementList() {
                   sx={{
                     fontSize: "0.75rem",
                     fontWeight: 700,
-                    color: COLORS.textPrimary,
+                    color: "#111827",
                     mb: 0.5,
                   }}
                 >
@@ -1951,7 +1952,7 @@ export default function ProcurementList() {
                     sx={{
                       fontSize: "0.85rem",
                       fontWeight: 800,
-                      color: COLORS.primaryDark,
+                      color: "#111827",
                     }}
                   >
                     Items List
@@ -2130,7 +2131,7 @@ export default function ProcurementList() {
                                 sx={{
                                   fontSize: "0.78rem",
                                   fontWeight: 700,
-                                  color: COLORS.primaryDark,
+                                  color: "#111827",
                                 }}
                               >
                                 {formatCurrency(rowTotal)}
@@ -2157,14 +2158,14 @@ export default function ProcurementList() {
                   direction="row"
                   justifyContent="flex-end"
                   alignItems="center"
-                  gap={2}
+                  spacing={2}
                   sx={{ mt: 1.5 }}
                 >
                   <Typography
                     sx={{
                       fontSize: "0.85rem",
                       fontWeight: 700,
-                      color: COLORS.textSecondary,
+                      color: "#111827",
                     }}
                   >
                     Grand Total Amount:
@@ -2173,7 +2174,7 @@ export default function ProcurementList() {
                     sx={{
                       fontSize: "1.2rem",
                       fontWeight: 900,
-                      color: COLORS.primaryDark,
+                      color: "#111827",
                     }}
                   >
                     {formatCurrency(computedGrandTotal)}
@@ -2241,7 +2242,7 @@ export default function ProcurementList() {
                 pb: 1,
               }}
             >
-              <Stack direction="row" alignItems="center" gap={1.2}>
+              <Stack direction="row" alignItems="center" spacing={1.2}>
                 <Typography sx={{ fontWeight: 800, fontSize: "1.1rem" }}>
                   Purchase Order {selectedPO.po_number}
                 </Typography>
@@ -2269,7 +2270,7 @@ export default function ProcurementList() {
                       sx={{
                         fontSize: "0.7rem",
                         fontWeight: 700,
-                        color: COLORS.textMuted,
+                        color: "#111827",
                         textTransform: "uppercase",
                         mb: 0.8,
                       }}
@@ -2280,7 +2281,7 @@ export default function ProcurementList() {
                       sx={{
                         fontWeight: 800,
                         fontSize: "0.95rem",
-                        color: COLORS.textPrimary,
+                        color: "#111827",
                       }}
                     >
                       {selectedPO.vendor_name}
@@ -2289,7 +2290,7 @@ export default function ProcurementList() {
                       <Stack
                         direction="row"
                         alignItems="center"
-                        gap={0.6}
+                        spacing={0.6}
                         sx={{ mt: 0.5 }}
                       >
                         <PhoneIcon
@@ -2300,7 +2301,7 @@ export default function ProcurementList() {
                           href={`tel:${selectedPO.vendor_phone}`}
                           sx={{
                             fontSize: "0.78rem",
-                            color: COLORS.textSecondary,
+                            color: "#111827",
                             textDecoration: "none",
                           }}
                         >
@@ -2312,7 +2313,7 @@ export default function ProcurementList() {
                       <Stack
                         direction="row"
                         alignItems="center"
-                        gap={0.6}
+                        spacing={0.6}
                         sx={{ mt: 0.3 }}
                       >
                         <EmailIcon
@@ -2323,7 +2324,7 @@ export default function ProcurementList() {
                           href={`mailto:${selectedPO.vendor_email}`}
                           sx={{
                             fontSize: "0.78rem",
-                            color: COLORS.textSecondary,
+                            color: "#111827",
                             textDecoration: "none",
                           }}
                         >
@@ -2349,7 +2350,7 @@ export default function ProcurementList() {
                       sx={{
                         fontSize: "0.7rem",
                         fontWeight: 700,
-                        color: COLORS.textMuted,
+                        color: "#111827",
                         textTransform: "uppercase",
                         mb: 0.8,
                       }}
@@ -2360,7 +2361,7 @@ export default function ProcurementList() {
                       sx={{
                         fontWeight: 800,
                         fontSize: "0.95rem",
-                        color: COLORS.textPrimary,
+                        color: "#111827",
                       }}
                     >
                       {selectedPO.project_number || "Direct Order"}
@@ -2369,7 +2370,7 @@ export default function ProcurementList() {
                       <Typography
                         sx={{
                           fontSize: "0.78rem",
-                          color: COLORS.textSecondary,
+                          color: "#111827",
                           mt: 0.4,
                         }}
                       >
@@ -2380,7 +2381,7 @@ export default function ProcurementList() {
                       <Typography
                         sx={{
                           fontSize: "0.78rem",
-                          color: COLORS.textSecondary,
+                          color: "#111827",
                         }}
                       >
                         Capacity: {selectedPO.system_capacity_kw} kW
@@ -2406,7 +2407,7 @@ export default function ProcurementList() {
                           sx={{
                             fontSize: "0.7rem",
                             fontWeight: 700,
-                            color: COLORS.textMuted,
+                            color: "#111827",
                             textTransform: "uppercase",
                           }}
                         >
@@ -2416,7 +2417,7 @@ export default function ProcurementList() {
                           sx={{
                             fontWeight: 700,
                             fontSize: "0.85rem",
-                            color: COLORS.textPrimary,
+                            color: "#111827",
                             mt: 0.3,
                           }}
                         >
@@ -2429,7 +2430,7 @@ export default function ProcurementList() {
                           sx={{
                             fontSize: "0.7rem",
                             fontWeight: 700,
-                            color: COLORS.textMuted,
+                            color: "#111827",
                             textTransform: "uppercase",
                           }}
                         >
@@ -2439,7 +2440,7 @@ export default function ProcurementList() {
                           sx={{
                             fontWeight: 700,
                             fontSize: "0.85rem",
-                            color: COLORS.textPrimary,
+                            color: "#111827",
                             mt: 0.3,
                           }}
                         >
@@ -2452,7 +2453,7 @@ export default function ProcurementList() {
                           sx={{
                             fontSize: "0.7rem",
                             fontWeight: 700,
-                            color: COLORS.textMuted,
+                            color: "#111827",
                             textTransform: "uppercase",
                           }}
                         >
@@ -2462,7 +2463,7 @@ export default function ProcurementList() {
                           sx={{
                             fontWeight: 700,
                             fontSize: "0.85rem",
-                            color: COLORS.textPrimary,
+                            color: "#111827",
                             mt: 0.3,
                           }}
                         >
@@ -2476,7 +2477,7 @@ export default function ProcurementList() {
                             sx={{
                               fontSize: "0.7rem",
                               fontWeight: 700,
-                              color: COLORS.textMuted,
+                              color: "#111827",
                               textTransform: "uppercase",
                             }}
                           >
@@ -2485,7 +2486,7 @@ export default function ProcurementList() {
                           <Typography
                             sx={{
                               fontSize: "0.8rem",
-                              color: COLORS.textSecondary,
+                              color: "#111827",
                               mt: 0.3,
                             }}
                           >
@@ -2503,7 +2504,7 @@ export default function ProcurementList() {
                 sx={{
                   fontWeight: 800,
                   fontSize: "0.9rem",
-                  color: COLORS.primaryDark,
+                  color: "#111827",
                   mb: 1,
                 }}
               >
@@ -2598,7 +2599,7 @@ export default function ProcurementList() {
                           <Typography
                             sx={{
                               fontSize: "0.8rem",
-                              color: COLORS.textMuted,
+                              color: "#111827",
                             }}
                           >
                             No specific item lines found.
@@ -2624,7 +2625,7 @@ export default function ProcurementList() {
                   sx={{
                     fontSize: "0.88rem",
                     fontWeight: 700,
-                    color: COLORS.textSecondary,
+                    color: "#111827",
                   }}
                 >
                   Total PO Value:
@@ -2633,7 +2634,7 @@ export default function ProcurementList() {
                   sx={{
                     fontSize: "1.3rem",
                     fontWeight: 900,
-                    color: COLORS.primaryDark,
+                    color: "#111827",
                   }}
                 >
                   {formatCurrency(selectedPO.total_amount)}
@@ -2656,7 +2657,7 @@ export default function ProcurementList() {
                   sx={{
                     fontWeight: 800,
                     fontSize: "0.85rem",
-                    color: COLORS.primaryDark,
+                    color: "#111827",
                     mb: 1.5,
                   }}
                 >

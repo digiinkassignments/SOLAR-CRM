@@ -1,3 +1,5 @@
+import {brandPrintHtml,loadCompanyBranding,companyLogoData} from '../../utils/companyDocumentBranding';
+import { uiColors } from '../../theme/tokens';
 import { loadReportLeads } from "../Reports/reportData";
 import React, { useState, useEffect, useMemo } from "react";
 import { getTeamMembers } from "../../services/userServices";
@@ -50,8 +52,8 @@ const COLORS = {
   danger: "#DC2626",
   warning: "#D97706",
   info: "#0284C7",
-  textPrimary: "#0F172A",
-  textSecondary: "#64748B",
+  textPrimary: "#111827",
+  textSecondary: "#374151",
 };
 
 const getInitials = (name) => {
@@ -159,8 +161,10 @@ const fetchData = async () => {
   };
 
   // 🟢 FIXED PDF PRINT ENGINE
-  const handleExportPDF = () => {
+  const handleExportPDF = async () => {
     const printWindow = window.open("", "_blank");
+    if(!printWindow)return;
+    let company;try{company=await loadCompanyBranding();}catch{printWindow.close();window.alert("Company settings could not be loaded. Please try again.");return;}
     const currentDate = new Date().toLocaleDateString("en-US", {
       year: "numeric",
       month: "long",
@@ -265,7 +269,7 @@ const fetchData = async () => {
       </html>
     `;
 
-    printWindow.document.write(htmlContent);
+    printWindow.document.write(brandPrintHtml(htmlContent,company,{logoSrc:await companyLogoData(company),title:'Team performance report'}));
     printWindow.document.close();
   };
 
@@ -303,10 +307,10 @@ const fetchData = async () => {
             <AssessmentIcon sx={{ fontSize: 28 }} />
           </Box>
           <Box>
-            <Typography variant="h6" sx={{ fontWeight: 800, color: COLORS.textPrimary, fontSize: "1.15rem" }}>
+            <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827", fontSize: "1.15rem" }}>
               Team Performance & Conversion Reports
             </Typography>
-            <Typography variant="body2" sx={{ color: COLORS.textSecondary, fontSize: "0.825rem", mt: 0.2 }}>
+            <Typography variant="body2" sx={{ color: "#111827", fontSize: "0.825rem", mt: 0.2 }}>
               Detailed analytics on team deal conversion, pipeline activity, and member efficiency.
             </Typography>
           </Box>
@@ -395,10 +399,10 @@ const fetchData = async () => {
       <Grid container spacing={2} sx={{ mb: 3 }}>
         <Grid item xs={6} sm={3}>
           <Paper elevation={0} sx={{ p: 2, borderRadius: "12px", border: `1px solid ${COLORS.border}`, backgroundColor: COLORS.card }}>
-            <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontWeight: 700 }}>
+            <Typography variant="caption" sx={{ color: "#111827", fontWeight: 700 }}>
               TOTAL MANAGED LEADS
             </Typography>
-            <Typography variant="h5" sx={{ fontWeight: 800, color: COLORS.textPrimary, mt: 0.5 }}>
+            <Typography variant="h5" sx={{ fontWeight: 800, color: "#111827", mt: 0.5 }}>
               {summary.totalLeads}
             </Typography>
           </Paper>
@@ -406,10 +410,10 @@ const fetchData = async () => {
 
         <Grid item xs={6} sm={3}>
           <Paper elevation={0} sx={{ p: 2, borderRadius: "12px", border: `1px solid ${COLORS.border}`, backgroundColor: COLORS.card }}>
-            <Typography variant="caption" sx={{ color: COLORS.success, fontWeight: 700 }}>
+            <Typography variant="caption" sx={{ color: "#111827", fontWeight: 700 }}>
               DEALS WON
             </Typography>
-            <Typography variant="h5" sx={{ fontWeight: 800, color: COLORS.success, mt: 0.5 }}>
+            <Typography variant="h5" sx={{ fontWeight: 800, color: "#111827", mt: 0.5 }}>
               {summary.wonLeads}
             </Typography>
           </Paper>
@@ -417,10 +421,10 @@ const fetchData = async () => {
 
         <Grid item xs={6} sm={3}>
           <Paper elevation={0} sx={{ p: 2, borderRadius: "12px", border: `1px solid ${COLORS.border}`, backgroundColor: COLORS.card }}>
-            <Typography variant="caption" sx={{ color: COLORS.info, fontWeight: 700 }}>
+            <Typography variant="caption" sx={{ color: "#111827", fontWeight: 700 }}>
               ACTIVE IN PIPELINE
             </Typography>
-            <Typography variant="h5" sx={{ fontWeight: 800, color: COLORS.info, mt: 0.5 }}>
+            <Typography variant="h5" sx={{ fontWeight: 800, color: "#111827", mt: 0.5 }}>
               {summary.activeLeads}
             </Typography>
           </Paper>
@@ -428,10 +432,10 @@ const fetchData = async () => {
 
         <Grid item xs={6} sm={3}>
           <Paper elevation={0} sx={{ p: 2, borderRadius: "12px", border: `1px solid ${COLORS.border}`, backgroundColor: COLORS.card }}>
-            <Typography variant="caption" sx={{ color: COLORS.primary, fontWeight: 700 }}>
+            <Typography variant="caption" sx={{ color: "#111827", fontWeight: 700 }}>
               CONVERSION RATE
             </Typography>
-            <Typography variant="h5" sx={{ fontWeight: 800, color: COLORS.primary, mt: 0.5, display: "flex", alignItems: "center", gap: 0.5 }}>
+            <Typography variant="h5" sx={{ fontWeight: 800, color: "#111827", mt: 0.5, display: "flex", alignItems: "center", gap: 0.5 }}>
               {summary.conversionRate}% <TrendingUpIcon fontSize="small" />
             </Typography>
           </Paper>
@@ -447,7 +451,7 @@ const fetchData = async () => {
         /* TABLE VIEW */
         <Paper elevation={0} sx={{ borderRadius: "14px", border: `1px solid ${COLORS.border}`, overflow: "hidden", backgroundColor: COLORS.card }}>
           <Box sx={{ p: 2, borderBottom: `1px solid ${COLORS.border}`, backgroundColor: "#F8FAFC" }}>
-            <Typography variant="subtitle1" sx={{ fontWeight: 800, color: COLORS.primaryDark }}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 800, color: "#111827" }}>
               Sales Representative Performance Breakdown
             </Typography>
           </Box>
@@ -468,10 +472,10 @@ const fetchData = async () => {
                 {repReports.map((rep) => (
                   <TableRow key={rep.id} hover>
                     <TableCell>
-                      <Typography variant="subtitle2" sx={{ fontWeight: 700, color: COLORS.textPrimary }}>
+                      <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827" }}>
                         {rep.name}
                       </Typography>
-                      <Typography variant="caption" sx={{ color: COLORS.textSecondary }}>
+                      <Typography variant="caption" sx={{ color: "#111827" }}>
                         {rep.email}
                       </Typography>
                     </TableCell>
@@ -524,10 +528,10 @@ const fetchData = async () => {
                     {getInitials(rep.name)}
                   </Avatar>
                   <Box>
-                    <Typography variant="subtitle1" sx={{ fontWeight: 800, color: COLORS.textPrimary, lineHeight: 1.2 }}>
+                    <Typography variant="subtitle1" sx={{ fontWeight: 800, color: "#111827", lineHeight: 1.2 }}>
                       {rep.name}
                     </Typography>
-                    <Typography variant="caption" sx={{ color: COLORS.textSecondary }}>
+                    <Typography variant="caption" sx={{ color: "#111827" }}>
                       {rep.email}
                     </Typography>
                   </Box>
@@ -535,23 +539,23 @@ const fetchData = async () => {
 
                 <Box sx={{ backgroundColor: "#F8FAFC", p: 1.5, borderRadius: "10px", mb: 2, display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 1, textAlign: "center" }}>
                   <Box>
-                    <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontWeight: 700, fontSize: "0.65rem" }}>TOTAL</Typography>
-                    <Typography variant="subtitle1" sx={{ fontWeight: 800, color: COLORS.textPrimary }}>{rep.total}</Typography>
+                    <Typography variant="caption" sx={{ color: "#111827", fontWeight: 700, fontSize: "0.65rem" }}>TOTAL</Typography>
+                    <Typography variant="subtitle1" sx={{ fontWeight: 800, color: "#111827" }}>{rep.total}</Typography>
                   </Box>
                   <Box>
-                    <Typography variant="caption" sx={{ color: COLORS.info, fontWeight: 700, fontSize: "0.65rem" }}>ACTIVE</Typography>
-                    <Typography variant="subtitle1" sx={{ fontWeight: 800, color: COLORS.info }}>{rep.active}</Typography>
+                    <Typography variant="caption" sx={{ color: "#111827", fontWeight: 700, fontSize: "0.65rem" }}>ACTIVE</Typography>
+                    <Typography variant="subtitle1" sx={{ fontWeight: 800, color: "#111827" }}>{rep.active}</Typography>
                   </Box>
                   <Box>
-                    <Typography variant="caption" sx={{ color: COLORS.success, fontWeight: 700, fontSize: "0.65rem" }}>WON</Typography>
-                    <Typography variant="subtitle1" sx={{ fontWeight: 800, color: COLORS.success }}>{rep.won}</Typography>
+                    <Typography variant="caption" sx={{ color: "#111827", fontWeight: 700, fontSize: "0.65rem" }}>WON</Typography>
+                    <Typography variant="subtitle1" sx={{ fontWeight: 800, color: "#111827" }}>{rep.won}</Typography>
                   </Box>
                 </Box>
 
                 <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
                   <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                    <Typography variant="caption" sx={{ fontWeight: 700, color: COLORS.textSecondary }}>Conversion Efficiency</Typography>
-                    <Typography variant="caption" sx={{ fontWeight: 800, color: COLORS.success }}>{rep.conversionRate}%</Typography>
+                    <Typography variant="caption" sx={{ fontWeight: 700, color: "#111827" }}>Conversion Efficiency</Typography>
+                    <Typography variant="caption" sx={{ fontWeight: 800, color: "#111827" }}>{rep.conversionRate}%</Typography>
                   </Box>
                   <LinearProgress
                     variant="determinate"

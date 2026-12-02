@@ -1,3 +1,4 @@
+import { uiColors } from '../../../theme/tokens';
 import React, { useState } from "react";
 import {
   Dialog, DialogTitle, DialogContent, DialogActions,
@@ -18,15 +19,15 @@ import * as XLSX from "xlsx";
 import { bulkImportStockItems } from "../../../services/stockService";
 
 const COLORS = {
-  primary: "#0F172A",
-  primaryDark: "#020617",
-  primarySoft: "#F1F5F9",
+  primary: uiColors.primary,
+  primaryDark: uiColors.primaryDark,
+  primarySoft: uiColors.primarySoft,
   secondary: "#F59E0B",
   card: "#FFFFFF",
   border: "#E2E8F0",
   borderStrong: "#CBD5E1",
-  textPrimary: "#1E293B",
-  textSecondary: "#64748B",
+  textPrimary: "#111827",
+  textSecondary: "#374151",
   textMuted: "#94A3B8",
   success: "#16A34A",
   successSoft: "#DCFCE7",
@@ -337,7 +338,7 @@ const ImportStockModal = ({ open, onClose, onSuccess, categories = [] }) => {
           >
             <FileUploadIcon sx={{ fontSize: 18 }} />
           </Box>
-          <Typography variant="h6" sx={{ fontSize: "1.05rem", fontWeight: 700, color: COLORS.textPrimary, fontFamily: "'Outfit', sans-serif" }}>
+          <Typography variant="h6" sx={{ fontSize: "1.05rem", fontWeight: 700, color: "#111827", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
             Import Stock Items from CSV / Excel
           </Typography>
         </Box>
@@ -376,10 +377,10 @@ const ImportStockModal = ({ open, onClose, onSuccess, categories = [] }) => {
             }}
           >
             <Box>
-              <Typography variant="subtitle2" sx={{ fontWeight: 700, color: COLORS.primary, fontSize: "0.875rem" }}>
+              <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827", fontSize: "0.875rem" }}>
                 Step 1: Download Sample CSV Template
               </Typography>
-              <Typography variant="caption" sx={{ color: COLORS.textSecondary, display: "block", mt: 0.3 }}>
+              <Typography variant="caption" sx={{ color: "#111827", display: "block", mt: 0.3 }}>
                 Use our pre-formatted template with exact column names (Item Name, Category, SKU, Unit Price, Stock Qty).
               </Typography>
             </Box>
@@ -435,19 +436,19 @@ const ImportStockModal = ({ open, onClose, onSuccess, categories = [] }) => {
 
             {file ? (
               <Box>
-                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: COLORS.primary }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827" }}>
                   File Selected: {file.name}
                 </Typography>
-                <Typography variant="caption" sx={{ color: COLORS.textSecondary }}>
+                <Typography variant="caption" sx={{ color: "#111827" }}>
                   {(file.size / 1024).toFixed(1)} KB — Click or drag to change file
                 </Typography>
               </Box>
             ) : (
               <Box>
-                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: COLORS.textPrimary }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827" }}>
                   Step 2: Upload CSV or Excel file
                 </Typography>
-                <Typography variant="caption" sx={{ color: COLORS.textMuted, display: "block", mt: 0.5 }}>
+                <Typography variant="caption" sx={{ color: "#111827", display: "block", mt: 0.5 }}>
                   Drag and drop file here, or click to browse (.csv, .xlsx, .xls)
                 </Typography>
               </Box>
@@ -464,7 +465,7 @@ const ImportStockModal = ({ open, onClose, onSuccess, categories = [] }) => {
           {parsedItems.length > 0 && (
             <Box sx={{ mt: 1 }}>
               <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1.5 }}>
-                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: COLORS.primary, textTransform: "uppercase", fontSize: "0.75rem", letterSpacing: "0.05em" }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827", textTransform: "uppercase", fontSize: "0.75rem", letterSpacing: "0.05em" }}>
                   Step 3: Preview & Validation ({parsedItems.length} Total Rows)
                 </Typography>
 

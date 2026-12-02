@@ -83,12 +83,12 @@ router.get('/workspace', wrap(async (req, res) => {
     req.db.query(`SELECT COUNT(*) AS total FROM projects p WHERE ${projectWhere}`, [term, term]),
     req.db.query(`SELECT COUNT(*) AS total FROM site_surveys s JOIN leads l ON s.lead_id=l.id WHERE ${surveyWhere}`, surveyParams),
     req.db.query(`SELECT p.id,p.project_number,p.customer_name,p.customer_phone,p.customer_address,p.city,p.stage,p.system_capacity_kw,p.assigned_to,u.full_name AS engineer_name FROM projects p LEFT JOIN users u ON p.assigned_to=u.id WHERE ${projectWhere} ORDER BY p.id DESC LIMIT ? OFFSET ?`, [term, term, limit, (page - 1) * limit]),
-    req.db.query(`SELECT s.id,s.lead_id,s.assigned_engineer_id,s.scheduled_date,s.scheduled_time,s.status,s.is_approved,s.project_id,s.feasibility_verdict,p.project_number,l.customer_name,l.mobile_number AS customer_phone,COALESCE(NULLIF(s.site_address,''),l.address) AS customer_address,s.landmark,s.site_latitude,s.site_longitude,l.city,l.lead_code FROM site_surveys s JOIN leads l ON s.lead_id=l.id LEFT JOIN projects p ON (s.project_id=p.id OR (p.lead_id=s.lead_id AND p.is_deleted=0)) WHERE ${surveyWhere} ORDER BY s.scheduled_date DESC,s.id DESC LIMIT ? OFFSET ?`, [...surveyParams, limit, (page - 1) * limit]),
+    req.db.query(`SELECT s.id,s.lead_id,s.assigned_engineer_id,s.scheduled_date,s.scheduled_time,s.status,s.is_approved,s.project_id,s.feasibility_verdict,p.project_number,l.customer_name,l.mobile_number AS customer_phone,COALESCE(NULLIF(s.site_address,''),l.address) AS customer_address,s.landmark,s.google_maps_link,s.site_latitude,s.site_longitude,l.city,l.lead_code FROM site_surveys s JOIN leads l ON s.lead_id=l.id LEFT JOIN projects p ON (s.project_id=p.id OR (p.lead_id=s.lead_id AND p.is_deleted=0)) WHERE ${surveyWhere} ORDER BY s.scheduled_date DESC,s.id DESC LIMIT ? OFFSET ?`, [...surveyParams, limit, (page - 1) * limit]),
     req.db.query(`SELECT t.*,u.full_name AS engineer_name,COALESCE(p.customer_name,l.customer_name) AS customer_name FROM crm_field_tasks t LEFT JOIN projects p ON t.resource_type='project' AND t.resource_id=p.id LEFT JOIN site_surveys s ON t.resource_type='survey' AND t.resource_id=s.id LEFT JOIN leads l ON s.lead_id=l.id LEFT JOIN users u ON t.assigned_to=u.id WHERE ${taskScope} ORDER BY CASE WHEN t.status IN ('Open','In progress','Blocked') THEN 0 WHEN t.status='Submitted' THEN 1 ELSE 2 END,t.due_date,t.due_time LIMIT 300`)
   ]);
   const [stats] = await req.db.query(`SELECT COUNT(*) AS assigned_surveys,SUM(s.status='scheduled' AND s.scheduled_date=?) AS today_surveys,SUM(s.status='completed') AS completed_surveys FROM site_surveys s JOIN leads l ON s.lead_id=l.id AND l.is_deleted=0 WHERE ${w.scope('survey', 's', req.user)}`, [clock.date]);
   const [[taskStats]] = await req.db.query(`SELECT SUM(t.status IN ('Open','In progress','Blocked')) AS open_tasks,SUM(t.status='Blocked') AS blocked_tasks,SUM(t.status='Submitted') AS awaiting_review,SUM(t.status IN ('Open','In progress','Blocked') AND (t.due_date<'${clock.date}' OR (t.due_date='${clock.date}' AND t.due_time<'${clock.time}'))) AS overdue_tasks FROM crm_field_tasks t LEFT JOIN projects p ON t.resource_type='project' AND t.resource_id=p.id LEFT JOIN site_surveys s ON t.resource_type='survey' AND t.resource_id=s.id WHERE ${taskScope}`);
-  const [todaySurveys] = await req.db.query(`SELECT s.id,s.lead_id,s.scheduled_date,s.scheduled_time,s.status,s.is_approved,s.project_id,s.feasibility_verdict,p.project_number,l.customer_name,l.mobile_number AS customer_phone,COALESCE(NULLIF(s.site_address,''),l.address) AS customer_address,s.landmark,s.site_latitude,s.site_longitude,l.city,l.lead_code FROM site_surveys s JOIN leads l ON s.lead_id=l.id AND l.is_deleted=0 LEFT JOIN projects p ON (s.project_id=p.id OR (p.lead_id=s.lead_id AND p.is_deleted=0)) WHERE ${w.scope('survey', 's', req.user)} AND s.scheduled_date=? AND s.status='scheduled' ORDER BY s.scheduled_time LIMIT 50`, [clock.date]);
+  const [todaySurveys] = await req.db.query(`SELECT s.id,s.lead_id,s.scheduled_date,s.scheduled_time,s.status,s.is_approved,s.project_id,s.feasibility_verdict,p.project_number,l.customer_name,l.mobile_number AS customer_phone,COALESCE(NULLIF(s.site_address,''),l.address) AS customer_address,s.landmark,s.google_maps_link,s.site_latitude,s.site_longitude,l.city,l.lead_code FROM site_surveys s JOIN leads l ON s.lead_id=l.id AND l.is_deleted=0 LEFT JOIN projects p ON (s.project_id=p.id OR (p.lead_id=s.lead_id AND p.is_deleted=0)) WHERE ${w.scope('survey', 's', req.user)} AND s.scheduled_date=? AND s.status='scheduled' ORDER BY s.scheduled_time LIMIT 50`, [clock.date]);
   const entryScope = `((e.resource_type='project' AND p.is_deleted=0 AND ${w.scope('project', 'p', req.user)}) OR (e.resource_type='survey' AND s.lead_id IN (SELECT id FROM leads WHERE is_deleted=0) AND ${w.scope('survey', 's', req.user)}))${Number(req.user.role_id) === 4 ? ' AND e.created_by=' + Number(req.user.id) : ''}`;
   const [[reviewStats]] = await req.db.query(`SELECT COUNT(*) AS total FROM crm_field_entries e LEFT JOIN projects p ON e.resource_type='project' AND e.resource_id=p.id LEFT JOIN site_surveys s ON e.resource_type='survey' AND e.resource_id=s.id WHERE e.status='Submitted' AND ${entryScope}`);
   const [pendingEntries] = await req.db.query(`SELECT e.id,e.kind,e.resource_type,e.resource_id,e.status,e.created_at,COALESCE(p.customer_name,l.customer_name) AS customer_name,COALESCE(s.proposed_capacity_kw, l.required_kw) AS proposed_capacity_kw,s.feasibility_verdict,u.full_name AS author_name FROM crm_field_entries e LEFT JOIN projects p ON e.resource_type='project' AND e.resource_id=p.id LEFT JOIN site_surveys s ON e.resource_type='survey' AND e.resource_id=s.id LEFT JOIN leads l ON s.lead_id=l.id LEFT JOIN users u ON e.created_by=u.id WHERE e.status='Submitted' AND ${entryScope} ORDER BY e.id LIMIT 50`);
@@ -184,7 +184,7 @@ router.post('/resources/:type/:id/assignment', wrap(async (req, res) => {
   const row = await find(req);
   const [[engineer]] = await req.db.query("SELECT id FROM users WHERE id=? AND role_id=4 AND is_deleted=0 AND status='Active'", [req.body.engineer_id]);
   if (!engineer) fail('Choose an active Site Engineer.');
-  if (!String(req.body.note || '').trim()) fail('Enter an assignment reason.');
+
   const c = await req.db.getConnection();
   try {
     await c.beginTransaction();
@@ -252,7 +252,7 @@ router.patch('/tasks/:taskId', wrap(async (req, res) => {
     const statuses = engineer ? ['In progress', 'Blocked', 'Submitted'] : ['Open', 'In progress', 'Blocked', 'Submitted', 'Completed', 'Cancelled'];
     if (!statuses.includes(b.status)) fail('Invalid task status.');
     if (engineer && ['Completed', 'Cancelled'].includes(t.status)) fail('Coordinator closed this task.', 409);
-    if (!String(b.note || '').trim() || !String(b.next_action || '').trim()) fail('Add an outcome/blocker note and next action.');
+    if (!String(b.next_action || '').trim()) fail('Add a next action.');
     if (b.status === 'Submitted') {
       const kinds = {
         Survey: ['survey'],
@@ -279,7 +279,7 @@ router.patch('/tasks/:taskId', wrap(async (req, res) => {
       if (!proof.total) fail('Approve the submitted work evidence before closing this task.');
     }
     if (!w.validDate(b.due_date) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(b.due_time || '')) fail('Enter a real due date and exact time.');
-    await c.query('UPDATE crm_field_tasks SET status=?,note=?,next_action=?,due_date=?,due_time=?,version=version+1 WHERE id=?', [b.status, String(b.note).slice(0, 6000), String(b.next_action).slice(0, 6000), b.due_date, b.due_time, t.id]);
+    await c.query('UPDATE crm_field_tasks SET status=?,note=?,next_action=?,due_date=?,due_time=?,version=version+1 WHERE id=?', [b.status, String(b.note || '').slice(0, 6000), String(b.next_action).slice(0, 6000), b.due_date, b.due_time, t.id]);
     await w.event(c, t.resource_type, t.resource_id, 'Task ' + b.status, t.id, b.note, req.user.id);
     await c.commit();
     res.json({
@@ -298,7 +298,7 @@ router.post('/resources/:type/:id/reschedule', wrap(async (req, res) => {
   const row = await find(req),
     b = req.body;
   if (row.status !== 'scheduled') fail('Only a scheduled survey can be rescheduled. Ask the coordinator for a new visit assignment.', 409);
-  if (!w.validDate(b.date) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(b.time || '') || !String(b.reason || '').trim()) fail('Enter date, exact time and rescheduling reason.');
+  if (!w.validDate(b.date) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(b.time || '')) fail('Enter a date and exact time.');
   if (!['Unconfirmed', 'Confirmed', 'Customer unavailable'].includes(b.confirmation)) fail('Select customer confirmation.');
   const c = await req.db.getConnection();
   try {
@@ -309,8 +309,8 @@ router.post('/resources/:type/:id/reschedule', wrap(async (req, res) => {
     await booking.available(c,current.assigned_to,b.date,b.time,row.id);
     if (current.status !== 'scheduled') fail('Survey is no longer scheduled.', 409);
     await c.query("UPDATE site_surveys SET scheduled_date=?,scheduled_time=?,status='scheduled' WHERE id=?", [b.date, b.time, row.id]);
-    await require('../services/leadActivityEvents').enqueue(c,{key:`survey:rescheduled:${row.id}:${b.date}:${b.time}:`+crypto.randomUUID(),leadId:current.lead_id,type:'Survey Rescheduled',actorId:req.user.id,text:`Survey rescheduled to ${b.date} at ${b.time}. Reason: ${String(b.reason).slice(0,4000)}`,relatedType:'survey',relatedId:row.id,oldValue:String(current.scheduled_date)+' '+current.scheduled_time,newValue:b.date+' '+b.time,engineerIds:[current.assigned_to],metadata:{date:b.date,time:b.time,reason:String(b.reason).slice(0,4000)}});
-    await w.event(c, 'survey', row.id, 'Visit rescheduled', null, `${String(current.scheduled_date).slice(0, 10)} ${current.scheduled_time} -> ${b.date} ${b.time}; ${b.confirmation}; ${String(b.reason).slice(0, 4000)}`, req.user.id);
+    await require('../services/leadActivityEvents').enqueue(c,{key:`survey:rescheduled:${row.id}:${b.date}:${b.time}:`+crypto.randomUUID(),leadId:current.lead_id,type:'Survey Rescheduled',actorId:req.user.id,text:`Survey rescheduled to ${b.date} at ${b.time}. Reason: ${String(b.reason || '').slice(0,4000)}`,relatedType:'survey',relatedId:row.id,oldValue:String(current.scheduled_date)+' '+current.scheduled_time,newValue:b.date+' '+b.time,engineerIds:[current.assigned_to],metadata:{old_date:current.scheduled_date,old_time:current.scheduled_time,date:b.date,time:b.time,reason:String(b.reason || '').slice(0,4000)}});
+    await w.event(c, 'survey', row.id, 'Visit rescheduled', null, `${String(current.scheduled_date).slice(0, 10)} ${current.scheduled_time} -> ${b.date} ${b.time}; ${b.confirmation}; ${String(b.reason || '').slice(0, 4000)}`, req.user.id);
     await c.commit();
     res.json({
       success: true,
@@ -474,12 +474,13 @@ router.post('/entries/:entryId/submit', wrap(async (req, res) => {
         );
       }
     }
-    if (e.kind === 'survey') automaticConversion = await require('../services/surveyConversion').convertFeasibleSurvey(c, e.resource_id, req.user.id);
+
     if (e.kind==='survey') {
       const [[completed]]=await c.query('SELECT * FROM site_surveys WHERE id=?',[e.resource_id]);
-      await require('../services/leadActivityEvents').enqueue(c,{key:'survey:completed:'+e.resource_id,leadId:completed.lead_id,type:'Survey Completed',actorId:req.user.id,text:`Site survey completed. Result: ${completed.feasibility_verdict || 'Not recorded'}; proposed capacity: ${completed.proposed_capacity_kw || 'Not recorded'} kW.`,relatedType:'survey',relatedId:e.resource_id,engineerIds:[completed.assigned_engineer_id],metadata:{verdict:completed.feasibility_verdict,capacity_kw:completed.proposed_capacity_kw}});
+      await require('../services/leadActivityEvents').enqueue(c,{key:'survey:completed:'+e.resource_id,leadId:completed.lead_id,type:'Survey Completed',actorId:req.user.id,text:`Site survey completed. Result: ${completed.feasibility_verdict || 'Not recorded'}; proposed capacity: ${completed.proposed_capacity_kw || 'Not recorded'} kW.`,relatedType:'survey',relatedId:e.resource_id,engineerIds:[completed.assigned_engineer_id],metadata:{verdict:completed.feasibility_verdict,capacity_kw:completed.proposed_capacity_kw,engineer_id:completed.assigned_engineer_id},occurredAt:completed.completed_at || null});
     }
 
+    if (e.kind === 'survey') automaticConversion = await require('../services/surveyConversion').convertFeasibleSurvey(c, e.resource_id, req.user.id);
     if (e.kind === 'work_log') {
       const [result] = await c.query('INSERT INTO installation_logs(project_id,log_date,phase,work_done,workers_count,hours_worked,crew_names,materials_used,issues_faced,progress_percent,safety_checklist,weather,supervisor_signoff,created_by) VALUES (?,?,?,?,?,?,?,?,?,?,?,NULL,0,?)', [e.resource_id, d.log_date, d.phase.slice(0, 80), d.work_done, d.workers_count, d.hours_worked, d.crew || null, d.materials_used || null, d.issues || null, d.progress_percent, JSON.stringify(d.checks), req.user.id]);
       await c.query('UPDATE crm_field_entries SET legacy_log_id=? WHERE id=?', [result.insertId, e.id]);
@@ -516,7 +517,6 @@ router.post('/entries/:entryId/review', wrap(async (req, res) => {
     else fail('Decision must be Approved or Returned/Declined.');
 
     const note = String(b.note || (decision === 'Approved' ? 'Site survey verified & approved' : '')).trim();
-    if (decision === 'Returned' && !note) fail('Please provide a reason for declining or returning the record.');
     if (Number(e.created_by) === Number(req.user.id)) fail('Ask another coordinator to review your own submission.', 403);
 
     await c.query('UPDATE crm_field_entries SET status=?,reviewed_by=?,review_note=?,version=version+1 WHERE id=?', [decision, req.user.id, note.slice(0, 6000), e.id]);

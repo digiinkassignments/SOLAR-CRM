@@ -69,7 +69,7 @@ test('scheduled status without a survey is reported for manual repair', () => {
   const result = summarize({ ...lead, status: 'Site Survey Scheduled' });
   assert.match(result.unmapped_reason, /no survey record/); assert.equal(result.next_step.label, 'No next step set');
 });
-test('status API requires a reason and rejects contradictory survey stages', async () => {
+test('status API rejects contradictory survey stages even with optional reasons', async () => {
   const db = { query: async sql => [sql.includes('FROM site_surveys') ? [{ ...survey, lead_id: 1 }] : []] };
   await assert.rejects(validateChange(db, lead, 'Contacted', ''), error => error.status === 409);
   await assert.rejects(validateChange(db, lead, 'Contacted', 'Requalify'), error => error.status === 409);
@@ -79,5 +79,22 @@ test('Won requires linked customer and project, backwards status with a reason i
   const db = { query: async () => [[]] };
   await assert.rejects(validateChange(db, lead, 'Won', 'Confirmed'), error => error.status === 409);
   assert.equal(await validateChange(db, { ...lead, status: 'Negotiation' }, 'Contacted', 'Requalify requirement'), 'Contacted');
+  assert.equal(await validateChange(db, { ...lead, status: 'Negotiation' }, 'Contacted', ''), 'Contacted');
+  assert.equal(await validateChange(db, lead, 'Lost', ''), 'Lost');
   await assert.rejects(validateChange(db, lead, 'Site Survey Scheduled', 'Schedule'), error => error.status === 409);
+});
+
+for (const status of ['Quotation Sent', 'Negotiation', 'Won']) {
+  test(`${status} retains sales stage with a later booked or completed survey`, () => {
+    for (const surveyStatus of ['scheduled', 'completed']) {
+      const result = summarize({ ...lead, status }, { surveys: [{ ...survey, status: surveyStatus, completed_at: '2026-12-02', feasibility_verdict: 'Feasible' }], quotations: [quote] });
+      assert.equal(result.status, status);
+      assert.equal(result.latest_survey.status, surveyStatus);
+      assert.equal(result.next_survey?.id || null, surveyStatus === 'scheduled' ? survey.id : null);
+    }
+  });
+}
+test('accepted quotation retains Won while a later survey is booked', () => {
+  const result = summarize(lead, { surveys: [survey], quotations: [{ ...quote, status: 'Accepted' }] });
+  assert.equal(result.status, 'Won'); assert.equal(result.next_survey.id, survey.id);
 });

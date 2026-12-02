@@ -72,7 +72,7 @@ export default function DuplicateReport({ onChanged }) {
             Merge keeps the original lead and moves the newer lead’s related records into it.
             Separate customer accounts or conflicting records require reconciliation first.
           </Alert>
-          <Stack gap={2}>
+          <Stack spacing={2}>
             {rows.map((row) => (
               <Box key={row.id} sx={{ p: 2, border: '1px solid #E2E8F0', borderRadius: 2 }}>
                 <Typography fontWeight={700}>
@@ -86,7 +86,7 @@ export default function DuplicateReport({ onChanged }) {
                   {row.reason} · {row.remarks} · By {row.created_by_name || 'User'} ·{' '}
                   {new Date(row.created_at).toLocaleDateString('en-IN')}
                 </Typography>
-                <Stack direction="row" gap={1} flexWrap="wrap" sx={{ mt: 1 }}>
+                <Stack direction="row" spacing={1} flexWrap="wrap" sx={{ mt: 1 }}>
                   <Button
                     component="a"
                     target="_blank"
@@ -148,10 +148,9 @@ export default function DuplicateReport({ onChanged }) {
           <TextField
             autoFocus
             fullWidth
-            required
             multiline
             minRows={2}
-            label="Reason"
+            label="Reason (optional)"
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             inputProps={{ maxLength: 1000 }}
@@ -165,7 +164,7 @@ export default function DuplicateReport({ onChanged }) {
           <Button
             color="warning"
             variant="contained"
-            disabled={busy || !reason.trim()}
+            disabled={busy}
             onClick={submit}
           >
             {busy ? 'Merging…' : 'Confirm merge'}

@@ -246,7 +246,7 @@ export default function PortalDashboard() {
         }}
       >
         {metrics.map(([label, value, hint, Icon, color, path]) => (
-          <Paper key={label} variant="outlined" sx={{ ...card, p: 2.5, minWidth: 0 }}>
+          <Paper key={label} variant="outlined" sx={{ ...card, p: 2.5, minWidth: 0, bgcolor: `${color}0D`, borderRadius: 3 }}>
             <Stack
               direction="row"
               sx={{ justifyContent: 'space-between', alignItems: 'center', gap: 1 }}

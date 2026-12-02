@@ -1,3 +1,4 @@
+import { uiColors } from '../../../../theme/tokens';
 import { useState, useEffect, useCallback, useMemo } from "react";
 import axios from "axios";
 import {
@@ -44,7 +45,7 @@ import SpeedIcon from "@mui/icons-material/Speed";
 import SignatureCapture from "../../../../components/SignatureCapture";
 
 const COLORS = {
-  primary: "#0F172A",
+  primary: uiColors.primary,
   secondary: "#F59E0B",
   success: "#10B981",
   error: "#EF4444",
@@ -52,7 +53,7 @@ const COLORS = {
   bg: "#F8FAFC",
   cardBg: "#FFFFFF",
   border: "#E2E8F0",
-  textPrimary: "#0F172A",
+  textPrimary: "#111827",
   textSecondary: "#475569",
   textMuted: "#94A3B8",
 };
@@ -525,7 +526,7 @@ export default function FinalInspection({ project, projectId }) {
         sx={{
           fontSize: "0.72rem",
           fontWeight: 700,
-          color: COLORS.textMuted,
+          color: "#111827",
           textTransform: "uppercase",
           letterSpacing: "0.03em",
           mb: 0.25,
@@ -533,7 +534,7 @@ export default function FinalInspection({ project, projectId }) {
       >
         {label}
       </Typography>
-      <Typography sx={{ fontSize: "0.88rem", fontWeight: 600, color: COLORS.textPrimary }}>
+      <Typography sx={{ fontSize: "0.88rem", fontWeight: 600, color: "#111827" }}>
         {value !== null && value !== undefined && value !== "" ? String(value) : "—"}
       </Typography>
     </Box>
@@ -561,7 +562,7 @@ export default function FinalInspection({ project, projectId }) {
       {loading ? (
         <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", py: 8, gap: 2 }}>
           <CircularProgress size={34} sx={{ color: COLORS.primary }} />
-          <Typography sx={{ fontSize: "0.85rem", color: COLORS.textSecondary }}>
+          <Typography sx={{ fontSize: "0.85rem", color: "#111827" }}>
             Loading QA/QC inspection records...
           </Typography>
         </Box>
@@ -595,10 +596,10 @@ export default function FinalInspection({ project, projectId }) {
           >
             <FactCheckIcon sx={{ fontSize: 34 }} />
           </Box>
-          <Typography variant="h6" sx={{ fontWeight: 800, color: COLORS.textPrimary, mb: 1 }}>
+          <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827", mb: 1 }}>
             Final QA/QC Inspection Not Conducted Yet
           </Typography>
-          <Typography sx={{ fontSize: "0.85rem", color: COLORS.textSecondary, maxWidth: 500, mb: 3 }}>
+          <Typography sx={{ fontSize: "0.85rem", color: "#111827", maxWidth: 500, mb: 3 }}>
             Conduct comprehensive structural torque audits, DISCOM statutory documentation verification, and pre-handover defect tracking.
           </Typography>
           <Button
@@ -640,10 +641,10 @@ export default function FinalInspection({ project, projectId }) {
             <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
               <FactCheckIcon sx={{ color: "#2563EB", fontSize: 28 }} />
               <Box>
-                <Typography sx={{ fontSize: "1rem", fontWeight: 800, color: COLORS.textPrimary }}>
+                <Typography sx={{ fontSize: "1rem", fontWeight: 800, color: "#111827" }}>
                   Quality Clearance & Final Inspection Record
                 </Typography>
-                <Typography sx={{ fontSize: "0.78rem", color: COLORS.textSecondary }}>
+                <Typography sx={{ fontSize: "0.78rem", color: "#111827" }}>
                   Auditor: <strong>{inspection.inspector_name || "N/A"}</strong> ({inspection.inspector_type || "Internal QA / QC"}) • Date:{" "}
                   <strong>{formatCleanDate(inspection.inspection_date)}</strong>
                   {inspection.certificate_number && ` • Certificate: #${inspection.certificate_number}`}
@@ -680,7 +681,7 @@ export default function FinalInspection({ project, projectId }) {
                 <CardContent sx={{ p: 2.5 }}>
                   <Box sx={{ display: "flex", alignItems: "center", gap: 1.2, mb: 1.8 }}>
                     <AssignmentTurnedInIcon sx={{ color: COLORS.success, fontSize: 22 }} />
-                    <Typography sx={{ fontSize: "0.95rem", fontWeight: 800, color: COLORS.textPrimary }}>
+                    <Typography sx={{ fontSize: "0.95rem", fontWeight: 800, color: "#111827" }}>
                       Section 1: Quality & Compliance Clearances
                     </Typography>
                   </Box>
@@ -703,17 +704,17 @@ export default function FinalInspection({ project, projectId }) {
                     {/* Sub-Checklist Evidence Breakdown */}
                     <Grid size={{ xs: 12 }}>
                       <Box sx={{ p: 1.5, borderRadius: "8px", backgroundColor: "#F8FAFC", border: `1px solid ${COLORS.border}` }}>
-                        <Typography sx={{ fontSize: "0.7rem", fontWeight: 800, color: COLORS.textMuted, textTransform: "uppercase", mb: 0.8 }}>
+                        <Typography sx={{ fontSize: "0.7rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", mb: 0.8 }}>
                           Audited Engineering Evidence
                         </Typography>
                         <Stack spacing={0.5}>
-                          <Typography sx={{ fontSize: "0.75rem", color: COLORS.textSecondary }}>
+                          <Typography sx={{ fontSize: "0.75rem", color: "#111827" }}>
                             ✓ Structure: Torque checked, hot-dip galvanized & grouted
                           </Typography>
-                          <Typography sx={{ fontSize: "0.75rem", color: COLORS.textSecondary }}>
+                          <Typography sx={{ fontSize: "0.75rem", color: "#111827" }}>
                             ✓ Electrical: UV-rated conduit saddles, DC warning stickers & ferrule labels
                           </Typography>
-                          <Typography sx={{ fontSize: "0.75rem", color: COLORS.textSecondary }}>
+                          <Typography sx={{ fontSize: "0.75rem", color: "#111827" }}>
                             ✓ Inverter & Earthing: Dual body earthing & separate LA pit confirmed
                           </Typography>
                         </Stack>
@@ -730,7 +731,7 @@ export default function FinalInspection({ project, projectId }) {
                 <CardContent sx={{ p: 2.5 }}>
                   <Box sx={{ display: "flex", alignItems: "center", gap: 1.2, mb: 1.8 }}>
                     <SpeedIcon sx={{ color: COLORS.secondary, fontSize: 22 }} />
-                    <Typography sx={{ fontSize: "0.95rem", fontWeight: 800, color: COLORS.textPrimary }}>
+                    <Typography sx={{ fontSize: "0.95rem", fontWeight: 800, color: "#111827" }}>
                       Section 2: Commissioning Benchmark Verification
                     </Typography>
                   </Box>
@@ -782,7 +783,7 @@ export default function FinalInspection({ project, projectId }) {
                 <CardContent sx={{ p: 2.5 }}>
                   <Box sx={{ display: "flex", alignItems: "center", gap: 1.2, mb: 1.8 }}>
                     <BuildCircleOutlinedIcon sx={{ color: COLORS.warning, fontSize: 22 }} />
-                    <Typography sx={{ fontSize: "0.95rem", fontWeight: 800, color: COLORS.textPrimary }}>
+                    <Typography sx={{ fontSize: "0.95rem", fontWeight: 800, color: "#111827" }}>
                       Section 3: Defect Tracking, Rework Status & Formal Approval
                     </Typography>
                   </Box>
@@ -791,7 +792,7 @@ export default function FinalInspection({ project, projectId }) {
                   <Grid container spacing={2}>
                     <Grid size={{ xs: 12, sm: 3 }}>
                       <Box sx={{ mb: 1.5 }}>
-                        <Typography sx={{ fontSize: "0.72rem", fontWeight: 700, color: COLORS.textMuted, textTransform: "uppercase", mb: 0.5 }}>
+                        <Typography sx={{ fontSize: "0.72rem", fontWeight: 700, color: "#111827", textTransform: "uppercase", mb: 0.5 }}>
                           Final QA Status
                         </Typography>
                         <Chip {...getStatusChipProps(inspection.inspection_status)} />
@@ -829,7 +830,7 @@ export default function FinalInspection({ project, projectId }) {
                       {renderDetailItem("Audit Remarks", inspection.remarks)}
                       {inspection.inspection_photos && (
                         <Box sx={{ mt: 1 }}>
-                          <Typography sx={{ fontSize: "0.72rem", fontWeight: 700, color: COLORS.textMuted, textTransform: "uppercase" }}>
+                          <Typography sx={{ fontSize: "0.72rem", fontWeight: 700, color: "#111827", textTransform: "uppercase" }}>
                             Audit Photos / Documentation
                           </Typography>
                           <Typography sx={{ fontSize: "0.82rem", color: "#2563EB", fontWeight: 600 }}>
@@ -884,10 +885,10 @@ export default function FinalInspection({ project, projectId }) {
           }}
         >
           <Box>
-            <Typography sx={{ fontSize: "1.15rem", fontWeight: 900, color: COLORS.textPrimary }}>
+            <Typography sx={{ fontSize: "1.15rem", fontWeight: 900, color: "#111827" }}>
               Final Quality Assurance & Compliance Audit Form
             </Typography>
-            <Typography sx={{ fontSize: "0.75rem", color: COLORS.textSecondary, mt: 0.2 }}>
+            <Typography sx={{ fontSize: "0.75rem", color: "#111827", mt: 0.2 }}>
               Project: {project?.project_number} • System: {project?.system_capacity_kw || "N/A"} kW
             </Typography>
           </Box>
@@ -902,11 +903,11 @@ export default function FinalInspection({ project, projectId }) {
 
               {/* SECTION 1: QUALITY & EVIDENCE CHECKLISTS */}
               <Box>
-                <Typography sx={{ fontSize: "0.8rem", fontWeight: 800, color: COLORS.primary, textTransform: "uppercase", letterSpacing: "0.04em", mb: 1, display: "flex", alignItems: "center", gap: 1 }}>
+                <Typography sx={{ fontSize: "0.8rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em", mb: 1, display: "flex", alignItems: "center", gap: 1 }}>
                   <AssignmentTurnedInIcon sx={{ color: COLORS.success, fontSize: 18 }} />
                   Section 1: Quality Checks with Evidence Criteria
                 </Typography>
-                <Typography sx={{ fontSize: "0.72rem", color: COLORS.textSecondary, mb: 2 }}>
+                <Typography sx={{ fontSize: "0.72rem", color: "#111827", mb: 2 }}>
                   Checklists start unselected to ensure rigorous on-site audit before handover.
                 </Typography>
 
@@ -915,7 +916,7 @@ export default function FinalInspection({ project, projectId }) {
                   <Grid size={{ xs: 12, sm: 6 }}>
                     <Box sx={{ p: 1.8, borderRadius: "10px", border: `1px solid ${COLORS.border}`, backgroundColor: "#F8FAFC" }}>
                       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1 }}>
-                        <Typography sx={{ fontSize: "0.82rem", fontWeight: 800, color: COLORS.textPrimary }}>
+                        <Typography sx={{ fontSize: "0.82rem", fontWeight: 800, color: "#111827" }}>
                           1. Structure & Mounting Quality *
                         </Typography>
                         <RadioGroup
@@ -941,7 +942,7 @@ export default function FinalInspection({ project, projectId }) {
                   <Grid size={{ xs: 12, sm: 6 }}>
                     <Box sx={{ p: 1.8, borderRadius: "10px", border: `1px solid ${COLORS.border}`, backgroundColor: "#F8FAFC" }}>
                       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1 }}>
-                        <Typography sx={{ fontSize: "0.82rem", fontWeight: 800, color: COLORS.textPrimary }}>
+                        <Typography sx={{ fontSize: "0.82rem", fontWeight: 800, color: "#111827" }}>
                           2. Electrical & Safety Compliance *
                         </Typography>
                         <RadioGroup
@@ -967,7 +968,7 @@ export default function FinalInspection({ project, projectId }) {
                   <Grid size={{ xs: 12, sm: 6 }}>
                     <Box sx={{ p: 1.8, borderRadius: "10px", border: `1px solid ${COLORS.border}`, backgroundColor: "#F8FAFC" }}>
                       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1 }}>
-                        <Typography sx={{ fontSize: "0.82rem", fontWeight: 800, color: COLORS.textPrimary }}>
+                        <Typography sx={{ fontSize: "0.82rem", fontWeight: 800, color: "#111827" }}>
                           3. Statutory Document Verification *
                         </Typography>
                         <RadioGroup
@@ -993,7 +994,7 @@ export default function FinalInspection({ project, projectId }) {
                   <Grid size={{ xs: 12, sm: 6 }}>
                     <Box sx={{ p: 1.8, borderRadius: "10px", border: `1px solid ${COLORS.border}`, backgroundColor: "#F8FAFC" }}>
                       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1 }}>
-                        <Typography sx={{ fontSize: "0.82rem", fontWeight: 800, color: COLORS.textPrimary }}>
+                        <Typography sx={{ fontSize: "0.82rem", fontWeight: 800, color: "#111827" }}>
                           4. Commissioning Verification *
                         </Typography>
                         <RadioGroup
@@ -1006,7 +1007,7 @@ export default function FinalInspection({ project, projectId }) {
                         </RadioGroup>
                       </Box>
                       <Divider sx={{ mb: 1 }} />
-                      <Typography sx={{ fontSize: "0.72rem", color: COLORS.textSecondary, mb: 1 }}>
+                      <Typography sx={{ fontSize: "0.72rem", color: "#111827", mb: 1 }}>
                         Cross-referenced against Commissioning Stage certificate:
                       </Typography>
                       <Box sx={{ p: 1, borderRadius: "6px", backgroundColor: "#EFF6FF", border: "1px solid #BFDBFE", fontSize: "0.74rem" }}>
@@ -1026,7 +1027,7 @@ export default function FinalInspection({ project, projectId }) {
 
               {/* SECTION 2: INSPECTOR & REWORK TRACKING */}
               <Box>
-                <Typography sx={{ fontSize: "0.8rem", fontWeight: 800, color: COLORS.primary, textTransform: "uppercase", letterSpacing: "0.04em", mb: 1.5, display: "flex", alignItems: "center", gap: 1 }}>
+                <Typography sx={{ fontSize: "0.8rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em", mb: 1.5, display: "flex", alignItems: "center", gap: 1 }}>
                   <PersonSearchIcon sx={{ color: COLORS.secondary, fontSize: 18 }} />
                   Section 2: Independent Inspector & Defect Rework Tracking
                 </Typography>
@@ -1063,7 +1064,7 @@ export default function FinalInspection({ project, projectId }) {
 
                   {/* Inspection Date */}
                   <Grid size={{ xs: 12, sm: 6 }}>
-                    <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textSecondary, mb: 0.6 }}>
+                    <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
                       Inspection Date *
                     </Typography>
                     <TextField
@@ -1137,7 +1138,7 @@ export default function FinalInspection({ project, projectId }) {
 
                   {/* Re-Inspection Date */}
                   <Grid size={{ xs: 12, sm: 3 }}>
-                    <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textSecondary, mb: 0.6 }}>
+                    <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
                       Re-inspection Date
                     </Typography>
                     <TextField
@@ -1151,7 +1152,7 @@ export default function FinalInspection({ project, projectId }) {
 
                   {/* Corrections Needed - TALL MULTI-LINE */}
                   <Grid size={12}>
-                    <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textSecondary, mb: 0.6 }}>
+                    <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
                       {isCorrectionsRequired ? "Corrections Needed (Rework Action Items) *" : "Corrections Needed"}
                     </Typography>
                     <TextField
@@ -1187,7 +1188,7 @@ export default function FinalInspection({ project, projectId }) {
 
                   {/* Remarks - TALL MULTI-LINE */}
                   <Grid size={12}>
-                    <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textSecondary, mb: 0.6 }}>
+                    <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
                       General Audit Remarks & Engineering Evaluation
                     </Typography>
                     <TextField
@@ -1213,7 +1214,7 @@ export default function FinalInspection({ project, projectId }) {
 
               {/* SECTION 3: SIGN-OFF & ACKNOWLEDGMENT */}
               <Box>
-                <Typography sx={{ fontSize: "0.8rem", fontWeight: 800, color: COLORS.primary, textTransform: "uppercase", letterSpacing: "0.04em", mb: 1.5, display: "flex", alignItems: "center", gap: 1 }}>
+                <Typography sx={{ fontSize: "0.8rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em", mb: 1.5, display: "flex", alignItems: "center", gap: 1 }}>
                   <VerifiedIcon sx={{ color: COLORS.success, fontSize: 18 }} />
                   Section 3: Formal QA Sign-Off & Customer Acknowledgment
                 </Typography>

@@ -22,10 +22,10 @@ const scheduleSurveyHandler = async (req, res) => {
     await require('../services/leadActivityTimeline').ensure(req.db);
     const [leadRows] = await req.db.query('SELECT * FROM leads WHERE id=? AND is_deleted=0',[lead_id]);
     const leadState = (await require('../services/leadStateSummary').load(req.db,leadRows)).get(Number(lead_id));
-    if (['Won','On Hold','Lost','Invalid'].includes(leadState?.status)) return res.status(409).json({message:'Reopen the lead before scheduling a survey.'});
+    if (['On Hold','Lost','Invalid'].includes(leadState?.status)) return res.status(409).json({message:'Reopen the lead before scheduling a survey.'});
     const rescheduling = existing?.status === 'scheduled';
     const rescheduleReason = String(req.body.reschedule_reason || '').trim();
-    if (rescheduling && (!rescheduleReason || rescheduleReason.length>4000)) return res.status(400).json({message:'Enter a rescheduling reason (up to 4,000 characters).'});
+    if (rescheduleReason.length>4000) return res.status(400).json({message:'Reason must be 4,000 characters or less.'});
     const exactTime=require('../services/surveyBooking').time(scheduled_time);
     if(!exactTime)return res.status(400).json({success:false,message:'Enter an exact survey time.'});
     require('../services/surveyBooking').location(req.body);
@@ -43,7 +43,7 @@ const scheduleSurveyHandler = async (req, res) => {
         newValue: `${scheduled_date} ${exactTime}`,
         text: `Site survey ${rescheduling ? 'rescheduled' : 'scheduled'} with ${engineerName?.full_name || 'site engineer'} on ${scheduled_date} at ${exactTime}.${rescheduling ? ` Reason: ${rescheduleReason}` : ''}`,
         relatedType: 'survey', relatedId: survey.id,
-        metadata: { engineer_id: assigned_engineer_id, date: scheduled_date, time: exactTime, instructions: site_notes || null, reason: rescheduleReason || null },
+        metadata: { engineer_id: assigned_engineer_id, engineer_name: engineerName?.full_name || '', old_date: rescheduling ? existing.scheduled_date : null, old_time: rescheduling ? existing.scheduled_time : null, date: scheduled_date, time: exactTime, instructions: site_notes || null, reason: rescheduleReason || null },
       });
     } catch (activityError) { console.error('Survey activity log error:', activityError.message); }
 

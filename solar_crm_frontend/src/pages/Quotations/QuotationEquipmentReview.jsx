@@ -37,13 +37,13 @@ export default function QuotationEquipmentReview() {
         <Typography>{scanned} accessible quotations scanned · {rows.length} flagged in loaded batches. {more ? 'More records may remain.' : 'Scan complete.'}</Typography>
         {error && <Alert severity="error">{error}</Alert>}
         {rows.map(row => <Box key={row.id} sx={{ p: 2, border: '1px solid #E2E8F0', borderRadius: 2 }}>
-          <Stack direction="row" gap={1} flexWrap="wrap" alignItems="center"><Typography fontWeight={800}>{row.quotation_number} · {row.customer_name}</Typography><Chip size="small" color="warning" label="Manual review" /></Stack>
+          <Stack direction="row" spacing={1} flexWrap="wrap" alignItems="center"><Typography fontWeight={800}>{row.quotation_number} · {row.customer_name}</Typography><Chip size="small" color="warning" label="Manual review" /></Stack>
           <Typography variant="body2">{row.status} · Revision {row.revision_number} · {row.original_input_available ? 'Structured input recorded' : 'Original input incomplete / unavailable'}</Typography>
           {row.reasons.map(reason => <Typography variant="body2" key={reason}>• {reason}</Typography>)}
           <Button size="small" onClick={() => setQuote(row)}>Review history and audit</Button>
         </Box>)}
         {scanned > 0 && !rows.length && <Alert severity="success">No issues flagged in the scanned records.</Alert>}
-        <Stack direction="row" gap={1}><Button disabled={busy || !more} onClick={load} variant="contained">{busy ? 'Scanning...' : scanned ? 'Scan next 100' : 'Start scan'}</Button><Button disabled={!rows.length} onClick={download}>Download loaded report CSV</Button></Stack>
+        <Stack direction="row" spacing={1}><Button disabled={busy || !more} onClick={load} variant="contained">{busy ? 'Scanning...' : scanned ? 'Scan next 100' : 'Start scan'}</Button><Button disabled={!rows.length} onClick={download}>Download loaded report CSV</Button></Stack>
       </Stack></DialogContent>
       <DialogActions><Button disabled={busy} onClick={() => setOpen(false)}>Close</Button></DialogActions>
     </Dialog>

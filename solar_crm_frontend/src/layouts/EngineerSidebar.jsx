@@ -1,3 +1,4 @@
+import { uiColors } from '../theme/tokens';
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -84,8 +85,8 @@ export default function EngineerSidebar({
         display: "flex",
         flexDirection: "column",
         height: "100%",
-        backgroundColor: "#0F172A",
-        color: "#F8FAFC",
+        backgroundColor: "#FFFFFF",
+        color: uiColors.background,
         overflow: "hidden",
         minHeight: 0,
       }}
@@ -100,24 +101,24 @@ export default function EngineerSidebar({
             width: 38,
             height: 38,
             objectFit: "contain",
-            borderRadius: "8px",
+            borderRadius: "12px",
             bgcolor: "#FFFFFF",
             p: 0.4,
           }}
         />
         {!compact && (
           <Box sx={{ overflow: "hidden" }}>
-            <Typography variant="h6" noWrap sx={{ fontFamily: "'Outfit', sans-serif", fontWeight: 700, fontSize: "1.1rem", color: "#FFFFFF", lineHeight: 1.1 }}>
+            <Typography variant="h6" noWrap sx={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 700, fontSize: "1.1rem", color: "#111827", lineHeight: 1.1 }}>
               Solar CRM
             </Typography>
-            <Typography variant="caption" sx={{ fontFamily: "'Inter', sans-serif", color: "#F59E0B", fontSize: "0.68rem", fontWeight: 700, letterSpacing: "0.06em", display: "block" }}>
+            <Typography variant="caption" sx={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", color: "#111827", fontSize: "0.68rem", fontWeight: 700, letterSpacing: "0.06em", display: "block" }}>
               ENTERPRISE PLATFORM
             </Typography>
           </Box>
         )}
       </Box>
 
-      <Divider sx={{ borderColor: "rgba(255,255,255,0.08)" }} />
+      <Divider sx={{ borderColor: "#E9EDF5" }} />
 
       {/* NAVIGATION LIST */}
       <Box aria-label="Engineer navigation" sx={{ flexGrow: 1, minHeight: 0, overflowY: "auto", overflowX: "hidden", py: 2, px: compact ? 1 : 1.5, scrollbarWidth: "none", "&::-webkit-scrollbar": { display: "none" } }}>
@@ -127,7 +128,7 @@ export default function EngineerSidebar({
             disablePadding
           >
             {idx > 0 && <Box sx={{mt:2.2,mb:0.8,px:compact?0.5:0.8}}>
-              <Divider sx={{mb:1.2,borderColor:'rgba(255,255,255,0.08)'}} />
+              <Divider sx={{mb:1.2,borderColor:'#E9EDF5'}} />
               {!compact && <Typography sx={{color:'#64748B',fontSize:'0.65rem',fontWeight:700,letterSpacing:'0.1em',px:1}}>{section.subheader}</Typography>}
             </Box>}
             {section.items.map((item) => {
@@ -138,24 +139,24 @@ export default function EngineerSidebar({
                     <ListItemButton
                       onClick={() => handleNavClick(item.path)}
                       sx={{
-                        borderRadius: "8px",
+                        borderRadius: "12px",
                         minHeight: 44,
                         py: 1,
                         px: compact ? 1.5 : 2,
-                        backgroundColor: isActive ? "rgba(245,158,11,0.12)" : "transparent",
-                        borderLeft: isActive ? "4px solid #F59E0B" : "4px solid transparent",
+                        backgroundColor: isActive ? "rgba(234,88,12,0.12)" : "transparent",
+                        borderLeft: isActive ? "4px solid #C2410C" : "4px solid transparent",
                         justifyContent: compact ? "center" : "flex-start",
                         transition: "all 0.2s ease-in-out",
-                        color: isActive ? "#F59E0B" : "#94A3B8",
+                        color: isActive ? uiColors.primary : "#64748B",
                         "&:hover": {
-                          backgroundColor: isActive ? "rgba(245,158,11,0.18)" : "rgba(255,255,255,0.06)",
-                          color: "#FFFFFF",
+                          backgroundColor: isActive ? "rgba(234,88,12,0.18)" : "rgba(255,255,255,0.06)",
+                          color: uiColors.ink,
                         },
                       }}
                     >
                       <ListItemIcon
                         sx={{
-                          color: isActive ? "#F59E0B" : "#94A3B8",
+                          color: isActive ? uiColors.primary : "#64748B",
                           minWidth: compact ? 0 : 36,
                           justifyContent: "center",
                           "& svg": { fontSize: "1.2rem" },
@@ -181,8 +182,8 @@ export default function EngineerSidebar({
         ))}
       </Box>
 
-      {/* Fixed Bottom — User Card + Logout */}
-      <Box sx={{ flexShrink: 0, p: compact ? 1 : 2, borderTop: "1px solid rgba(255,255,255,0.08)", backgroundColor: "#0F172A" }}>
+      {/* Fixed Bottom - User Card + Logout */}
+      <Box sx={{ flexShrink: 0, p: compact ? 1 : 2, borderTop: "1px solid #E9EDF5", backgroundColor: "#FFFFFF" }}>
         <Tooltip title={compact ? `${userName} (${roleName})` : ""} placement="right" arrow>
           <Box
             onClick={() => handleNavClick("/engineer/profile")}
@@ -205,22 +206,22 @@ export default function EngineerSidebar({
               overlap="circular"
               anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
               variant="dot"
-              sx={{ "& .MuiBadge-badge": { backgroundColor: "#22C55E", color: "#22C55E", boxShadow: "0 0 0 2px #0F172A", width: 10, height: 10, borderRadius: "50%" } }}
+              sx={{ "& .MuiBadge-badge": { backgroundColor: "#22C55E", color: "#22C55E", boxShadow: "0 0 0 2px #FFFFFF", width: 10, height: 10, borderRadius: "50%" } }}
             >
               <Avatar
                 src={avatarSrc || undefined}
                 slotProps={{ img: { onError: (e) => { e.target.style.display = "none"; } } }}
-                sx={{ width: 36, height: 36, background: "linear-gradient(135deg, #F59E0B 0%, #D97706 100%)", fontSize: "0.85rem", fontWeight: 700, color: "#FFFFFF" }}
+                sx={{ width: 36, height: 36, background: "linear-gradient(135deg, #C2410C 0%, #9A3412 100%)", fontSize: "0.85rem", fontWeight: 700, color: "#FFFFFF" }}
               >
                 {avatarInitials}
               </Avatar>
             </Badge>
             {!compact && (
               <Box sx={{ overflow: "hidden" }}>
-                <Typography variant="subtitle2" noWrap sx={{ fontFamily: "'Outfit', sans-serif", fontWeight: 600, fontSize: "0.85rem", color: "#FFFFFF" }}>
+                <Typography variant="subtitle2" noWrap sx={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 600, fontSize: "0.85rem", color: "#111827" }}>
                   {userName}
                 </Typography>
-                <Typography variant="caption" sx={{ fontFamily: "'Inter', sans-serif", color: "#F59E0B", fontSize: "0.72rem", display: "block", fontWeight: 600 }}>
+                <Typography variant="caption" sx={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", color: "#111827", fontSize: "0.72rem", display: "block", fontWeight: 600 }}>
                   {roleName}
                 </Typography>
               </Box>
@@ -228,14 +229,14 @@ export default function EngineerSidebar({
           </Box>
         </Tooltip>
 
-        <Divider sx={{ mb: 1.5, borderColor: "rgba(255,255,255,0.08)" }} />
+        <Divider sx={{ mb: 1.5, borderColor: "#E9EDF5" }} />
 
         <Tooltip title={compact ? "Logout" : ""} placement="right" arrow>
           <ListItemButton
             onClick={() => setLogoutDialogOpen(true)}
             sx={{
               minHeight: 40,
-              borderRadius: "8px",
+              borderRadius: "12px",
               color: "#F87171",
               justifyContent: compact ? "center" : "flex-start",
               px: compact ? 1 : 1.8,
@@ -246,7 +247,7 @@ export default function EngineerSidebar({
               <LogoutOutlinedIcon fontSize="small" />
             </ListItemIcon>
             {!compact && (
-              <ListItemText primary="Logout" slotProps={{ primary: { fontFamily: "'Inter', sans-serif", fontSize: "0.85rem", fontWeight: 600 } }} />
+              <ListItemText primary="Logout" slotProps={{ primary: { fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontSize: "0.85rem", fontWeight: 600 } }} />
             )}
           </ListItemButton>
         </Tooltip>
@@ -274,9 +275,9 @@ export default function EngineerSidebar({
             "& .MuiDrawer-paper": {
               boxSizing: "border-box",
               width: 260,
-              borderRight: "1px solid rgba(255,255,255,0.08)",
-              backgroundColor: "#0F172A",
-              color: "#FFFFFF",
+              borderRight: "1px solid #E9EDF5",
+              backgroundColor: "#FFFFFF",
+              color: uiColors.ink,
               borderRadius: "0px !important",
               boxShadow: "none",
               overflowY: "hidden",
@@ -293,9 +294,9 @@ export default function EngineerSidebar({
             "& .MuiDrawer-paper": {
               boxSizing: "border-box",
               width: sidebarWidth,
-              borderRight: "1px solid rgba(255,255,255,0.08)",
-              backgroundColor: "#0F172A",
-              color: "#FFFFFF",
+              borderRight: "1px solid #E9EDF5",
+              backgroundColor: "#FFFFFF",
+              color: uiColors.ink,
               borderRadius: "0px !important",
               boxShadow: "none",
               overflowY: "hidden",

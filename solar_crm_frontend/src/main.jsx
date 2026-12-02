@@ -1,8 +1,12 @@
+import { installSelectReleaseGuard } from './utils/selectReleaseGuard';
 import React from "react";
 import ReactDOM from "react-dom/client";
 
 import App from "./App";
 import "./App.css";
+
+const removeSelectReleaseGuard = installSelectReleaseGuard();
+if (import.meta.hot) import.meta.hot.dispose(removeSelectReleaseGuard);
 
 // Auto-reload on new Vite deployment chunk cache miss
 window.addEventListener("vite:preloadError", (event) => {

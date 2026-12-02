@@ -1,3 +1,4 @@
+import { uiColors } from '../theme/tokens';
 import React, { useState, useEffect } from "react";
 import {
   Dialog,
@@ -34,13 +35,13 @@ import { closeOrder, getOrderByLead } from "../services/dealService";
 import api from "../api/axios";
 
 const COLORS = {
-  primary: "#0F172A",
-  primaryDark: "#020617",
+  primary: uiColors.primary,
+  primaryDark: uiColors.primaryDark,
   primarySoft: "#FEF3C7",
   accent: "#F59E0B",
   border: "#E2E8F0",
-  textPrimary: "#0F172A",
-  textSecondary: "#64748B",
+  textPrimary: "#111827",
+  textSecondary: "#374151",
   success: "#16A34A",
   gold: "#D97706",
 };
@@ -200,10 +201,10 @@ export default function DealOrderModal({ open, onClose, lead, quotation, onOrder
             <TrophyIcon sx={{ color: "#FFD700", fontSize: 26 }} />
           </Box>
           <Box>
-            <Typography sx={{ fontWeight: 800, fontSize: "1.1rem", fontFamily: "'Inter', sans-serif" }}>
+            <Typography sx={{ fontWeight: 800, fontSize: "1.1rem", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
               Stage 7: Book Order & Mark Deal Won
             </Typography>
-            <Typography sx={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.85)", fontFamily: "'Inter', sans-serif" }}>
+            <Typography sx={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.85)", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
               Record advance token payment, agreement date, & dealer commission
             </Typography>
           </Box>
@@ -219,10 +220,10 @@ export default function DealOrderModal({ open, onClose, lead, quotation, onOrder
         <Paper elevation={0} sx={{ p: 1.8, mb: 2.5, borderRadius: "12px", border: `1px solid ${COLORS.border}`, bgcolor: "#F0FDF4" }}>
           <Grid container spacing={1} alignItems="center">
             <Grid item xs={12} sm={7}>
-              <Typography sx={{ fontWeight: 800, fontSize: "0.92rem", color: COLORS.textPrimary }}>
+              <Typography sx={{ fontWeight: 800, fontSize: "0.92rem", color: "#111827" }}>
                 👤 Customer: {lead?.customer_name} ({lead?.lead_code})
               </Typography>
-              <Typography sx={{ fontSize: "0.78rem", color: COLORS.textSecondary }}>
+              <Typography sx={{ fontSize: "0.78rem", color: "#111827" }}>
                 📞 {lead?.mobile_number} | 📍 {lead?.city || lead?.address || "Site Address"}
               </Typography>
             </Grid>
@@ -233,7 +234,7 @@ export default function DealOrderModal({ open, onClose, lead, quotation, onOrder
                 size="small"
                 sx={{ fontWeight: 800, fontSize: "0.75rem" }}
               />
-              <Typography sx={{ fontSize: "0.75rem", color: COLORS.textSecondary, mt: 0.5 }}>
+              <Typography sx={{ fontSize: "0.75rem", color: "#111827", mt: 0.5 }}>
                 ⚡ System: {lead?.required_kw || quotation?.system_capacity_kw || 3} kWp Solar Plant
               </Typography>
             </Grid>
@@ -246,13 +247,13 @@ export default function DealOrderModal({ open, onClose, lead, quotation, onOrder
             <Paper elevation={0} sx={{ p: 2, borderRadius: "12px", border: `1px solid ${COLORS.border}`, bgcolor: "#FFFFFF" }}>
               <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 2 }}>
                 <MoneyIcon sx={{ color: COLORS.success, fontSize: 22 }} />
-                <Typography sx={{ fontWeight: 800, fontSize: "0.9rem", color: COLORS.primaryDark, textTransform: "uppercase", letterSpacing: "0.04em" }}>
+                <Typography sx={{ fontWeight: 800, fontSize: "0.9rem", color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em" }}>
                   1. Order Value & Advance Payment (20-30% Token)
                 </Typography>
               </Stack>
               <Grid container spacing={2}>
                 <Grid item xs={12} sm={6}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.8 }}>
+                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.8 }}>
                     Total Project Cost (₹) *
                   </Typography>
                   <TextField
@@ -270,7 +271,7 @@ export default function DealOrderModal({ open, onClose, lead, quotation, onOrder
                 </Grid>
 
                 <Grid item xs={12} sm={6}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.8 }}>
+                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.8 }}>
                     Advance Token Received (₹) *
                   </Typography>
                   <TextField
@@ -288,7 +289,7 @@ export default function DealOrderModal({ open, onClose, lead, quotation, onOrder
                 </Grid>
 
                 <Grid item xs={12} sm={4}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.8 }}>
+                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.8 }}>
                     Advance Payment Date *
                   </Typography>
                   <TextField
@@ -304,7 +305,7 @@ export default function DealOrderModal({ open, onClose, lead, quotation, onOrder
                 </Grid>
 
                 <Grid item xs={12} sm={4}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.8 }}>
+                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.8 }}>
                     Payment Mode *
                   </Typography>
                   <Select
@@ -323,7 +324,7 @@ export default function DealOrderModal({ open, onClose, lead, quotation, onOrder
                 </Grid>
 
                 <Grid item xs={12} sm={4}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.8 }}>
+                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.8 }}>
                     Payment UTR / Txn Reference No.
                   </Typography>
                   <TextField
@@ -344,13 +345,13 @@ export default function DealOrderModal({ open, onClose, lead, quotation, onOrder
             <Paper elevation={0} sx={{ p: 2, borderRadius: "12px", border: `1px solid ${COLORS.border}`, bgcolor: "#FFFFFF" }}>
               <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 2 }}>
                 <BadgeIcon sx={{ color: COLORS.primary, fontSize: 22 }} />
-                <Typography sx={{ fontWeight: 800, fontSize: "0.9rem", color: COLORS.primaryDark, textTransform: "uppercase", letterSpacing: "0.04em" }}>
+                <Typography sx={{ fontWeight: 800, fontSize: "0.9rem", color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em" }}>
                   2. Dealer Tagging & Partner Commission (Optional)
                 </Typography>
               </Stack>
               <Grid container spacing={2}>
                 <Grid item xs={12} sm={6}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.8 }}>
+                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.8 }}>
                     Associated Dealer / Partner
                   </Typography>
                   <Select
@@ -373,7 +374,7 @@ export default function DealOrderModal({ open, onClose, lead, quotation, onOrder
                 </Grid>
 
                 <Grid item xs={12} sm={6}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.8 }}>
+                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.8 }}>
                     Dealer Commission Amount (₹)
                   </Typography>
                   <TextField
@@ -395,7 +396,7 @@ export default function DealOrderModal({ open, onClose, lead, quotation, onOrder
 
           {/* SECTION 3: NOTES & AGREEMENT REMARKS */}
           <Grid item xs={12}>
-            <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.8 }}>
+            <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.8 }}>
               Contract Notes & Special Remarks
             </Typography>
             <TextField

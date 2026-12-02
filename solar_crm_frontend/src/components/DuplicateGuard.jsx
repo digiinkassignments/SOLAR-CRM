@@ -61,7 +61,7 @@ const Record = ({ record }) => {
   return (
     <>
       <Box sx={{ border: '1px solid #E2E8F0', p: 1.5, borderRadius: 2, minWidth: 0 }}>
-        <Stack direction="row" gap={1} alignItems="center" flexWrap="wrap">
+        <Stack direction="row" spacing={1} alignItems="center" flexWrap="wrap">
           <Typography fontWeight={700}>{record.name}</Typography>
           <Chip size="small" label={record.kind} />
           <Chip size="small" label={record.status} />
@@ -124,7 +124,7 @@ const Record = ({ record }) => {
             sx={{ mt: 3 }}
             inputProps={{ maxLength: 255 }}
           />
-          <Stack direction="row" gap={2} sx={{ mt: 2 }}>
+          <Stack direction="row" spacing={2} sx={{ mt: 2 }}>
             <TextField
               fullWidth
               type="date"
@@ -272,7 +272,7 @@ const DuplicateGuard = forwardRef(function DuplicateGuard(
           <Typography variant="caption" color="text.secondary">
             A similar name does not prevent adding a new record. Existing records open in a new tab.
           </Typography>
-          <Stack gap={1} sx={{ mt: 1 }}>
+          <Stack spacing={1} sx={{ mt: 1 }}>
             {similar.data.map((r) => (
               <Record key={`${r.kind}:${r.id}`} record={r} />
             ))}
@@ -285,7 +285,7 @@ const DuplicateGuard = forwardRef(function DuplicateGuard(
           <Alert severity="warning" sx={{ mb: 2 }}>
             Open the existing record first. Create a separate enquiry only when it is needed.
           </Alert>
-          <Stack gap={1}>
+          <Stack spacing={1}>
             {matches?.data?.map((r) => (
               <Record key={`${r.kind}:${r.id}`} record={r} />
             ))}
@@ -293,12 +293,12 @@ const DuplicateGuard = forwardRef(function DuplicateGuard(
           <TextField
             select
             fullWidth
-            label={`Reason${Number(user?.role_id) === 1 ? ' (optional)' : ' *'}`}
+            label="Reason (optional)"
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             sx={{ mt: 3 }}
           >
-            {reasons.map((r) => (
+            <MenuItem value="">Select reason (optional)</MenuItem>{reasons.map((r) => (
               <MenuItem key={r} value={r}>
                 {r}
               </MenuItem>
@@ -308,7 +308,7 @@ const DuplicateGuard = forwardRef(function DuplicateGuard(
             fullWidth
             multiline
             minRows={2}
-            label={reason === 'Other' ? 'Remarks *' : 'Remarks (optional)'}
+            label="Note (optional)"
             value={remarks}
             onChange={(e) => setRemarks(e.target.value)}
             inputProps={{ maxLength: 1000 }}
@@ -320,7 +320,7 @@ const DuplicateGuard = forwardRef(function DuplicateGuard(
           <Button
             onClick={allow}
             disabled={
-              (Number(user?.role_id) !== 1 && !reason) || (reason === 'Other' && !remarks.trim())
+              false
             }
           >
             Add as new anyway

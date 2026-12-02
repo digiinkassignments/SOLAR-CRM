@@ -1,3 +1,4 @@
+import { uiColors } from '../theme/tokens';
 import api from "../api/axios";
 import React, { useState, useEffect } from "react";
 import {
@@ -35,14 +36,14 @@ import {
 import { scheduleSurvey } from "../services/surveyService";
 
 const COLORS = {
-  primary: "#0F172A",
-  primaryDark: "#020617",
-  primarySoft: "#F1F5F9",
+  primary: uiColors.primary,
+  primaryDark: uiColors.primaryDark,
+  primarySoft: uiColors.primarySoft,
   accent: "#F59E0B",
   border: "#CBD5E1",
   borderLight: "#E2E8F0",
-  textPrimary: "#0F172A",
-  textSecondary: "#64748B",
+  textPrimary: "#111827",
+  textSecondary: "#374151",
 };
 
 const TIME_SLOTS = [
@@ -70,7 +71,7 @@ export default function ScheduleSurveyModal({ open, onClose, lead, onScheduled, 
     scheduled_time: "10:00 AM",
     custom_time: "",
     site_notes: "",
-    site_address: "", landmark: "", site_latitude: "", site_longitude: "",
+    site_address: "", landmark: "", google_maps_link: "", site_latitude: "", site_longitude: "",
   });
 
   const [errors, setErrors] = useState({});
@@ -87,6 +88,7 @@ export default function ScheduleSurveyModal({ open, onClose, lead, onScheduled, 
         site_notes: "",
         site_address: addr || lead?.address || "",
         landmark: lead?.landmark || "",
+        google_maps_link: lead?.google_maps_link || "",
         site_latitude: lead?.latitude || "",
         site_longitude: lead?.longitude || "",
       });
@@ -106,7 +108,7 @@ export default function ScheduleSurveyModal({ open, onClose, lead, onScheduled, 
       const match = String(survey.scheduled_time || '').match(/^(\d{1,2}):(\d{2})/);
       const slot = match ? `${Number(match[1]) % 12 || 12}:${match[2]} ${Number(match[1]) >= 12 ? 'PM' : 'AM'}` : survey.scheduled_time;
       const knownSlot = TIME_SLOTS.includes(slot);
-      setFormData(previous => ({ ...previous, assigned_engineer_id: survey.assigned_engineer_id || '', scheduled_date: stamp, scheduled_time: knownSlot ? slot : CUSTOM_TIME, custom_time: knownSlot ? '' : String(survey.scheduled_time || '').slice(0,5), site_notes: survey.site_notes || '', site_address: survey.site_address || previous.site_address, landmark: survey.landmark || previous.landmark, site_latitude: survey.site_latitude ?? previous.site_latitude, site_longitude: survey.site_longitude ?? previous.site_longitude }));
+      setFormData(previous => ({ ...previous, assigned_engineer_id: survey.assigned_engineer_id || '', scheduled_date: stamp, scheduled_time: knownSlot ? slot : CUSTOM_TIME, custom_time: knownSlot ? '' : String(survey.scheduled_time || '').slice(0,5), google_maps_link: survey.google_maps_link || '', site_notes: survey.site_notes || '', site_address: survey.site_address || previous.site_address, landmark: survey.landmark || previous.landmark, site_latitude: survey.site_latitude ?? previous.site_latitude, site_longitude: survey.site_longitude ?? previous.site_longitude }));
     }).catch(() => { if (active) setSaveError('Could not load the booked survey. Close and reopen this form.'); });
     return () => { active = false; };
   }, [open, rescheduling, lead?.id]);
@@ -119,10 +121,6 @@ export default function ScheduleSurveyModal({ open, onClose, lead, onScheduled, 
     api.get('/surveys/availability',{params:{engineer_id:formData.assigned_engineer_id,date:formData.scheduled_date,lead_id:lead?.id}}).then(r=>{if(active)setBooked(r.data.data.booked_times);}).catch(()=>{if(active)setSlotError('Could not check availability. Change the date or engineer to retry.');}).finally(()=>{if(active)setChecking(false);});
     return ()=>{active=false;};
   },[open,formData.assigned_engineer_id,formData.scheduled_date,lead?.id]);
-  const useLocation = () => {
-    if(!navigator.geolocation){setSaveError('GPS is not supported. Enter coordinates manually.');return;}
-    navigator.geolocation.getCurrentPosition(p=>{setFormData(f=>({...f,site_latitude:p.coords.latitude,site_longitude:p.coords.longitude}));},()=>setSaveError('Location permission unavailable. Enter the actual site coordinates manually.'),{enableHighAccuracy:true,timeout:15000});
-  };
   const fetchEngineers = async () => {
     setLoadingUsers(true);
     try {
@@ -144,18 +142,14 @@ export default function ScheduleSurveyModal({ open, onClose, lead, onScheduled, 
   };
   const handleSubmit = async () => {
     const errs = {};
-    if (rescheduling && !rescheduleReason.trim()) errs.reschedule_reason = 'Enter a rescheduling reason';
     if (!formData.assigned_engineer_id) errs.assigned_engineer_id = "Please select a Site Engineer";
     if (!formData.scheduled_date) errs.scheduled_date = "Date is required";
     if (!formData.scheduled_time || (formData.scheduled_time === CUSTOM_TIME && !formData.custom_time)) errs.scheduled_time = "Select an exact survey time";
     if (!formData.site_address.trim()) errs.site_address = 'Enter complete site address';
     if (!formData.landmark.trim()) errs.landmark = 'Enter nearby landmark';
 
-    let lat = formData.site_latitude !== "" && formData.site_latitude !== null && formData.site_latitude !== undefined ? Number(formData.site_latitude) : 0;
-    let lng = formData.site_longitude !== "" && formData.site_longitude !== null && formData.site_longitude !== undefined ? Number(formData.site_longitude) : 0;
-    if (formData.site_latitude !== "" && (!Number.isFinite(lat) || Math.abs(lat) > 90)) errs.site_latitude = 'Enter valid GPS latitude (-90 to 90)';
-    if (formData.site_longitude !== "" && (!Number.isFinite(lng) || Math.abs(lng) > 180)) errs.site_longitude = 'Enter valid GPS longitude (-180 to 180)';
-
+    const mapsLink = formData.google_maps_link.trim();
+    if (mapsLink && !/^https:\/\//i.test(mapsLink)) errs.google_maps_link = 'Paste a Google Maps HTTPS link';
     if (effectiveTime() && booked.includes(effectiveTime())) errs.scheduled_time = 'Surveyor is already booked at this time. Choose another time.';
     if (Object.keys(errs).length > 0) {
       setErrors(errs);
@@ -167,8 +161,9 @@ export default function ScheduleSurveyModal({ open, onClose, lead, onScheduled, 
       const payload = {
         site_address: formData.site_address.trim(),
         landmark: formData.landmark.trim() || "Nearby",
-        site_latitude: lat,
-        site_longitude: lng,
+        google_maps_link: mapsLink,
+        site_latitude: formData.site_latitude || null,
+        site_longitude: formData.site_longitude || null,
         lead_id: lead.id,
         assigned_engineer_id: formData.assigned_engineer_id || null,
         scheduled_date: formData.scheduled_date,
@@ -241,10 +236,10 @@ export default function ScheduleSurveyModal({ open, onClose, lead, onScheduled, 
             <EventIcon sx={{ color: COLORS.accent, fontSize: 22 }} />
           </Box>
           <Box>
-            <Typography sx={{ fontWeight: 800, fontSize: "1.05rem", fontFamily: "'Inter', sans-serif" }}>
+            <Typography sx={{ fontWeight: 800, fontSize: "1.05rem", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
               {rescheduling ? 'Reschedule Site Survey' : 'Schedule Site Survey'}
             </Typography>
-            <Typography sx={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.75)", fontFamily: "'Inter', sans-serif" }}>
+            <Typography sx={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.75)", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
               Assign field engineer & set survey appointment
             </Typography>
           </Box>
@@ -272,14 +267,14 @@ export default function ScheduleSurveyModal({ open, onClose, lead, onScheduled, 
               {lead?.customer_name ? lead.customer_name.charAt(0).toUpperCase() : "C"}
             </Avatar>
             <Box sx={{ flex: 1, minWidth: 0 }}>
-              <Typography sx={{ fontWeight: 700, fontSize: "0.9rem", color: COLORS.textPrimary }}>
+              <Typography sx={{ fontWeight: 700, fontSize: "0.9rem", color: "#111827" }}>
                 {lead?.customer_name} {lead?.lead_code ? `(${lead.lead_code})` : ""}
               </Typography>
               <Stack direction="row" spacing={1.5} alignItems="center" sx={{ mt: 0.3 }} flexWrap="wrap">
                 {lead?.mobile_number && (
                   <Stack direction="row" spacing={0.5} alignItems="center">
                     <PhoneIcon sx={{ fontSize: 14, color: COLORS.textSecondary }} />
-                    <Typography sx={{ fontSize: "0.78rem", color: COLORS.textSecondary }}>
+                    <Typography sx={{ fontSize: "0.78rem", color: "#111827" }}>
                       {lead.mobile_number}
                     </Typography>
                   </Stack>
@@ -287,7 +282,7 @@ export default function ScheduleSurveyModal({ open, onClose, lead, onScheduled, 
                 {fullLocation && (
                   <Stack direction="row" spacing={0.5} alignItems="center" sx={{minWidth:0,maxWidth:"100%"}}>
                     <LocationIcon sx={{ fontSize: 14, color: COLORS.textSecondary }} />
-                    <Typography sx={{ fontSize: "0.78rem", color: COLORS.textSecondary, overflowWrap:"anywhere" }}>
+                    <Typography sx={{ fontSize: "0.78rem", color: "#111827", overflowWrap:"anywhere" }}>
                       {fullLocation}
                     </Typography>
                   </Stack>
@@ -300,7 +295,7 @@ export default function ScheduleSurveyModal({ open, onClose, lead, onScheduled, 
         <Grid container spacing={2}>
           {/* ASSIGN ENGINEER / SURVEYOR */}
           <Grid size={{xs:12}}>
-            <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.8 }}>
+            <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.8 }}>
               Assign Field Engineer / Surveyor *
             </Typography>
             <Select
@@ -328,7 +323,7 @@ export default function ScheduleSurveyModal({ open, onClose, lead, onScheduled, 
 
           {/* DATE PICKER */}
           <Grid size={{xs:12,sm:6}}>
-            <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.8 }}>
+            <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.8 }}>
               Survey Date *
             </Typography>
             <TextField
@@ -350,7 +345,7 @@ export default function ScheduleSurveyModal({ open, onClose, lead, onScheduled, 
 
           {/* TIME SLOT */}
           <Grid size={{xs:12,sm:6}}>
-            <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.8 }}>
+            <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.8 }}>
               Time Slot *
             </Typography>
             <Select
@@ -376,18 +371,13 @@ export default function ScheduleSurveyModal({ open, onClose, lead, onScheduled, 
             <Stack spacing={2} sx={{mt:2}}>
               <TextField label="Complete site address" placeholder="e.g. 124, Sunrise Enclave, Sector 5" required multiline minRows={2} value={formData.site_address} onChange={e=>change('site_address',e.target.value)} error={Boolean(errors.site_address)} helperText={errors.site_address} inputProps={{maxLength:2000}} />
               <TextField label="Nearby landmark" placeholder="e.g. Near City Hospital / Landmark" required value={formData.landmark} onChange={e=>change('landmark',e.target.value)} error={Boolean(errors.landmark)} helperText={errors.landmark} inputProps={{maxLength:255}} />
-              <Box sx={{display:'grid',gridTemplateColumns:{xs:'1fr',sm:'1fr 1fr'},gap:2}}>
-                <TextField label="Site GPS latitude (Optional)" placeholder="e.g. 26.9124" type="number" value={formData.site_latitude} onChange={e=>change('site_latitude',e.target.value)} error={Boolean(errors.site_latitude)} helperText={errors.site_latitude} inputProps={{min:-90,max:90,step:'any'}} />
-                <TextField label="Site GPS longitude (Optional)" placeholder="e.g. 75.7873" type="number" value={formData.site_longitude} onChange={e=>change('site_longitude',e.target.value)} error={Boolean(errors.site_longitude)} helperText={errors.site_longitude} inputProps={{min:-180,max:180,step:'any'}} />
-              </Box>
-              <Button variant="outlined" onClick={useLocation}>Use current location (only when at site)</Button>
-              <Typography variant="caption" color="text.secondary">Enter the customer's actual site coordinates. Your office location should not be used as the site GPS.</Typography>
+              <TextField label="Google Maps link (optional)" placeholder="https://maps.app.goo.gl/..." value={formData.google_maps_link} onChange={e=>change('google_maps_link',e.target.value)} error={Boolean(errors.google_maps_link)} helperText={errors.google_maps_link || "Paste the location link shared by the customer. The Site Engineer can open it directly."} inputProps={{maxLength:2048}} />
             </Stack>
           </Grid>
-          {rescheduling && <Grid size={{ xs: 12 }}><TextField fullWidth required multiline minRows={2} label="Rescheduling reason" value={rescheduleReason} onChange={event => setRescheduleReason(event.target.value)} error={Boolean(errors.reschedule_reason)} helperText={errors.reschedule_reason} inputProps={{ maxLength: 4000 }} /></Grid>}
+          {rescheduling && <Grid size={{ xs: 12 }}><TextField fullWidth multiline minRows={2} label="Reason (optional)" value={rescheduleReason} onChange={event => setRescheduleReason(event.target.value)} error={Boolean(errors.reschedule_reason)} helperText={errors.reschedule_reason} inputProps={{ maxLength: 4000 }} /></Grid>}
           {/* NOTES */}
           <Grid size={{xs:12}}>
-            <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.8 }}>
+            <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.8 }}>
               Instructions / Site Access Notes
             </Typography>
             <TextField
@@ -403,7 +393,7 @@ export default function ScheduleSurveyModal({ open, onClose, lead, onScheduled, 
                   borderRadius: "8px",
                   fontSize: "0.82rem",
                   backgroundColor: "#FFFFFF",
-                  fontFamily: "'Inter', sans-serif",
+                  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                 },
                 "& .MuiOutlinedInput-input": {
                   p: 0,

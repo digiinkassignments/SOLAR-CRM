@@ -1,3 +1,4 @@
+import { uiColors } from '../../theme/tokens';
 import MyNextActions from "../../components/MyNextActions";
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
@@ -57,8 +58,8 @@ import AddCircleOutlineOutlinedIcon from "@mui/icons-material/AddCircleOutlineOu
 import ArrowForwardIcon from "@mui/icons-material/ArrowForward";
 
 const COLORS = {
-  primary: "#0F172A",
-  primaryDark: "#020617",
+  primary: uiColors.primary,
+  primaryDark: uiColors.primaryDark,
   bg: "#F8FAFC",
   card: "#FFFFFF",
   border: "#E2E8F0",
@@ -72,8 +73,8 @@ const COLORS = {
   infoSoft: "#E0F2FE",
   purple: "#7C3AED",
   purpleSoft: "#EDE9FE",
-  textPrimary: "#1E293B",
-  textSecondary: "#64748B",
+  textPrimary: "#111827",
+  textSecondary: "#374151",
   textMuted: "#94A3B8",
 };
 
@@ -118,9 +119,9 @@ const StatCard = ({ label, value, caption, icon, color, softColor, loading, onCl
       sx={{
         flex: "1 1 200px",
         minWidth: 200,
-        borderRadius: "14px",
+        borderRadius: "20px",
         border: `1px solid ${COLORS.border}`,
-        backgroundColor: COLORS.card,
+        backgroundColor: softColor || "#FFF7ED",
         cursor: onClick ? "pointer" : "default",
         transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
         "&:hover": onClick
@@ -134,20 +135,20 @@ const StatCard = ({ label, value, caption, icon, color, softColor, loading, onCl
     >
       <CardContent sx={{ p: 2 }}>
         <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", mb: 1.3 }}>
-          <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontWeight: 800, fontSize: "0.68rem", letterSpacing: "0.04em" }}>
+          <Typography variant="caption" sx={{ color: "#111827", fontWeight: 800, fontSize: "0.68rem", letterSpacing: "0.04em" }}>
             {label}
           </Typography>
-          <Avatar sx={{ width: 34, height: 34, borderRadius: "9px", bgcolor: softColor, color }}>{icon}</Avatar>
+          <Avatar sx={{ width: 34, height: 34, borderRadius: "9px", bgcolor: "rgba(255,255,255,0.75)", color }}>{icon}</Avatar>
         </Box>
         {loading ? (
           <Skeleton width={50} height={32} />
         ) : (
-          <Typography variant="h5" sx={{ fontWeight: 800, color: COLORS.textPrimary, fontSize: "1.4rem" }}>
+          <Typography variant="h5" sx={{ fontWeight: 800, color: "#111827", fontSize: "1.4rem" }}>
             {value}
           </Typography>
         )}
         <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mt: 0.6 }}>
-          <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontWeight: 600, fontSize: "0.72rem" }}>
+          <Typography variant="caption" sx={{ color: "#111827", fontWeight: 600, fontSize: "0.72rem" }}>
             {loading ? <Skeleton width={90} height={12} /> : caption}
           </Typography>
           {onClick && !loading && (
@@ -161,10 +162,10 @@ const StatCard = ({ label, value, caption, icon, color, softColor, loading, onCl
 
 const SectionHeader = ({ icon, title, chipLabel, chipColor = "default" }) => (
   <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1.5 }}>
-    <Stack direction="row" alignItems="center" gap={1.2}>
+    <Stack direction="row" alignItems="center" spacing={1.2}>
       <Box sx={{ width: 4, height: 18, borderRadius: "4px", backgroundColor: COLORS.primary }} />
       {icon}
-      <Typography sx={{ fontWeight: 800, color: COLORS.textPrimary, fontSize: "0.95rem" }}>{title}</Typography>
+      <Typography sx={{ fontWeight: 800, color: "#111827", fontSize: "0.95rem" }}>{title}</Typography>
     </Stack>
     {chipLabel && (
       <Chip label={chipLabel} size="small" color={chipColor} variant="outlined" sx={{ fontWeight: 700, height: 22, fontSize: "0.68rem" }} />
@@ -243,7 +244,7 @@ const SalesDashboard = () => {
           p: 2.5,
           mb: 2.5,
           borderRadius: "16px",
-          background: `linear-gradient(135deg, ${COLORS.primaryDark} 0%, ${COLORS.primary} 100%)`,
+          background: "#FFFFFF", border: "1px solid #E9EDF5",
           display: "flex",
           flexDirection: { xs: "column", sm: "row" },
           justifyContent: "space-between",
@@ -252,13 +253,13 @@ const SalesDashboard = () => {
         }}
       >
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.8 }}>
-          <Avatar sx={{ width: 46, height: 46, borderRadius: "12px", backgroundColor: "rgba(255,255,255,0.15)", color: "#FFFFFF" }}>
+          <Avatar sx={{ width: 46, height: 46, borderRadius: "12px", backgroundColor: uiColors.primarySoft, color: uiColors.ink }}>
             <SolarPowerOutlinedIcon sx={{ fontSize: 26 }} />
           </Avatar>
           <Box>
-            <Typography sx={{ fontWeight: 800, color: "#FFFFFF", fontSize: "1.15rem" }}>Sales Executive Portal</Typography>
-            <Typography sx={{ color: "rgba(255,255,255,0.75)", fontSize: "0.8rem", mt: 0.2 }}>
-              Welcome back, <strong style={{ color: "#FFFFFF" }}>{fullName}</strong> - Track your assigned leads & daily call follow-ups
+            <Typography sx={{ fontWeight: 800, color: "#111827", fontSize: "1.15rem" }}>Sales Executive Portal</Typography>
+            <Typography sx={{ color: "#64748B", fontSize: "0.8rem", mt: 0.2 }}>
+              Welcome back, <strong style={{ color: uiColors.ink }}>{fullName}</strong> - Track your assigned leads & daily call follow-ups
             </Typography>
           </Box>
         </Box>
@@ -266,9 +267,9 @@ const SalesDashboard = () => {
 
       {error && !loading && (
         <Paper elevation={0} sx={{ p: 2, mb: 2.5, borderRadius: "12px", border: `1px solid ${COLORS.dangerSoft}`, backgroundColor: COLORS.dangerSoft, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2 }}>
-          <Stack direction="row" alignItems="center" gap={1.5}>
+          <Stack direction="row" alignItems="center" spacing={1.5}>
             <ErrorOutlineOutlinedIcon sx={{ color: COLORS.danger, fontSize: 20 }} />
-            <Typography sx={{ color: COLORS.danger, fontWeight: 600, fontSize: "0.8rem" }}>{error}</Typography>
+            <Typography sx={{ color: "#111827", fontWeight: 600, fontSize: "0.8rem" }}>{error}</Typography>
           </Stack>
           <Button variant="contained" size="small" onClick={fetchDashboard} sx={{ backgroundColor: COLORS.danger, "&:hover": { backgroundColor: "#B91C1C" }, textTransform: "none", fontWeight: 700 }}>
             Retry
@@ -301,7 +302,7 @@ const SalesDashboard = () => {
               />
 
               {loading ? (
-                <Stack gap={1.2}>
+                <Stack spacing={1.2}>
                   {Array.from(new Array(3)).map((_, i) => (
                     <Skeleton key={i} variant="rounded" height={64} sx={{ borderRadius: "10px" }} />
                   ))}
@@ -309,11 +310,11 @@ const SalesDashboard = () => {
               ) : followupsList.length === 0 ? (
                 <Box sx={{ textAlign: "center", py: 4 }}>
                   <CheckCircleOutlinedIcon sx={{ fontSize: 40, color: COLORS.success, opacity: 0.8, mb: 1 }} />
-                  <Typography variant="subtitle2" sx={{ fontWeight: 700, color: COLORS.textPrimary }}>All caught up!</Typography>
-                  <Typography variant="caption" sx={{ color: COLORS.textSecondary }}>No follow-ups due today or overdue.</Typography>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827" }}>All caught up!</Typography>
+                  <Typography variant="caption" sx={{ color: "#111827" }}>No follow-ups due today or overdue.</Typography>
                 </Box>
               ) : (
-                <Stack gap={1.2} sx={{ maxHeight: 340, overflowY: "auto", pr: 0.5 }}>
+                <Stack spacing={1.2} sx={{ maxHeight: 340, overflowY: "auto", pr: 0.5 }}>
                   {followupsList.map((f) => (
                     <Box
                       key={f.id}
@@ -329,11 +330,11 @@ const SalesDashboard = () => {
                       }}
                     >
                       <Box sx={{ minWidth: 0, flex: 1 }}>
-                        <Stack direction="row" alignItems="center" gap={1} sx={{ mb: 0.3 }}>
-                          <Typography variant="subtitle2" sx={{ fontWeight: 800, color: COLORS.primary, fontSize: "0.85rem" }}>
+                        <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 0.3 }}>
+                          <Typography variant="subtitle2" sx={{ fontWeight: 800, color: "#111827", fontSize: "0.85rem" }}>
                             {f.customer_name}
                           </Typography>
-                          <Typography variant="caption" sx={{ color: COLORS.textMuted, fontSize: "0.7rem", fontWeight: 700 }}>
+                          <Typography variant="caption" sx={{ color: "#111827", fontSize: "0.7rem", fontWeight: 700 }}>
                             {f.lead_code}
                           </Typography>
                         </Stack>
@@ -342,7 +343,7 @@ const SalesDashboard = () => {
                         </Typography>
                       </Box>
 
-                      <Stack direction="row" gap={0.8}>
+                      <Stack direction="row" spacing={0.8}>
                         <Tooltip title={`Call ${f.phone || ""}`}>
                           <IconButton
                             component="a"
@@ -385,7 +386,7 @@ const SalesDashboard = () => {
                 {loading ? (
                   <Skeleton variant="circular" width={160} height={160} />
                 ) : donutData.length === 0 ? (
-                  <Typography variant="body2" sx={{ color: COLORS.textSecondary }}>No leads assigned yet.</Typography>
+                  <Typography variant="body2" sx={{ color: "#111827" }}>No leads assigned yet.</Typography>
                 ) : (
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
@@ -408,13 +409,13 @@ const SalesDashboard = () => {
             <SectionHeader icon={<HistoryIcon sx={{ color: COLORS.primary, fontSize: 20 }} />} title="My Recent Activity History" chipLabel="Last 10 actions" chipColor="primary" />
 
             {loading ? (
-              <Stack gap={1.2}>
+              <Stack spacing={1.2}>
                 {Array.from(new Array(3)).map((_, i) => (
                   <Skeleton key={i} variant="rounded" height={54} sx={{ borderRadius: "10px" }} />
                 ))}
               </Stack>
             ) : activityTimeline.length === 0 ? (
-              <Typography variant="body2" sx={{ color: COLORS.textSecondary, textAlign: "center", py: 3 }}>
+              <Typography variant="body2" sx={{ color: "#111827", textAlign: "center", py: 3 }}>
                 No recent activity logs recorded yet.
               </Typography>
             ) : (
@@ -442,15 +443,15 @@ const SalesDashboard = () => {
                           <Typography variant="caption" sx={{ fontWeight: 800, color, fontSize: "0.75rem" }}>
                             {log.action_type}
                           </Typography>
-                          <Typography variant="caption" sx={{ color: COLORS.textMuted, fontSize: "0.68rem" }}>
+                          <Typography variant="caption" sx={{ color: "#111827", fontSize: "0.68rem" }}>
                             {formatRelativeTime(log.created_at)}
                           </Typography>
                         </Stack>
-                        <Typography variant="body2" sx={{ fontWeight: 700, color: COLORS.textPrimary, fontSize: "0.82rem" }}>
+                        <Typography variant="body2" sx={{ fontWeight: 700, color: "#111827", fontSize: "0.82rem" }}>
                           {log.customer_name || "Lead"} ({log.lead_code || "-"})
                         </Typography>
                         {log.remark && (
-                          <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontStyle: "italic", display: "block" }}>
+                          <Typography variant="caption" sx={{ color: "#111827", fontStyle: "italic", display: "block" }}>
                             "{log.remark}"
                           </Typography>
                         )}

@@ -1,3 +1,4 @@
+import { uiColors } from '../../theme/tokens';
 import React, { useState, useEffect, useRef } from "react";
 import {
   Dialog,
@@ -169,7 +170,7 @@ const TEMPLATES_CONFIG = {
     subtitle: "Warm Festive Glow & Rose Gold",
     swatchColor: "#EA580C",
     accent: "#B45309",
-    borderFoil: "#C2410C",
+    borderFoil: uiColors.primary,
     innerLine: "rgba(180, 83, 9, 0.35)",
     bgGradient: "radial-gradient(ellipse at 50% 20%, #FFFDF7 0%, #FEF3C7 45%, #FDE68A 85%, #F59E0B 100%)",
     titleGradient: "linear-gradient(135deg, #78350F 0%, #9A3412 35%, #B45309 70%, #78350F 100%)",
@@ -293,6 +294,7 @@ export default function GreetingCardModal({
   const [companyLogo, setCompanyLogo] = useState(defaultLogo);
   const [downloading, setDownloading] = useState(false);
   const [sendingEmail, setSendingEmail] = useState(false);
+  const [copying,setCopying]=useState(false);
 
   useEffect(() => {
     if (open && lead) {
@@ -348,42 +350,30 @@ export default function GreetingCardModal({
   const recipientName = customRecipient.trim() || lead.customer_name || "Valued Customer";
   const themeTokens = TEMPLATES_CONFIG[template] || TEMPLATES_CONFIG.template2;
 
-  // Download Card as 3x Ultra-HD PNG
-  const handleDownloadCard = async () => {
-    if (!cardRef.current) return;
-    setDownloading(true);
+  const renderCardBlob = async () => {
+    if (!cardRef.current) throw new Error('Card preview is not ready.');
+    await document.fonts.ready;
+    const canvas = await html2canvas(cardRef.current, {scale:2,useCORS:true,allowTaint:false,backgroundColor:null,logging:false});
+    return new Promise((resolve,reject)=>canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('Could not create poster.')),'image/png'));
+  };
+  const handleCopyPoster = async () => {
+    if(!navigator.clipboard?.write || !window.ClipboardItem){toast.error('Image copy is unavailable here. Use Download Card.');return;}
+    setCopying(true);
     try {
-      await new Promise((resolve) => setTimeout(resolve, 180));
-
-      const canvas = await html2canvas(cardRef.current, {
-        scale: 3,
-        useCORS: true,
-        allowTaint: true,
-        backgroundColor: null,
-        logging: false,
-      });
-
-      const image = canvas.toDataURL("image/png");
-      const link = document.createElement("a");
-      const safeName = recipientName.replace(/[^a-zA-Z0-9]/g, "_");
-      link.download = `${isBirthday ? "Birthday" : "Anniversary"}_Wish_${safeName}.png`;
-      link.href = image;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-
-      toast.success("✨ Ultra-HD Greeting Card downloaded successfully!");
-    } catch (err) {
-      console.error("Card download error:", err);
-      toast.error("Failed to generate card image. Please try again.");
-    } finally {
-      setDownloading(false);
-    }
+      // Start the clipboard write during the click gesture (including Safari).
+      await navigator.clipboard.write([new ClipboardItem({'image/png':renderCardBlob()})]);
+      toast.success('Poster copied. Paste it into WhatsApp with Ctrl+V.');
+    } catch {toast.error('Could not copy poster. Allow clipboard access or download the card.');}
+    finally{setCopying(false);}
+  };
+  const handleDownloadCard = async () => {
+    setDownloading(true);
+    try{const blob=await renderCardBlob();const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download=`${eventType}_${recipientName.replace(/[^a-zA-Z0-9]/g,'_')}.png`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast.success('Greeting card downloaded.');}
+    catch{toast.error('Could not download card. Please try again.');}finally{setDownloading(false);}
   };
 
   // WhatsApp Share Handler
   const handleShareWhatsApp = () => {
-    handleDownloadCard();
 
     const cleanPhone = (lead.mobile_number || "").replace(/\D/g, "");
     const phoneWithCountry = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
@@ -407,7 +397,7 @@ export default function GreetingCardModal({
       custom_message: fullMessage,
     }).catch(() => {});
 
-    toast.success("Card downloaded! Opening WhatsApp to share with client.");
+    toast.success("Use Copy Poster, then paste the image into WhatsApp.");
   };
 
   // Email Wish Handler
@@ -418,7 +408,11 @@ export default function GreetingCardModal({
     }
     setSendingEmail(true);
     try {
+      const blob=await renderCardBlob();
+      if(blob.size>3*1024*1024)throw new Error('Card is too large. Use a shorter message and try again.');
+      const cardImage=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(blob);});
       const res = await sendClientWish({
+        card_image:cardImage,
         lead_id: lead.id,
         event_type: eventType,
         channel: "email",
@@ -438,8 +432,7 @@ export default function GreetingCardModal({
 
   const handleCopyText = () => {
     const textToCopy = `Dear ${recipientName},\n\n${customWish}\n\nWarm regards,\n${companyName}`;
-    navigator.clipboard.writeText(textToCopy);
-    toast.success("Message copied to clipboard!");
+    navigator.clipboard.writeText(textToCopy).then(()=>toast.success("Message copied to clipboard!")).catch(()=>toast.error("Clipboard access was denied."));
   };
 
   return (
@@ -650,7 +643,7 @@ export default function GreetingCardModal({
                             fontWeight: 800,
                             letterSpacing: "0.05em",
                             textTransform: "uppercase",
-                            fontFamily: "'Outfit', sans-serif",
+                            fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                             color: themeTokens.companyColor,
                             lineHeight: 1.15,
                           }}
@@ -682,7 +675,7 @@ export default function GreetingCardModal({
                         fontWeight: 800,
                         letterSpacing: "0.18em",
                         textTransform: "uppercase",
-                        fontFamily: "'Outfit', sans-serif",
+                        fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                         color: themeTokens.accent,
                         mb: 0.2,
                       }}
@@ -744,7 +737,7 @@ export default function GreetingCardModal({
                       sx={{
                         fontSize: "0.76rem",
                         lineHeight: 1.5,
-                        fontFamily: "'Inter', sans-serif",
+                        fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                         fontWeight: 500,
                         color: themeTokens.textColor,
                         fontStyle: "normal",
@@ -774,7 +767,7 @@ export default function GreetingCardModal({
                         fontWeight: 800,
                         textTransform: "uppercase",
                         letterSpacing: "0.06em",
-                        fontFamily: "'Outfit', sans-serif",
+                        fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                         color: themeTokens.footerTitle,
                       }}
                     >
@@ -1008,7 +1001,7 @@ export default function GreetingCardModal({
                         display: "block",
                         boxSizing: "border-box",
                         p: "12px 14px 8px 14px",
-                        fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+                        fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                         fontSize: "0.83rem",
                         fontWeight: 500,
                         lineHeight: 1.6,
@@ -1160,6 +1153,7 @@ export default function GreetingCardModal({
         </Button>
 
         <Stack direction="row" spacing={1} flexWrap="wrap">
+          <Button size="small" variant="outlined" disabled={copying} onClick={handleCopyPoster} startIcon={<ContentCopyIcon/>}>{copying?'Copying...':'Copy Poster'}</Button>
           <Button
             size="small"
             variant="contained"
@@ -1200,7 +1194,7 @@ export default function GreetingCardModal({
               "&:hover": { bgcolor: "#1EBE5D" },
             }}
           >
-            WhatsApp &amp; Send Card
+            Open WhatsApp
           </Button>
 
           {lead.email && (

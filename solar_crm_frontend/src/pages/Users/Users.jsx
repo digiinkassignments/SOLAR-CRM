@@ -1,3 +1,6 @@
+import { useNavigate } from 'react-router-dom';
+import {brandPrintHtml,loadCompanyBranding,companyLogoData} from '../../utils/companyDocumentBranding';
+import { uiColors } from '../../theme/tokens';
 // ======================================================
 // 1. IMPORTS
 // ======================================================
@@ -108,16 +111,16 @@ const STATUS_ACTIVE = "Active";
 const STATUS_INACTIVE = "Inactive";
 
 const COLORS = {
-  primary: "#0F172A",
-  primaryDark: "#020617",
+  primary: uiColors.primary,
+  primaryDark: uiColors.primaryDark,
   primarySoft: "#E6F0FA",
   accentGold: "#F59E0B",
   bg: "#F8FAFC",
   card: "#FFFFFF",
   border: "#E2E8F0",
   borderStrong: "#CBD5E1",
-  textPrimary: "#0F172A",
-  textSecondary: "#64748B",
+  textPrimary: "#111827",
+  textSecondary: "#374151",
   textMuted: "#94A3B8",
   success: "#16A34A",
   successSoft: "#DCFCE7",
@@ -217,7 +220,7 @@ const FieldLabel = ({ children }) => (
     sx={{
       fontSize: "0.68rem",
       fontWeight: 800,
-      color: COLORS.textSecondary,
+      color: "#111827",
       textTransform: "uppercase",
       letterSpacing: "0.04em",
       mb: 0.5,
@@ -293,7 +296,7 @@ const SectionTitle = ({ children }) => (
     sx={{
       fontSize: "0.72rem",
       fontWeight: 800,
-      color: COLORS.primary,
+      color: "#111827",
       textTransform: "uppercase",
       letterSpacing: "0.04em",
       pb: 0.8,
@@ -328,7 +331,7 @@ const exportUsersToExcel = (rows) => {
   XLSX.writeFile(workbook, `Solar_CRM_Users_${new Date().toISOString().slice(0, 10)}.xlsx`);
 };
 
-const exportUsersToPdf = (rows, companyData) => {
+const exportUsersToPdf = async (rows, companyData) => {
   if (!rows || !rows.length) return;
 
   const dateStr = new Date().toLocaleDateString("en-GB", {
@@ -629,7 +632,8 @@ const exportUsersToPdf = (rows, companyData) => {
     </html>
   `;
 
-  printWindow.document.write(htmlContent);
+  try { companyData=await loadCompanyBranding(); } catch { if(!companyData){printWindow.close();return;} }
+  printWindow.document.write(brandPrintHtml(htmlContent,companyData,{logoSrc:await companyLogoData(companyData),title:'User management directory'}));
   printWindow.document.close();
 };
 
@@ -637,6 +641,7 @@ const exportUsersToPdf = (rows, companyData) => {
 // MAIN COMPONENT
 // ======================================================
 const Users = () => {
+  const navigate = useNavigate();
   const { can, features } = usePlanFeatures();
 
   const [usersList, setUsersList] = useState([]);
@@ -656,7 +661,9 @@ const Users = () => {
   const [viewMode, setViewMode] = useState("list");
 
   // Filters & Sorting State
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(() => new URLSearchParams(window.location.search).get('search') || '');
+  const globalSearchLocation = useSearchLocation();
+  useEffect(() => { const value=new URLSearchParams(globalSearchLocation.search).get('search'); if(value!==null)setSearch(value); }, [globalSearchLocation.search]);
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [roleFilter, setRoleFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
@@ -1006,21 +1013,7 @@ const Users = () => {
     }
   };
 
-  const handleOpenViewModal = async (userObj) => {
-    setSelectedUserId(userObj.id);
-    setViewModalOpen(true);
-    setModalLoading(true);
-
-    try {
-      const res = await getUserById(userObj.id);
-      setViewDetails(res?.data?.data || null);
-    } catch (e) {
-      showNotification("Failed to load user details.", "error");
-      setViewModalOpen(false);
-    } finally {
-      setModalLoading(false);
-    }
-  };
+  const handleOpenViewModal = user => navigate(`/users/${user.id}`);
 
   const handleFormChange = (field, value) => {
     setUserForm((prev) => ({ ...prev, [field]: value }));
@@ -1117,1114 +1110,71 @@ const Users = () => {
   const hasActiveFilters = Boolean(search || roleFilter || statusFilter || sortBy !== "newest");
 
   return (
-    <Box
-      sx={{
-        width: "100%",
-        backgroundColor: COLORS.bg,
-        minHeight: "100vh",
-        p: 2,
-        boxSizing: "border-box",
-      }}
-    >
-      <Box sx={{ width: "100%", maxWidth: "100%", mx: "auto" }}>
-        
-        {/* ================= BREADCRUMB ================= */}
-        <Breadcrumbs
-          separator={<NavigateNextRoundedIcon sx={{ fontSize: "0.8rem", color: COLORS.textMuted }} />}
-          sx={{ mb: 1.5 }}
-        >
-          <Stack direction="row" alignItems="center" gap={0.5}>
-            <HomeOutlinedIcon sx={{ fontSize: "0.8rem", color: COLORS.textMuted }} />
-            <Typography sx={{ fontSize: "0.72rem", fontWeight: 600, color: COLORS.textMuted }}>
-              Dashboard
-            </Typography>
-          </Stack>
-          <Typography sx={{ fontSize: "0.72rem", fontWeight: 600, color: COLORS.textMuted }}>
-            Administration
-          </Typography>
-          <Typography sx={{ fontSize: "0.72rem", fontWeight: 700, color: COLORS.primary }}>
-            User Management
-          </Typography>
-        </Breadcrumbs>
-
-        {/* ================= HERO HEADER ================= */}
-        <Paper
-          elevation={0}
-          sx={{
-            p: 2,
-            mb: 2,
-            borderRadius: "12px",
-            border: `1px solid ${COLORS.border}`,
-            backgroundColor: COLORS.card,
-            display: "flex",
-            flexDirection: { xs: "column", sm: "row" },
-            justifyContent: "space-between",
-            alignItems: { xs: "flex-start", sm: "center" },
-            gap: 1.5,
-            width: "100%",
-            boxSizing: "border-box",
-          }}
-        >
-          <Box>
-            <Typography variant="h6" sx={{ fontWeight: 800, color: COLORS.textPrimary, fontSize: "1.05rem" }}>
-              User Management Directory
-            </Typography>
-            <Typography variant="body2" sx={{ color: COLORS.textSecondary, fontSize: "0.75rem", mt: 0.1 }}>
-              Manage managers and sales team members, assign reporting lines, and control account access.
-            </Typography>
-          </Box>
-
-          <Stack direction="row" alignItems="center" gap={1} sx={{ flexShrink: 0, flexWrap: "wrap" }}>
-            {/* View Mode Switcher (Grid / List) */}
-            <ToggleButtonGroup
-              value={viewMode}
-              exclusive
-              onChange={(e, newView) => newView && setViewMode(newView)}
-              size="small"
-              sx={{
-                height: 36,
-                backgroundColor: "#F1F5F9",
-                borderRadius: "6px",
-                p: 0.3,
-                "& .MuiToggleButton-root": {
-                  border: 0,
-                  borderRadius: "4px",
-                  px: 1.2,
-                  py: 0.4,
-                  color: COLORS.textSecondary,
-                  "&.Mui-selected": {
-                    backgroundColor: COLORS.card,
-                    color: COLORS.primary,
-                    fontWeight: 700,
-                    boxShadow: "0 1px 3px rgba(0,0,0,0.08)",
-                  },
-                },
-              }}
-            >
-              <ToggleButton value="list">
-                <Tooltip title="List View">
-                  <Stack direction="row" alignItems="center" gap={0.5}>
-                    <ViewListOutlinedIcon sx={{ fontSize: 17 }} />
-                    <Typography sx={{ fontSize: "0.72rem", fontWeight: 700 }}>List</Typography>
-                  </Stack>
-                </Tooltip>
-              </ToggleButton>
-              <ToggleButton value="grid">
-                <Tooltip title="Grid View">
-                  <Stack direction="row" alignItems="center" gap={0.5}>
-                    <GridViewOutlinedIcon sx={{ fontSize: 17 }} />
-                    <Typography sx={{ fontSize: "0.72rem", fontWeight: 700 }}>Grid</Typography>
-                  </Stack>
-                </Tooltip>
-              </ToggleButton>
-            </ToggleButtonGroup>
-
-            {/* Refresh */}
-            <Tooltip title="Refresh Directory">
-              <IconButton onClick={handleRefresh} disabled={loading} size="small" sx={iconSquareBtnSx}>
-                <RefreshRoundedIcon
-                  sx={{
-                    fontSize: 17,
-                    animation: loading ? "spin 0.9s linear infinite" : "none",
-                    "@keyframes spin": { from: { transform: "rotate(0deg)" }, to: { transform: "rotate(360deg)" } },
-                  }}
-                />
-              </IconButton>
-            </Tooltip>
-
-            {/* Export Excel */}
-            <Button
-              variant="outlined"
-              size="small"
-              startIcon={<TableChartOutlinedIcon sx={{ fontSize: 15, color: COLORS.success }} />}
-              onClick={() => exportUsersToExcel(processedUsers)}
-              disabled={!processedUsers.length}
-              sx={outlinedButtonSx}
-            >
-              Excel
-            </Button>
-
-            {/* Export PDF */}
-            <Button
-              variant="outlined"
-              size="small"
-              startIcon={<PictureAsPdfOutlinedIcon sx={{ fontSize: 15, color: COLORS.danger }} />}
-              onClick={() => exportUsersToPdf(processedUsers, companySettings)}
-              disabled={!processedUsers.length}
-              sx={outlinedButtonSx}
-            >
-              PDF Report
-            </Button>
-
-            {/* Add User Popup Button */}
-            <Button
-              variant="contained"
-              size="small"
-              startIcon={<AddIcon sx={{ fontSize: 16 }} />}
-              onClick={handleOpenAddModal}
-              sx={primaryButtonSx}
-            >
-              Add User
-            </Button>
-          </Stack>
-        </Paper>
-
-        {/* ================= STAT CARDS ================= */}
-        <Box sx={{ display: "flex", gap: 1.5, mb: 2, width: "100%", flexWrap: "wrap" }}>
-          {statCards.map((s) => (
-            <Card key={s.key} elevation={0} sx={{ flex: 1, minWidth: "160px", borderRadius: "12px", border: `1px solid ${COLORS.border}`, backgroundColor: COLORS.card }}>
-              <CardContent sx={{ p: 1.5, "&:last-child": { pb: 1.5 } }}>
-                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", mb: 0.8 }}>
-                  <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontWeight: 800, fontSize: "0.65rem", letterSpacing: "0.03em" }}>
-                    {s.label}
-                  </Typography>
-                  <Avatar sx={{ width: 28, height: 28, borderRadius: "6px", bgcolor: s.soft, color: s.color }}>
-                    {s.icon}
-                  </Avatar>
-                </Box>
-                <Typography variant="h5" sx={{ fontWeight: 800, color: COLORS.textPrimary, fontSize: "1.2rem", lineHeight: 1.2 }}>
-                  {loading ? <Skeleton width={40} height={24} /> : s.value}
-                </Typography>
-                <Typography variant="caption" sx={{ color: COLORS.textSecondary, mt: 0.2, display: "block", fontWeight: 600, fontSize: "0.68rem" }}>
-                  {loading ? <Skeleton width={70} height={12} /> : s.caption}
-                </Typography>
-              </CardContent>
-            </Card>
-          ))}
+    <Box sx={{ p: { xs: 2, md: 3 }, bgcolor: '#F7F9FC', minHeight: '100vh', color: '#111827', '& .MuiButton-root': { borderRadius: '10px' } }}>
+      <Box sx={{ maxWidth: 1500, mx: 'auto' }}>
+        <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ xs: 'stretch', sm: 'center' }} sx={{ mb: 3, justifyContent: 'space-between', alignItems: { xs: 'stretch', sm: 'center' }, gap: 2 }}>
+          <Box><Typography sx={{ fontSize: 11, color: '#64748B', fontWeight: 700, letterSpacing: 1, mb: .75 }}>PEOPLE & ACCESS</Typography><Typography variant="h4" sx={{ fontSize: 28, fontWeight: 800 }}>Users</Typography><Typography sx={{ mt: 1, color: '#64748B', fontSize: 14 }}>Manage your team, reporting lines and account access.</Typography></Box>
+          <Button variant="contained" startIcon={<AddIcon />} onClick={handleOpenAddModal} sx={{ px: 2.5, py: 1.25 }}>Create user</Button>
+        </Stack>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(3,1fr)' }, gap: 2, mb: 3 }}>
+          {[['Total users', stats.totalUsers, PeopleAltOutlinedIcon, '#EFF6FF', '#2563EB'], ['Active on this page', stats.activeOnPage, CheckCircleOutlineOutlinedIcon, '#ECFDF5', '#059669'], ['Roles on this page', stats.uniqueRoleNames.length, ShieldOutlinedIcon, '#FFF7E6', '#B45309']].map(([label,value,Icon,bg,color]) => <Paper key={label} variant="outlined" sx={{ p: 2, display: 'flex', alignItems: 'center', gap: 1.5, borderColor: '#E5EAF1', borderRadius: '12px' }}><Box sx={{ p: 1.2, bgcolor: bg, color, display: 'flex', borderRadius: '10px' }}><Icon /></Box><Box><Typography sx={{ color: '#64748B', fontSize: 12 }}>{label}</Typography><Typography sx={{ fontSize: 24, fontWeight: 800 }}>{loading ? '?' : value}</Typography></Box></Paper>)}
         </Box>
-
-        {/* ================= RICH FILTER TOOLBAR ================= */}
-        <Paper elevation={0} sx={{ ...cardSx, p: 1.5, mb: 2, width: "100%", boxSizing: "border-box" }}>
-          <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", gap: 1.2 }}>
-            {/* Search Input */}
-            <Box sx={{ flex: "1 1 220px", minWidth: 180 }}>
-              <FieldLabel>Search User</FieldLabel>
-              <TextField
-                fullWidth
-                placeholder="Search name, username, email, phone..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                size="small"
-                sx={controlSx}
-                InputProps={{
-                  startAdornment: (
-                    <InputAdornment position="start">
-                      <SearchIcon sx={{ color: COLORS.textMuted, fontSize: "0.95rem" }} />
-                    </InputAdornment>
-                  ),
-                }}
-              />
-            </Box>
-
-            {/* Role Filter */}
-            <Box sx={{ flex: "0 1 160px", minWidth: 130 }}>
-              <FieldLabel>Role</FieldLabel>
-              <Select
-                fullWidth
-                displayEmpty
-                size="small"
-                value={roleFilter}
-                onChange={(e) => {
-                  setRoleFilter(e.target.value);
-                  setPage(0);
-                }}
-                IconComponent={KeyboardArrowDownRoundedIcon}
-                sx={controlSx}
-                renderValue={(val) =>
-                  val === "" ? (
-                    <Box component="span" sx={{ color: COLORS.textMuted, fontSize: "0.78rem" }}>All Roles</Box>
-                  ) : (
-                    getRoleLabel(val)
-                  )
-                }
-              >
-                <MenuItem value="" sx={{ fontSize: "0.78rem" }}>All Roles</MenuItem>
-                <MenuItem value={ROLE_SUPER_ADMIN} sx={{ fontSize: "0.78rem" }}>Super Admin</MenuItem>
-                <MenuItem value={ROLE_MANAGER} sx={{ fontSize: "0.78rem" }}>Manager</MenuItem>
-                <MenuItem value={ROLE_SALES} sx={{ fontSize: "0.78rem" }}>Sales Representative</MenuItem>
-                <MenuItem value={ROLE_SITE_ENGINEER} sx={{ fontSize: "0.78rem" }}>Site Engineer</MenuItem>
-              </Select>
-            </Box>
-
-            {/* Status Filter */}
-            <Box sx={{ flex: "0 1 140px", minWidth: 110 }}>
-              <FieldLabel>Status</FieldLabel>
-              <Select
-                fullWidth
-                displayEmpty
-                size="small"
-                value={statusFilter}
-                onChange={(e) => {
-                  setStatusFilter(e.target.value);
-                  setPage(0);
-                }}
-                IconComponent={KeyboardArrowDownRoundedIcon}
-                sx={controlSx}
-                renderValue={(val) =>
-                  val === "" ? <Box component="span" sx={{ color: COLORS.textMuted, fontSize: "0.78rem" }}>All Status</Box> : val
-                }
-              >
-                <MenuItem value="" sx={{ fontSize: "0.78rem" }}>All Status</MenuItem>
-                <MenuItem value={STATUS_ACTIVE} sx={{ fontSize: "0.78rem" }}>Active</MenuItem>
-                <MenuItem value={STATUS_INACTIVE} sx={{ fontSize: "0.78rem" }}>Inactive</MenuItem>
-              </Select>
-            </Box>
-
-            {/* Sort By Dropdown */}
-            <Box sx={{ flex: "0 1 160px", minWidth: 130 }}>
-              <FieldLabel>Sort By</FieldLabel>
-              <Select
-                fullWidth
-                size="small"
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value)}
-                IconComponent={KeyboardArrowDownRoundedIcon}
-                sx={controlSx}
-                startAdornment={
-                  <InputAdornment position="start">
-                    <SortRoundedIcon sx={{ color: COLORS.textMuted, fontSize: "0.85rem", ml: 0.5 }} />
-                  </InputAdornment>
-                }
-              >
-                <MenuItem value="newest" sx={{ fontSize: "0.78rem" }}>Newest First</MenuItem>
-                <MenuItem value="oldest" sx={{ fontSize: "0.78rem" }}>Oldest First</MenuItem>
-                <MenuItem value="name_asc" sx={{ fontSize: "0.78rem" }}>Name (A to Z)</MenuItem>
-                <MenuItem value="name_desc" sx={{ fontSize: "0.78rem" }}>Name (Z to A)</MenuItem>
-              </Select>
-            </Box>
-
-            {/* Filter Reset Button */}
-            <Box sx={{ flex: "0 0 auto" }}>
-              <Tooltip title="Reset All Filters">
-                <span>
-                  <IconButton
-                    onClick={handleResetFilters}
-                    disabled={!hasActiveFilters}
-                    size="small"
-                    sx={{
-                      ...iconSquareBtnSx,
-                      color: hasActiveFilters ? COLORS.primary : COLORS.textMuted,
-                      "&:hover": hasActiveFilters
-                        ? { backgroundColor: COLORS.primarySoft, borderColor: COLORS.primary }
-                        : {},
-                    }}
-                  >
-                    <FilterListOffIcon fontSize="small" />
-                  </IconButton>
-                </span>
-              </Tooltip>
-            </Box>
-          </Box>
+        <Paper variant="outlined" sx={{ p: { xs: 2, md: 3 }, borderRadius: '22px', borderColor: '#E5EAF1', boxShadow: '0 6px 24px #0F172A03' }}>
+          <Stack direction={{ xs: 'column', md: 'row' }} justifyContent="space-between" sx={{ mb: 2.5, justifyContent: 'space-between', gap: 2 }}><Box><Typography sx={{ fontSize: 18, fontWeight: 800 }}>User directory</Typography><Typography sx={{ fontSize: 12, color: '#64748B', mt: .5 }}>Team identities and access, in one place.</Typography></Box><TextField size="small" label="Search users" placeholder="Name, email or phone?" value={search} onChange={e => setSearch(e.target.value)} sx={{ width: { xs: '100%', md: 300 } }} InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon sx={{ fontSize: 19 }} /></InputAdornment> }} /></Stack>
+          <Stack direction="row" useFlexGap sx={{ mb: 2.5, flexWrap: 'wrap', gap: 1 }}>
+            <TextField select size="small" label="Role" value={roleFilter} slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }} onChange={e => { setRoleFilter(e.target.value); setPage(0); }} sx={{ minWidth: 170 }}><MenuItem value="">All roles</MenuItem>{availableRoles.map(role => <MenuItem key={role.id} value={role.id}>{role.role_name}</MenuItem>)}</TextField>
+            <TextField select size="small" label="Status" value={statusFilter} slotProps={{ select: { displayEmpty: true }, inputLabel: { shrink: true } }} onChange={e => { setStatusFilter(e.target.value); setPage(0); }} sx={{ minWidth: 140 }}><MenuItem value="">All statuses</MenuItem><MenuItem value="Active">Active</MenuItem><MenuItem value="Inactive">Inactive</MenuItem></TextField>
+            <TextField select size="small" label="Sort" value={sortBy} onChange={e => setSortBy(e.target.value)} sx={{ minWidth: 150 }}><MenuItem value="newest">Newest first</MenuItem><MenuItem value="oldest">Oldest first</MenuItem><MenuItem value="name_asc">Name A?Z</MenuItem><MenuItem value="name_desc">Name Z?A</MenuItem></TextField>
+            <Button variant="outlined" onClick={handleRefresh} disabled={loading} startIcon={<RefreshRoundedIcon />} sx={{ color: '#475569', borderColor: '#CBD5E1', bgcolor: '#F8FAFC', '&:hover': { bgcolor: '#F1F5F9', borderColor: '#94A3B8' } }}>Refresh</Button><Button variant="outlined" startIcon={<TableChartOutlinedIcon />} onClick={() => exportUsersToExcel(processedUsers)} disabled={!processedUsers.length} sx={{ color: '#15803D', borderColor: '#86EFAC', bgcolor: '#F0FDF4', '&:hover': { bgcolor: '#DCFCE7', borderColor: '#22C55E' } }}>Excel</Button><Button variant="outlined" startIcon={<PictureAsPdfOutlinedIcon />} onClick={() => exportUsersToPdf(processedUsers, companySettings)} disabled={!processedUsers.length} sx={{ color: '#DC2626', borderColor: '#FCA5A5', bgcolor: '#FEF2F2', '&:hover': { bgcolor: '#FEE2E2', borderColor: '#EF4444' } }}>PDF report</Button>{hasActiveFilters && <Button variant="outlined" onClick={handleResetFilters}>Reset filters</Button>}
+          </Stack>
+          <TableContainer><Table sx={{ minWidth: 780, '& th': { bgcolor: '#F8FAFC', color: '#64748B', fontSize: 11, fontWeight: 700, letterSpacing: .5, py: 1.75 }, '& td': { borderColor: '#EDF0F5', py: 2.25 }, '& tbody tr:nth-of-type(even)': { bgcolor: '#FBFCFE' } }}>
+            <TableHead><TableRow>{['USER', 'CONTACT', 'ROLE & REPORTING', 'STATUS', ''].map(label => <TableCell key={label}>{label}</TableCell>)}</TableRow></TableHead>
+            <TableBody>{loading ? <TableRow><TableCell colSpan={5} align="center"><CircularProgress size={24} /></TableCell></TableRow> : !processedUsers.length ? <TableRow><TableCell colSpan={5} align="center"><Typography sx={{ py: 4 }}>No users found. Try changing your search or filters.</Typography></TableCell></TableRow> : processedUsers.map(row => <TableRow key={row.id} hover>
+              <TableCell><Stack direction="row" sx={{ alignItems: 'center', gap: 1.5 }}><Avatar src={getAvatarUrl(row.profile_image)} sx={{ width: 38, height: 38, bgcolor: COLORS.primarySoft, color: COLORS.primary, fontSize: 14, fontWeight: 700 }}>{getInitials(row.full_name)}</Avatar><Box><Typography sx={{ fontSize: 14, fontWeight: 700 }}>{row.full_name}</Typography><Typography sx={{ mt: .5, fontSize: 12, color: '#64748B' }}>@{row.username}</Typography></Box></Stack></TableCell>
+              <TableCell><Typography sx={{ fontSize: 13 }}>{row.email}</Typography><Typography sx={{ fontSize: 12, color: '#64748B', mt: .5 }}>{row.phone || 'No phone added'}</Typography></TableCell>
+              <TableCell><Typography sx={{ fontSize: 13, fontWeight: 600 }}>{row.role_name || 'No role assigned'}</Typography><Typography sx={{ fontSize: 12, color: '#64748B', mt: .5 }}>{row.manager_name ? `Reports to ${row.manager_name}` : 'No reporting manager'}</Typography></TableCell>
+              <TableCell><Chip size="small" label={row.status} sx={{ borderRadius: '6px', bgcolor: row.status === STATUS_ACTIVE ? '#DCFCE7' : '#FEE2E2', color: row.status === STATUS_ACTIVE ? '#166534' : '#991B1B', fontSize: 12 }} /></TableCell>
+              <TableCell align="right"><Button variant="outlined" size="small" onClick={() => handleOpenViewModal(row)} endIcon={<NavigateNextRoundedIcon />}>View</Button></TableCell>
+            </TableRow>)}</TableBody>
+          </Table></TableContainer>
+          <TablePagination component="div" count={totalCount} page={page} rowsPerPage={rowsPerPage} rowsPerPageOptions={[12,24,48]} onPageChange={(_,value) => setPage(value)} onRowsPerPageChange={e => { setRowsPerPage(Number(e.target.value)); setPage(0); }} sx={{ mt: 1, bgcolor: '#F8FAFC', borderRadius: '10px', '& .MuiTablePagination-toolbar': { flexWrap: 'wrap' } }} />
         </Paper>
-
-        {/* ================= MAIN DATA CONTENT (LIST / GRID) ================= */}
-        {viewMode === "list" ? (
-          /* ================= LIST VIEW (TABLE) ================= */
-          <Paper elevation={0} sx={{ ...cardSx, p: 0, overflow: "hidden", width: "100%", boxSizing: "border-box" }}>
-            <TableContainer sx={{ maxHeight: 600, width: "100%", overflowX: "auto", ...customScrollbarSx }}>
-              <Table stickyHeader sx={{ minWidth: 800, width: "100%" }} size="small">
-                <TableHead>
-                  <TableRow>
-                    {[
-                      { label: "USER", width: "24%" },
-                      { label: "ROLE", width: "14%" },
-                      { label: "MANAGER", width: "14%" },
-                      { label: "CONTACT", width: "22%" },
-                      { label: "STATUS", width: "12%" },
-                      { label: "CREATED", width: "10%" },
-                      { label: "ACTIONS", width: "4%", align: "right" },
-                    ].map((h, i) => (
-                      <TableCell
-                        key={i}
-                        align={h.align || "left"}
-                        sx={{
-                          fontWeight: 800,
-                          color: COLORS.primaryDark,
-                          fontSize: "0.68rem",
-                          letterSpacing: "0.03em",
-                          py: 1,
-                          px: 1.2,
-                          width: h.width,
-                          backgroundColor: "#F8FAFC",
-                          borderBottom: `2px solid ${COLORS.border}`,
-                          whiteSpace: "nowrap",
-                        }}
-                      >
-                        {h.label}
-                      </TableCell>
-                    ))}
-                  </TableRow>
-                </TableHead>
-
-                <TableBody>
-                  {loading ? (
-                    Array.from(new Array(rowsPerPage > 8 ? 8 : rowsPerPage)).map((_, idx) => (
-                      <TableRow key={idx}>
-                        <TableCell sx={{ py: 1, px: 1.2 }}>
-                          <Stack direction="row" alignItems="center" gap={1}>
-                            <Skeleton variant="circular" width={28} height={28} />
-                            <Box sx={{ flex: 1 }}>
-                              <Skeleton width="60%" height={14} />
-                              <Skeleton width="40%" height={10} />
-                            </Box>
-                          </Stack>
-                        </TableCell>
-                        <TableCell sx={{ py: 1, px: 1.2 }}><Skeleton variant="rounded" width={60} height={18} /></TableCell>
-                        <TableCell sx={{ py: 1, px: 1.2 }}><Skeleton width={80} height={12} /></TableCell>
-                        <TableCell sx={{ py: 1, px: 1.2 }}><Skeleton width={100} height={12} /></TableCell>
-                        <TableCell sx={{ py: 1, px: 1.2 }}><Skeleton width={50} height={18} /></TableCell>
-                        <TableCell sx={{ py: 1, px: 1.2 }}><Skeleton width={60} height={12} /></TableCell>
-                        <TableCell align="right" sx={{ py: 1, px: 1.2 }}><Skeleton width={70} height={24} sx={{ ml: "auto" }} /></TableCell>
-                      </TableRow>
-                    ))
-                  ) : processedUsers.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={7} align="center" sx={{ py: 5, border: 0 }}>
-                        <Box sx={{ textAlign: "center", maxWidth: 320, mx: "auto" }}>
-                          <Box
-                            sx={{
-                              width: 52,
-                              height: 52,
-                              borderRadius: "12px",
-                              backgroundColor: COLORS.primarySoft,
-                              color: COLORS.primary,
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              mx: "auto",
-                              mb: 1.5,
-                            }}
-                          >
-                            <Inventory2OutlinedIcon sx={{ fontSize: "1.6rem" }} />
-                          </Box>
-                          <Typography sx={{ fontWeight: 800, color: COLORS.textPrimary, fontSize: "0.9rem" }}>
-                            No Users Found
-                          </Typography>
-                          <Typography sx={{ color: COLORS.textSecondary, fontSize: "0.75rem", mt: 0.3, mb: 1.5 }}>
-                            Try adjusting search queries or filter selections, or create a new user.
-                          </Typography>
-                          <Button
-                            variant="contained"
-                            size="small"
-                            startIcon={<PersonAddAlt1OutlinedIcon sx={{ fontSize: 14 }} />}
-                            onClick={handleOpenAddModal}
-                            sx={primaryButtonSx}
-                          >
-                            Create User
-                          </Button>
-                        </Box>
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    processedUsers.map((row) => {
-                      const isActive = row.status === STATUS_ACTIVE;
-                      const roleChip = getRoleChipByName(row.role_name);
-                      const isSelfRow =
-                        currentUserId !== null &&
-                        currentUserId !== undefined &&
-                        String(row.id) === String(currentUserId);
-
-                      return (
-                        <TableRow
-                          key={row.id}
-                          hover
-                          sx={{
-                            "& td": { borderBottom: `1px solid ${COLORS.border}`, py: 1, px: 1.2 },
-                            "&:hover td": { backgroundColor: "#FAFBFD" },
-                          }}
-                        >
-                          {/* User Column */}
-                          <TableCell>
-                            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                              <Avatar
-                                src={getAvatarUrl(row.profile_image)}
-                                sx={{
-                                  width: 28,
-                                  height: 28,
-                                  backgroundColor: COLORS.primaryDark,
-                                  color: "#FFFFFF",
-                                  fontSize: "0.7rem",
-                                  fontWeight: 700,
-                                }}
-                              >
-                                {getInitials(row.full_name)}
-                              </Avatar>
-                              <Box sx={{ minWidth: 0 }}>
-                                <Typography
-                                  sx={{ fontWeight: 700, color: COLORS.textPrimary, fontSize: "0.78rem", lineHeight: 1.1 }}
-                                  noWrap
-                                >
-                                  {row.full_name}
-                                </Typography>
-                                <Typography sx={{ color: COLORS.textMuted, fontSize: "0.68rem" }} noWrap>
-                                  @{row.username}
-                                </Typography>
-                              </Box>
-                            </Box>
-                          </TableCell>
-
-                          {/* Role */}
-                          <TableCell>
-                            <Chip
-                              label={roleChip.label}
-                              size="small"
-                              sx={{
-                                backgroundColor: roleChip.bg,
-                                color: roleChip.color,
-                                fontWeight: 700,
-                                fontSize: "0.65rem",
-                                height: 20,
-                                px: 0.3,
-                              }}
-                            />
-                          </TableCell>
-
-                          {/* Manager */}
-                          <TableCell sx={{ fontSize: "0.75rem", color: COLORS.textPrimary, fontWeight: 500, whiteSpace: "nowrap" }}>
-                            {row.manager_name || "—"}
-                          </TableCell>
-
-                          {/* Contact */}
-                          <TableCell>
-                            <Stack direction="row" alignItems="center" gap={0.4} sx={{ mb: 0.1 }}>
-                              <MailOutlineRoundedIcon sx={{ fontSize: "0.68rem", color: COLORS.textMuted }} />
-                              <Typography sx={{ fontSize: "0.72rem", color: COLORS.textSecondary }} noWrap>
-                                {row.email}
-                              </Typography>
-                            </Stack>
-                            <Stack direction="row" alignItems="center" gap={0.4}>
-                              <CallOutlinedIcon sx={{ fontSize: "0.68rem", color: COLORS.textMuted }} />
-                              <Typography sx={{ fontSize: "0.72rem", color: COLORS.textSecondary }}>
-                                {row.phone || "N/A"}
-                              </Typography>
-                            </Stack>
-                          </TableCell>
-
-                          {/* Status + Switch */}
-                          <TableCell sx={{ whiteSpace: "nowrap" }}>
-                            <Box sx={{ display: "flex", alignItems: "center", gap: 0.5 }}>
-                              <Chip
-                                label={row.status}
-                                size="small"
-                                sx={{
-                                  fontWeight: 800,
-                                  fontSize: "0.65rem",
-                                  height: 18,
-                                  backgroundColor: isActive ? COLORS.successSoft : COLORS.dangerSoft,
-                                  color: isActive ? COLORS.success : COLORS.danger,
-                                }}
-                              />
-                              <Tooltip title={isSelfRow ? SELF_ACTION_TOOLTIP : (isActive ? "Deactivate User" : "Activate User")}>
-                                <span>
-                                  <Switch
-                                    size="small"
-                                    checked={isActive}
-                                    disabled={isSelfRow}
-                                    onChange={() => handleToggleStatus(row)}
-                                    sx={{
-                                      transform: "scale(0.85)",
-                                      "& .MuiSwitch-switchBase.Mui-checked": { color: COLORS.success },
-                                      "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": {
-                                        backgroundColor: COLORS.success,
-                                      },
-                                    }}
-                                  />
-                                </span>
-                              </Tooltip>
-                            </Box>
-                          </TableCell>
-
-                          {/* Created Date */}
-                          <TableCell sx={{ fontSize: "0.72rem", color: COLORS.textSecondary, fontWeight: 500, whiteSpace: "nowrap" }}>
-                            {formatDate(row.created_at)}
-                          </TableCell>
-
-                          {/* Actions */}
-                          <TableCell align="right" sx={{ whiteSpace: "nowrap" }}>
-                            <Stack direction="row" alignItems="center" justifyContent="flex-end" gap={0.3}>
-                              <Tooltip title="View Details">
-                                <IconButton
-                                  size="small"
-                                  onClick={() => handleOpenViewModal(row)}
-                                  sx={circleActionSx(COLORS.primary, COLORS.primarySoft)}
-                                >
-                                  <VisibilityOutlinedIcon sx={{ fontSize: "0.85rem" }} />
-                                </IconButton>
-                              </Tooltip>
-                              <Tooltip title={isSelfRow ? SELF_ACTION_TOOLTIP : "Edit User"}>
-                                <span>
-                                  <IconButton
-                                    size="small"
-                                    onClick={() => handleOpenEditModal(row)}
-                                    disabled={isSelfRow}
-                                    sx={isSelfRow ? disabledCircleActionSx : circleActionSx(COLORS.warning, COLORS.warningSoft)}
-                                  >
-                                    <EditOutlinedIcon sx={{ fontSize: "0.85rem" }} />
-                                  </IconButton>
-                                </span>
-                              </Tooltip>
-                              <Tooltip title={isSelfRow ? SELF_ACTION_TOOLTIP : "Delete User"}>
-                                <span>
-                                  <IconButton
-                                    size="small"
-                                    onClick={() => {
-                                      setUserToDelete(row);
-                                      setDeleteDialogOpen(true);
-                                    }}
-                                    disabled={isSelfRow}
-                                    sx={isSelfRow ? disabledCircleActionSx : circleActionSx(COLORS.danger, COLORS.dangerSoft)}
-                                  >
-                                    <DeleteOutlineOutlinedIcon sx={{ fontSize: "0.85rem" }} />
-                                  </IconButton>
-                                </span>
-                              </Tooltip>
-                            </Stack>
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })
-                  )}
-                </TableBody>
-              </Table>
-            </TableContainer>
-
-            {/* Pagination */}
-            <TablePagination
-              component="div"
-              count={totalCount}
-              page={page}
-              onPageChange={(e, newPage) => setPage(newPage)}
-              rowsPerPage={rowsPerPage}
-              onRowsPerPageChange={(e) => {
-                setRowsPerPage(parseInt(e.target.value, 10));
-                setPage(0);
-              }}
-              rowsPerPageOptions={[6, 12, 24, 48]}
-              sx={{
-                borderTop: `1px solid ${COLORS.border}`,
-                "& .MuiTablePagination-toolbar": { minHeight: 36, px: 1.5 },
-                "& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows": {
-                  fontSize: "0.72rem",
-                  color: COLORS.textSecondary,
-                },
-                "& .MuiTablePagination-select": { fontSize: "0.72rem" },
-              }}
-            />
-          </Paper>
-        ) : (
-          /* ================= GRID VIEW ================= */
-          <Box sx={{ width: "100%" }}>
-            {loading ? (
-              <Grid container spacing={2}>
-                {Array.from(new Array(6)).map((_, idx) => (
-                  <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }} key={idx}>
-                    <Paper elevation={0} sx={{ ...cardSx, p: 2, borderRadius: "12px" }}>
-                      <Box sx={{ display: "flex", gap: 1.5, mb: 1.5 }}>
-                        <Skeleton variant="circular" width={44} height={44} />
-                        <Box sx={{ flex: 1 }}>
-                          <Skeleton width="70%" height={16} />
-                          <Skeleton width="40%" height={12} />
-                        </Box>
-                      </Box>
-                      <Skeleton width="100%" height={12} sx={{ mb: 0.8 }} />
-                      <Skeleton width="80%" height={12} sx={{ mb: 1.5 }} />
-                      <Skeleton variant="rounded" width="100%" height={32} />
-                    </Paper>
-                  </Grid>
-                ))}
-              </Grid>
-            ) : processedUsers.length === 0 ? (
-              <Paper elevation={0} sx={{ ...cardSx, p: 5, textAlign: "center", borderRadius: "12px" }}>
-                <Box
-                  sx={{
-                    width: 52,
-                    height: 52,
-                    borderRadius: "12px",
-                    backgroundColor: COLORS.primarySoft,
-                    color: COLORS.primary,
-                    display: "flex",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    mx: "auto",
-                    mb: 1.5,
-                  }}
-                >
-                  <Inventory2OutlinedIcon sx={{ fontSize: "1.6rem" }} />
-                </Box>
-                <Typography sx={{ fontWeight: 800, color: COLORS.textPrimary, fontSize: "0.9rem" }}>
-                  No Users Found
-                </Typography>
-                <Typography sx={{ color: COLORS.textSecondary, fontSize: "0.75rem", mt: 0.3, mb: 1.5 }}>
-                  Try adjusting search queries or filter selections, or create a new user.
-                </Typography>
-                <Button
-                  variant="contained"
-                  size="small"
-                  startIcon={<PersonAddAlt1OutlinedIcon sx={{ fontSize: 14 }} />}
-                  onClick={handleOpenAddModal}
-                  sx={primaryButtonSx}
-                >
-                  Create User
-                </Button>
-              </Paper>
-            ) : (
-              <>
-                <Grid container spacing={2}>
-                  {processedUsers.map((user) => {
-                    const isActive = user.status === STATUS_ACTIVE;
-                    const roleChip = getRoleChipByName(user.role_name);
-                    const isSelfRow =
-                      currentUserId !== null &&
-                      currentUserId !== undefined &&
-                      String(user.id) === String(currentUserId);
-
-                    return (
-                      <Grid size={{ xs: 12, sm: 6, md: 4, lg: 3 }} key={user.id}>
-                        <Paper
-                          elevation={0}
-                          sx={{
-                            ...cardSx,
-                            p: 2,
-                            borderRadius: "12px",
-                            display: "flex",
-                            flexDirection: "column",
-                            justifyContent: "space-between",
-                            height: "100%",
-                            position: "relative",
-                            transition: "all 0.2s ease-in-out",
-                            "&:hover": {
-                              borderColor: COLORS.primary,
-                              boxShadow: "0 4px 12px rgba(15, 23, 42, 0.08)",
-                              transform: "translateY(-2px)",
-                            },
-                          }}
-                        >
-                          {/* Top Card Header */}
-                          <Box>
-                            <Box sx={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", mb: 1.5 }}>
-                              <Box sx={{ display: "flex", alignItems: "center", gap: 1.2 }}>
-                                <Avatar
-                                  src={getAvatarUrl(user.profile_image)}
-                                  sx={{
-                                    width: 44,
-                                    height: 44,
-                                    backgroundColor: COLORS.primaryDark,
-                                    color: "#FFFFFF",
-                                    fontSize: "0.9rem",
-                                    fontWeight: 800,
-                                    border: `2px solid ${COLORS.border}`,
-                                  }}
-                                >
-                                  {getInitials(user.full_name)}
-                                </Avatar>
-                                <Box sx={{ minWidth: 0 }}>
-                                  <Typography
-                                    sx={{ fontWeight: 800, color: COLORS.textPrimary, fontSize: "0.85rem", lineHeight: 1.2 }}
-                                    noWrap
-                                  >
-                                    {user.full_name}
-                                  </Typography>
-                                  <Typography sx={{ color: COLORS.textMuted, fontSize: "0.72rem" }} noWrap>
-                                    @{user.username}
-                                  </Typography>
-                                </Box>
-                              </Box>
-
-                              {/* Status Switch */}
-                              <Tooltip title={isSelfRow ? SELF_ACTION_TOOLTIP : (isActive ? "Deactivate User" : "Activate User")}>
-                                <span>
-                                  <Switch
-                                    size="small"
-                                    checked={isActive}
-                                    disabled={isSelfRow}
-                                    onChange={() => handleToggleStatus(user)}
-                                    sx={{
-                                      "& .MuiSwitch-switchBase.Mui-checked": { color: COLORS.success },
-                                      "& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track": {
-                                        backgroundColor: COLORS.success,
-                                      },
-                                    }}
-                                  />
-                                </span>
-                              </Tooltip>
-                            </Box>
-
-                            {/* Role Badge & Manager */}
-                            <Stack direction="row" alignItems="center" gap={1} sx={{ mb: 1.5, flexWrap: "wrap" }}>
-                              <Chip
-                                label={roleChip.label}
-                                size="small"
-                                sx={{
-                                  backgroundColor: roleChip.bg,
-                                  color: roleChip.color,
-                                  fontWeight: 800,
-                                  fontSize: "0.65rem",
-                                  height: 20,
-                                  px: 0.5,
-                                }}
-                              />
-                              <Chip
-                                label={isActive ? "Active" : "Inactive"}
-                                size="small"
-                                sx={{
-                                  fontWeight: 800,
-                                  fontSize: "0.65rem",
-                                  height: 20,
-                                  backgroundColor: isActive ? COLORS.successSoft : COLORS.dangerSoft,
-                                  color: isActive ? COLORS.success : COLORS.danger,
-                                }}
-                              />
-                            </Stack>
-
-                            <Divider sx={{ my: 1, borderColor: COLORS.border }} />
-
-                            {/* Contact & Details Info */}
-                            <Box sx={{ display: "flex", flexDirection: "column", gap: 0.8, my: 1.2 }}>
-                              <Stack direction="row" alignItems="center" gap={0.8}>
-                                <MailOutlineRoundedIcon sx={{ fontSize: "0.85rem", color: COLORS.textMuted }} />
-                                <Typography sx={{ fontSize: "0.75rem", color: COLORS.textSecondary }} noWrap>
-                                  {user.email}
-                                </Typography>
-                              </Stack>
-
-                              <Stack direction="row" alignItems="center" gap={0.8}>
-                                <CallOutlinedIcon sx={{ fontSize: "0.85rem", color: COLORS.textMuted }} />
-                                <Typography sx={{ fontSize: "0.75rem", color: COLORS.textSecondary }}>
-                                  {user.phone || "No contact number"}
-                                </Typography>
-                              </Stack>
-
-                              <Stack direction="row" alignItems="center" gap={0.8}>
-                                <GroupsOutlinedIcon sx={{ fontSize: "0.85rem", color: COLORS.textMuted }} />
-                                <Typography sx={{ fontSize: "0.75rem", color: COLORS.textSecondary }} noWrap>
-                                  Manager: <Box component="span" sx={{ fontWeight: 700, color: COLORS.textPrimary }}>{user.manager_name || "None"}</Box>
-                                </Typography>
-                              </Stack>
-                            </Box>
-                          </Box>
-
-                          {/* Card Action Buttons */}
-                          <Box sx={{ pt: 1.2, borderTop: `1px solid ${COLORS.border}`, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", columnGap: 1, rowGap: 0.75, mt: 1 }}>
-                            <Typography sx={{ fontSize: "0.68rem", color: COLORS.textMuted, fontWeight: 600, flex: "1 1 120px", whiteSpace: "nowrap" }}>
-                              Joined {formatDate(user.created_at)}
-                            </Typography>
-
-                            <Stack direction="row" alignItems="center" gap={0.4} sx={{ flexShrink: 0 }}>
-                              <Tooltip title="View Details">
-                                <IconButton
-                                  size="small"
-                                  onClick={() => handleOpenViewModal(user)}
-                                  sx={circleActionSx(COLORS.primary, COLORS.primarySoft)}
-                                >
-                                  <VisibilityOutlinedIcon sx={{ fontSize: "0.85rem" }} />
-                                </IconButton>
-                              </Tooltip>
-                              <Tooltip title={isSelfRow ? SELF_ACTION_TOOLTIP : "Edit User"}>
-                                <span>
-                                  <IconButton
-                                    size="small"
-                                    onClick={() => handleOpenEditModal(user)}
-                                    disabled={isSelfRow}
-                                    sx={isSelfRow ? disabledCircleActionSx : circleActionSx(COLORS.warning, COLORS.warningSoft)}
-                                  >
-                                    <EditOutlinedIcon sx={{ fontSize: "0.85rem" }} />
-                                  </IconButton>
-                                </span>
-                              </Tooltip>
-                              <Tooltip title={isSelfRow ? SELF_ACTION_TOOLTIP : "Delete User"}>
-                                <span>
-                                  <IconButton
-                                    size="small"
-                                    onClick={() => {
-                                      setUserToDelete(user);
-                                      setDeleteDialogOpen(true);
-                                    }}
-                                    disabled={isSelfRow}
-                                    sx={isSelfRow ? disabledCircleActionSx : circleActionSx(COLORS.danger, COLORS.dangerSoft)}
-                                  >
-                                    <DeleteOutlineOutlinedIcon sx={{ fontSize: "0.85rem" }} />
-                                  </IconButton>
-                                </span>
-                              </Tooltip>
-                            </Stack>
-                          </Box>
-                        </Paper>
-                      </Grid>
-                    );
-                  })}
-                </Grid>
-
-                {/* Grid Pagination */}
-                <Box sx={{ display: "flex", justifyContent: "flex-end", mt: 2 }}>
-                  <TablePagination
-                    component="div"
-                    count={totalCount}
-                    page={page}
-                    onPageChange={(e, newPage) => setPage(newPage)}
-                    rowsPerPage={rowsPerPage}
-                    onRowsPerPageChange={(e) => {
-                      setRowsPerPage(parseInt(e.target.value, 10));
-                      setPage(0);
-                    }}
-                    rowsPerPageOptions={[6, 12, 24, 48]}
-                    sx={{
-                      "& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows": {
-                        fontSize: "0.72rem",
-                        color: COLORS.textSecondary,
-                      },
-                      "& .MuiTablePagination-select": { fontSize: "0.72rem" },
-                    }}
-                  />
-                </Box>
-              </>
-            )}
-          </Box>
-        )}
       </Box>
 
       {/* ================= ADD / EDIT USER POPUP MODAL (DIALOG) ================= */}
-      <Dialog
-        open={userModalOpen}
-        onClose={() => !formSubmitting && setUserModalOpen(false)}
-        TransitionComponent={SlideTransition}
-        maxWidth="sm"
-        fullWidth
-        PaperProps={{
-          sx: {
-            borderRadius: "14px",
-            p: 0,
-            overflow: "hidden",
-            boxShadow: "0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1)",
-          },
-        }}
-      >
-        {/* Modal Header */}
-        <Box
-          sx={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            px: 3,
-            py: 2,
-            backgroundColor: COLORS.primary,
-            color: "#FFFFFF",
-          }}
-        >
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-            <PersonAddAlt1OutlinedIcon sx={{ color: COLORS.accentGold, fontSize: "1.2rem" }} />
-            <Typography sx={{ fontWeight: 800, fontSize: "0.95rem" }}>
-              {modalMode === "add" ? "Add New User Account" : "Edit User Account"}
-            </Typography>
-          </Box>
-          <IconButton size="small" onClick={() => setUserModalOpen(false)} disabled={formSubmitting} sx={{ color: "#FFFFFF", opacity: 0.8, "&:hover": { opacity: 1 } }}>
-            <CloseIcon fontSize="small" />
-          </IconButton>
+      <Dialog open={userModalOpen} onClose={() => !formSubmitting && setUserModalOpen(false)} maxWidth={false} fullWidth aria-labelledby="user-form-title" slotProps={{ paper: { sx: { width: 760, maxWidth: 'calc(100vw - 32px)', maxHeight: 'calc(100dvh - 32px)', m: 2, borderRadius: '20px', overflow: 'hidden' } } }}>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: { xs: 2, sm: 3 }, py: 2.5, borderBottom: '1px solid #E5EAF1', flexShrink: 0 }}>
+          <Box sx={{ width: 44, height: 44, display: 'grid', placeItems: 'center', borderRadius: '12px', bgcolor: COLORS.primarySoft, color: COLORS.primary, flexShrink: 0 }}><PersonAddAlt1OutlinedIcon /></Box>
+          <Box sx={{ flex: 1 }}><Typography id="user-form-title" sx={{ fontSize: 20, fontWeight: 800, color: '#111827' }}>{modalMode === 'add' ? 'Create user account' : 'Edit user account'}</Typography><Typography sx={{ fontSize: 12, color: '#64748B', mt: .5 }}>Set up identity, role and secure account access.</Typography></Box>
+          <IconButton aria-label="Close user form" disabled={formSubmitting} onClick={() => setUserModalOpen(false)} sx={{ border: '1px solid #E2E8F0', bgcolor: '#F8FAFC', borderRadius: '10px' }}><CloseIcon sx={{ fontSize: 20 }} /></IconButton>
         </Box>
-
-        {modalLoading ? (
-          <Box sx={{ p: 4, textAlign: "center" }}>
-            <CircularProgress size={32} sx={{ color: COLORS.primary }} />
-            <Typography sx={{ mt: 1.5, fontSize: "0.8rem", color: COLORS.textSecondary, fontWeight: 600 }}>
-              Loading user details...
-            </Typography>
-          </Box>
-        ) : (
-          <DialogContent sx={{ p: 3, maxHeight: "75vh", overflowY: "auto", ...customScrollbarSx }}>
-            <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
-              
-              <SectionTitle>Basic Information</SectionTitle>
-              
-              <Grid container spacing={1.5}>
-                <Grid size={{ xs: 12, sm: 6 }}>
-                  <FieldLabel>Full Name *</FieldLabel>
-                  <TextField
-                    fullWidth
-                    size="small"
-                    placeholder="e.g. Rahul Sharma"
-                    value={userForm.full_name}
-                    onChange={(e) => handleFormChange("full_name", e.target.value)}
-                    error={Boolean(formErrors.full_name)}
-                    helperText={formErrors.full_name || ""}
-                    sx={controlSx}
-                  />
-                </Grid>
-
-                <Grid size={{ xs: 12, sm: 6 }}>
-                  <FieldLabel>Username *</FieldLabel>
-                  <TextField
-                    fullWidth
-                    size="small"
-                    placeholder="e.g. rahul_sharma"
-                    value={userForm.username}
-                    onChange={(e) => handleFormChange("username", e.target.value)}
-                    error={Boolean(formErrors.username)}
-                    helperText={formErrors.username || ""}
-                    sx={controlSx}
-                  />
-                </Grid>
-
-                <Grid size={{ xs: 12, sm: 6 }}>
-                  <FieldLabel>Email Address *</FieldLabel>
-                  <TextField
-                    fullWidth
-                    size="small"
-                    type="email"
-                    placeholder="rahul@solar.com"
-                    value={userForm.email}
-                    onChange={(e) => handleFormChange("email", e.target.value)}
-                    error={Boolean(formErrors.email)}
-                    helperText={formErrors.email || ""}
-                    sx={controlSx}
-                  />
-                </Grid>
-
-                <Grid size={{ xs: 12, sm: 6 }}>
-                  <FieldLabel>Phone Number *</FieldLabel>
-                  <TextField
-                    fullWidth
-                    size="small"
-                    placeholder="+91 98765 43210"
-                    value={userForm.phone}
-                    onChange={(e) => handleFormChange("phone", e.target.value)}
-                    error={Boolean(formErrors.phone)}
-                    helperText={formErrors.phone || ""}
-                    sx={controlSx}
-                  />
-                </Grid>
-              </Grid>
-
-              <SectionTitle>Role &amp; Reporting</SectionTitle>
-
-              <Grid container spacing={1.5}>
-                <Grid size={{ xs: 12, sm: Number(userForm.role_id) === ROLE_SALES ? 6 : 12 }}>
-                  <FieldLabel>Assign Role *</FieldLabel>
-                  <Select
-                    fullWidth
-                    size="small"
-                    value={userForm.role_id}
-                    onChange={(e) => handleFormChange("role_id", e.target.value)}
-                    IconComponent={KeyboardArrowDownRoundedIcon}
-                    sx={controlSx}
-                  >
-                    {availableRoles.length > 0 ? (
-                      availableRoles.map((r) => (
-                        <MenuItem key={r.id} value={r.id} sx={{ fontSize: "0.8rem" }}>
-                          {r.role_name} {r.is_system ? "" : "(Custom)"}
-                        </MenuItem>
-                      ))
-                    ) : (
-                      <>
-                        <MenuItem value={ROLE_SUPER_ADMIN} sx={{ fontSize: "0.8rem" }}>Super Admin</MenuItem>
-                        {can("has_manager_role") && (
-                          <MenuItem value={ROLE_MANAGER} sx={{ fontSize: "0.8rem" }}>Manager</MenuItem>
-                        )}
-                        <MenuItem value={ROLE_SALES} sx={{ fontSize: "0.8rem" }}>Sales Representative</MenuItem>
-                        <MenuItem value={ROLE_SITE_ENGINEER} sx={{ fontSize: "0.8rem" }}>Site Engineer</MenuItem>
-                      </>
-                    )}
-                  </Select>
-                </Grid>
-
-                {Number(userForm.role_id) === ROLE_SALES && (
-                  <Grid size={{ xs: 12, sm: 6 }}>
-                    <FieldLabel>Reporting Manager *</FieldLabel>
-                    <Select
-                      fullWidth
-                      displayEmpty
-                      size="small"
-                      value={userForm.manager_id}
-                      onChange={(e) => handleFormChange("manager_id", e.target.value)}
-                      IconComponent={KeyboardArrowDownRoundedIcon}
-                      error={Boolean(formErrors.manager_id)}
-                      sx={controlSx}
-                      renderValue={(val) =>
-                        val === "" ? (
-                          <Box component="span" sx={{ color: COLORS.textMuted, fontSize: "0.8rem" }}>Select a manager...</Box>
-                        ) : (
-                          managersList.find((m) => String(m.id) === String(val))?.full_name || ""
-                        )
-                      }
-                    >
-                      {managersList.map((mgr) => (
-                        <MenuItem key={mgr.id} value={mgr.id} sx={{ fontSize: "0.8rem" }}>
-                          {mgr.full_name} ({mgr.role_name || "Manager"})
-                        </MenuItem>
-                      ))}
-                    </Select>
-                    {formErrors.manager_id && (
-                      <Typography sx={{ color: COLORS.danger, fontSize: "0.7rem", mt: 0.5 }}>
-                        {formErrors.manager_id}
-                      </Typography>
-                    )}
-                  </Grid>
-                )}
-              </Grid>
-
-              {modalMode === "add" && (
-                <>
-                  <SectionTitle>Security Credentials</SectionTitle>
-
-                  <Grid container spacing={1.5}>
-                    <Grid size={{ xs: 12, sm: 6 }}>
-                      <FieldLabel>Password *</FieldLabel>
-                      <TextField
-                        fullWidth
-                        size="small"
-                        type={showPassword ? "text" : "password"}
-                        placeholder="Min 8 chars, uppercase & special"
-                        value={userForm.password}
-                        onChange={(e) => handleFormChange("password", e.target.value)}
-                        error={Boolean(formErrors.password)}
-                        helperText={formErrors.password || ""}
-                        sx={controlSx}
-                        InputProps={{
-                          endAdornment: (
-                            <InputAdornment position="end">
-                              <IconButton size="small" onClick={() => setShowPassword(!showPassword)} edge="end">
-                                {showPassword ? <VisibilityOff sx={{ fontSize: 16 }} /> : <Visibility sx={{ fontSize: 16 }} />}
-                              </IconButton>
-                            </InputAdornment>
-                          ),
-                        }}
-                      />
-                    </Grid>
-
-                    <Grid size={{ xs: 12, sm: 6 }}>
-                      <FieldLabel>Confirm Password *</FieldLabel>
-                      <TextField
-                        fullWidth
-                        size="small"
-                        type={showPassword ? "text" : "password"}
-                        placeholder="Re-enter password"
-                        value={userForm.confirm_password}
-                        onChange={(e) => handleFormChange("confirm_password", e.target.value)}
-                        error={Boolean(formErrors.confirm_password)}
-                        helperText={formErrors.confirm_password || ""}
-                        sx={controlSx}
-                      />
-                    </Grid>
-                  </Grid>
-                </>
-              )}
-
-            </Box>
-          </DialogContent>
-        )}
-
-        <DialogActions sx={{ px: 3, py: 2, borderTop: `1px solid ${COLORS.border}`, gap: 1, backgroundColor: COLORS.card }}>
-          <Button variant="outlined" onClick={() => setUserModalOpen(false)} disabled={formSubmitting} sx={outlinedButtonSx}>
-            Cancel
-          </Button>
-          <Button
-            variant="contained"
-            onClick={handleSaveUser}
-            disabled={formSubmitting || modalLoading}
-            startIcon={formSubmitting ? <CircularProgress size={14} color="inherit" /> : <AddIcon sx={{ fontSize: 16 }} />}
-            sx={primaryButtonSx}
-          >
-            {modalMode === "add" ? "Create User" : "Save Changes"}
-          </Button>
-        </DialogActions>
+        {modalLoading ? <Box sx={{ py: 6, textAlign: 'center' }}><CircularProgress size={28} /></Box> : <DialogContent sx={{ bgcolor: '#F8FAFC', overflowY: 'auto', ...customScrollbarSx, '& .MuiOutlinedInput-root': { bgcolor: '#fff', borderRadius: '10px', minHeight: 44 }, '& .MuiInputBase-input': { fontSize: 13 }, '& .MuiInputLabel-root': { fontSize: 13 } }}>
+          <Stack spacing={2.5}>
+            <Paper variant="outlined" sx={{ p: { xs: 2, sm: 2.5 }, borderRadius: '14px', borderColor: '#E5EAF1' }}>
+              <Typography sx={{ fontSize: 14, fontWeight: 800, mb: .5 }}>Basic information</Typography><Typography sx={{ fontSize: 12, color: '#64748B', mb: 2.5 }}>Contact details and a unique username for this team member.</Typography>
+              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2.5 }}>
+                {[['Full name','full_name','e.g. Rahul Sharma'],['Username','username','e.g. rahul_sharma'],['Email address','email','name@company.com'],['Phone number','phone','e.g. 9876543210']].map(([label,key,placeholder]) => <TextField key={key} required fullWidth size="small" label={label} placeholder={placeholder} type={key === 'email' ? 'email' : key === 'phone' ? 'tel' : 'text'} autoComplete={key === 'username' ? 'off' : key === 'email' ? 'email' : key === 'phone' ? 'tel' : 'name'} value={userForm[key]} onChange={e => handleFormChange(key,e.target.value)} error={Boolean(formErrors[key])} helperText={formErrors[key]} />)}
+              </Box>
+            </Paper>
+            <Paper variant="outlined" sx={{ p: { xs: 2, sm: 2.5 }, borderRadius: '14px', borderColor: '#E5EAF1' }}>
+              <Typography sx={{ fontSize: 14, fontWeight: 800, mb: .5 }}>Role & reporting</Typography><Typography sx={{ fontSize: 12, color: '#64748B', mb: 2.5 }}>Choose the user's role and reporting manager.</Typography>
+              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: Number(userForm.role_id) === ROLE_SALES ? '1fr 1fr' : '1fr' }, gap: 2.5 }}>
+                <TextField select required fullWidth size="small" label="Assign role" value={userForm.role_id} onChange={e => handleFormChange('role_id',e.target.value)} error={Boolean(formErrors.role_id)} helperText={formErrors.role_id}>
+                  {(availableRoles.length ? availableRoles : [{ id: ROLE_SUPER_ADMIN, role_name: 'Super Admin' }, ...(can('has_manager_role') ? [{ id: ROLE_MANAGER, role_name: 'Manager' }] : []), { id: ROLE_SALES, role_name: 'Sales Representative' }, { id: ROLE_SITE_ENGINEER, role_name: 'Site Engineer' }]).map(role => <MenuItem key={role.id} value={role.id}>{role.role_name}</MenuItem>)}
+                </TextField>
+                {Number(userForm.role_id) === ROLE_SALES && <TextField select required fullWidth size="small" label="Reporting manager" value={userForm.manager_id} onChange={e => handleFormChange('manager_id',e.target.value)} error={Boolean(formErrors.manager_id)} helperText={formErrors.manager_id} slotProps={{ inputLabel: { shrink: true }, select: { displayEmpty: true } }}><MenuItem value="" disabled>Select a manager</MenuItem>{managersList.map(manager => <MenuItem key={manager.id} value={manager.id}>{manager.full_name}</MenuItem>)}</TextField>}
+              </Box>
+            </Paper>
+            {modalMode === 'add' && <Paper variant="outlined" sx={{ p: { xs: 2, sm: 2.5 }, borderRadius: '14px', borderColor: '#E5EAF1' }}>
+              <Typography sx={{ fontSize: 14, fontWeight: 800, mb: .5 }}>Security credentials</Typography><Typography sx={{ fontSize: 12, color: '#64748B', mb: 2.5 }}>Use at least 8 characters, including an uppercase letter and a special character.</Typography>
+              <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' }, gap: 2.5 }}>
+                <TextField required fullWidth size="small" label="Password" type={showPassword ? 'text' : 'password'} autoComplete="new-password" value={userForm.password} onChange={e => handleFormChange('password',e.target.value)} error={Boolean(formErrors.password)} helperText={formErrors.password} slotProps={{ input: { endAdornment: <InputAdornment position="end"><IconButton aria-label={showPassword ? 'Hide password' : 'Show password'} onClick={() => setShowPassword(!showPassword)} size="small">{showPassword ? <VisibilityOff sx={{ fontSize: 18 }} /> : <Visibility sx={{ fontSize: 18 }} />}</IconButton></InputAdornment> } }} />
+                <TextField required fullWidth size="small" label="Confirm password" type={showPassword ? 'text' : 'password'} autoComplete="new-password" value={userForm.confirm_password} onChange={e => handleFormChange('confirm_password',e.target.value)} error={Boolean(formErrors.confirm_password)} helperText={formErrors.confirm_password} />
+              </Box>
+            </Paper>}
+          </Stack>
+        </DialogContent>}
+        <DialogActions sx={{ px: { xs: 2, sm: 3 }, py: 2, bgcolor: '#fff', flexShrink: 0, justifyContent: { xs: 'flex-end', sm: 'space-between' }, gap: 1.5 }}><Typography sx={{ display: { xs: 'none', sm: 'block' }, fontSize: 11, color: '#64748B', mr: 'auto' }}>Fields marked * are required</Typography><Button variant="outlined" disabled={formSubmitting} onClick={() => setUserModalOpen(false)} sx={{ color: '#475569', borderColor: '#CBD5E1' }}>Cancel</Button><Button variant="contained" disabled={formSubmitting || modalLoading} onClick={handleSaveUser} startIcon={formSubmitting ? <CircularProgress size={16} color="inherit" /> : <PersonAddAlt1OutlinedIcon />}>{formSubmitting ? 'Saving...' : modalMode === 'add' ? 'Create user' : 'Save changes'}</Button></DialogActions>
       </Dialog>
 
       {/* ================= VIEW DETAILS MODAL (DIALOG) ================= */}
@@ -2277,10 +1227,10 @@ const Users = () => {
               >
                 {getInitials(viewDetails.full_name)}
               </Avatar>
-              <Typography sx={{ fontWeight: 800, fontSize: "1rem", color: COLORS.textPrimary }}>
+              <Typography sx={{ fontWeight: 800, fontSize: "1rem", color: "#111827" }}>
                 {viewDetails.full_name}
               </Typography>
-              <Typography sx={{ fontSize: "0.75rem", color: COLORS.textMuted }}>
+              <Typography sx={{ fontSize: "0.75rem", color: "#111827" }}>
                 @{viewDetails.username}
               </Typography>
               {viewDetails.role_name && (
@@ -2324,10 +1274,10 @@ const Users = () => {
                     {item.icon}
                   </Avatar>
                   <Box sx={{ minWidth: 0 }}>
-                    <Typography sx={{ fontSize: "0.62rem", fontWeight: 700, color: COLORS.textMuted, textTransform: "uppercase" }}>
+                    <Typography sx={{ fontSize: "0.62rem", fontWeight: 700, color: "#111827", textTransform: "uppercase" }}>
                       {item.label}
                     </Typography>
-                    <Typography sx={{ fontSize: "0.78rem", fontWeight: 600, color: COLORS.textPrimary, wordBreak: "break-word" }}>
+                    <Typography sx={{ fontSize: "0.78rem", fontWeight: 600, color: "#111827", wordBreak: "break-word" }}>
                       {item.value}
                     </Typography>
                   </Box>
@@ -2454,3 +1404,4 @@ const Users = () => {
 };
 
 export default Users;
+import {useLocation as useSearchLocation} from 'react-router-dom';

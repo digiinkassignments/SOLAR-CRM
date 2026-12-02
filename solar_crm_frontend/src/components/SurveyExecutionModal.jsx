@@ -1,3 +1,4 @@
+import { uiColors } from '../theme/tokens';
 import SurveyDocuments from "./SurveyDocuments";
 import React, { useState, useEffect } from "react";
 import {
@@ -37,13 +38,13 @@ import {
 import { completeSurvey, uploadSurveyPhotos } from "../services/surveyService";
 
 const COLORS = {
-  primary: "#0F172A",
-  primaryDark: "#020617",
+  primary: uiColors.primary,
+  primaryDark: uiColors.primaryDark,
   primarySoft: "#FEF3C7",
   accent: "#F59E0B",
   border: "#E2E8F0",
-  textPrimary: "#0F172A",
-  textSecondary: "#64748B",
+  textPrimary: "#111827",
+  textSecondary: "#374151",
   success: "#16A34A",
 };
 
@@ -232,10 +233,10 @@ export default function SurveyExecutionModal({ open, onClose, survey, lead, onCo
             <SolarIcon sx={{ color: "#25D366", fontSize: 24 }} />
           </Box>
           <Box>
-            <Typography sx={{ fontWeight: 800, fontSize: "1.1rem", fontFamily: "'Inter', sans-serif" }}>
+            <Typography sx={{ fontWeight: 800, fontSize: "1.1rem", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
               Execute Site Survey & Measurement
             </Typography>
-            <Typography sx={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.8)", fontFamily: "'Inter', sans-serif" }}>
+            <Typography sx={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.8)", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
               Record roof dimensions, electrical capacity, photos, & GPS location
             </Typography>
           </Box>
@@ -251,10 +252,10 @@ export default function SurveyExecutionModal({ open, onClose, survey, lead, onCo
         <Paper elevation={0} sx={{ p: 1.8, mb: 2.5, borderRadius: "12px", border: `1px solid ${COLORS.border}`, bgcolor: "#F8FAFC" }}>
           <Grid container spacing={1} alignItems="center">
             <Grid item xs={12} sm={6}>
-              <Typography sx={{ fontWeight: 700, fontSize: "0.9rem", color: COLORS.textPrimary }}>
+              <Typography sx={{ fontWeight: 700, fontSize: "0.9rem", color: "#111827" }}>
                 👤 {lead?.customer_name} ({lead?.lead_code})
               </Typography>
-              <Typography sx={{ fontSize: "0.78rem", color: COLORS.textSecondary }}>
+              <Typography sx={{ fontSize: "0.78rem", color: "#111827" }}>
                 📞 {lead?.mobile_number} | 📍 {lead?.city || lead?.address || "Site Location"}
               </Typography>
             </Grid>
@@ -265,7 +266,7 @@ export default function SurveyExecutionModal({ open, onClose, survey, lead, onCo
                 size="small"
                 sx={{ fontWeight: 700, fontSize: "0.75rem" }}
               />
-              <Typography sx={{ fontSize: "0.75rem", color: COLORS.textSecondary, mt: 0.5 }}>
+              <Typography sx={{ fontSize: "0.75rem", color: "#111827", mt: 0.5 }}>
                 📅 Scheduled: {survey?.scheduled_date ? String(survey.scheduled_date).slice(0, 10) : "N/A"} at {survey?.scheduled_time || "N/A"}
               </Typography>
             </Grid>
@@ -282,13 +283,13 @@ export default function SurveyExecutionModal({ open, onClose, survey, lead, onCo
             <Paper elevation={0} sx={{ p: 2, borderRadius: "12px", border: `1px solid ${COLORS.border}`, bgcolor: "#FFFFFF" }}>
               <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 2 }}>
                 <SolarIcon sx={{ color: COLORS.primary, fontSize: 20 }} />
-                <Typography sx={{ fontWeight: 800, fontSize: "0.9rem", color: COLORS.primaryDark, textTransform: "uppercase", letterSpacing: "0.04em" }}>
+                <Typography sx={{ fontWeight: 800, fontSize: "0.9rem", color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em" }}>
                   1. Roof & Structural Specifications
                 </Typography>
               </Stack>
               <Grid container spacing={2}>
                 <Grid item xs={12} sm={4}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.8 }}>
+                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.8 }}>
                     Roof Type *
                   </Typography>
                   <Select
@@ -307,7 +308,7 @@ export default function SurveyExecutionModal({ open, onClose, survey, lead, onCo
                 </Grid>
 
                 <Grid item xs={12} sm={4}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.8 }}>
+                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.8 }}>
                     Usable Roof Area (sq. ft.) *
                   </Typography>
                   <TextField
@@ -322,7 +323,7 @@ export default function SurveyExecutionModal({ open, onClose, survey, lead, onCo
                 </Grid>
 
                 <Grid item xs={12} sm={4}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.8 }}>
+                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.8 }}>
                     Shadow Analysis *
                   </Typography>
                   <Select
@@ -348,13 +349,13 @@ export default function SurveyExecutionModal({ open, onClose, survey, lead, onCo
             <Paper elevation={0} sx={{ p: 2, borderRadius: "12px", border: `1px solid ${COLORS.border}`, bgcolor: "#FFFFFF" }}>
               <Stack direction="row" alignItems="center" spacing={1} sx={{ mb: 2 }}>
                 <MeterIcon sx={{ color: COLORS.primary, fontSize: 20 }} />
-                <Typography sx={{ fontWeight: 800, fontSize: "0.9rem", color: COLORS.primaryDark, textTransform: "uppercase", letterSpacing: "0.04em" }}>
+                <Typography sx={{ fontWeight: 800, fontSize: "0.9rem", color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em" }}>
                   2. Electrical Connection & GPS Coordinates
                 </Typography>
               </Stack>
               <Grid container spacing={2}>
                 <Grid item xs={12} sm={4}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.8 }}>
+                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.8 }}>
                     Electrical Phase *
                   </Typography>
                   <Select
@@ -373,7 +374,7 @@ export default function SurveyExecutionModal({ open, onClose, survey, lead, onCo
                 </Grid>
 
                 <Grid item xs={12} sm={4}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.8 }}>
+                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.8 }}>
                     Sanctioned Load (kW)
                   </Typography>
                   <TextField
@@ -388,7 +389,7 @@ export default function SurveyExecutionModal({ open, onClose, survey, lead, onCo
                 </Grid>
 
                 <Grid item xs={12} sm={4}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.8 }}>
+                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.8 }}>
                     GPS Tagging (Latitude & Longitude)
                   </Typography>
                   <Button
@@ -421,7 +422,7 @@ export default function SurveyExecutionModal({ open, onClose, survey, lead, onCo
               <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 2 }}>
                 <Stack direction="row" alignItems="center" spacing={1}>
                   <AddPhotoIcon sx={{ color: COLORS.primary, fontSize: 20 }} />
-                  <Typography sx={{ fontWeight: 800, fontSize: "0.9rem", color: COLORS.primaryDark, textTransform: "uppercase", letterSpacing: "0.04em" }}>
+                  <Typography sx={{ fontWeight: 800, fontSize: "0.9rem", color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em" }}>
                     3. Site Inspection Photos (Roof, Meter Box, Obstructions)
                   </Typography>
                 </Stack>
@@ -454,7 +455,7 @@ export default function SurveyExecutionModal({ open, onClose, survey, lead, onCo
                     bgcolor: "#FAF8FC",
                   }}
                 >
-                  <Typography sx={{ fontSize: "0.8rem", color: COLORS.textSecondary }}>
+                  <Typography sx={{ fontSize: "0.8rem", color: "#111827" }}>
                     📷 No site photos attached yet. Click "Upload Photos" to add roof layout, meter, & obstruction views.
                   </Typography>
                 </Box>
@@ -494,7 +495,7 @@ export default function SurveyExecutionModal({ open, onClose, survey, lead, onCo
 
           {/* SECTION 4: SITE NOTES */}
           <Grid item xs={12}>
-            <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.8 }}>
+            <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.8 }}>
               Surveyor Notes & Technical Constraints
             </Typography>
             <TextField

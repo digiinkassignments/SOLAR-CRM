@@ -1,4 +1,3 @@
-import { useEffect, useState } from 'react';
 import { Alert, Stack, Typography } from '@mui/material';
 
 export default function QuotationTurnkeyScope({ capacity, base, discount, total }) {

@@ -55,21 +55,21 @@ export default function CustomerTypeGstSettings() {
   }
 
   return <Paper variant="outlined" sx={{ p: { xs: 2, sm: 3 }, mb: 3, borderRadius: 3 }}>
-    <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" gap={1}>
+    <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" spacing={1}>
       <Box><Typography variant="h6">GST rules by customer type</Typography>
-        <Typography variant="body2" color="text.secondary">Super Admin controls the central policy. Every change requires a reason and is recorded.</Typography></Box>
-      <Button onClick={() => loadHistory()} disabled={loadingHistory} sx={{ whiteSpace: 'nowrap', alignSelf: { xs: 'flex-start', sm: 'flex-start' } }}>View rule history</Button>
+        <Typography variant="body2" color="text.secondary">Super Admin controls the central policy. Every change is recorded; adding a reason is optional.</Typography></Box>
+      <Button onClick={() => loadHistory()} disabled={loadingHistory}>View rule history</Button>
     </Stack>
     <Alert severity="info" sx={{ my: 2 }}>Quotation drafts use these rules on calculation and issue. Issued documents retain their saved treatment. Invoice drafts use the same rules, and linked invoices inherit the quotation treatment.</Alert>
     {message && <Alert severity={message.severity} sx={{ mb: 2 }}>{message.text}</Alert>}
     {!rules ? <Button onClick={load}>Load GST rules</Button> : <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0, 1fr))' }, gap: 2 }}>
-      {rules.map(rule => <Paper key={rule.customer_type} variant="outlined" sx={{ p: 2, borderRadius: 2, minWidth: 0, minHeight: 300, display: 'flex', flexDirection: 'column', alignItems: 'stretch' }}>
+      {rules.map(rule => <Paper key={rule.customer_type} variant="outlined" sx={{ p: 2, borderRadius: 2, minWidth: 0 }}>
         <Typography fontWeight={800}>{rule.customer_type}</Typography>
         <Chip sx={{ my: 1 }} size="small" color={rule.enabled ? (rule.gst_applicable ? 'primary' : 'default') : 'warning'} label={rule.gst_applicable ? 'Charged' : 'Not charged'} />
         {!rule.enabled && <Typography variant="body2" color="warning.dark">Pending CA acknowledgement. This rule is not active.</Typography>}
         {rule.customer_type === 'Industrial' && <Typography variant="body2" color="text.secondary">Default: charged. Confirm this treatment with the client.</Typography>}
         {rule.ca_acknowledged && <Typography variant="caption" display="block" sx={{ display: 'block', overflowWrap: 'anywhere' }}>CA confirmation recorded by {rule.ca_acknowledged_name} on {date(rule.ca_acknowledged_at)} IST.</Typography>}
-        <Button onClick={() => edit(rule)} variant="outlined" size="small" sx={{ mt: 'auto', width: '100%', minHeight: 40, px: 1, whiteSpace: 'nowrap', fontWeight: 700, lineHeight: 1.2 }}>{rule.enabled ? 'Edit rule' : 'Review & activate'}</Button>
+        <Button onClick={() => edit(rule)} sx={{ mt: 1 }}>{rule.enabled ? `Edit ${rule.customer_type} rule` : 'Review and activate Residential rule'}</Button>
       </Paper>)}
     </Box>}
     {history && <Box sx={{ mt: 3 }}><Typography fontWeight={800}>Rule change history</Typography>
@@ -88,14 +88,14 @@ export default function CustomerTypeGstSettings() {
         <TextField select label="GST treatment" value={charged ? 'charged' : 'not_charged'} onChange={event => setCharged(event.target.value === 'charged')}>
           <MenuItem value="charged">Charged</MenuItem><MenuItem value="not_charged">Not charged</MenuItem>
         </TextField>
-        <TextField required label="Reason for this rule change" multiline minRows={3} value={reason} onChange={event => setReason(event.target.value)} slotProps={{ htmlInput: { maxLength: 1000 } }} />
+        <TextField label="Reason (optional)" multiline minRows={3} value={reason} onChange={event => setReason(event.target.value)} slotProps={{ htmlInput: { maxLength: 1000 } }} />
         {needsConfirmation && <>
           <Alert severity="warning">Before activating residential Not charged, record the company's confirmation with its CA. This acknowledgement records your declaration; it is not tax advice from the CRM.</Alert>
           <FormControlLabel control={<Checkbox checked={confirmed} onChange={event => setConfirmed(event.target.checked)} />} label="The company has confirmed this residential GST treatment with its CA." />
           <TextField required label="Your full name for the acknowledgement" value={name} onChange={event => setName(event.target.value)} slotProps={{ htmlInput: { maxLength: 150 } }} />
         </>}
       </Stack></DialogContent>
-      <DialogActions><Button disabled={saving} onClick={() => setTarget(null)}>Cancel</Button><Button variant="contained" onClick={save} disabled={saving || !reason.trim() || (needsConfirmation && (!confirmed || !name.trim()))}>{saving ? <CircularProgress size={20} /> : 'Save rule and audit'}</Button></DialogActions>
+      <DialogActions><Button disabled={saving} onClick={() => setTarget(null)}>Cancel</Button><Button variant="contained" onClick={save} disabled={saving || (needsConfirmation && (!confirmed || !name.trim()))}>{saving ? <CircularProgress size={20} /> : 'Save rule and audit'}</Button></DialogActions>
     </Dialog>
   </Paper>;
 }

@@ -1,5 +1,8 @@
+import { uiColors } from '../../theme/tokens';
 import React, { useState, useEffect } from "react";
-import { getFollowups, getActivityLogs, addFollowup } from "../../services/leadService";
+import LeadActivityPanel from "../Leads/LeadActivityPanel";
+import AddLeadNote from "../Leads/AddLeadNote";
+import LeadActionDialog from "../../components/LeadActionDialog";
 import {
   Dialog,
   DialogContent,
@@ -33,14 +36,14 @@ import {
 } from "@mui/icons-material";
 
 const COLORS = {
-  primary: "#0F172A",
-  primaryDark: "#020617",
+  primary: uiColors.primary,
+  primaryDark: uiColors.primaryDark,
   primarySoft: "#FEF3C7",
   bg: "#F4F6FA",
   card: "#FFFFFF",
   border: "#E2E8F0",
-  textPrimary: "#0F172A",
-  textSecondary: "#64748B",
+  textPrimary: "#111827",
+  textSecondary: "#374151",
   textMuted: "#94A3B8",
   success: "#16A34A",
   warning: "#D97706",
@@ -123,11 +126,11 @@ const InfoRow = ({ icon, label, value }) => (
         sx={{
           fontSize: "0.6875rem",
           fontWeight: 500,
-          color: COLORS.textMuted,
+          color: "#111827",
           textTransform: "uppercase",
           letterSpacing: "0.04em",
           mb: 0.15,
-          fontFamily: "'Inter', sans-serif",
+          fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
         }}
       >
         {label}
@@ -136,8 +139,8 @@ const InfoRow = ({ icon, label, value }) => (
         sx={{
           fontSize: "0.875rem",
           fontWeight: 600,
-          color: COLORS.textPrimary,
-          fontFamily: "'Inter', sans-serif",
+          color: "#111827",
+          fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
           wordBreak: "break-word",
         }}
       >
@@ -181,10 +184,10 @@ const SectionCard = ({ title, children }) => (
         sx={{
           fontSize: "0.75rem",
           fontWeight: 700,
-          color: COLORS.primaryDark,
+          color: "#111827",
           textTransform: "uppercase",
           letterSpacing: "0.06em",
-          fontFamily: "'Inter', sans-serif",
+          fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
         }}
       >
         {title}
@@ -196,62 +199,8 @@ const SectionCard = ({ title, children }) => (
 
 export default function LeadDetailModal({ open, onClose, lead, onUpdateLead }) {
   const [tab, setTab] = useState(0);
-  const [status, setStatus] = useState("");
-  const [remark, setRemark] = useState("");
-  const [nextDate, setNextDate] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-  const [logs, setLogs] = useState([]);
-  const [loadingLogs, setLoadingLogs] = useState(false);
-
-  useEffect(() => {
-    if (lead && open) {
-      setStatus(lead.status || "");
-      setRemark("");
-      setNextDate("");
-      fetchLogs(lead.id);
-    }
-  }, [lead, open]);
-
-  const fetchLogs = async (id) => {
-    setLoadingLogs(true);
-    try {
-      const [fRes, lRes] = await Promise.all([
-        getFollowups(id).catch(() => null),
-        getActivityLogs(id).catch(() => null),
-      ]);
-      setLogs(
-        [...(fRes?.data || []), ...(lRes?.data || [])].sort(
-          (a, b) => new Date(b.created_at) - new Date(a.created_at)
-        )
-      );
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setLoadingLogs(false);
-    }
-  };
-
-  const handleSubmit = async () => {
-    if (!remark.trim() && !status) return;
-    setSubmitting(true);
-    try {
-      const noteText = remark.trim() || `Status updated to ${status}`;
-      await addFollowup(lead.id, {
-        note: noteText,
-        followup_type: "Call",
-        status_after_followup: status || undefined,
-        follow_up_date: nextDate || undefined,
-      });
-      setRemark("");
-      setNextDate("");
-      fetchLogs(lead.id);
-      if (onUpdateLead) onUpdateLead();
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setSubmitting(false);
-    }
-  };
+  const [callOpen,setCallOpen]=useState(false);
+  useEffect(()=>{if(open){setTab(0);setCallOpen(false);}},[open,lead?.id]);
 
   if (!lead) return null;
   const style = STATUS_STYLES[lead.status] || { color: COLORS.textMuted };
@@ -284,7 +233,7 @@ export default function LeadDetailModal({ open, onClose, lead, onUpdateLead }) {
               bgcolor: "#FFF",
               color: COLORS.primaryDark,
               fontWeight: 700,
-              fontFamily: "'Inter', sans-serif",
+              fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
             }}
           >
             {getInitials(lead.customer_name)}
@@ -295,7 +244,7 @@ export default function LeadDetailModal({ open, onClose, lead, onUpdateLead }) {
                 fontWeight: 700,
                 color: "#FFF",
                 fontSize: "1.1rem",
-                fontFamily: "'Inter', sans-serif",
+                fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
               }}
             >
               {lead.customer_name}
@@ -304,7 +253,7 @@ export default function LeadDetailModal({ open, onClose, lead, onUpdateLead }) {
               sx={{
                 color: "rgba(255,255,255,0.7)",
                 fontSize: "0.8rem",
-                fontFamily: "'Inter', sans-serif",
+                fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
               }}
             >
               {lead.lead_code} · {lead.assigned_to_name || "Unassigned"}
@@ -319,7 +268,7 @@ export default function LeadDetailModal({ open, onClose, lead, onUpdateLead }) {
               color: "#FFF",
               backgroundColor: `${style.color}90`,
               fontWeight: 700,
-              fontFamily: "'Inter', sans-serif",
+              fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
             }}
           />
           <IconButton onClick={onClose} sx={{ color: "#FFF" }}>
@@ -340,11 +289,11 @@ export default function LeadDetailModal({ open, onClose, lead, onUpdateLead }) {
         <Tabs value={tab} onChange={(e, v) => setTab(v)}>
           <Tab
             label="Details"
-            sx={{ textTransform: "none", fontWeight: 600, fontFamily: "'Inter', sans-serif" }}
+            sx={{ textTransform: "none", fontWeight: 600, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
           />
           <Tab
-            label="Activity Timeline"
-            sx={{ textTransform: "none", fontWeight: 600, fontFamily: "'Inter', sans-serif" }}
+            label="Lead Activity"
+            sx={{ textTransform: "none", fontWeight: 600, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
           />
         </Tabs>
       </Box>
@@ -436,8 +385,8 @@ export default function LeadDetailModal({ open, onClose, lead, onUpdateLead }) {
                     <Typography
                       sx={{
                         fontSize: "0.875rem",
-                        color: COLORS.textPrimary,
-                        fontFamily: "'Inter', sans-serif",
+                        color: "#111827",
+                        fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                         lineHeight: 1.6,
                       }}
                     >
@@ -449,219 +398,13 @@ export default function LeadDetailModal({ open, onClose, lead, onUpdateLead }) {
             )}
 
             <Grid item xs={12}>
-              <SectionCard title="Manager Quick Update">
-                <Grid container spacing={2}>
-                  <Grid item xs={12} sm={6}>
-                    <Typography
-                      sx={{
-                        fontSize: "0.7rem",
-                        fontWeight: 600,
-                        color: COLORS.textSecondary,
-                        mb: 0.5,
-                        textTransform: "uppercase",
-                        fontFamily: "'Inter', sans-serif",
-                      }}
-                    >
-                      Update Status
-                    </Typography>
-                    <Select
-                      fullWidth
-                      size="small"
-                      value={status}
-                      onChange={(e) => setStatus(e.target.value)}
-                      sx={{
-                        "& .MuiOutlinedInput-root": {
-                          borderRadius: "8px",
-                          bgcolor: "#FAFBFC",
-                          fontSize: "0.8125rem",
-                          fontFamily: "'Inter', sans-serif",
-                        },
-                      }}
-                    >
-                      <MenuItem value="">No Change</MenuItem>
-                      {STATUS_OPTIONS.map((s) => (
-                        <MenuItem
-                          key={s}
-                          value={s}
-                          sx={{ fontSize: "0.8125rem", fontFamily: "'Inter', sans-serif" }}
-                        >
-                          {s}
-                        </MenuItem>
-                      ))}
-                    </Select>
-                  </Grid>
-                  <Grid item xs={12} sm={6}>
-                    <Typography
-                      sx={{
-                        fontSize: "0.7rem",
-                        fontWeight: 600,
-                        color: COLORS.textSecondary,
-                        mb: 0.5,
-                        textTransform: "uppercase",
-                        fontFamily: "'Inter', sans-serif",
-                      }}
-                    >
-                      Next Follow-up Date
-                    </Typography>
-                    <TextField
-                      fullWidth
-                      size="small"
-                    InputLabelProps={{ shrink: true }}
-                      type="date"
-                      value={nextDate}
-                      onChange={(e) => setNextDate(e.target.value)}
-                      sx={{
-                        "& .MuiOutlinedInput-root": {
-                          borderRadius: "8px",
-                          bgcolor: "#FAFBFC",
-                          fontSize: "0.8125rem",
-                          fontFamily: "'Inter', sans-serif",
-                          "& input[type='date']": { colorScheme: "light" },
-                        },
-                      }}
-                    />
-                  </Grid>
-                  <Grid item xs={12}>
-                    <Typography
-                      sx={{
-                        fontSize: "0.7rem",
-                        fontWeight: 600,
-                        color: COLORS.textSecondary,
-                        mb: 0.5,
-                        textTransform: "uppercase",
-                        fontFamily: "'Inter', sans-serif",
-                      }}
-                    >
-                      Activity Note
-                    </Typography>
-                    <TextField
-                      fullWidth
-                      size="small"
-                      multiline
-                      rows={2}
-                      placeholder="Write call details, instructions..."
-                      value={remark}
-                      onChange={(e) => setRemark(e.target.value)}
-                      sx={{
-                        "& .MuiOutlinedInput-root": {
-                          borderRadius: "8px",
-                          bgcolor: "#FAFBFC",
-                          fontSize: "0.8125rem",
-                          fontFamily: "'Inter', sans-serif",
-                        },
-                      }}
-                    />
-                  </Grid>
-                  <Grid item xs={12} sx={{ textAlign: "right" }}>
-                    <Button
-                      variant="contained"
-                      startIcon={
-                        submitting ? (
-                          <CircularProgress size={16} color="inherit" />
-                        ) : (
-                          <SendIcon />
-                        )
-                      }
-                      onClick={handleSubmit}
-                      disabled={submitting || (!remark.trim() && !status)}
-                      sx={{
-                        height: 40,
-                        borderRadius: "10px",
-                        textTransform: "none",
-                        fontWeight: 600,
-                        backgroundColor: COLORS.primary,
-                        fontFamily: "'Inter', sans-serif",
-                        "&:hover": { backgroundColor: COLORS.primaryDark },
-                      }}
-                    >
-                      Save Update
-                    </Button>
-                  </Grid>
-                </Grid>
-              </SectionCard>
+              <SectionCard title="Lead actions"><Stack direction="row" sx={{gap:1,flexWrap:"wrap"}}><Button variant="outlined" onClick={()=>setCallOpen(true)}>Log call or follow-up</Button><AddLeadNote leadId={lead.id} onSaved={onUpdateLead}/></Stack></SectionCard>
             </Grid>
           </Grid>
         ) : (
-          <Box>
-            {loadingLogs ? (
-              <Box sx={{ display: "flex", justifyContent: "center", py: 4 }}>
-                <CircularProgress />
-              </Box>
-            ) : logs.length === 0 ? (
-              <Box
-                sx={{
-                  textAlign: "center",
-                  py: 4,
-                  color: COLORS.textMuted,
-                  fontFamily: "'Inter', sans-serif",
-                }}
-              >
-                No activity recorded yet
-              </Box>
-            ) : (
-              <Box sx={{ position: "relative", pl: 4 }}>
-                <Box
-                  sx={{
-                    position: "absolute",
-                    left: 15,
-                    top: 0,
-                    bottom: 0,
-                    width: 2,
-                    bgcolor: COLORS.border,
-                  }}
-                />
-                {logs.map((l, i) => (
-                  <Box key={l.id || i} sx={{ position: "relative", pb: 2.5 }}>
-                    <Box
-                      sx={{
-                        position: "absolute",
-                        left: -26,
-                        top: 4,
-                        width: 12,
-                        height: 12,
-                        borderRadius: "50%",
-                        bgcolor: COLORS.primary,
-                        border: "2px solid #FFF",
-                        zIndex: 1,
-                      }}
-                    />
-                    <Paper
-                      elevation={0}
-                      sx={{
-                        p: 1.5,
-                        borderRadius: "10px",
-                        border: `1px solid ${COLORS.border}`,
-                        bgcolor: "#F8FAFC",
-                      }}
-                    >
-                      <Typography
-                        sx={{
-                          fontSize: "0.8125rem",
-                          fontWeight: 600,
-                          color: COLORS.textPrimary,
-                          fontFamily: "'Inter', sans-serif",
-                        }}
-                      >
-                        {l.note || l.remark || "Activity logged"}
-                      </Typography>
-                      <Typography
-                        sx={{
-                          fontSize: "0.6875rem",
-                          color: COLORS.textMuted,
-                          mt: 0.5,
-                          fontFamily: "'Inter', sans-serif",
-                        }}
-                      >
-                        {l.created_by_name || l.performed_by_name || "System"} · {formatDate(l.created_at)}
-                      </Typography>
-                    </Paper>
-                  </Box>
-                ))}
-              </Box>
-            )}
-          </Box>
+          <LeadActivityPanel leadId={lead.id}/>
         )}
-      </DialogContent>
+      <LeadActionDialog open={callOpen} lead={lead} onClose={()=>setCallOpen(false)} onSaved={onUpdateLead}/></DialogContent>
     </Dialog>
   );
 }

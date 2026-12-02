@@ -46,10 +46,10 @@ const SolarCalculatorModal = ({ open, onClose, lead = null, onQuotationCreated =
             <SolarPowerIcon fontSize="small" />
           </Box>
           <Box>
-            <Typography variant="subtitle1" sx={{ fontWeight: 800, color: "#0F172A", fontFamily: "'Outfit', sans-serif" }}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 800, color: "#0F172A", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
               Solar Sizing & Savings Calculator
             </Typography>
-            <Typography variant="caption" sx={{ color: "#64748B", fontFamily: "'Inter', sans-serif" }}>
+            <Typography variant="caption" sx={{ color: "#64748B", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
               {lead ? `Customer: ${lead.customer_name || "Lead"} | State: ${lead.state || "Rajasthan"}` : "Accurate system capacity, PM Surya Ghar subsidy & 25-yr ROI"}
             </Typography>
           </Box>

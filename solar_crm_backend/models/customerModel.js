@@ -538,6 +538,7 @@ const getCustomerById = async (id, db = defaultDb) => {
   const totalBilled = openingInvoice + invoiceBilled;
   const totalPaid = openingPaid + invoicePaid;
   const totalDue = openingDue + invoiceDue;
+  const loans=await require('../services/customerLoanRecords').list(db,[customer]);
   const ledger = await require('../services/customerLedger').get(db, customer, openingRecord);
   const totalSystemKw =
     (projects || []).reduce((sum, row) => sum + (Number(row.system_capacity_kw) || 0), 0) ||
@@ -556,6 +557,7 @@ const getCustomerById = async (id, db = defaultDb) => {
     total_refunds_paid: ledger.refunds_paid,
     refund_due: ledger.refund_due,
     opening_record: openingRecord,
+    loans,
     projects,
     quotations,
     invoices,

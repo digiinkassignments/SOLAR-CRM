@@ -1,3 +1,4 @@
+import AccountBalanceOutlined from '@mui/icons-material/AccountBalanceOutlined';
 import LeadActivityPanel from '../Leads/LeadActivityPanel';
 import DuplicateLinks from '../../components/DuplicateLinks';
 import CustomerDeleteDialog from './CustomerDeleteDialog';
@@ -33,7 +34,6 @@ import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import ContentCopyOutlinedIcon from '@mui/icons-material/ContentCopyOutlined';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import OpenInNewIcon from '@mui/icons-material/OpenInNew';
-import AccountTreeOutlinedIcon from '@mui/icons-material/AccountTreeOutlined';
 import PersonOutlineIcon from '@mui/icons-material/PersonOutlined';
 import EngineeringOutlinedIcon from '@mui/icons-material/EngineeringOutlined';
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
@@ -45,7 +45,6 @@ import AddCustomerModal from './AddCustomerModal';
 import CustomerWorkspace from './CustomerWorkspace';
 import { money, dateLabel, initials, copyValue } from './customerHelpers';
 import { ContactActions, Metric, Field, ViewToggle } from './customerUi';
-import api from '../../api/axios';
 
 const number = (value) => Number(value) || 0;
 
@@ -66,8 +65,7 @@ export default function CustomerDetail() {
   const [invoiceFilter, setInvoiceFilter] = useState('all');
   const [editing, setEditing] = useState(false);
   const [deleting, setDeleting] = useState(false),
-    [refunding, setRefunding] = useState(false),
-    [converting, setConverting] = useState(false);
+    [refunding, setRefunding] = useState(false);
   const sequence = useRef(0);
   const fetchProfile = useCallback(async () => {
     const request = ++sequence.current;
@@ -96,20 +94,6 @@ export default function CustomerDetail() {
     };
   }, [fetchProfile]);
   const openEdit = () => setEditing(true);
-  const convertToProject = async () => {
-    if (converting || !customer) return;
-    setConverting(true);
-    try {
-      const res = await api.post(`/customers/${customer.id}/convert-to-project`, {});
-      const project = res.data?.data;
-      if (project?.id) navigate(`${base}/projects/${project.id}`);
-      else await fetchProfile();
-    } catch (err) {
-      setError(err.response?.data?.message || 'Could not convert customer to project.');
-    } finally {
-      setConverting(false);
-    }
-  };
   const projects = customer?.projects || [];
   const quotations = customer?.quotations || [];
   const invoices = customer?.invoices || [];
@@ -117,6 +101,10 @@ export default function CustomerDetail() {
   const [activityLeadId, setActivityLeadId] = useState('');
   const canReadLeadActivity = [1,2,3].includes(Number(user?.role_id));
   const activityLead = leads.find(row => Number(row.id) === Number(activityLeadId)) || leads[0];
+  const loans=Array.isArray(customer?.loans)?customer.loans:[];
+  const loanRequested=loans.filter(l=>!['Rejected','Withdrawn'].includes(l.side_status)).reduce((sum,l)=>sum+number(l.loan_amount_applied),0);
+  const canOpenLoan=[1,2].includes(Number(user?.role_id))||portalRole(user)==='application-manager';
+  const loanBase=portalRole(user)==='application-manager'?'/applications/subsidies/loans':Number(user?.role_id)===2?'/manager/subsidies/loans':'/subsidies/loans';
   const opening = customer?.opening_record;
   const ledger = customer?.ledger;
   const billed = number(ledger?.contract_total ?? customer?.total_billed_amount);
@@ -337,17 +325,6 @@ export default function CustomerDetail() {
                     >
                       Quotations
                     </Button>
-                    {canEdit && projects.length === 0 && (
-                      <Button
-                        variant="contained"
-                        color="success"
-                        startIcon={<AccountTreeOutlinedIcon />}
-                        disabled={converting}
-                        onClick={convertToProject}
-                      >
-                        {converting ? 'Converting…' : 'Convert to project'}
-                      </Button>
-                    )}
                     {canEdit && (
                       <Button
                         variant="contained"
@@ -417,10 +394,10 @@ export default function CustomerDetail() {
                 />
                 <Metric label="Refund due" value={money(number(ledger?.refund_due))} color="secondary.main" hint="Payable to customer; not offset against other invoices" />
               </Box>
-
               <Paper variant="outlined" sx={{ p: 2, mb: 2, borderRadius: 2 }}>
                 <Typography variant="body2">
-                  Subsidy is excluded from this ledger. Loan sanctioned:{' '}
+                  <Button size="small" onClick={()=>setActiveTab(7)} sx={{textTransform:'none',p:0,mr:1.5,minWidth:0}}>Solar loan applications: {loans.length}</Button>
+                  Requested (active applications): {money(loanRequested)}. Subsidy is excluded from this ledger. Loan sanctioned:{' '}
                   {money(ledger?.loan_sanctioned)} / disbursed: {money(ledger?.loan_disbursed)}
                 </Typography>
                 {number(opening?.refund_paid_amount) > 0 && (
@@ -538,6 +515,7 @@ export default function CustomerDetail() {
                     id="customer-tab-5"
                     aria-controls="customer-panel-5"
                   />
+                  <Tab icon={<AccountBalanceOutlined/>} iconPosition="start" label={`Solar loans (${loans.length})`} value={7} id="customer-tab-7" aria-controls="customer-panel-7"/>
                   {canReadLeadActivity && leads.length>0 && <Tab icon={<HistoryOutlinedIcon />} iconPosition="start" label="Lead Activity" value={6} id="customer-tab-6" aria-controls="customer-panel-6" />}
                 </Tabs>
                 <Box
@@ -546,7 +524,7 @@ export default function CustomerDetail() {
                   aria-labelledby={`customer-tab-${activeTab}`}
                   sx={{ p: { xs: 2, md: 3 } }}
                 >
-                  {activeTab === 6 && canReadLeadActivity ? <Stack spacing={2}>
+                  {activeTab === 7 ? <Stack sx={{gap:2}}><Typography variant="body2" color="text.secondary">Applications are shown separately from sanctioned and disbursed funds. A recorded request is not an approval or payment.</Typography>{loans.length===0?<Alert severity="info">No solar loan applications linked to this customer.</Alert>:loans.map(loan=><Paper key={loan.id} variant="outlined" sx={{p:2,borderRadius:2,boxShadow:'none'}}><Box sx={{display:'flex',justifyContent:'space-between',alignItems:'center',gap:1,flexWrap:'wrap',mb:1.5}}><Box><Typography sx={{fontWeight:700}}>{loan.bank_name||'Lender not recorded'}</Typography><Typography variant="caption" color="text.secondary">{loan.portal_application_no||`Loan #${loan.id}`} | {dateLabel(loan.applied_date||loan.created_at)}</Typography></Box><Chip size="small" label={['Rejected','Withdrawn'].includes(loan.side_status)?loan.side_status:loan.loan_stage||'Eligibility & Docs'}/></Box><Box sx={{display:'grid',gridTemplateColumns:{xs:'1fr',sm:'repeat(3,minmax(0,1fr))'},gap:1.5}}>{[['Requested',money(loan.loan_amount_applied)],['Sanctioned',money(loan.sanctioned_amount)],['Disbursed',money(loan.disbursed_amount)],['Interest rate',`${number(loan.interest_rate)}% p.a.`],['Tenure',`${number(loan.tenure_months)} months`],['Monthly EMI',money(loan.monthly_emi)]].map(([label,value])=><Box key={label}><Typography variant="caption" color="text.secondary">{label}</Typography><Typography variant="body2">{value}</Typography></Box>)}</Box>{canOpenLoan&&<Button size="small" variant="outlined" sx={{mt:2}} onClick={()=>navigate(`${loanBase}?view=${loan.id}`)}>Open loan</Button>}</Paper>)}</Stack> : activeTab === 6 && canReadLeadActivity ? <Stack spacing={2}>
                     <TextField select label="Linked lead" value={activityLead?.id || ''} onChange={event => setActivityLeadId(event.target.value)}>{leads.map(row => <MenuItem key={row.id} value={row.id}>{row.lead_code || `Lead ${row.id}`}</MenuItem>)}</TextField>
                     {activityLead && <LeadActivityPanel key={activityLead.id} leadId={activityLead.id} userId={user?.id} />}
                   </Stack> : activeTab === 5 ? (

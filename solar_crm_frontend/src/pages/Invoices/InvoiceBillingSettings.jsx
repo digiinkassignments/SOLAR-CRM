@@ -28,7 +28,7 @@ export default function InvoiceBillingSettings() {
     <TextField select label="Non-GST invoice title" value={title} onChange={e => setTitle(e.target.value)} disabled={!data || busy}>
       <MenuItem value="Invoice">Invoice</MenuItem><MenuItem value="Bill of Supply">Bill of Supply</MenuItem>
     </TextField>
-    <TextField required label="Reason for changing the title" value={reason} onChange={e => setReason(e.target.value)} slotProps={{ htmlInput: { maxLength: 1000 } }} />
-    <Button variant="contained" disabled={!data || busy || !reason.trim() || title === data.non_gst_title} onClick={save}>Save invoice settings</Button>
+    <TextField label="Reason (optional)" value={reason} onChange={e => setReason(e.target.value)} slotProps={{ htmlInput: { maxLength: 1000 } }} />
+    <Button variant="contained" disabled={!data || busy || title === data.non_gst_title} onClick={save}>Save invoice settings</Button>
   </Stack></Paper>;
 }

@@ -6,6 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <title>Solar CRM</title>
+    <style>
+      #workspace-boot{position:fixed;inset:0;z-index:10000;background:#fff;display:flex;align-items:center;justify-content:center;font-family:'Plus Jakarta Sans',Arial,sans-serif;text-align:center;padding:24px;color:#111827}#workspace-boot img{width:112px;height:112px;object-fit:contain;margin-bottom:24px}#workspace-boot-name{font-weight:800;font-size:20px;letter-spacing:.1em;text-transform:uppercase;overflow-wrap:anywhere}#workspace-boot p{font-size:14px;color:#64748b;margin:16px 0 22px}.workspace-boot-dots{display:flex;gap:8px;justify-content:center}.workspace-boot-dots i{width:7px;height:7px;border-radius:50%;background:#c2410c;animation:boot-pulse 1.2s infinite}.workspace-boot-dots i:nth-child(2){animation-delay:.15s}.workspace-boot-dots i:nth-child(3){animation-delay:.3s}@keyframes boot-pulse{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-5px)}}@media(prefers-reduced-motion:reduce){.workspace-boot-dots i{animation:none}}
+    </style>
 
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -13,14 +16,18 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
 
+    <link rel="stylesheet" href="/fonts/plus-jakarta.css" />
     <!-- Google Fonts: Outfit, Inter, Playfair Display & Cinzel -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=Montserrat:wght@500;600;700;800&family=Outfit:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600;1,700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=Montserrat:wght@500;600;700;800&family=Outfit:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600;1,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
 </head>
 
 <body>
-
+    <div id="workspace-boot" role="status" aria-label="Loading your workspace"><div style="max-width:420px"><img id="workspace-boot-logo" src="/favicon.svg" alt="Company logo" draggable="false"/><div id="workspace-boot-name">Solar CRM</div><p>Loading your workspace…</p><div class="workspace-boot-dots" aria-hidden="true"><i></i><i></i><i></i></div></div></div>
+    <script>
+      (()=>{const boot=document.getElementById('workspace-boot');if(location.pathname==='/'||/^\/(enquire|login|forgot-password|reset-password|quote|invoice|review|handover-review)(\/|$)/.test(location.pathname)){boot.remove();return;}try{const user=JSON.parse(localStorage.getItem('user')||'{}');const brand=JSON.parse(sessionStorage.getItem(`workspace-brand:${location.host}:${user.client_id||'tenant'}`)||'null');if(brand?.name)document.getElementById('workspace-boot-name').textContent=brand.name;if(brand?.logo){const url=new URL(brand.logo,location.origin);if(['http:','https:'].includes(url.protocol))document.getElementById('workspace-boot-logo').src=url.href;}}catch{}document.getElementById('workspace-boot-logo').onerror=function(){this.onerror=null;this.src='/favicon.svg';};})();
+    </script>
     <div id="root"></div>
 
     <script type="module" src="/src/main.jsx"></script>

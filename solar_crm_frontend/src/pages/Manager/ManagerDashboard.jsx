@@ -1,3 +1,4 @@
+import { uiColors } from '../../theme/tokens';
 import Dashboard from "../Dashboard/Dashboard";
 import MyNextActions from "../../components/MyNextActions";
 import React, { useState, useEffect, useMemo } from "react";
@@ -79,8 +80,8 @@ import SearchIcon from "@mui/icons-material/Search";
 import toast from "react-hot-toast";
 
 const COLORS = {
-  primary: "#0F172A",
-  primaryDark: "#020617",
+  primary: uiColors.primary,
+  primaryDark: uiColors.primaryDark,
   bg: "#F8FAFC",
   card: "#FFFFFF",
   border: "#E2E8F0",
@@ -94,8 +95,8 @@ const COLORS = {
   infoSoft: "#E0F2FE",
   purple: "#7C3AED",
   purpleSoft: "#EDE9FE",
-  textPrimary: "#1E293B",
-  textSecondary: "#64748B",
+  textPrimary: "#111827",
+  textSecondary: "#374151",
   textMuted: "#94A3B8",
 };
 
@@ -123,9 +124,9 @@ const StatCard = ({ label, value, caption, icon, color, softColor, loading, onCl
       sx={{
         flex: "1 1 200px",
         minWidth: 200,
-        borderRadius: "14px",
+        borderRadius: "20px",
         border: `1px solid ${COLORS.border}`,
-        backgroundColor: COLORS.card,
+        backgroundColor: softColor || "#FFF7ED",
         cursor: onClick ? "pointer" : "default",
         transition: "all 0.2s cubic-bezier(0.4, 0, 0.2, 1)",
         "&:hover": onClick
@@ -139,20 +140,20 @@ const StatCard = ({ label, value, caption, icon, color, softColor, loading, onCl
     >
       <CardContent sx={{ p: 2 }}>
         <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", mb: 1.3 }}>
-          <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontWeight: 800, fontSize: "0.68rem", letterSpacing: "0.04em" }}>
+          <Typography variant="caption" sx={{ color: "#111827", fontWeight: 800, fontSize: "0.68rem", letterSpacing: "0.04em" }}>
             {label}
           </Typography>
-          <Avatar sx={{ width: 34, height: 34, borderRadius: "9px", bgcolor: softColor, color }}>{icon}</Avatar>
+          <Avatar sx={{ width: 34, height: 34, borderRadius: "9px", bgcolor: "rgba(255,255,255,0.75)", color }}>{icon}</Avatar>
         </Box>
         {loading ? (
           <Skeleton width={60} height={32} />
         ) : (
-          <Typography variant="h5" sx={{ fontWeight: 800, color: COLORS.textPrimary, fontSize: "1.4rem" }}>
+          <Typography variant="h5" sx={{ fontWeight: 800, color: "#111827", fontSize: "1.4rem" }}>
             {value}
           </Typography>
         )}
         <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mt: 0.6 }}>
-          <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontWeight: 600, fontSize: "0.72rem" }}>
+          <Typography variant="caption" sx={{ color: "#111827", fontWeight: 600, fontSize: "0.72rem" }}>
             {loading ? <Skeleton width={90} height={12} /> : caption}
           </Typography>
           {onClick && !loading && (
@@ -166,10 +167,10 @@ const StatCard = ({ label, value, caption, icon, color, softColor, loading, onCl
 
 const SectionHeader = ({ icon, title, chipLabel, chipColor = "default" }) => (
   <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1.5 }}>
-    <Stack direction="row" alignItems="center" gap={1.2}>
+    <Stack direction="row" alignItems="center" spacing={1.2}>
       <Box sx={{ width: 4, height: 18, borderRadius: "4px", backgroundColor: COLORS.primary }} />
       {icon}
-      <Typography sx={{ fontWeight: 800, color: COLORS.textPrimary, fontSize: "0.95rem" }}>{title}</Typography>
+      <Typography sx={{ fontWeight: 800, color: "#111827", fontSize: "0.95rem" }}>{title}</Typography>
     </Stack>
     {chipLabel && (
       <Chip label={chipLabel} size="small" color={chipColor} variant="outlined" sx={{ fontWeight: 700, height: 22, fontSize: "0.68rem" }} />
@@ -317,7 +318,7 @@ const ManagerOperations = () => {
           p: 2.5,
           mb: 2.5,
           borderRadius: "16px",
-          background: `linear-gradient(135deg, ${COLORS.primaryDark} 0%, ${COLORS.primary} 100%)`,
+          background: "#FFFFFF", border: "1px solid #E9EDF5",
           display: "flex",
           flexDirection: { xs: "column", sm: "row" },
           justifyContent: "space-between",
@@ -326,13 +327,13 @@ const ManagerOperations = () => {
         }}
       >
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.8 }}>
-          <Avatar sx={{ width: 46, height: 46, borderRadius: "12px", backgroundColor: "rgba(255,255,255,0.15)", color: "#FFFFFF" }}>
+          <Avatar sx={{ width: 46, height: 46, borderRadius: "12px", backgroundColor: uiColors.primarySoft, color: uiColors.ink }}>
             <SolarPowerOutlinedIcon sx={{ fontSize: 26 }} />
           </Avatar>
           <Box>
-            <Typography sx={{ fontWeight: 800, color: "#FFFFFF", fontSize: "1.15rem" }}>Manager Analytics Control Center</Typography>
-            <Typography sx={{ color: "rgba(255,255,255,0.75)", fontSize: "0.8rem", mt: 0.2 }}>
-              Welcome back, <strong style={{ color: "#FFFFFF" }}>{user?.full_name || user?.name || "Manager"}</strong> - Team Performance & Lead Pipeline
+            <Typography sx={{ fontWeight: 800, color: "#111827", fontSize: "1.15rem" }}>Manager Analytics Control Center</Typography>
+            <Typography sx={{ color: "#64748B", fontSize: "0.8rem", mt: 0.2 }}>
+              Welcome back, <strong style={{ color: uiColors.ink }}>{user?.full_name || user?.name || "Manager"}</strong> - Team Performance & Lead Pipeline
             </Typography>
           </Box>
         </Box>
@@ -341,14 +342,14 @@ const ManagerOperations = () => {
           <Select
             value={timeRange}
             onChange={(e) => setTimeRange(e.target.value)}
-            startAdornment={<CalendarTodayIcon sx={{ fontSize: 14, mr: 1, color: "#FFFFFF" }} />}
+            startAdornment={<CalendarTodayIcon sx={{ fontSize: 14, mr: 1, color: uiColors.ink }} />}
             sx={{
               borderRadius: "10px",
-              backgroundColor: "rgba(255,255,255,0.15)",
-              color: "#FFFFFF",
+              backgroundColor: uiColors.primarySoft,
+              color: uiColors.ink,
               fontWeight: 600,
               fontSize: "0.8rem",
-              "& .MuiSelect-icon": { color: "#FFFFFF" },
+              "& .MuiSelect-icon": { color: uiColors.ink },
               "& fieldset": { border: 0 },
             }}
           >
@@ -362,9 +363,9 @@ const ManagerOperations = () => {
 
       {error && !loading && (
         <Paper elevation={0} sx={{ p: 2, mb: 2.5, borderRadius: "12px", border: `1px solid ${COLORS.dangerSoft}`, backgroundColor: COLORS.dangerSoft, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 2 }}>
-          <Stack direction="row" alignItems="center" gap={1.5}>
+          <Stack direction="row" alignItems="center" spacing={1.5}>
             <ErrorOutlineOutlinedIcon sx={{ color: COLORS.danger, fontSize: 20 }} />
-            <Typography sx={{ color: COLORS.danger, fontWeight: 600, fontSize: "0.8rem" }}>{error}</Typography>
+            <Typography sx={{ color: "#111827", fontWeight: 600, fontSize: "0.8rem" }}>{error}</Typography>
           </Stack>
           <Button variant="contained" size="small" onClick={fetchDashboardStats} sx={{ backgroundColor: COLORS.danger, "&:hover": { backgroundColor: "#B91C1C" }, textTransform: "none", fontWeight: 700 }}>
             Retry
@@ -392,7 +393,7 @@ const ManagerOperations = () => {
                 {loading ? (
                   <Skeleton variant="rounded" height="100%" />
                 ) : teamPerformance.length === 0 ? (
-                  <Typography sx={{ color: COLORS.textSecondary, textAlign: "center", py: 4 }}>No team performance data.</Typography>
+                  <Typography sx={{ color: "#111827", textAlign: "center", py: 4 }}>No team performance data.</Typography>
                 ) : (
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={teamPerformance} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
@@ -415,7 +416,7 @@ const ManagerOperations = () => {
                 {loading ? (
                   <Skeleton variant="circular" width={160} height={160} />
                 ) : statusBreakdown.length === 0 ? (
-                  <Typography variant="body2" sx={{ color: COLORS.textSecondary }}>No status data available.</Typography>
+                  <Typography variant="body2" sx={{ color: "#111827" }}>No status data available.</Typography>
                 ) : (
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
@@ -479,8 +480,8 @@ const ManagerOperations = () => {
                           return (
                             <TableRow key={rep.id} hover sx={{ cursor: "pointer" }} onClick={() => navigate("/manager/team")}>
                               <TableCell>
-                                <Typography sx={{ fontWeight: 700, fontSize: "0.8rem", color: COLORS.textPrimary }}>{rep.full_name}</Typography>
-                                <Typography sx={{ fontSize: "0.7rem", color: COLORS.textMuted }}>{rep.email}</Typography>
+                                <Typography sx={{ fontWeight: 700, fontSize: "0.8rem", color: "#111827" }}>{rep.full_name}</Typography>
+                                <Typography sx={{ fontSize: "0.7rem", color: "#111827" }}>{rep.email}</Typography>
                               </TableCell>
                               <TableCell align="center" sx={{ fontWeight: 700, fontSize: "0.8rem" }}>{rep.total_assigned}</TableCell>
                               <TableCell align="center" sx={{ fontWeight: 800, color: COLORS.success, fontSize: "0.8rem" }}>{rep.converted}</TableCell>
@@ -516,15 +517,15 @@ const ManagerOperations = () => {
               {todaysFollowupsList.length === 0 ? (
                 <Box sx={{ textAlign: "center", py: 4 }}>
                   <CheckCircleOutlinedIcon sx={{ fontSize: 36, color: COLORS.success, opacity: 0.8, mb: 1 }} />
-                  <Typography variant="subtitle2" sx={{ fontWeight: 700, color: COLORS.textPrimary }}>All follow-ups updated!</Typography>
+                  <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827" }}>All follow-ups updated!</Typography>
                 </Box>
               ) : (
-                <Stack gap={1.2} sx={{ maxHeight: 320, overflowY: "auto", pr: 0.5 }}>
+                <Stack spacing={1.2} sx={{ maxHeight: 320, overflowY: "auto", pr: 0.5 }}>
                   {todaysFollowupsList.map((f) => (
                     <Box key={f.id} sx={{ p: 1.3, borderRadius: "10px", backgroundColor: f.is_overdue ? "#FEF2F2" : "#F8FAFC", border: `1px solid ${f.is_overdue ? "#FECACA" : COLORS.border}`, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                       <Box sx={{ minWidth: 0, flex: 1 }}>
-                        <Typography sx={{ fontWeight: 700, fontSize: "0.8rem", color: COLORS.textPrimary }}>{f.customer_name} ({f.lead_code})</Typography>
-                        <Typography sx={{ fontSize: "0.7rem", color: COLORS.textSecondary }}>Assigned: <strong>{f.rep_name || "Unassigned"}</strong></Typography>
+                        <Typography sx={{ fontWeight: 700, fontSize: "0.8rem", color: "#111827" }}>{f.customer_name} ({f.lead_code})</Typography>
+                        <Typography sx={{ fontSize: "0.7rem", color: "#111827" }}>Assigned: <strong>{f.rep_name || "Unassigned"}</strong></Typography>
                       </Box>
                       <Button size="small" variant="outlined" onClick={() => handleOpenReassign(f)} sx={{ fontSize: "0.7rem", textTransform: "none", fontWeight: 700, borderRadius: "6px" }}>
                         Reassign
@@ -542,7 +543,7 @@ const ManagerOperations = () => {
       <Dialog open={openReassignModal} onClose={() => setOpenReassignModal(false)} PaperProps={{ sx: { borderRadius: "12px", p: 1, minWidth: 320 } }}>
         <DialogTitle sx={{ fontWeight: 700, fontSize: "1rem" }}>Reassign Lead</DialogTitle>
         <DialogContent>
-          <Typography variant="body2" sx={{ mb: 2, color: COLORS.textSecondary, fontSize: "0.82rem" }}>
+          <Typography variant="body2" sx={{ mb: 2, color: "#111827", fontSize: "0.82rem" }}>
             Select a new sales representative for <strong>{selectedFollowupLead?.customer_name}</strong>:
           </Typography>
           <FormControl fullWidth size="small">

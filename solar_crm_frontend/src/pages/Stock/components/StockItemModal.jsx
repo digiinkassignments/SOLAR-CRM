@@ -1,3 +1,4 @@
+import { uiColors } from '../../../theme/tokens';
 import { useState, useEffect } from "react";
 import {
   Dialog, DialogTitle, DialogContent, DialogActions,
@@ -18,15 +19,15 @@ const API_BASE_URL =
   "http://localhost:5000";
 
 const COLORS = {
-  primary: "#0F172A",
-  primaryDark: "#020617",
-  primarySoft: "#F1F5F9",
+  primary: uiColors.primary,
+  primaryDark: uiColors.primaryDark,
+  primarySoft: uiColors.primarySoft,
   secondary: "#F59E0B",
   card: "#FFFFFF",
   border: "#E2E8F0",
   borderStrong: "#CBD5E1",
-  textPrimary: "#1E293B",
-  textSecondary: "#64748B",
+  textPrimary: "#111827",
+  textSecondary: "#374151",
   textMuted: "#94A3B8",
   success: "#16A34A",
 };
@@ -48,7 +49,7 @@ const controlSx = {
     },
   },
   "& .MuiInputBase-input": {
-    fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
     fontSize: "0.8125rem",
     py: 0.8,
     "&.MuiInputBase-inputMultiline": {
@@ -60,7 +61,7 @@ const controlSx = {
     display: "flex",
     alignItems: "center",
     fontSize: "0.8125rem",
-    fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
     py: 0.8,
   },
 };
@@ -70,11 +71,11 @@ const FieldLabel = ({ children }) => (
     sx={{
       fontSize: "0.6875rem",
       fontWeight: 600,
-      color: COLORS.textSecondary,
+      color: "#111827",
       textTransform: "uppercase",
       letterSpacing: "0.05em",
       mb: 0.6,
-      fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+      fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
     }}
   >
     {children}
@@ -309,7 +310,7 @@ const StockItemModal = ({ open, onClose, onSuccess, categories = [], editItem = 
         sx={{
           fontSize: "1.0625rem",
           fontWeight: 700,
-          fontFamily: "'Inter', sans-serif",
+          fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
           pb: 1.5,
           pt: 2,
           px: 3,
@@ -335,7 +336,7 @@ const StockItemModal = ({ open, onClose, onSuccess, categories = [], editItem = 
           >
             <SolarPowerIcon sx={{ fontSize: 18 }} />
           </Box>
-          <Typography variant="h6" sx={{ fontSize: "1.05rem", fontWeight: 700, color: COLORS.textPrimary, fontFamily: "'Outfit', sans-serif" }}>
+          <Typography variant="h6" sx={{ fontSize: "1.05rem", fontWeight: 700, color: "#111827", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
             {editItem ? `Edit Item: ${editItem.name}` : "Add New Stock Item"}
           </Typography>
         </Box>
@@ -361,7 +362,7 @@ const StockItemModal = ({ open, onClose, onSuccess, categories = [], editItem = 
             
             {/* SECTION 1: Product Header & Photo */}
             <Paper elevation={0} sx={{ p: 3, borderRadius: "12px", border: `1px solid ${COLORS.border}`, backgroundColor: "#FFFFFF" }}>
-              <Typography variant="subtitle2" sx={{ fontWeight: 700, color: COLORS.primary, mb: 2, textTransform: "uppercase", fontSize: "0.75rem", letterSpacing: "0.05em" }}>
+              <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827", mb: 2, textTransform: "uppercase", fontSize: "0.75rem", letterSpacing: "0.05em" }}>
                 1. General Product Information
               </Typography>
               
@@ -517,7 +518,7 @@ const StockItemModal = ({ open, onClose, onSuccess, categories = [], editItem = 
 
             {/* SECTION 2: Pricing & Stock Controls */}
             <Paper elevation={0} sx={{ p: 2.5, borderRadius: "12px", border: `1px solid ${COLORS.border}`, backgroundColor: "#FFFFFF" }}>
-              <Typography variant="subtitle2" sx={{ fontWeight: 700, color: COLORS.primary, mb: 2, textTransform: "uppercase", fontSize: "0.75rem", letterSpacing: "0.05em" }}>
+              <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827", mb: 2, textTransform: "uppercase", fontSize: "0.75rem", letterSpacing: "0.05em" }}>
                 2. Pricing & Inventory Controls
               </Typography>
 
@@ -631,7 +632,7 @@ const StockItemModal = ({ open, onClose, onSuccess, categories = [], editItem = 
             {/* SECTION 3: Technical Specifications & Notes */}
             <Paper elevation={0} sx={{ p: 2.5, borderRadius: "12px", border: `1px solid ${COLORS.border}`, backgroundColor: "#FFFFFF" }}>
               <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2 }}>
-                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: COLORS.primary, textTransform: "uppercase", fontSize: "0.75rem", letterSpacing: "0.05em" }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827", textTransform: "uppercase", fontSize: "0.75rem", letterSpacing: "0.05em" }}>
                   3. Technical Specifications ({selectedCategory?.name || "Specs"})
                 </Typography>
                 <Chip label={selectedCategory?.name || "General"} size="small" variant="outlined" sx={{ fontSize: "0.68rem", height: 22, color: COLORS.primary, borderColor: COLORS.border }} />

@@ -1,3 +1,4 @@
+import { uiColors } from '../../theme/tokens';
 import React, { useState, useRef, useEffect } from "react";
 import {
   Dialog,
@@ -20,11 +21,11 @@ import api from "../../api/axios";
 import toast from "react-hot-toast";
 
 const COLORS = {
-  primary: "#0F172A",
-  primaryDark: "#020617",
+  primary: uiColors.primary,
+  primaryDark: uiColors.primaryDark,
   border: "#E2E8F0",
-  textPrimary: "#1E293B",
-  textSecondary: "#64748B",
+  textPrimary: "#111827",
+  textSecondary: "#374151",
   success: "#16A34A",
   danger: "#DC2626",
 };
@@ -144,7 +145,7 @@ const RecordPaymentModal = ({ open, onClose, invoice = null, onPaymentRecorded =
 
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <Typography variant="caption" sx={{ fontWeight: 700, color: COLORS.textPrimary, mb: 0.5, display: "block" }}>
+            <Typography variant="caption" sx={{ fontWeight: 700, color: "#111827", mb: 0.5, display: "block" }}>
               Payment Amount (₹) *
             </Typography>
             <TextField
@@ -158,7 +159,7 @@ const RecordPaymentModal = ({ open, onClose, invoice = null, onPaymentRecorded =
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <Typography variant="caption" sx={{ fontWeight: 700, color: COLORS.textPrimary, mb: 0.5, display: "block" }}>
+            <Typography variant="caption" sx={{ fontWeight: 700, color: "#111827", mb: 0.5, display: "block" }}>
               Payment Date *
             </Typography>
             <TextField
@@ -172,7 +173,7 @@ const RecordPaymentModal = ({ open, onClose, invoice = null, onPaymentRecorded =
             />
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <Typography variant="caption" sx={{ fontWeight: 600, color: COLORS.textPrimary, mb: 0.5, display: "block" }}>
+            <Typography variant="caption" sx={{ fontWeight: 600, color: "#111827", mb: 0.5, display: "block" }}>
               Payment Mode
             </Typography>
             <TextField select fullWidth size="small" value={paymentMode} onChange={(e) => setPaymentMode(e.target.value)} sx={inputSx}>
@@ -184,7 +185,7 @@ const RecordPaymentModal = ({ open, onClose, invoice = null, onPaymentRecorded =
             </TextField>
           </Grid>
           <Grid size={{ xs: 12, sm: 6 }}>
-            <Typography variant="caption" sx={{ fontWeight: 600, color: COLORS.textPrimary, mb: 0.5, display: "block" }}>
+            <Typography variant="caption" sx={{ fontWeight: 600, color: "#111827", mb: 0.5, display: "block" }}>
               Reference / UTR / Cheque No
             </Typography>
             <TextField
@@ -197,7 +198,7 @@ const RecordPaymentModal = ({ open, onClose, invoice = null, onPaymentRecorded =
             />
           </Grid>
           <Grid size={{ xs: 12 }}>
-            <Typography variant="caption" sx={{ fontWeight: 600, color: COLORS.textPrimary, mb: 0.5, display: "block" }}>
+            <Typography variant="caption" sx={{ fontWeight: 600, color: "#111827", mb: 0.5, display: "block" }}>
               Payment Notes
             </Typography>
             <TextField
@@ -213,10 +214,10 @@ const RecordPaymentModal = ({ open, onClose, invoice = null, onPaymentRecorded =
 
         {numAmount > 0 && (
           <Box sx={{ mt: 2.5, p: 1.5, bgcolor: "#FFFFFF", borderRadius: "8px", border: `1px solid ${COLORS.border}` }}>
-            <Typography variant="caption" sx={{ color: COLORS.textSecondary, display: "block" }}>
+            <Typography variant="caption" sx={{ color: "#111827", display: "block" }}>
               New Remaining Balance: <strong style={{ color: newBalance > 0 ? COLORS.danger : COLORS.success }}>₹{newBalance.toLocaleString("en-IN")}</strong>
             </Typography>
-            <Typography variant="caption" sx={{ color: COLORS.textSecondary, display: "block" }}>
+            <Typography variant="caption" sx={{ color: "#111827", display: "block" }}>
               New Status: <strong>{newBalance === 0 ? "PAID IN FULL" : "PARTIALLY PAID"}</strong>
             </Typography>
           </Box>

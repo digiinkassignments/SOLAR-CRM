@@ -104,7 +104,7 @@ async function calculate(db, body, current, user) {
     policy = { ...inherited, customer_type: data.customer_type, legacy: false };
     if (body.gst_applicable !== undefined && Boolean(Number(body.gst_applicable)) !== !!policy.gst_applicable) fail('The invoice inherits the quotation GST treatment.', 403);
     if (body.gst_mode === 'none' && policy.gst_applicable) fail('GST cannot be disabled through the method.', 403);
-  } else policy = await quotationPolicy.resolve(db, { ...body, customer_type: data.customer_type }, current ? { ...current, status: 'Draft' } : null, user);
+  } else policy = await quotationPolicy.resolve(db, { ...body, customer_type: data.customer_type }, current ? { ...current, status: 'Draft' } : null, user, { invoice: true });
   const base = amount(data.base_amount, 'base amount'), installation = amount(data.installation_amount, 'installation amount');
   const discount = amount(data.discount_amount, 'discount'), subsidy = amount(data.subsidy_amount, 'subsidy');
   const rate = Number(data.gst_rate ?? 18);
@@ -262,7 +262,7 @@ async function remove(db, ids, user) {
 
 async function credit(db, id, body, user) {
   assertWrite(user);
-  const reason = text(body.reason, 1000, 'Credit-note reason', true);
+  const reason = text(body.reason, 1000, 'Credit-note reason') || '';
   if (!/^[a-zA-Z0-9-]{16,80}$/.test(body.request_key || '')) fail('A valid credit-note request ID is required.');
   return transaction(db, async c => {
     const invoice = await get(c, id, user, true);
@@ -332,7 +332,7 @@ async function settings(db, user, body) {
   await repository.ensure(db);
   if (!body) { const [[row]] = await db.query('SELECT * FROM crm_invoice_billing_settings WHERE id=1'); return row; }
   if (!['Invoice', 'Bill of Supply'].includes(body.non_gst_title)) fail('Choose Invoice or Bill of Supply.');
-  const reason = text(body.reason, 1000, 'Settings change reason', true);
+  const reason = text(body.reason, 1000, 'Settings change reason') || '';
   return transaction(db, async c => {
     const [[row]] = await c.query('SELECT * FROM crm_invoice_billing_settings WHERE id=1 FOR UPDATE');
     if (Number(body.version) !== Number(row.version)) fail('Settings changed. Refresh before saving.', 409);

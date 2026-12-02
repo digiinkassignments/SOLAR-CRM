@@ -1,3 +1,4 @@
+import { uiColors } from '../../theme/tokens';
 import { useState, useEffect, useCallback, useRef } from "react";
 import {
   Box,
@@ -68,13 +69,13 @@ import {
 } from "../../services/loanService";
 
 const COLORS = {
-  primary: "#0F172A",
+  primary: uiColors.primary,
   primaryHover: "#020617",
   secondary: "#F59E0B",
   background: "#F8FAFC",
   card: "#FFFFFF",
   border: "#E2E8F0",
-  textPrimary: "#0F172A",
+  textPrimary: "#111827",
   textSecondary: "#475569",
   textMuted: "#94A3B8",
 };
@@ -84,7 +85,7 @@ export default function LoansList() {
   const [totalCount, setTotalCount] = useState(0);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
-  const [searchInput, setSearchInput] = useState("");
+  const [searchInput, setSearchInput] = useState(() => new URLSearchParams(window.location.search).get('search') || '');
   const sequenceRef = useRef(0);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
@@ -99,7 +100,9 @@ export default function LoansList() {
   });
 
   // Filters & Pagination
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(() => new URLSearchParams(window.location.search).get('search') || '');
+  const globalSearchLocation = useSearchLocation();
+  useEffect(() => { const value=new URLSearchParams(globalSearchLocation.search).get('search'); if(value!==null){setSearchInput(value);setSearch(value);} }, [globalSearchLocation.search]);
   const [selectedStage, setSelectedStage] = useState("All");
   const [selectedBank, setSelectedBank] = useState("All");
   const [viewMode, setViewMode] = useState("cards"); // 'cards' | 'table'
@@ -150,9 +153,10 @@ export default function LoansList() {
   const [savingAdvance, setSavingAdvance] = useState(false);
 
   // New Loan Form State
-  const [leadsList, setLeadsList] = useState([]);
-  const [selectedLead, setSelectedLead] = useState(null);
+  const [customersList, setCustomersList] = useState([]);
+  const [selectedCustomer, setSelectedCustomer] = useState(null);
   const [formData, setFormData] = useState({
+    customer_id: "",
     lead_id: "",
     project_id: "",
     customer_name: "",
@@ -182,19 +186,23 @@ export default function LoansList() {
   });
   const [submitting, setSubmitting] = useState(false);
 
-  // Fetch leads for autocomplete in New Loan dialog
+  // Fetch real customers for the loan customer selector
   useEffect(() => {
+    if(!createModalOpen)return;
+    let active=true;
+    setCustomersList([]);
     api
-      .get("/leads?limit=150")
+      .get("/customers")
       .then((res) => {
         if (res.data?.success && Array.isArray(res.data?.data)) {
-          setLeadsList(res.data.data);
-        } else if (Array.isArray(res.data?.data?.leads)) {
-          setLeadsList(res.data.data.leads);
+          if(active)setCustomersList(res.data.data);
+        } else if (Array.isArray(res.data?.data?.customers)) {
+          if(active)setCustomersList(res.data.data.customers);
         }
       })
-      .catch((e) => console.warn("Fetch leads error:", e));
-  }, []);
+      .catch(() => {if(active)toast.error("Could not load customers. Please retry.");});
+    return()=>{active=false};
+  }, [createModalOpen]);
 
   // Fetch Loans List
   const fetchLoans = useCallback(async () => {
@@ -279,6 +287,13 @@ export default function LoansList() {
       setDetailLoading(false);
     }
   };
+
+  useEffect(()=>{
+    const id=new URLSearchParams(globalSearchLocation.search).get('view');if(!/^[1-9][0-9]*$/.test(id||''))return;
+    let active=true;setDetailLoading(true);
+    getLoanById(id).then(res=>{if(!active)return;if(!res?.success||!res.data)throw Error('Loan record not found.');setActiveLoan(res.data);setDetailModalOpen(true);}).catch(error=>{if(active)toast.error(error.response?.data?.message||error.message||'Could not open loan.');}).finally(()=>{if(active)setDetailLoading(false)});
+    return()=>{active=false};
+  },[globalSearchLocation.search]);
 
   // Handle stage transition click (Forward vs Backward)
   const handleStepClick = (loan, targetStage) => {
@@ -398,10 +413,7 @@ export default function LoansList() {
   // Submit Moving Backward with reason
   const handleConfirmBackward = async () => {
     if (!backwardTargetLoan || !backwardTargetStage) return;
-    if (!backwardReasonText.trim()) {
-      toast.error("Please enter a short reason for moving back.");
-      return;
-    }
+
 
     setSavingBackward(true);
     try {
@@ -442,10 +454,7 @@ export default function LoansList() {
   // Submit Side Status
   const handleSaveSideStatus = async () => {
     if (!targetLoanForSideStatus) return;
-    if (!sideStatusReason.trim()) {
-      toast.error("Please provide a reason for rejection or withdrawal.");
-      return;
-    }
+
 
     setSavingSideStatus(true);
     try {
@@ -565,8 +574,8 @@ export default function LoansList() {
   // Submit Create Loan
   const handleCreateSubmit = async (e) => {
     e.preventDefault();
-    if (!formData.lead_id) {
-      toast.error("Please select a customer / lead first");
+    if (!formData.customer_id) {
+      toast.error("Please select a customer first");
       return;
     }
 
@@ -587,7 +596,8 @@ export default function LoansList() {
         toast.success("Solar loan request recorded successfully!");
         setCreateModalOpen(false);
         setFormData({
-          lead_id: "",
+          customer_id: "",
+    lead_id: "",
           project_id: "",
           customer_name: "",
           customer_phone: "",
@@ -614,7 +624,7 @@ export default function LoansList() {
           applied_date: new Date().toISOString().slice(0, 10),
           internal_notes: "",
         });
-        setSelectedLead(null);
+        setSelectedCustomer(null);
         fetchLoans();
         fetchStats();
       }
@@ -679,10 +689,10 @@ export default function LoansList() {
       >
         <DialogTitle sx={{ px: 3, pt: 2.5, pb: 1, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <Box>
-            <Typography sx={{ fontWeight: 800, fontSize: "1.2rem", color: COLORS.textPrimary }}>
+            <Typography sx={{ fontWeight: 800, fontSize: "1.2rem", color: "#111827" }}>
               Record solar loan request
             </Typography>
-            <Typography sx={{ fontSize: "0.8rem", color: COLORS.textSecondary, mt: 0.3 }}>
+            <Typography sx={{ fontSize: "0.8rem", color: "#111827", mt: 0.3 }}>
               Collect customer details and record the lender request. Submit separately through the lender / Jan Samarth.
             </Typography>
           </Box>
@@ -696,29 +706,35 @@ export default function LoansList() {
             <Stack spacing={2.5}>
               {/* Select Customer / Lead */}
               <Box>
-                <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: COLORS.textMuted, textTransform: "uppercase", mb: 0.8 }}>
+                <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: "#111827", textTransform: "uppercase", mb: 0.8 }}>
                   1. Customer &amp; Site Information *
                 </Typography>
                 <Autocomplete
-                  options={leadsList}
-                  getOptionLabel={(option) => `${option.customer_name || "Lead"} • ${option.mobile_number || ""} (${option.city || "Site"})`}
-                  value={selectedLead}
+                  options={customersList}
+                  getOptionLabel={(option) => `${option.customer_name || "Customer"} • ${option.mobile_number || ""} (${option.city || "Site"})`}
+                  value={selectedCustomer}
                   onChange={(e, val) => {
-                    setSelectedLead(val);
+                    setSelectedCustomer(val);
                     if (val) {
                       setFormData((prev) => ({
                         ...prev,
-                        lead_id: val.id,
+                        customer_id: val.id,
+                        project_id: "",
+                        lead_id: val.lead_id||"",
                         customer_name: val.customer_name || "",
                         customer_phone: val.mobile_number || "",
                         customer_email: val.email || "",
                         city: val.city || "",
                         state: val.state || "",
-                        system_capacity_kw: val.required_kw || "",
-                        electricity_consumer_no: val.electricity_consumer_no || "",
+                        system_capacity_kw: val.plant_size_kw || val.system_capacity_kw || "",
+                        electricity_consumer_no: val.electricity_consumer_number || "",
                       }));
+                    } else {
+                      setFormData(prev=>({...prev,customer_id:'',lead_id:'',project_id:'',customer_name:'',customer_phone:'',customer_email:'',city:'',state:'',system_capacity_kw:'',electricity_consumer_no:''}));
                     }
                   }}
+                  isOptionEqualToValue={(option,value)=>Number(option.id)===Number(value.id)}
+                  noOptionsText="No customers found"
                   renderInput={(params) => (
                     <TextField {...params} size="small" placeholder="Search customer by name or phone..." required />
                   )}
@@ -727,7 +743,7 @@ export default function LoansList() {
 
               {/* Bank & Application Details */}
               <Box>
-                <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: COLORS.textMuted, textTransform: "uppercase", mb: 0.8 }}>
+                <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: "#111827", textTransform: "uppercase", mb: 0.8 }}>
                   2. Lender (Bank / NBFC) &amp; Application *
                 </Typography>
                 <Grid container spacing={1.5}>
@@ -779,7 +795,7 @@ export default function LoansList() {
               <Alert severity="info">Expected subsidy is tracked separately and is not deducted as an upfront receipt. The starting funding estimate is project cost minus customer contribution; edit the requested amount to match the lender application. EMI is indicative and excludes lender fees / moratorium effects.</Alert>
               {/* Loan Financial Structure & Live EMI */}
               <Box sx={{ p: 2, borderRadius: "10px", bgcolor: "#F8FAFC", border: `1px solid ${COLORS.border}` }}>
-                <Typography sx={{ fontSize: "0.75rem", fontWeight: 800, color: COLORS.primary, textTransform: "uppercase", mb: 1.5 }}>
+                <Typography sx={{ fontSize: "0.75rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", mb: 1.5 }}>
                   3. Financial Structure &amp; EMI Estimator
                 </Typography>
                 <Grid container spacing={2}>
@@ -897,10 +913,10 @@ export default function LoansList() {
       >
         <DialogTitle sx={{ px: 3, pt: 2.5, pb: 1, display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
           <Box>
-            <Typography sx={{ fontWeight: 800, fontSize: "1.25rem", color: COLORS.textPrimary }}>
+            <Typography sx={{ fontWeight: 800, fontSize: "1.25rem", color: "#111827" }}>
               {activeLoan?.customer_name || activeLoan?.lead_name || "Loan Application"}
             </Typography>
-            <Typography sx={{ fontSize: "0.8rem", color: COLORS.textSecondary, mt: 0.3 }}>
+            <Typography sx={{ fontSize: "0.8rem", color: "#111827", mt: 0.3 }}>
               Lender: <strong>{activeLoan?.bank_name}</strong> • Phone: {activeLoan?.customer_phone || activeLoan?.lead_phone}
             </Typography>
           </Box>
@@ -940,7 +956,7 @@ export default function LoansList() {
               {/* 5-Stage Stepper Header */}
               <Box>
                 <Stack direction="row"   sx={{justifyContent: "space-between", alignItems: "center",  mb: 1.2 }}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 800, color: COLORS.primary, textTransform: "uppercase" }}>
+                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 800, color: "#111827", textTransform: "uppercase" }}>
                     5-Stage Sequential Pipeline (Click any step to advance or adjust)
                   </Typography>
                   {activeLoan.side_status === "Active" && (
@@ -984,7 +1000,7 @@ export default function LoansList() {
                           <Typography sx={{ fontSize: "0.76rem", fontWeight: 700, color: isCurrent ? cfg.color : COLORS.textPrimary, mt: 0.2 }}>
                             {cfg.label}
                           </Typography>
-                          <Typography sx={{ fontSize: "0.65rem", color: COLORS.textMuted, mt: 0.5, lineHeight: 1.2 }}>
+                          <Typography sx={{ fontSize: "0.65rem", color: "#111827", mt: 0.5, lineHeight: 1.2 }}>
                             {cfg.needed}
                           </Typography>
                         </Paper>
@@ -998,7 +1014,7 @@ export default function LoansList() {
               <Grid container spacing={2}>
                 <Grid size={{ xs: 6, sm: 3 }}>
                   <Paper sx={{ p: 1.5, bgcolor: "#F8FAFC", border: `1px solid ${COLORS.border}` }}>
-                    <Typography sx={{ fontSize: "0.7rem", color: COLORS.textMuted, fontWeight: 700 }}>REQUESTED</Typography>
+                    <Typography sx={{ fontSize: "0.7rem", color: "#111827", fontWeight: 700 }}>REQUESTED</Typography>
                     <Typography sx={{ fontSize: "1rem", fontWeight: 800, mt: 0.3 }}>
                       ₹{Number(activeLoan.loan_amount_applied || 0).toLocaleString("en-IN")}
                     </Typography>
@@ -1006,7 +1022,7 @@ export default function LoansList() {
                 </Grid>
                 <Grid size={{ xs: 6, sm: 3 }}>
                   <Paper sx={{ p: 1.5, bgcolor: "#F8FAFC", border: `1px solid ${COLORS.border}` }}>
-                    <Typography sx={{ fontSize: "0.7rem", color: COLORS.textMuted, fontWeight: 700 }}>SANCTIONED</Typography>
+                    <Typography sx={{ fontSize: "0.7rem", color: "#111827", fontWeight: 700 }}>SANCTIONED</Typography>
                     <Typography sx={{ fontSize: "1rem", fontWeight: 800, color: "#16A34A", mt: 0.3 }}>
                       {activeLoan.sanctioned_amount > 0 ? `₹${Number(activeLoan.sanctioned_amount).toLocaleString("en-IN")}` : "Pending"}
                     </Typography>
@@ -1014,7 +1030,7 @@ export default function LoansList() {
                 </Grid>
                 <Grid size={{ xs: 6, sm: 3 }}>
                   <Paper sx={{ p: 1.5, bgcolor: "#F8FAFC", border: `1px solid ${COLORS.border}` }}>
-                    <Typography sx={{ fontSize: "0.7rem", color: COLORS.textMuted, fontWeight: 700 }}>DISBURSED</Typography>
+                    <Typography sx={{ fontSize: "0.7rem", color: "#111827", fontWeight: 700 }}>DISBURSED</Typography>
                     <Typography sx={{ fontSize: "1rem", fontWeight: 800, color: "#059669", mt: 0.3 }}>
                       {activeLoan.disbursed_amount > 0 ? `₹${Number(activeLoan.disbursed_amount).toLocaleString("en-IN")}` : "₹0"}
                     </Typography>
@@ -1022,7 +1038,7 @@ export default function LoansList() {
                 </Grid>
                 <Grid size={{ xs: 6, sm: 3 }}>
                   <Paper sx={{ p: 1.5, bgcolor: "#F8FAFC", border: `1px solid ${COLORS.border}` }}>
-                    <Typography sx={{ fontSize: "0.7rem", color: COLORS.textMuted, fontWeight: 700 }}>MONTHLY EMI</Typography>
+                    <Typography sx={{ fontSize: "0.7rem", color: "#111827", fontWeight: 700 }}>MONTHLY EMI</Typography>
                     <Typography sx={{ fontSize: "1rem", fontWeight: 800, color: "#2563EB", mt: 0.3 }}>
                       ₹{Number(activeLoan.monthly_emi || 0).toLocaleString("en-IN")}
                     </Typography>
@@ -1071,7 +1087,7 @@ export default function LoansList() {
 
               {/* Document Vault */}
               <Box>
-                <Typography sx={{ fontSize: "0.75rem", fontWeight: 800, color: COLORS.primary, textTransform: "uppercase", mb: 1.2 }}>
+                <Typography sx={{ fontSize: "0.75rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", mb: 1.2 }}>
                   Document Vault (Sanction Letter, KYC &amp; Mandate)
                 </Typography>
                 <Grid container spacing={1.5}>
@@ -1091,7 +1107,7 @@ export default function LoansList() {
                           }}
                         >
                           <Box>
-                            <Typography sx={{ fontSize: "0.82rem", fontWeight: 700, color: COLORS.textPrimary }}>
+                            <Typography sx={{ fontSize: "0.82rem", fontWeight: 700, color: "#111827" }}>
                               {docName}
                             </Typography>
                             <Typography sx={{ fontSize: "0.7rem", color: existingDoc ? "#16A34A" : COLORS.textMuted }}>
@@ -1149,7 +1165,7 @@ export default function LoansList() {
           Advance to Stage: {advanceTargetStage}
         </DialogTitle>
         <DialogContent sx={{ py: 2 }}>
-          <Typography sx={{ fontSize: "0.8rem", color: COLORS.textSecondary, mb: 2 }}>
+          <Typography sx={{ fontSize: "0.8rem", color: "#111827", mb: 2 }}>
             Complete the required items below to advance this loan to <strong>{advanceTargetStage}</strong>:
           </Typography>
 
@@ -1280,8 +1296,8 @@ export default function LoansList() {
           Move Loan Backward
         </DialogTitle>
         <DialogContent sx={{ py: 2 }}>
-          <Typography sx={{ fontSize: "0.82rem", color: COLORS.textSecondary, mb: 1.5 }}>
-            Moving this loan back from <strong>{backwardTargetLoan?.loan_stage}</strong> to <strong>{backwardTargetStage}</strong>. Please enter a short reason:
+          <Typography sx={{ fontSize: "0.82rem", color: "#111827", mb: 1.5 }}>
+            Moving this loan back from <strong>{backwardTargetLoan?.loan_stage}</strong> to <strong>{backwardTargetStage}</strong>. You can add a reason (optional):
           </Typography>
           <TextField
             fullWidth
@@ -1289,7 +1305,6 @@ export default function LoansList() {
             multiline
             rows={3}
             placeholder="e.g. Lender requested revised quotation or co-applicant KYC documents..."
-            required
             value={backwardReasonText}
             onChange={(e) => setBackwardReasonText(e.target.value)}
           />
@@ -1321,7 +1336,7 @@ export default function LoansList() {
           Mark as Rejected or Withdrawn
         </DialogTitle>
         <DialogContent sx={{ py: 2 }}>
-          <Typography sx={{ fontSize: "0.8rem", color: COLORS.textSecondary, mb: 1.5 }}>
+          <Typography sx={{ fontSize: "0.8rem", color: "#111827", mb: 1.5 }}>
             The card will keep showing stage <strong>{targetLoanForSideStatus?.loan_stage}</strong> as where it stopped.
           </Typography>
 
@@ -1342,9 +1357,8 @@ export default function LoansList() {
             size="small"
             multiline
             rows={3}
-            label="Reason *"
+            label="Reason (optional)"
             placeholder="e.g. CIBIL score below 650, or customer opted for personal cash payment..."
-            required
             value={sideStatusReason}
             onChange={(e) => setSideStatusReason(e.target.value)}
           />
@@ -1376,7 +1390,7 @@ export default function LoansList() {
           Try Another Lender
         </DialogTitle>
         <DialogContent sx={{ py: 2 }}>
-          <Typography sx={{ fontSize: "0.82rem", color: COLORS.textSecondary, mb: 2 }}>
+          <Typography sx={{ fontSize: "0.82rem", color: "#111827", mb: 2 }}>
             Choose a new bank or NBFC for <strong>{targetLoanForNewLender?.customer_name || targetLoanForNewLender?.lead_name}</strong>. Previous KYC documents remain saved in the vault.
           </Typography>
 
@@ -1422,3 +1436,4 @@ export default function LoansList() {
     </Box>
   );
 }
+import {useLocation as useSearchLocation} from 'react-router-dom';

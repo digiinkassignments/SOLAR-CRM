@@ -8,7 +8,7 @@ function time(value) {
 function fail(message, status = 400) { throw Object.assign(new Error(message), { status }); }
 async function ensure(db) {
   if (!ready.has(db)) ready.set(db, (async () => {
-    for (const col of ['site_address TEXT NULL', 'landmark VARCHAR(255) NULL', 'site_latitude DECIMAL(10,7) NULL', 'site_longitude DECIMAL(10,7) NULL']) {
+    for (const col of ['site_address TEXT NULL', 'google_maps_link VARCHAR(2048) NULL', 'landmark VARCHAR(255) NULL', 'site_latitude DECIMAL(10,7) NULL', 'site_longitude DECIMAL(10,7) NULL']) {
       try { await db.query(`ALTER TABLE site_surveys ADD COLUMN ${col}`); } catch (e) { if (e.code !== 'ER_DUP_FIELDNAME') throw e; }
     }
     try { await db.query('ALTER TABLE site_surveys ADD INDEX survey_engineer_day (assigned_engineer_id,scheduled_date,status)'); }
@@ -20,9 +20,18 @@ function location(body) {
   const address = typeof body.site_address === 'string' ? body.site_address.trim() : '';
   const landmark = typeof body.landmark === 'string' ? body.landmark.trim() : '';
   if (!address || address.length > 2000 || !landmark || landmark.length > 255) fail('Enter the complete site address and nearby landmark.');
+  const mapsLink = typeof body.google_maps_link === 'string' ? body.google_maps_link.trim() : '';
+  if (mapsLink) {
+    let url; try { url = new URL(mapsLink); } catch { fail('Enter a valid Google Maps link.'); }
+    const host = url.hostname.toLowerCase();
+    if (mapsLink.length > 2048 || url.protocol !== 'https:' || url.username || url.password ||
+      !(host === 'maps.app.goo.gl' || host === 'goo.gl' && url.pathname.startsWith('/maps') ||
+        /^(www\.|maps\.)?google\.(com|co\.in|co\.uk)$/.test(host) && (host.startsWith('maps.') || /^\/maps(?:\/|$)/.test(url.pathname))))
+      fail('Enter a valid Google Maps HTTPS link.');
+  }
   const lat = body.site_latitude, lng = body.site_longitude;
-  if (lat === '' || lng === '' || lat == null || lng == null || !Number.isFinite(Number(lat)) || !Number.isFinite(Number(lng)) || Math.abs(Number(lat)) > 90 || Math.abs(Number(lng)) > 180) fail('Enter valid site GPS latitude and longitude.');
-  return { site_address: address, landmark, site_latitude: Number(lat), site_longitude: Number(lng) };
+  if (lat != null && lat !== '' && (!Number.isFinite(Number(lat)) || Math.abs(Number(lat)) > 90) || lng != null && lng !== '' && (!Number.isFinite(Number(lng)) || Math.abs(Number(lng)) > 180)) fail('Enter valid site coordinates.');
+  return { site_address: address, landmark, google_maps_link: mapsLink || null, site_latitude: lat == null || lat === '' ? null : Number(lat), site_longitude: lng == null || lng === '' ? null : Number(lng) };
 }
 // Lock the engineer's row before reading bookings. Every booking writer uses this
 // same transaction lock, including reschedules and coordinator reassignments.

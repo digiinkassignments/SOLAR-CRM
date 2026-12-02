@@ -1,3 +1,4 @@
+import { uiColors } from '../../../../theme/tokens';
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import axios from "axios";
 import {
@@ -49,7 +50,7 @@ import AutorenewIcon from "@mui/icons-material/Autorenew";
 import SignatureCapture from "../../../../components/SignatureCapture";
 
 const COLORS = {
-  primary: "#0F172A",
+  primary: uiColors.primary,
   secondary: "#F59E0B",
   success: "#10B981",
   error: "#EF4444",
@@ -57,7 +58,7 @@ const COLORS = {
   bg: "#F8FAFC",
   cardBg: "#FFFFFF",
   border: "#E2E8F0",
-  textPrimary: "#0F172A",
+  textPrimary: "#111827",
   textSecondary: "#475569",
   textMuted: "#94A3B8",
 };
@@ -480,7 +481,7 @@ export default function Commissioning({ project, projectId }) {
         sx={{
           fontSize: "0.72rem",
           fontWeight: 700,
-          color: COLORS.textMuted,
+          color: "#111827",
           textTransform: "uppercase",
           letterSpacing: "0.03em",
           mb: 0.25,
@@ -488,7 +489,7 @@ export default function Commissioning({ project, projectId }) {
       >
         {label}
       </Typography>
-      <Typography sx={{ fontSize: "0.88rem", fontWeight: 600, color: COLORS.textPrimary }}>
+      <Typography sx={{ fontSize: "0.88rem", fontWeight: 600, color: "#111827" }}>
         {value !== null && value !== undefined && value !== "" ? String(value) : "—"}
       </Typography>
     </Box>
@@ -516,7 +517,7 @@ export default function Commissioning({ project, projectId }) {
       {loading ? (
         <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", py: 8, gap: 2 }}>
           <CircularProgress size={34} sx={{ color: COLORS.primary }} />
-          <Typography sx={{ fontSize: "0.85rem", color: COLORS.textSecondary }}>
+          <Typography sx={{ fontSize: "0.85rem", color: "#111827" }}>
             Loading commissioning validation records...
           </Typography>
         </Box>
@@ -550,10 +551,10 @@ export default function Commissioning({ project, projectId }) {
           >
             <ElectricBoltIcon sx={{ fontSize: 34 }} />
           </Box>
-          <Typography variant="h6" sx={{ fontWeight: 800, color: COLORS.textPrimary, mb: 1 }}>
+          <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827", mb: 1 }}>
             Commissioning Not Conducted Yet
           </Typography>
-          <Typography sx={{ fontSize: "0.85rem", color: COLORS.textSecondary, maxWidth: 500, mb: 3 }}>
+          <Typography sx={{ fontSize: "0.85rem", color: "#111827", maxWidth: 500, mb: 3 }}>
             Validate DC string voltage, anti-islanding protection cutoff, Megger insulation resistance, earth resistance, and net meter baseline readings.
           </Typography>
           <Button
@@ -595,10 +596,10 @@ export default function Commissioning({ project, projectId }) {
             <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
               <VerifiedIcon sx={{ color: "#16A34A", fontSize: 28 }} />
               <Box>
-                <Typography sx={{ fontSize: "1rem", fontWeight: 800, color: COLORS.textPrimary }}>
+                <Typography sx={{ fontSize: "1rem", fontWeight: 800, color: "#111827" }}>
                   Commissioning & Functional Testing Certificate
                 </Typography>
-                <Typography sx={{ fontSize: "0.78rem", color: COLORS.textSecondary }}>
+                <Typography sx={{ fontSize: "0.78rem", color: "#111827" }}>
                   Engineer: <strong>{commissioning.commissioning_engineer || "N/A"}</strong> • Date:{" "}
                   <strong>{formatCleanDate(commissioning.commission_date)}</strong>
                   {commissioning.certificate_number && ` • Cert #${commissioning.certificate_number}`}
@@ -635,7 +636,7 @@ export default function Commissioning({ project, projectId }) {
                 <CardContent sx={{ p: 2.5 }}>
                   <Box sx={{ display: "flex", alignItems: "center", gap: 1.2, mb: 1.8 }}>
                     <SpeedIcon sx={{ color: COLORS.secondary, fontSize: 22 }} />
-                    <Typography sx={{ fontSize: "0.95rem", fontWeight: 800, color: COLORS.textPrimary }}>
+                    <Typography sx={{ fontSize: "0.95rem", fontWeight: 800, color: "#111827" }}>
                       Section 1: Electrical & Net Meter Readings
                     </Typography>
                   </Box>
@@ -709,7 +710,7 @@ export default function Commissioning({ project, projectId }) {
                 <CardContent sx={{ p: 2.5 }}>
                   <Box sx={{ display: "flex", alignItems: "center", gap: 1.2, mb: 1.8 }}>
                     <SecurityIcon sx={{ color: COLORS.warning, fontSize: 22 }} />
-                    <Typography sx={{ fontSize: "0.95rem", fontWeight: 800, color: COLORS.textPrimary }}>
+                    <Typography sx={{ fontSize: "0.95rem", fontWeight: 800, color: "#111827" }}>
                       Section 2: Anti-Islanding & Insulation Protection
                     </Typography>
                   </Box>
@@ -758,7 +759,7 @@ export default function Commissioning({ project, projectId }) {
                 <CardContent sx={{ p: 2.5 }}>
                   <Box sx={{ display: "flex", alignItems: "center", gap: 1.2, mb: 1.8 }}>
                     <AssignmentTurnedInIcon sx={{ color: COLORS.success, fontSize: 22 }} />
-                    <Typography sx={{ fontSize: "0.95rem", fontWeight: 800, color: COLORS.textPrimary }}>
+                    <Typography sx={{ fontSize: "0.95rem", fontWeight: 800, color: "#111827" }}>
                       Section 3: Commissioning Decision & Formal Sign-Off
                     </Typography>
                   </Box>
@@ -767,7 +768,7 @@ export default function Commissioning({ project, projectId }) {
                   <Grid container spacing={2}>
                     <Grid size={{ xs: 12, sm: 3 }}>
                       <Box sx={{ mb: 1.5 }}>
-                        <Typography sx={{ fontSize: "0.72rem", fontWeight: 700, color: COLORS.textMuted, textTransform: "uppercase", mb: 0.5 }}>
+                        <Typography sx={{ fontSize: "0.72rem", fontWeight: 700, color: "#111827", textTransform: "uppercase", mb: 0.5 }}>
                           Overall Technical Result
                         </Typography>
                         <Chip {...getResultChipProps(commissioning.overall_result)} />
@@ -787,7 +788,7 @@ export default function Commissioning({ project, projectId }) {
                     </Grid>
                     <Grid size={{ xs: 12, sm: 6 }}>
                       <Box sx={{ mb: 1.5 }}>
-                        <Typography sx={{ fontSize: "0.72rem", fontWeight: 700, color: COLORS.textMuted, textTransform: "uppercase", mb: 0.3 }}>
+                        <Typography sx={{ fontSize: "0.72rem", fontWeight: 700, color: "#111827", textTransform: "uppercase", mb: 0.3 }}>
                           Verification Status
                         </Typography>
                         <Stack sx={{ gap: 1, flexWrap: "wrap" }} direction="row"  >
@@ -849,10 +850,10 @@ export default function Commissioning({ project, projectId }) {
           }}
         >
           <Box>
-            <Typography sx={{ fontSize: "1.15rem", fontWeight: 900, color: COLORS.textPrimary }}>
+            <Typography sx={{ fontSize: "1.15rem", fontWeight: 900, color: "#111827" }}>
               Functional & Electrical Commissioning Form
             </Typography>
-            <Typography sx={{ fontSize: "0.75rem", color: COLORS.textSecondary, mt: 0.2 }}>
+            <Typography sx={{ fontSize: "0.75rem", color: "#111827", mt: 0.2 }}>
               Project: {project?.project_number} • System: {project?.system_capacity_kw || "N/A"} kW • Inverter: {inverterRatingKw} kW
             </Typography>
           </Box>
@@ -867,7 +868,7 @@ export default function Commissioning({ project, projectId }) {
 
               {/* SECTION 1: ELECTRICAL READINGS & NET METERING */}
               <Box>
-                <Typography sx={{ fontSize: "0.8rem", fontWeight: 800, color: COLORS.primary, textTransform: "uppercase", letterSpacing: "0.04em", mb: 1.5, display: "flex", alignItems: "center", gap: 1 }}>
+                <Typography sx={{ fontSize: "0.8rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em", mb: 1.5, display: "flex", alignItems: "center", gap: 1 }}>
                   <SpeedIcon sx={{ color: COLORS.secondary, fontSize: 18 }} />
                   Section 1: DC/AC Electrical Readings & Net Meter
                 </Typography>
@@ -1024,11 +1025,11 @@ export default function Commissioning({ project, projectId }) {
 
               {/* SECTION 2: SAFETY & ELECTRICAL PROTECTION TESTS */}
               <Box>
-                <Typography sx={{ fontSize: "0.8rem", fontWeight: 800, color: COLORS.primary, textTransform: "uppercase", letterSpacing: "0.04em", mb: 1, display: "flex", alignItems: "center", gap: 1 }}>
+                <Typography sx={{ fontSize: "0.8rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em", mb: 1, display: "flex", alignItems: "center", gap: 1 }}>
                   <SecurityIcon sx={{ color: COLORS.warning, fontSize: 18 }} />
                   Section 2: Anti-Islanding & Safety Protection Tests
                 </Typography>
-                <Typography sx={{ fontSize: "0.72rem", color: COLORS.textSecondary, mb: 2 }}>
+                <Typography sx={{ fontSize: "0.72rem", color: "#111827", mb: 2 }}>
                   Verify electrical cutoff thresholds and insulation readings. Tests default to unselected to prevent accidental approval.
                 </Typography>
 
@@ -1036,10 +1037,10 @@ export default function Commissioning({ project, projectId }) {
                   {/* Anti-Islanding Test - CRUCIAL SAFETY */}
                   <Grid size={{ xs: 12, sm: 6 }}>
                     <Box sx={{ p: 1.5, borderRadius: "8px", border: `1px solid ${formData.anti_islanding_test === "Pass" ? "#A7F3D0" : formData.anti_islanding_test === "Fail" ? "#FECACA" : COLORS.border}`, backgroundColor: "#F8FAFC" }}>
-                      <Typography sx={{ fontSize: "0.78rem", fontWeight: 800, color: COLORS.textPrimary }}>
+                      <Typography sx={{ fontSize: "0.78rem", fontWeight: 800, color: "#111827" }}>
                         Anti-Islanding Protection Test *
                       </Typography>
-                      <Typography sx={{ fontSize: "0.68rem", color: COLORS.textSecondary, mb: 0.8 }}>
+                      <Typography sx={{ fontSize: "0.68rem", color: "#111827", mb: 0.8 }}>
                         Inverter switches off within 2 seconds upon grid power failure (IEEE 1547 / CEA)
                       </Typography>
                       <RadioGroup
@@ -1056,10 +1057,10 @@ export default function Commissioning({ project, projectId }) {
                   {/* Safety Shutdowns */}
                   <Grid size={{ xs: 12, sm: 6 }}>
                     <Box sx={{ p: 1.5, borderRadius: "8px", border: `1px solid ${COLORS.border}`, backgroundColor: "#F8FAFC" }}>
-                      <Typography sx={{ fontSize: "0.78rem", fontWeight: 800, color: COLORS.textPrimary }}>
+                      <Typography sx={{ fontSize: "0.78rem", fontWeight: 800, color: "#111827" }}>
                         Emergency AC/DC Isolator Trip Test
                       </Typography>
-                      <Typography sx={{ fontSize: "0.68rem", color: COLORS.textSecondary, mb: 0.8 }}>
+                      <Typography sx={{ fontSize: "0.68rem", color: "#111827", mb: 0.8 }}>
                         Manual rotary isolators trip and disconnect cleanly
                       </Typography>
                       <RadioGroup
@@ -1076,7 +1077,7 @@ export default function Commissioning({ project, projectId }) {
                   {/* Grounding / Earthing Check + Earth Resistance (Ω) */}
                   <Grid size={{ xs: 12, sm: 6 }}>
                     <Box sx={{ p: 1.5, borderRadius: "8px", border: `1px solid ${isEarthResistanceHigh ? "#FECACA" : COLORS.border}`, backgroundColor: "#F8FAFC" }}>
-                      <Typography sx={{ fontSize: "0.78rem", fontWeight: 800, color: COLORS.textPrimary }}>
+                      <Typography sx={{ fontSize: "0.78rem", fontWeight: 800, color: "#111827" }}>
                         Grounding Continuity & Earth Resistance
                       </Typography>
                       <RadioGroup
@@ -1106,7 +1107,7 @@ export default function Commissioning({ project, projectId }) {
                   {/* Wiring Insulation + Megger Value (MΩ) */}
                   <Grid size={{ xs: 12, sm: 6 }}>
                     <Box sx={{ p: 1.5, borderRadius: "8px", border: `1px solid ${COLORS.border}`, backgroundColor: "#F8FAFC" }}>
-                      <Typography sx={{ fontSize: "0.78rem", fontWeight: 800, color: COLORS.textPrimary }}>
+                      <Typography sx={{ fontSize: "0.78rem", fontWeight: 800, color: "#111827" }}>
                         Wiring Insulation & Megger Resistance
                       </Typography>
                       <RadioGroup
@@ -1135,10 +1136,10 @@ export default function Commissioning({ project, projectId }) {
                   {/* Earth Leakage Test */}
                   <Grid size={{ xs: 12, sm: 6 }}>
                     <Box sx={{ p: 1.5, borderRadius: "8px", border: `1px solid ${COLORS.border}`, backgroundColor: "#F8FAFC" }}>
-                      <Typography sx={{ fontSize: "0.78rem", fontWeight: 800, color: COLORS.textPrimary }}>
+                      <Typography sx={{ fontSize: "0.78rem", fontWeight: 800, color: "#111827" }}>
                         Earth Leakage / Residual Current (RCD)
                       </Typography>
-                      <Typography sx={{ fontSize: "0.68rem", color: COLORS.textSecondary, mb: 0.8 }}>
+                      <Typography sx={{ fontSize: "0.68rem", color: "#111827", mb: 0.8 }}>
                         RCD trips within 300ms on residual current leakage
                       </Typography>
                       <RadioGroup
@@ -1158,7 +1159,7 @@ export default function Commissioning({ project, projectId }) {
 
               {/* SECTION 3: DECISION, CERTIFICATE & SIGN-OFF */}
               <Box>
-                <Typography sx={{ fontSize: "0.8rem", fontWeight: 800, color: COLORS.primary, textTransform: "uppercase", letterSpacing: "0.04em", mb: 1.5, display: "flex", alignItems: "center", gap: 1 }}>
+                <Typography sx={{ fontSize: "0.8rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em", mb: 1.5, display: "flex", alignItems: "center", gap: 1 }}>
                   <VerifiedIcon sx={{ color: COLORS.success, fontSize: 18 }} />
                   Section 3: Commissioning Result & Engineering Sign-Off
                 </Typography>
@@ -1190,7 +1191,7 @@ export default function Commissioning({ project, projectId }) {
 
                   {/* Commissioning Date */}
                   <Grid size={{ xs: 12, sm: 6 }}>
-                    <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textSecondary, mb: 0.6 }}>
+                    <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
                       Commissioning Date *
                     </Typography>
                     <TextField
@@ -1282,7 +1283,7 @@ export default function Commissioning({ project, projectId }) {
 
                   {/* TALL Multi-Line Remarks */}
                   <Grid size={{ xs: 12 }}>
-                    <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textSecondary, mb: 0.6 }}>
+                    <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
                       Commissioning Remarks & Engineering Observations
                     </Typography>
                     <TextField

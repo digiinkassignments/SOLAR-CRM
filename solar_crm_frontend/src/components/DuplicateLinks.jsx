@@ -5,7 +5,7 @@ export default function DuplicateLinks({ record }) {
   return (
     <Alert severity="warning" sx={{ my: 2 }}>
       Possible duplicate. Review the original record before further action.
-      <Stack direction="row" gap={1} flexWrap="wrap">
+      <Stack direction="row" spacing={1} flexWrap="wrap">
         {record.duplicate_links.map((link) => (
           <Button
             key={`${link.original_type}:${link.original_id}`}

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="300" viewBox="0 0 720 300" fill="none">
+  <defs>
+    <linearGradient id="fade" x1="0" y1="130" x2="720" y2="130" gradientUnits="userSpaceOnUse"><stop stop-color="white"/><stop offset=".72" stop-color="white" stop-opacity=".65"/><stop offset="1" stop-color="white" stop-opacity="0"/></linearGradient>
+    <mask id="mask"><path fill="url(#fade)" d="M0 0h720v300H0z"/></mask>
+  </defs>
+  <g mask="url(#mask)" stroke="#F59E55" stroke-width="1.5" opacity=".22">
+    <circle cx="370" cy="22" r="72"/><circle cx="370" cy="22" r="91" stroke-dasharray="3 9"/>
+    <path d="M370 0v-22m0 116v17m-93-89h-17m203 0h17m-176-66-12-12m144 144 12 12M304 88l-12 12m144-144 12-12" stroke-linecap="round"/>
+    <path d="M-40 228 92 182h180l-55 118H-40z" fill="#FFF0DE" fill-opacity=".65" stroke-linejoin="round"/>
+    <path d="m26 205 174 1m-216 26h202m-221 29h207M92 182 26 300m126-118-61 118m121-118-55 118"/>
+    <path d="M241 272h72q17 0 17-17v-17q0-17 17-17h70q17 0 17-17v-24q0-17 17-17h73" stroke-linecap="round"/>
+    <circle cx="524" cy="163" r="5" fill="#FFF4E6"/><circle cx="313" cy="272" r="4" fill="#FFF4E6"/>
+    <path d="m400 116-12 19h13l-8 18 24-27h-14l8-10z" fill="#FCD8AE" stroke-linejoin="round"/>
+    <path d="M-10 64h100q17 0 17 17v14q0 17 17 17h36" stroke-linecap="round"/><circle cx="160" cy="112" r="4" fill="#FFF4E6"/>
+    <path d="M562 268c38-16 70-17 109-5m-183 35c65-32 141-34 226-9" stroke-linecap="round"/>
+  </g>
+</svg>

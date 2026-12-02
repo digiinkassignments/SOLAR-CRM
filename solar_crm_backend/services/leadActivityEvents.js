@@ -13,6 +13,7 @@ async function prepare(db) {
       attempts INT NOT NULL DEFAULT 0, next_attempt_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
       last_error VARCHAR(80) NULL, INDEX idx_pending (processed_at,next_attempt_at),INDEX idx_lead (lead_id)
     ) ENGINE=InnoDB`);
+    try { await db.query('ALTER TABLE crm_lead_event_outbox ADD COLUMN sequence_id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT UNIQUE'); } catch(e) { if(e.code !== 'ER_DUP_FIELDNAME') throw e; }
     await db.query('CREATE TABLE IF NOT EXISTS crm_lead_event_config (id TINYINT PRIMARY KEY,started_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP)');
     await db.query('INSERT IGNORE INTO crm_lead_event_config (id) VALUES (1)');
   })().catch(error => { ready.delete(db); throw error; }));
@@ -20,7 +21,13 @@ async function prepare(db) {
 }
 async function enqueue(db, event) {
   if (!event.leadId) return;
+  if(!event.skipTimeline)require('./activityV2').validate({...event,eventType:event.type});
   await prepare(db);
+  if(event.relatedType==='quotation'&&event.relatedId&&!event.skipTimeline){
+    const [[q]]=await db.query('SELECT quotation_number,total_amount,revision_number,valid_until FROM quotations WHERE id=? AND lead_id=?',[event.relatedId,event.leadId]);
+    if(q)event={...event,metadata:{quote_number:q.quotation_number,quote_amount:q.total_amount,quote_version:q.revision_number,valid_until:q.valid_until,...event.metadata}};
+  }
+  if(event.type==='Document Uploaded'&&event.metadata?.document_id){const name=await require('./activityV2').documentName(db,event.metadata,event.leadId);event={...event,metadata:{...event.metadata,document_name:name||event.metadata.document_name||null}};}
   const [[lead]] = await db.query('SELECT l.assigned_to,u.manager_id FROM leads l LEFT JOIN users u ON u.id=l.assigned_to WHERE l.id=?',[event.leadId]);
   if (!lead) return;
   const recipients = [...new Set([lead.assigned_to,lead.manager_id,...(event.engineerIds || [])].filter(Boolean).map(Number))];
@@ -41,13 +48,13 @@ async function drain(db, leadIds = null) {
     await c.beginTransaction();
     const selected = Array.isArray(leadIds) && leadIds.length ? [...new Set(leadIds.map(Number))] : null;
     const [rows] = await c.query(`SELECT * FROM crm_lead_event_outbox WHERE processed_at IS NULL AND next_attempt_at<=NOW()
-      ${selected ? `AND lead_id IN (${selected.map(()=>'?').join(',')})` : ''} ORDER BY occurred_at,event_key LIMIT 100 FOR UPDATE`,selected || []);
+      ${selected ? `AND lead_id IN (${selected.map(()=>'?').join(',')})` : ''} ORDER BY occurred_at,sequence_id LIMIT 100 FOR UPDATE`,selected || []);
     for (const row of rows) {
       const event = typeof row.payload==='string' ? JSON.parse(row.payload) : row.payload;
       const [[lead]] = await c.query('SELECT id,is_deleted FROM leads WHERE id=?',[row.lead_id]);
       if (lead) {
         const [[actor]] = await c.query('SELECT id FROM users WHERE id=?',[event.actorId || 0]);
-        if (!event.skipTimeline) await c.query(`INSERT INTO lead_activity_logs (lead_id,action_type,remark,performed_by,old_value,new_value,related_type,related_id,metadata,visibility,created_at)
+        if (!event.skipTimeline && require('./activityV2').businessTypes.includes(event.type)) await c.query(`INSERT INTO lead_activity_logs (lead_id,action_type,remark,performed_by,old_value,new_value,related_type,related_id,metadata,visibility,created_at)
           VALUES (?,?,?,?,?,?,?,?,?,'all',?)`,[row.lead_id,event.type,event.text,actor?.id || null,event.oldValue || null,event.newValue || null,event.relatedType || null,event.relatedId || null,JSON.stringify({...event.metadata,event_key:row.event_key}),row.occurred_at]);
         let shouldNotify=event.notify !== false && !lead.is_deleted;
         if (shouldNotify && event.type==='Follow-up Missed') {

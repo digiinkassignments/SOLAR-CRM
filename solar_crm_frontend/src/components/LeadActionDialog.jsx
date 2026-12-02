@@ -14,7 +14,7 @@ function ActionForm({ lead, onClose, onSaved }) {
   const change = (key, value) => setForm(p => ({ ...p, [key]: value }));
   const save = async () => {
     if (busy) return;
-    if (!form.note.trim() || !form.call_outcome || (!closed && (!form.next_action.trim() || !form.next_follow_up_date || !form.next_follow_up_time))) { toast.error("Complete outcome, note, next action, date and exact time."); return; }
+    if (!form.call_outcome || (!closed && (!form.next_action.trim() || !form.next_follow_up_date || !form.next_follow_up_time))) { toast.error("Complete outcome, next action, date and exact time."); return; }
     setBusy(true);
     try { const r = await api.post(`/sales-workflow/leads/${lead.id}/action`, form); toast.success(r.data.message); onSaved?.(); onClose(); }
     catch (e) { toast.error(e.response?.data?.message || "Action could not be saved."); }
@@ -28,7 +28,7 @@ function ActionForm({ lead, onClose, onSaved }) {
         <TextField select size="small" label="Activity type" value={form.followup_type} onChange={e => change("followup_type", e.target.value)}>{["Call", "WhatsApp", "Meeting", "Site Visit", "Other"].map(v => <MenuItem key={v} value={v}>{v}</MenuItem>)}</TextField>
         <TextField select required size="small" label="Actual outcome" value={form.call_outcome} onChange={e => change("call_outcome", e.target.value)}>{["Connected", "No answer", "Busy", "Call later", "Wrong number", "Meeting completed", "Note only"].map(v => <MenuItem key={v} value={v}>{v}</MenuItem>)}</TextField>
       </Box>
-      <TextField required label="Discussion note" placeholder="e.g. Discussed 5kW system, customer requested quotation over WhatsApp" multiline minRows={3} value={form.note} onChange={e => change("note", e.target.value)} />
+      <TextField label="Discussion note (optional)" placeholder="e.g. Discussed 5kW system, customer requested quotation over WhatsApp" multiline minRows={3} value={form.note} onChange={e => change("note", e.target.value)} />
       <TextField disabled={closed} required={!closed} label="Next action" placeholder="e.g. Share quotation over WhatsApp & follow up tomorrow" value={form.next_action} onChange={e => change("next_action", e.target.value)} slotProps={{ htmlInput: { maxLength: 255 } }} />
       <Box sx={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 2 }}>
         <TextField disabled={closed} required={!closed} type="date" label="Next follow-up date" value={form.next_follow_up_date} onChange={e => change("next_follow_up_date", e.target.value)} slotProps={{ inputLabel: { shrink: true } }} />

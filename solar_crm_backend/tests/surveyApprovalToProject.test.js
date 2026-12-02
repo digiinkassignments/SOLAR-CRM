@@ -11,6 +11,7 @@ function modelWithConversion(conversion) {
       if (name === '../config/db') return { db: stub };
       if (name === '../services/surveyBooking') return { ensure: async () => {} };
       if (name === './projectModel') return { ensureProjectTables: async () => {} };
+      if (name === '../services/leadActivityEvents') return {prepare:async()=>{}};
       if (name === '../utils/managerScope') return {};
       if (name === '../services/surveyConversion') return { convertFeasibleSurvey: conversion };
       throw Error('Unexpected dependency: ' + name);

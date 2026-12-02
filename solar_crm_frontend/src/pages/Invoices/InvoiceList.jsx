@@ -1,3 +1,4 @@
+import { uiColors } from '../../theme/tokens';
 import InvoiceCorrectionDialog from './InvoiceCorrectionDialog';
 import { getInvoiceTitle } from './invoiceDocumentHelpers';
 import {portalRole} from "../../utils/portalRoles";
@@ -27,7 +28,7 @@ import BulkDeleteBar from "../../components/BulkDeleteBar";
 import { bulkDeleteInvoices } from "../../services/invoiceService";
 
 const C = {
-  primary: "#0F172A", border: "#E2E8F0", text: "#1E293B", muted: "#64748B",
+  primary: uiColors.primary, border: "#E2E8F0", text: "#1E293B", muted: "#64748B",
   bg: "#F8FAFC", green: "#16A34A", greenSoft: "#DCFCE7",
   amber: "#D97706", amberSoft: "#FEF3C7", red: "#DC2626", redSoft: "#FEE2E2",
   blue: "#0284C7", blueSoft: "#E0F2FE",
@@ -56,7 +57,9 @@ export default function InvoiceList() {
   const [invoices, setInvoices] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
-  const [search, setSearch] = useState("");
+  const [search, setSearch] = useState(() => new URLSearchParams(window.location.search).get('search') || '');
+  const globalSearchLocation = useSearchLocation();
+  useEffect(() => { const value=new URLSearchParams(globalSearchLocation.search).get('search'); if(value!==null)setSearch(value); }, [globalSearchLocation.search]);
   const [appliedSearch, setAppliedSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("All");
   const [openCreateModal, setOpenCreateModal] = useState(false);
@@ -297,3 +300,4 @@ export default function InvoiceList() {
     </Box>
   );
 }
+import {useLocation as useSearchLocation} from 'react-router-dom';

@@ -113,6 +113,7 @@ router.post('/events/send-wish', verifyToken, sendClientWish);
 router.get('/:id/quotation-pdf', verifyToken, requireLeadAccess, generateQuotationPDF);
 router.get('/:id/invoice-pdf', verifyToken, requireLeadAccess, generateInvoicePDF);
 
+router.get('/reference/:reference', verifyToken, (req,res,next) => { const id=require('../services/leadReference').decode(req.params.reference,req); if(!id)return res.status(404).json({success:false,message:'Lead not found.'});req.params.id=id;return getLeadById(req,res,next); });
 router.get('/:id', verifyToken, getLeadById);
 router.put('/:id', verifyToken, updateLead);
 router.patch('/:id/status', verifyToken, require('../services/leadStatusActions').handler('status'));

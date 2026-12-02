@@ -4,22 +4,32 @@ const policy = require('../services/quotationGstPolicy');
 const db = rule => ({ query: async () => [[rule]] });
 const rule = { customer_type: 'Residential', gst_applicable: 0, enabled: 1, version: 2 };
 
-test('GST follows customer type; direct status/method overrides are denied', async () => {
-  const user = { id: 3, role_id: 3 };
-  const resolved = await policy.resolve(db(rule), { customer_type: 'Residential' }, null, user);
-  assert.equal(resolved.gst_applicable, false);
-  await assert.rejects(policy.resolve(db(rule), { customer_type: 'Residential', gst_applicable: true }, null, user), error => error.status === 403);
-  await assert.rejects(policy.resolve(db(rule), { customer_type: 'Residential', gst_override: true }, null, user), error => error.status === 403);
-  await assert.rejects(policy.resolve(db({ ...rule, enabled: 0 }), { customer_type: 'Residential' }, null, user), error => error.status === 409);
+test('Residential quotation ignores legacy rule flags and allows every role to choose GST', async () => {
+  const noRules={query(){assert.fail('Residential quotation must not read CA/activation settings');}};
+  for(const role_id of [1,2,3]) {
+    const user={id:role_id,role_id};
+    assert.equal((await policy.resolve(noRules,{customer_type:'Residential'},null,user)).gst_applicable,false);
+    for(const enabled of [true,false]) {
+      const result=await policy.resolve(noRules,{customer_type:'Residential',gst_applicable:enabled},null,user);
+      assert.equal(result.gst_applicable,enabled);assert.equal(result.gst_exception,false);
+      const totals=policy.calculate({base_price:100000},null,result);
+      assert.equal(totals.totalAmount,enabled?108900:100000);
+    }
+  }
 });
-
-test('Admin exceptions require reason and retain rule version and exception marker', async () => {
-  const user = { id: 1, role_id: 1 };
-  await assert.rejects(policy.resolve(db(rule), { customer_type: 'Residential', gst_override: true }, null, user), error => error.status === 400);
-  const value = await policy.resolve(db(rule), { customer_type: 'Residential', gst_override: true, gst_override_reason: 'CA instruction' }, null, user);
-  assert.equal(value.gst_exception, true);
-  assert.equal(value.gst_rule_version, 2);
-  assert.equal(value.gst_override_reason, 'CA instruction');
+test('Commercial rule and invoice approval restrictions stay unchanged', async () => {
+ const user={id:3,role_id:3};
+ const commercial={...rule,customer_type:'Commercial',gst_applicable:1};
+ assert.equal((await policy.resolve(db(commercial),{customer_type:'Commercial'},null,user)).gst_applicable,true);
+ await assert.rejects(policy.resolve(db(commercial),{customer_type:'Commercial',gst_applicable:false},null,user),e=>e.status===403);
+ await assert.rejects(policy.resolve(db({...rule,enabled:0}),{customer_type:'Residential'},null,user,{invoice:true}),e=>e.status===409);
+});
+test('BOM requires valid rows but no review confirmation or included-row minimum',()=>{
+ const bom=require('../services/quotationBom');
+ const row={kind:'other',equipment:'Cable scope',specification:'Included',unit:'',quantity:null,make:'',include_in_pdf:true,standard_inclusion:true};
+ assert.equal(bom.prepare({status:'Sent',bom_lines:[row]},null,{}).bom_confirmation_json,null);
+ assert.deepEqual(JSON.parse(bom.prepare({status:'Sent',bom_lines:[]},null,{}).bom_lines_json),[]);
+ assert.throws(()=>bom.prepare({status:'Sent',bom_lines:[{...row,quantity:-1}]},null,{}),/positive quantity/);
 });
 
 test('Server calculation uses composite or item tax and subsidy is information only', () => {

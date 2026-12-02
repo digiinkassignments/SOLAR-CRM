@@ -1,3 +1,4 @@
+import {companyLogoData} from '../../utils/companyDocumentBranding';
 import { quotationPayable } from './quotationPresentation';
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
@@ -194,7 +195,7 @@ const DynamicWebQuotationView = () => {
     try {
       const {createSolarQuotationPdf}=await import("./solarQuotationPdf");
       const configuredLogo = resolveLogoUrl(company?.company_logo || company?.logo_url || company?.logo);
-      const logo = await convertImageToBase64(configuredLogo);
+      const logo = await companyLogoData(company||{});
       const pdf=createSolarQuotationPdf({quotation,company,logoSrc:logo,lineItems:quotationLineItems,
         totals:{base:finalBase,structure:finalStructure,discount:numDiscount,taxable:subtotalBeforeGst,gst:numGstAmount,gstRate:numGstRate,total:totalGrossInvestment,subsidy:numSubsidy,net:numNetPayable},
         isAccepted:quotation.status==="Accepted",aiInsights});

@@ -113,10 +113,10 @@ const scheduleSurvey = async (data, createdBy, db = defaultDb) => {
     if (existing[0]?.status === 'completed') booking.fail('Survey already completed. Create a follow-up field task instead.', 409);
     surveyId = existing[0]?.id || 0;
     await booking.available(c, assigned_engineer_id, scheduled_date, exactTime, surveyId);
-    const values = [assigned_engineer_id, scheduled_date, exactTime, site_notes || null, place.site_address, place.landmark, place.site_latitude, place.site_longitude, createdBy || null];
-    if (surveyId) await c.query("UPDATE site_surveys SET assigned_engineer_id=?,scheduled_date=?,scheduled_time=?,site_notes=?,site_address=?,landmark=?,site_latitude=?,site_longitude=?,created_by=?,status='scheduled' WHERE id=?", [...values,surveyId]);
-    else { const [result] = await c.query("INSERT INTO site_surveys (assigned_engineer_id,scheduled_date,scheduled_time,site_notes,site_address,landmark,site_latitude,site_longitude,created_by,lead_id,status) VALUES (?,?,?,?,?,?,?,?,?,?,'scheduled')", [...values,lead_id]); surveyId=result.insertId; }
-    await c.query("UPDATE leads SET status='Site Survey Scheduled',site_visit_date=?,updated_at=CURRENT_TIMESTAMP WHERE id=?", [scheduled_date,lead_id]);
+    const values = [assigned_engineer_id, scheduled_date, exactTime, site_notes || null, place.site_address, place.landmark, place.site_latitude, place.site_longitude, place.google_maps_link, createdBy || null];
+    if (surveyId) await c.query("UPDATE site_surveys SET assigned_engineer_id=?,scheduled_date=?,scheduled_time=?,site_notes=?,site_address=?,landmark=?,site_latitude=?,site_longitude=?,google_maps_link=?,created_by=?,status='scheduled' WHERE id=?", [...values,surveyId]);
+    else { const [result] = await c.query("INSERT INTO site_surveys (assigned_engineer_id,scheduled_date,scheduled_time,site_notes,site_address,landmark,site_latitude,site_longitude,google_maps_link,created_by,lead_id,status) VALUES (?,?,?,?,?,?,?,?,?,?,?,'scheduled')", [...values,lead_id]); surveyId=result.insertId; }
+    await c.query("UPDATE leads SET status=CASE WHEN status IN ('Quotation Sent','Negotiation','Won') THEN status ELSE 'Site Survey Scheduled' END,site_visit_date=?,updated_at=CURRENT_TIMESTAMP WHERE id=?", [scheduled_date,lead_id]);
     await c.commit();
   } catch (e) { await c.rollback(); throw e; } finally { c.release(); }
 
@@ -297,25 +297,14 @@ const saveSurveyData = async (id, data, db) => {
 
     try {
       await db.query(
-        `UPDATE leads SET status = ?, remark = CONCAT(COALESCE(remark, ''), '\n', ?), updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
+        `UPDATE leads SET status = CASE WHEN status IN ('Quotation Sent','Negotiation','Won') THEN status ELSE ? END, remark = CONCAT(COALESCE(remark, ''), '\n', ?), updated_at = CURRENT_TIMESTAMP WHERE id = ?`,
         [targetStatus, statusRemark, survey.lead_id]
       );
     } catch (err) {
       console.warn("Failed to update lead status from survey:", err.message);
     }
 
-    try {
-      await db.query(
-        `INSERT INTO lead_activity_logs (lead_id, action_type, new_value, remark) VALUES (?, 'Status Changed', ?, ?)`,
-        [
-          survey.lead_id,
-          targetStatus,
-          statusRemark,
-        ]
-      );
-    } catch (err) {
-      console.error("Failed to log survey completion:", err);
-    }
+
   }
 
   return survey;
@@ -335,9 +324,10 @@ const completeSurvey = async (id, data, db = defaultDb, actorId = null) => {
     const [[current]] = await connection.query('SELECT status FROM site_surveys WHERE id=? FOR UPDATE', [id]);
     if (current.status === 'cancelled') throw Object.assign(new Error('Cancelled surveys cannot be completed.'), { status: 409 });
     await saveSurveyData(id, data, connection);
-    const conversion = await require('../services/surveyConversion').convertFeasibleSurvey(connection, id, actorId);
+
     const survey = await getSurveyById(id, connection, true);
-    await require('../services/leadActivityEvents').enqueue(connection,{key:'survey:completed:'+id,leadId:reference.lead_id,type:'Survey Completed',actorId,text:`Site survey completed. Result: ${survey.feasibility_verdict || 'Not recorded'}; proposed capacity: ${survey.proposed_capacity_kw || 'Not recorded'} kW.`,relatedType:'survey',relatedId:Number(id),engineerIds:[survey.assigned_engineer_id],metadata:{verdict:survey.feasibility_verdict,capacity_kw:survey.proposed_capacity_kw,engineer_name:survey.engineer_name || 'Not recorded'}});
+    await require('../services/leadActivityEvents').enqueue(connection,{key:'survey:completed:'+id,leadId:reference.lead_id,type:'Survey Completed',actorId,text:`Site survey completed. Result: ${survey.feasibility_verdict || 'Not recorded'}; proposed capacity: ${survey.proposed_capacity_kw || 'Not recorded'} kW.`,relatedType:'survey',relatedId:Number(id),engineerIds:[survey.assigned_engineer_id],metadata:{verdict:survey.feasibility_verdict,capacity_kw:survey.proposed_capacity_kw,engineer_name:survey.engineer_name || null},occurredAt:survey.completed_at || null});
+    const conversion = await require('../services/surveyConversion').convertFeasibleSurvey(connection, id, actorId);
 
     await connection.commit();
     return { ...survey, ...(conversion || {}) };

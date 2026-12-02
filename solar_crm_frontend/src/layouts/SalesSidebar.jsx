@@ -1,3 +1,5 @@
+import {leadNavigation, leadNavigationActive} from '../utils/leadNavigation';
+import { uiColors } from '../theme/tokens';
 import EventNoteOutlinedIcon from "@mui/icons-material/EventNoteOutlined";
 import FormatListBulletedIcon from "@mui/icons-material/FormatListBulleted";
 import PersonAddAltOutlinedIcon from "@mui/icons-material/PersonAddAltOutlined";
@@ -57,12 +59,7 @@ const navigationSections = [
   },
   {
     subheader: "SALES & LEADS",
-    items: [{ title: "Lead Management", icon: <PhoneInTalkOutlinedIcon />, path: "/sales/leads", children: [
-      { title: "Today's Follow-up", icon: <EventNoteOutlinedIcon />, path: "/sales/leads/today-followups", badge: "Daily" },
-      { title: "My Leads", icon: <FormatListBulletedIcon />, path: "/sales/leads" },
-      { title: "Add Lead", icon: <PersonAddAltOutlinedIcon />, path: "/sales/leads?create=true" },
-      { title: "Birthdays / Events", icon: <CakeOutlinedIcon />, path: "/sales/leads/birthdays", badge: "Wishes" },
-    ] }],
+    items: [{ title: "Lead Management", icon: <PhoneInTalkOutlinedIcon />, path: "/sales/leads", children: [] }],
   },
   {
     subheader: "WORKSPACE",
@@ -135,8 +132,8 @@ const SalesSidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sideb
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
-        backgroundColor: "#0F172A",
-        color: "#FFFFFF",
+        backgroundColor: "#FFFFFF",
+        color: uiColors.ink,
         overflow: "hidden",
       }}
     >
@@ -149,7 +146,7 @@ const SalesSidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sideb
           alignItems: "center",
           justifyContent: collapsed ? "center" : "flex-start",
           gap: 1.5,
-          borderBottom: "1px solid rgba(255, 255, 255, 0.08)",
+          borderBottom: "1px solid #E9EDF5",
           minHeight: 64,
           flexShrink: 0,
         }}
@@ -167,7 +164,7 @@ const SalesSidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sideb
               sx={{
                 fontWeight: 700,
                 lineHeight: 1.1,
-                color: "#FFFFFF",
+                color: "#111827",
                 fontSize: "0.92rem",
                 letterSpacing: "0.02em",
               }}
@@ -177,7 +174,7 @@ const SalesSidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sideb
             <Typography
               variant="caption"
               sx={{
-                color: "#F59E0B",
+                color: "#111827",
                 fontSize: "0.66rem",
                 fontWeight: 600,
                 letterSpacing: "0.04em",
@@ -197,11 +194,11 @@ const SalesSidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sideb
             label={features.name || "Starter"}
             size="small"
             sx={{
-              bgcolor: "rgba(245,158,11,0.15)",
-              color: "#F59E0B",
+              bgcolor: "#FFEDD5",
+              color: uiColors.primary,
               fontWeight: 700,
               fontSize: "0.7rem",
-              border: "1px solid rgba(245,158,11,0.3)",
+              border: "1px solid rgba(234,88,12,0.3)",
             }}
           />
         </Box>
@@ -248,10 +245,10 @@ const SalesSidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sideb
               if (item.children) {
                 const activeGroup = location.pathname.startsWith("/sales/leads");
                 return <Box key={item.title} sx={{ mb: 1 }}>
-                  <Tooltip title={collapsed ? item.title : ""} placement="right"><ListItemButton onClick={() => { if (collapsed) { navigate(item.path); if (mobileOpen && handleDrawerToggle) handleDrawerToggle(); } else setLeadsOpen(value => !value); }} aria-expanded={collapsed ? undefined : leadsOpen} sx={{ borderRadius: "8px", minHeight: 42, color: activeGroup ? "#F59E0B" : "#94A3B8", bgcolor: activeGroup ? "rgba(245,158,11,0.1)" : "transparent", px: 1.2, justifyContent: collapsed ? "center" : "flex-start" }}><ListItemIcon sx={{ minWidth: collapsed ? 0 : 30, color: "inherit" }}>{item.icon}</ListItemIcon>{!collapsed && <><ListItemText primary={item.title} slotProps={{ primary: { fontSize: "0.82rem", fontWeight: 700 } }} /><ExpandMoreIcon sx={{ transform: leadsOpen ? "rotate(180deg)" : "none", fontSize: 18 }} /></>}</ListItemButton></Tooltip>
-                  <Collapse in={!collapsed && leadsOpen}><List disablePadding sx={{ mt: 0.75, ml: 1, borderLeft: "2px solid rgba(148,163,184,0.15)", pl: 0.75 }}>{item.children.map(child => {
-                    const active = child.path.includes("?") ? `${location.pathname}${location.search}` === child.path : location.pathname === child.path && !location.search;
-                    return <ListItemButton key={child.path} onClick={() => { navigate(child.path); if (mobileOpen && handleDrawerToggle) handleDrawerToggle(); }} selected={active} sx={{ borderRadius: "8px", minHeight: 42, px: 1, mb: 0.5, color: active ? "#F59E0B" : "#94A3B8", "&.Mui-selected": { bgcolor: "rgba(148,163,184,0.12)" }, "&:hover": { bgcolor: "rgba(148,163,184,0.08)" } }}><ListItemIcon sx={{ minWidth: 27, color: "inherit", "& .MuiSvgIcon-root": { fontSize: 19 } }}>{child.icon}</ListItemIcon><ListItemText primary={child.title} slotProps={{ primary: { fontSize: "0.78rem", fontWeight: active ? 700 : 500 } }} />{child.badge && <Chip size="small" label={child.badge} sx={{ height: 20, ml: 0.5, borderRadius: "6px", bgcolor: "rgba(148,163,184,0.12)", color: "#94A3B8", fontSize: "0.62rem", fontWeight: 700, "& .MuiChip-label": { px: 0.75 } }} />}</ListItemButton>;
+                  <Tooltip title={collapsed ? item.title : ""} placement="right"><ListItemButton onClick={() => { if (collapsed) { navigate(item.path); if (mobileOpen && handleDrawerToggle) handleDrawerToggle(); } else setLeadsOpen(value => !value); }} aria-expanded={collapsed ? undefined : leadsOpen} sx={{ borderRadius: "12px", minHeight: 42, color: activeGroup ? uiColors.primary : "#64748B", bgcolor: activeGroup ? uiColors.primarySoft : "transparent", px: 1.2, justifyContent: collapsed ? "center" : "flex-start" }}><ListItemIcon sx={{ minWidth: collapsed ? 0 : 30, color: "inherit" }}>{item.icon}</ListItemIcon>{!collapsed && <><ListItemText primary={item.title} slotProps={{ primary: { fontSize: "0.82rem", fontWeight: 700 } }} /><ExpandMoreIcon sx={{ transform: leadsOpen ? "rotate(180deg)" : "none", fontSize: 18 }} /></>}</ListItemButton></Tooltip>
+                  <Collapse in={!collapsed && leadsOpen}><List disablePadding sx={{ maxHeight: 360, overflowY: "auto", "&::-webkit-scrollbar": { width: 4 }, "&::-webkit-scrollbar-thumb": { bgcolor: "#CBD5E1", borderRadius: 4 }, mt: 0.75, ml: 1, borderLeft: "2px solid rgba(148,163,184,0.15)", pl: 0.75 }}>{leadNavigation(user?.id, '/sales', 3).map(({Icon, ...entry}) => { const child = {...entry, icon: <Icon />};
+                    const active = leadNavigationActive(location, child.path);
+                    return <ListItemButton key={child.path} onClick={() => { navigate(child.path); if (mobileOpen && handleDrawerToggle) handleDrawerToggle(); }} selected={active} sx={{ borderRadius: "12px", minHeight: 42, px: 1, mb: 0.5, color: active ? uiColors.primary : "#64748B", "&.Mui-selected": { bgcolor: "rgba(148,163,184,0.12)" }, "&:hover": { bgcolor: "rgba(148,163,184,0.08)" } }}><ListItemIcon sx={{ minWidth: 27, color: "inherit", "& .MuiSvgIcon-root": { fontSize: 19 } }}>{child.icon}</ListItemIcon><ListItemText primary={child.title} slotProps={{ primary: { fontSize: "0.78rem", fontWeight: active ? 700 : 500 } }} />{child.badge && <Chip size="small" label={child.badge} sx={{ height: 20, ml: 0.5, borderRadius: "6px", bgcolor: "rgba(148,163,184,0.12)", color: "#64748B", fontSize: "0.62rem", fontWeight: 700, "& .MuiChip-label": { px: 0.75 } }} />}</ListItemButton>;
                   })}</List></Collapse>
                 </Box>;
               }
@@ -270,13 +267,13 @@ const SalesSidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sideb
                         borderRadius: "6px",
                         px: collapsed ? 1 : 1.2,
                         justifyContent: collapsed ? "center" : "flex-start",
-                        backgroundColor: isActive ? "rgba(245,158,11,0.15)" : "transparent",
-                        color: isActive ? "#F59E0B" : "#94A3B8",
-                        borderLeft: collapsed ? "none" : isActive ? "3px solid #F59E0B" : "3px solid transparent",
-                        borderBottom: collapsed && isActive ? "2px solid #F59E0B" : "none",
+                        backgroundColor: isActive ? "#FFEDD5" : "transparent",
+                        color: isActive ? uiColors.primary : "#64748B",
+                        borderLeft: collapsed ? "none" : isActive ? "3px solid #C2410C" : "3px solid transparent",
+                        borderBottom: collapsed && isActive ? "2px solid #C2410C" : "none",
                         "&:hover": {
-                          backgroundColor: isActive ? "rgba(245,158,11,0.2)" : "rgba(255, 255, 255, 0.06)",
-                          color: "#FFFFFF",
+                          backgroundColor: isActive ? "#FFEDD5" : "#FFF7ED",
+                          color: uiColors.ink,
                         },
                         transition: "all 0.15s ease-in-out",
                       }}
@@ -285,7 +282,7 @@ const SalesSidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sideb
                         sx={{
                           minWidth: collapsed ? 0 : 28,
                           justifyContent: "center",
-                          color: isActive ? "#F59E0B" : "#94A3B8",
+                          color: isActive ? uiColors.primary : "#64748B",
                           "& .MuiSvgIcon-root": { fontSize: "1.1rem" },
                         }}
                       >
@@ -296,7 +293,7 @@ const SalesSidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sideb
                           primary={item.title}
                           slotProps={{
                             primary: {
-                              fontFamily: "'Inter', sans-serif",
+                              fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                               fontSize: "0.8rem",
                               fontWeight: isActive ? 600 : 500,
                               whiteSpace: "nowrap",
@@ -314,7 +311,7 @@ const SalesSidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sideb
       </Box>
 
       {/* FOOTER: PROFILE & LOGOUT */}
-      <Box sx={{ p: collapsed ? 0.8 : 1.2, borderTop: "1px solid rgba(255, 255, 255, 0.08)", flexShrink: 0, backgroundColor: "#0F172A" }}>
+      <Box sx={{ p: collapsed ? 0.8 : 1.2, borderTop: "1px solid #E9EDF5", flexShrink: 0, backgroundColor: "#FFFFFF" }}>
         <Tooltip title={collapsed ? `${fullName} (${roleName})` : ""} placement="right" arrow>
           <Box
             onClick={() => navigate("/sales/profile")}
@@ -326,10 +323,10 @@ const SalesSidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sideb
               justifyContent: collapsed ? "center" : "flex-start",
               gap: 1.2,
               borderRadius: "6px",
-              backgroundColor: "rgba(255, 255, 255, 0.04)",
+              backgroundColor: uiColors.background,
               border: "1px solid rgba(255, 255, 255, 0.05)",
               cursor: "pointer",
-              "&:hover": { backgroundColor: "rgba(255, 255, 255, 0.08)" },
+              "&:hover": { backgroundColor: "#E9EDF5" },
               transition: "background-color 0.15s ease",
             }}
           >
@@ -341,7 +338,7 @@ const SalesSidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sideb
                 "& .MuiBadge-badge": {
                   backgroundColor: "#22C55E",
                   color: "#22C55E",
-                  boxShadow: "0 0 0 2px #0F172A",
+                  boxShadow: "0 0 0 2px #FFFFFF",
                   width: 8,
                   height: 8,
                   borderRadius: "50%",
@@ -354,7 +351,7 @@ const SalesSidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sideb
                 sx={{
                   width: 32,
                   height: 32,
-                  background: "linear-gradient(135deg, #F59E0B 0%, #D97706 100%)",
+                  background: "linear-gradient(135deg, #C2410C 0%, #9A3412 100%)",
                   fontSize: "0.78rem",
                   fontWeight: 700,
                   color: "#FFFFFF",
@@ -369,13 +366,13 @@ const SalesSidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sideb
                 <Typography
                   variant="subtitle2"
                   noWrap
-                  sx={{ fontFamily: "'Outfit', sans-serif", fontWeight: 600, fontSize: "0.78rem", color: "#FFFFFF" }}
+                  sx={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 600, fontSize: "0.78rem", color: "#111827" }}
                 >
                   {fullName}
                 </Typography>
                 <Typography
                   variant="caption"
-                  sx={{ fontFamily: "'Inter', sans-serif", color: "#F59E0B", fontSize: "0.66rem", display: "block", fontWeight: 600 }}
+                  sx={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", color: "#111827", fontSize: "0.66rem", display: "block", fontWeight: 600 }}
                 >
                   {roleName}
                 </Typography>
@@ -384,7 +381,7 @@ const SalesSidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sideb
           </Box>
         </Tooltip>
 
-        <Divider sx={{ mb: 0.6, borderColor: "rgba(255, 255, 255, 0.08)" }} />
+        <Divider sx={{ mb: 0.6, borderColor: "#E9EDF5" }} />
 
         <Tooltip title={collapsed ? "Logout" : ""} placement="right" arrow>
           <ListItemButton
@@ -405,7 +402,7 @@ const SalesSidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sideb
               <ListItemText
                 primary="Logout"
                 slotProps={{
-                  primary: { fontFamily: "'Inter', sans-serif", fontSize: "0.8rem", fontWeight: 600 },
+                  primary: { fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontSize: "0.8rem", fontWeight: 600 },
                 }}
               />
             )}
@@ -428,9 +425,9 @@ const SalesSidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sideb
             "& .MuiDrawer-paper": {
               boxSizing: "border-box",
               width: 260,
-              borderRight: "1px solid rgba(255,255,255,0.08)",
-              backgroundColor: "#0F172A",
-              color: "#FFFFFF",
+              borderRight: "1px solid #E9EDF5",
+              backgroundColor: "#FFFFFF",
+              color: uiColors.ink,
               borderRadius: "0px !important",
               boxShadow: "none",
             },
@@ -447,9 +444,9 @@ const SalesSidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sideb
             "& .MuiDrawer-paper": {
               boxSizing: "border-box",
               width: sidebarWidth,
-              borderRight: "1px solid rgba(255,255,255,0.08)",
-              backgroundColor: "#0F172A",
-              color: "#FFFFFF",
+              borderRight: "1px solid #E9EDF5",
+              backgroundColor: "#FFFFFF",
+              color: uiColors.ink,
               borderRadius: "0px !important",
               boxShadow: "none",
               transition: "width 0.25s cubic-bezier(0.4, 0, 0.2, 1)",

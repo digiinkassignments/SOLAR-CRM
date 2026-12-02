@@ -38,6 +38,8 @@ const startServer = async () => {
 
   // 5. Existing cron jobs
   startScheduledNotifications();
+  require('./services/greetingCron').start();
+  require('./services/adminMailCron').start();
 
   // 6. NEW — Subscription cron jobs
   startSubscriptionCrons();

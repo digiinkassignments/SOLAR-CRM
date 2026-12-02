@@ -1,3 +1,4 @@
+import { uiColors } from '../../../theme/tokens';
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import {
   Dialog, DialogTitle, DialogContent, DialogActions,
@@ -48,9 +49,9 @@ import {
    DESIGN TOKENS (Matching StockList, StockItemModal, StockInModal)
    ============================================================ */
 const COLORS = {
-  primary: "#0F172A",
-  primaryDark: "#020617",
-  primarySoft: "#F1F5F9",
+  primary: uiColors.primary,
+  primaryDark: uiColors.primaryDark,
+  primarySoft: uiColors.primarySoft,
   secondary: "#F59E0B",
   secondaryDark: "#D97706",
   secondarySoft: "#FEF3C7",
@@ -58,8 +59,8 @@ const COLORS = {
   card: "#FFFFFF",
   border: "#E2E8F0",
   borderStrong: "#CBD5E1",
-  textPrimary: "#1E293B",
-  textSecondary: "#64748B",
+  textPrimary: "#111827",
+  textSecondary: "#374151",
   textMuted: "#94A3B8",
   success: "#16A34A",
   successSoft: "#DCFCE7",
@@ -83,7 +84,7 @@ const controlSx = {
     "&.Mui-focused fieldset": { borderColor: COLORS.primary, borderWidth: "1.5px" },
   },
   "& .MuiInputBase-input": {
-    fontFamily: "'Inter', sans-serif",
+    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
     fontSize: "0.8125rem",
     py: 0.8,
   },
@@ -94,11 +95,11 @@ const FieldLabel = ({ children }) => (
     sx={{
       fontSize: "0.6875rem",
       fontWeight: 600,
-      color: COLORS.textSecondary,
+      color: "#111827",
       textTransform: "uppercase",
       letterSpacing: "0.05em",
       mb: 0.6,
-      fontFamily: "'Inter', sans-serif",
+      fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
     }}
   >
     {children}
@@ -507,8 +508,8 @@ const BarcodeScannerModal = ({
               sx={{
                 fontSize: "1.05rem",
                 fontWeight: 700,
-                color: COLORS.textPrimary,
-                fontFamily: "'Outfit', sans-serif",
+                color: "#111827",
+                fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                 lineHeight: 1.2,
               }}
             >
@@ -517,9 +518,9 @@ const BarcodeScannerModal = ({
             <Typography
               variant="caption"
               sx={{
-                color: COLORS.textSecondary,
+                color: "#111827",
                 fontSize: "0.72rem",
-                fontFamily: "'Inter', sans-serif",
+                fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                 display: "block",
               }}
             >
@@ -566,7 +567,7 @@ const BarcodeScannerModal = ({
               textTransform: "none",
               fontSize: "0.8125rem",
               fontWeight: mode === "camera" ? 700 : 500,
-              fontFamily: "'Inter', sans-serif",
+              fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
               backgroundColor: mode === "camera" ? COLORS.primary : "transparent",
               color: mode === "camera" ? "#FFFFFF" : COLORS.textSecondary,
               boxShadow: mode === "camera" ? "0 1px 3px rgba(15,23,42,0.14)" : "none",
@@ -589,7 +590,7 @@ const BarcodeScannerModal = ({
               textTransform: "none",
               fontSize: "0.8125rem",
               fontWeight: mode === "manual" ? 700 : 500,
-              fontFamily: "'Inter', sans-serif",
+              fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
               backgroundColor: mode === "manual" ? COLORS.primary : "transparent",
               color: mode === "manual" ? "#FFFFFF" : COLORS.textSecondary,
               boxShadow: mode === "manual" ? "0 1px 3px rgba(15,23,42,0.14)" : "none",
@@ -665,7 +666,7 @@ const BarcodeScannerModal = ({
                       borderRadius: "6px",
                       fontSize: "0.72rem",
                       fontWeight: 600,
-                      fontFamily: "'Inter', sans-serif",
+                      fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                     }}
                   >
                     Point camera at QR code or product barcode
@@ -755,7 +756,7 @@ const BarcodeScannerModal = ({
                   >
                     <RemoveIcon sx={{ fontSize: 14 }} />
                   </IconButton>
-                  <Typography sx={{ width: 26, textAlign: "center", fontWeight: 700, fontSize: "0.85rem", color: COLORS.primary }}>
+                  <Typography sx={{ width: 26, textAlign: "center", fontWeight: 700, fontSize: "0.85rem", color: "#111827" }}>
                     {scanQty}
                   </Typography>
                   <IconButton
@@ -842,7 +843,7 @@ const BarcodeScannerModal = ({
 
             {/* Quick Quantity Chips */}
             <Box sx={{ display: "flex", alignItems: "center", gap: 0.8, mb: 2, flexWrap: "wrap" }}>
-              <Typography sx={{ fontSize: "0.72rem", color: COLORS.textMuted, fontWeight: 600 }}>
+              <Typography sx={{ fontSize: "0.72rem", color: "#111827", fontWeight: 600 }}>
                 Quick Presets:
               </Typography>
               {[1, 2, 5, 10, 20, 50].map((preset) => (
@@ -935,7 +936,7 @@ const BarcodeScannerModal = ({
                 color: "#FFFFFF",
                 fontWeight: 600,
                 fontSize: "0.8125rem",
-                fontFamily: "'Inter', sans-serif",
+                fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                 textTransform: "none",
                 boxShadow: "0 1px 3px rgba(15,23,42,0.12)",
                 "&:hover": { backgroundColor: COLORS.primaryDark },
@@ -952,7 +953,7 @@ const BarcodeScannerModal = ({
           <Fade in>
             <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 1.5, py: 2 }}>
               <CircularProgress sx={{ color: COLORS.primary }} size={22} />
-              <Typography sx={{ color: COLORS.textPrimary, fontSize: "0.8125rem", fontWeight: 600 }}>
+              <Typography sx={{ color: "#111827", fontSize: "0.8125rem", fontWeight: 600 }}>
                 Updating stock database...
               </Typography>
             </Box>
@@ -994,10 +995,10 @@ const BarcodeScannerModal = ({
                 </Button>
               }
             >
-              <Typography sx={{ fontSize: "0.8125rem", fontWeight: 600, color: COLORS.textPrimary }}>
+              <Typography sx={{ fontSize: "0.8125rem", fontWeight: 600, color: "#111827" }}>
                 Item not found for code: <strong>{notFoundCode}</strong>
               </Typography>
-              <Typography sx={{ fontSize: "0.72rem", color: COLORS.textSecondary }}>
+              <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>
                 This barcode is not registered in the product catalog yet.
               </Typography>
             </Alert>
@@ -1064,10 +1065,10 @@ const BarcodeScannerModal = ({
                 <Box sx={{ flex: 1, minWidth: 0 }}>
                   <Typography
                     sx={{
-                      color: COLORS.textPrimary,
+                      color: "#111827",
                       fontWeight: 700,
                       fontSize: "0.9rem",
-                      fontFamily: "'Outfit', sans-serif",
+                      fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                       whiteSpace: "nowrap",
                       overflow: "hidden",
                       textOverflow: "ellipsis",
@@ -1075,7 +1076,7 @@ const BarcodeScannerModal = ({
                   >
                     {lastScannedResult.item.name}
                   </Typography>
-                  <Typography sx={{ color: COLORS.textSecondary, fontSize: "0.72rem" }}>
+                  <Typography sx={{ color: "#111827", fontSize: "0.72rem" }}>
                     SKU: <strong>{lastScannedResult.item.item_code}</strong> {lastScannedResult.item.brand ? `• ${lastScannedResult.item.brand}` : ""}
                   </Typography>
                 </Box>
@@ -1095,10 +1096,10 @@ const BarcodeScannerModal = ({
                 }}
               >
                 <Box sx={{ textAlign: "center" }}>
-                  <Typography sx={{ fontSize: "0.68rem", color: COLORS.textMuted, fontWeight: 600, textTransform: "uppercase" }}>
+                  <Typography sx={{ fontSize: "0.68rem", color: "#111827", fontWeight: 600, textTransform: "uppercase" }}>
                     Previous Stock
                   </Typography>
-                  <Typography sx={{ fontSize: "0.95rem", fontWeight: 600, color: COLORS.textSecondary }}>
+                  <Typography sx={{ fontSize: "0.95rem", fontWeight: 600, color: "#111827" }}>
                     {lastScannedResult.previousStock} {lastScannedResult.item.unit || "pcs"}
                   </Typography>
                 </Box>
@@ -1106,10 +1107,10 @@ const BarcodeScannerModal = ({
                 <ArrowForwardIcon sx={{ color: COLORS.textMuted, fontSize: 16 }} />
 
                 <Box sx={{ textAlign: "center" }}>
-                  <Typography sx={{ fontSize: "0.68rem", color: COLORS.success, fontWeight: 700, textTransform: "uppercase" }}>
+                  <Typography sx={{ fontSize: "0.68rem", color: "#111827", fontWeight: 700, textTransform: "uppercase" }}>
                     Current Stock
                   </Typography>
-                  <Typography sx={{ fontSize: "1.1rem", fontWeight: 800, color: COLORS.success }}>
+                  <Typography sx={{ fontSize: "1.1rem", fontWeight: 800, color: "#111827" }}>
                     {lastScannedResult.newStock} {lastScannedResult.item.unit || "pcs"}
                   </Typography>
                 </Box>
@@ -1227,7 +1228,7 @@ const BarcodeScannerModal = ({
 
       {/* ── Dialog Actions (Matching StockItemModal) ── */}
       <DialogActions sx={{ p: 2, px: 3, borderTop: `1px solid ${COLORS.border}`, backgroundColor: "#FFFFFF", justifyContent: "space-between" }}>
-        <Typography variant="caption" sx={{ color: COLORS.textMuted, fontSize: "0.72rem" }}>
+        <Typography variant="caption" sx={{ color: "#111827", fontSize: "0.72rem" }}>
           Solar CRM Stock Inward Engine
         </Typography>
         <Button

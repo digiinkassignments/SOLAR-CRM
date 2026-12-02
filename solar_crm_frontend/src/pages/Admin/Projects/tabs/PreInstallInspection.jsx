@@ -1,3 +1,4 @@
+import { uiColors } from '../../../../theme/tokens';
 import React, { useState, useEffect, useCallback } from "react";
 import axios from "axios";
 import {
@@ -50,7 +51,7 @@ import SignatureCapture from "../../../../components/SignatureCapture";
 
 // Design Palette
 const COLORS = {
-  primary: "#0F172A",
+  primary: uiColors.primary,
   secondary: "#F59E0B",
   success: "#10B981",
   error: "#EF4444",
@@ -58,7 +59,7 @@ const COLORS = {
   bg: "#F8FAFC",
   cardBg: "#FFFFFF",
   border: "#E2E8F0",
-  textPrimary: "#0F172A",
+  textPrimary: "#111827",
   textSecondary: "#475569",
   textMuted: "#94A3B8",
 };
@@ -439,7 +440,7 @@ export default function PreInstallInspection({ project, projectId }) {
         sx={{
           fontSize: "0.72rem",
           fontWeight: 700,
-          color: COLORS.textMuted,
+          color: "#111827",
           textTransform: "uppercase",
           letterSpacing: "0.03em",
           mb: 0.25,
@@ -451,7 +452,7 @@ export default function PreInstallInspection({ project, projectId }) {
         sx={{
           fontSize: "0.88rem",
           fontWeight: 600,
-          color: COLORS.textPrimary,
+          color: "#111827",
         }}
       >
         {value !== null && value !== undefined && value !== "" ? String(value) : "—"}
@@ -474,7 +475,7 @@ export default function PreInstallInspection({ project, projectId }) {
           }}
         >
           <CircularProgress size={36} sx={{ color: COLORS.primary }} />
-          <Typography sx={{ fontSize: "0.86rem", fontWeight: 500, color: COLORS.textSecondary }}>
+          <Typography sx={{ fontSize: "0.86rem", fontWeight: 500, color: "#111827" }}>
             Loading inspection feasibility data...
           </Typography>
         </Box>
@@ -513,7 +514,7 @@ export default function PreInstallInspection({ project, projectId }) {
             variant="h6"
             sx={{
               fontWeight: 800,
-              color: COLORS.textPrimary,
+              color: "#111827",
               mb: 1,
             }}
           >
@@ -522,7 +523,7 @@ export default function PreInstallInspection({ project, projectId }) {
           <Typography
             sx={{
               fontSize: "0.88rem",
-              color: COLORS.textSecondary,
+              color: "#111827",
               maxWidth: 520,
               mb: 3,
             }}
@@ -593,12 +594,12 @@ export default function PreInstallInspection({ project, projectId }) {
                   sx={{
                     fontSize: "1rem",
                     fontWeight: 800,
-                    color: COLORS.textPrimary,
+                    color: "#111827",
                   }}
                 >
                   Pre-Installation Technical Feasibility Record
                 </Typography>
-                <Typography sx={{ fontSize: "0.78rem", color: COLORS.textSecondary }}>
+                <Typography sx={{ fontSize: "0.78rem", color: "#111827" }}>
                   Inspected by <strong>{inspection.inspector_name || "N/A"}</strong> on{" "}
                   <strong>{formatCleanDate(inspection.inspection_date)}</strong>
                   {inspection.gps_coordinates && ` • GPS: ${inspection.gps_coordinates}`}
@@ -647,7 +648,7 @@ export default function PreInstallInspection({ project, projectId }) {
                 <CardContent sx={{ p: 2.5 }}>
                   <Box sx={{ display: "flex", alignItems: "center", gap: 1.2, mb: 1.8 }}>
                     <HomeRepairServiceIcon sx={{ color: COLORS.secondary, fontSize: 22 }} />
-                    <Typography sx={{ fontSize: "0.95rem", fontWeight: 800, color: COLORS.textPrimary }}>
+                    <Typography sx={{ fontSize: "0.95rem", fontWeight: 800, color: "#111827" }}>
                       Section 1: Roof & Solar Geometry
                     </Typography>
                   </Box>
@@ -711,7 +712,7 @@ export default function PreInstallInspection({ project, projectId }) {
                 <CardContent sx={{ p: 2.5 }}>
                   <Box sx={{ display: "flex", alignItems: "center", gap: 1.2, mb: 1.8 }}>
                     <ElectricBoltIcon sx={{ color: COLORS.warning, fontSize: 22 }} />
-                    <Typography sx={{ fontSize: "0.95rem", fontWeight: 800, color: COLORS.textPrimary }}>
+                    <Typography sx={{ fontSize: "0.95rem", fontWeight: 800, color: "#111827" }}>
                       Section 2: Electrical & DISCOM Grid Connection
                     </Typography>
                   </Box>
@@ -777,7 +778,7 @@ export default function PreInstallInspection({ project, projectId }) {
                 <CardContent sx={{ p: 2.5 }}>
                   <Box sx={{ display: "flex", alignItems: "center", gap: 1.2, mb: 1.8 }}>
                     <WbSunnyIcon sx={{ color: COLORS.secondary, fontSize: 22 }} />
-                    <Typography sx={{ fontSize: "0.95rem", fontWeight: 800, color: COLORS.textPrimary }}>
+                    <Typography sx={{ fontSize: "0.95rem", fontWeight: 800, color: "#111827" }}>
                       Section 3: Site Conditions & Geolocation
                     </Typography>
                   </Box>
@@ -828,7 +829,7 @@ export default function PreInstallInspection({ project, projectId }) {
                 <CardContent sx={{ p: 2.5 }}>
                   <Box sx={{ display: "flex", alignItems: "center", gap: 1.2, mb: 1.8 }}>
                     <AssignmentTurnedInIcon sx={{ color: COLORS.success, fontSize: 22 }} />
-                    <Typography sx={{ fontSize: "0.95rem", fontWeight: 800, color: COLORS.textPrimary }}>
+                    <Typography sx={{ fontSize: "0.95rem", fontWeight: 800, color: "#111827" }}>
                       Section 4: Inspection Decision & Sign-Off
                     </Typography>
                   </Box>
@@ -841,7 +842,7 @@ export default function PreInstallInspection({ project, projectId }) {
                           sx={{
                             fontSize: "0.72rem",
                             fontWeight: 700,
-                            color: COLORS.textMuted,
+                            color: "#111827",
                             textTransform: "uppercase",
                             letterSpacing: "0.03em",
                             mb: 0.5,
@@ -924,10 +925,10 @@ export default function PreInstallInspection({ project, projectId }) {
           }}
         >
           <Box>
-            <Typography sx={{ fontSize: "1.15rem", fontWeight: 900, color: COLORS.textPrimary }}>
+            <Typography sx={{ fontSize: "1.15rem", fontWeight: 900, color: "#111827" }}>
               Pre-Installation Technical Site Inspection
             </Typography>
-            <Typography sx={{ fontSize: "0.75rem", color: COLORS.textSecondary, mt: 0.2 }}>
+            <Typography sx={{ fontSize: "0.75rem", color: "#111827", mt: 0.2 }}>
               Project: {project?.project_number} • System: {project?.system_capacity_kw || "N/A"} kW
             </Typography>
           </Box>
@@ -955,7 +956,7 @@ export default function PreInstallInspection({ project, projectId }) {
                 sx={{
                   fontSize: "0.82rem",
                   fontWeight: 800,
-                  color: COLORS.primary,
+                  color: "#111827",
                   textTransform: "uppercase",
                   letterSpacing: "0.04em",
                   mb: 1.5,
@@ -971,7 +972,7 @@ export default function PreInstallInspection({ project, projectId }) {
               <Grid container spacing={2}>
                 {/* Roof Condition */}
                 <Grid size={{ xs: 12, sm: 6 }}>
-                  <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: COLORS.textSecondary, mb: 0.5 }}>
+                  <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: "#111827", mb: 0.5 }}>
                     Roof Condition
                   </Typography>
                   <RadioGroup
@@ -1093,7 +1094,7 @@ export default function PreInstallInspection({ project, projectId }) {
 
                 {/* Structural Concerns - TALL MULTI-LINE */}
                 <Grid size={{ xs: 12 }}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textSecondary, mb: 0.6 }}>
+                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
                     Structural Concerns & Rooftop Observations
                   </Typography>
                   <TextField
@@ -1123,7 +1124,7 @@ export default function PreInstallInspection({ project, projectId }) {
                 sx={{
                   fontSize: "0.82rem",
                   fontWeight: 800,
-                  color: COLORS.primary,
+                  color: "#111827",
                   textTransform: "uppercase",
                   letterSpacing: "0.04em",
                   mb: 1.5,
@@ -1215,7 +1216,7 @@ export default function PreInstallInspection({ project, projectId }) {
 
                 {/* Earthing Available */}
                 <Grid size={{ xs: 12, sm: 6 }}>
-                  <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: COLORS.textSecondary, mb: 0.5 }}>
+                  <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: "#111827", mb: 0.5 }}>
                     Dedicated Earthing Available?
                   </Typography>
                   <RadioGroup
@@ -1236,7 +1237,7 @@ export default function PreInstallInspection({ project, projectId }) {
 
                 {/* Electrical Issues - TALL MULTI-LINE */}
                 <Grid size={{ xs: 12 }}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textSecondary, mb: 0.6 }}>
+                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
                     Electrical Issues & Grid Notes
                   </Typography>
                   <TextField
@@ -1266,7 +1267,7 @@ export default function PreInstallInspection({ project, projectId }) {
                 sx={{
                   fontSize: "0.82rem",
                   fontWeight: 800,
-                  color: COLORS.primary,
+                  color: "#111827",
                   textTransform: "uppercase",
                   letterSpacing: "0.04em",
                   mb: 1.5,
@@ -1282,7 +1283,7 @@ export default function PreInstallInspection({ project, projectId }) {
               <Grid container spacing={2}>
                 {/* Shading Issues */}
                 <Grid size={{ xs: 12, sm: 6 }}>
-                  <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: COLORS.textSecondary, mb: 0.5 }}>
+                  <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: "#111827", mb: 0.5 }}>
                     Shading Obstacles
                   </Typography>
                   <RadioGroup
@@ -1318,7 +1319,7 @@ export default function PreInstallInspection({ project, projectId }) {
 
                 {/* Water Availability */}
                 <Grid size={{ xs: 12, sm: 6 }}>
-                  <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: COLORS.textSecondary, mb: 0.5 }}>
+                  <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: "#111827", mb: 0.5 }}>
                     Rooftop Water Tap Available? (For Panel Cleaning)
                   </Typography>
                   <RadioGroup
@@ -1339,7 +1340,7 @@ export default function PreInstallInspection({ project, projectId }) {
 
                 {/* Site Access */}
                 <Grid size={{ xs: 12, sm: 6 }}>
-                  <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: COLORS.textSecondary, mb: 0.5 }}>
+                  <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: "#111827", mb: 0.5 }}>
                     Rooftop Accessibility
                   </Typography>
                   <RadioGroup
@@ -1408,7 +1409,7 @@ export default function PreInstallInspection({ project, projectId }) {
 
                 {/* Additional Challenges - TALL MULTI-LINE */}
                 <Grid size={{ xs: 12 }}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textSecondary, mb: 0.6 }}>
+                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
                     Additional Challenges & Logistics Notes
                   </Typography>
                   <TextField
@@ -1438,7 +1439,7 @@ export default function PreInstallInspection({ project, projectId }) {
                 sx={{
                   fontSize: "0.82rem",
                   fontWeight: 800,
-                  color: COLORS.primary,
+                  color: "#111827",
                   textTransform: "uppercase",
                   letterSpacing: "0.04em",
                   mb: 1.5,
@@ -1484,7 +1485,7 @@ export default function PreInstallInspection({ project, projectId }) {
 
                 {/* Inspection Date * MANDATORY */}
                 <Grid size={{ xs: 12, sm: 4 }}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textSecondary, mb: 0.6 }}>
+                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
                     Inspection Date *
                   </Typography>
                   <TextField
@@ -1499,7 +1500,7 @@ export default function PreInstallInspection({ project, projectId }) {
 
                 {/* Customer Sign-off Name */}
                 <Grid size={{ xs: 12, sm: 6 }}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textSecondary, mb: 0.6 }}>
+                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
                     Customer / Representative Sign-Off
                   </Typography>
                   <TextField
@@ -1513,7 +1514,7 @@ export default function PreInstallInspection({ project, projectId }) {
 
                 {/* Sign-off Date */}
                 <Grid size={{ xs: 12, sm: 6 }}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textSecondary, mb: 0.6 }}>
+                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
                     Sign-Off Date
                   </Typography>
                   <TextField
@@ -1538,7 +1539,7 @@ export default function PreInstallInspection({ project, projectId }) {
 
                 {/* Remarks - TALL MULTI-LINE */}
                 <Grid size={{ xs: 12 }}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textSecondary, mb: 0.6 }}>
+                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
                     Remarks & Feasibility Recommendations
                   </Typography>
                   <TextField

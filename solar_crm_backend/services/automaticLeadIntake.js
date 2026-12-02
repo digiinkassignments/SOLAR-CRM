@@ -68,7 +68,7 @@ async function receive(req, provider, externalId, fields, remark) {
           return { id: leadId || null, linked: true, kind: original.kind, record_id: original.id };
         }
         const [created] = await connection.query(
-          "INSERT INTO leads(lead_code,customer_name,mobile_number,email,city,state,pincode,lead_source,priority,status,remark,created_by) VALUES (?,?,?,?,?,?,?,?,'Medium','New Lead',?,NULL)",
+          "INSERT INTO leads(lead_code,customer_name,mobile_number,email,city,state,pincode,lead_source,priority,status,remark,created_by,solar_requirement,required_kw,address) VALUES (?,?,?,?,?,?,?,?,'Medium','New Lead',?,NULL,?,?,?)",
           [
             'TMP' + require('crypto').randomBytes(8).toString('hex'),
             fields.customer_name,
@@ -79,6 +79,9 @@ async function receive(req, provider, externalId, fields, remark) {
             fields.pincode || null,
             source,
             remark || null,
+            fields.solar_requirement || 'Residential',
+            fields.required_kw ? Number(fields.required_kw) : null,
+            fields.address || null,
           ]
         );
         leadId = created.insertId;

@@ -1,9 +1,13 @@
+import LeadWorkspaceToolbar from './LeadWorkspaceToolbar';
+import LeadFollowupDialog from './LeadFollowupDialog';
+import {brandPrintHtml,loadCompanyBranding,companyLogoData} from '../../utils/companyDocumentBranding';
+import LeadActivityPanel from './LeadActivityPanel';
+import { uiColors } from '../../theme/tokens';
 import ActivityEventDetails from './ActivityEventDetails';
 
 import LeadLifecycleTools from './LeadLifecycleTools';
 
-import AllLeadsTable from './AllLeadsTable';
-import LeadDetailDrawer from './LeadDetailDrawer';
+import LeadSummaryViews from './LeadSummaryViews';
 
 import LeadConceptCard from './LeadConceptCard';
 
@@ -279,9 +283,9 @@ const API_BASE_URL =
 
 const COLORS = {
 
-  primary: '#0F172A',
+  primary: uiColors.primary,
 
-  primaryDark: '#020617',
+  primaryDark: uiColors.primaryDark,
 
   primarySoft: '#E6F0FA',
 
@@ -299,7 +303,7 @@ const COLORS = {
 
   borderStrong: '#CBD5E1',
 
-  textPrimary: '#0F172A',
+  textPrimary: "#111827",
 
   textSecondary: '#64748B',
 
@@ -517,7 +521,7 @@ const primaryButtonSx = {
 
   whiteSpace: 'nowrap',
 
-  fontFamily: "'Inter', sans-serif",
+  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
 
   '&:hover': {
 
@@ -551,7 +555,7 @@ const outlinedButtonSx = {
 
   whiteSpace: 'nowrap',
 
-  fontFamily: "'Inter', sans-serif",
+  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
 
   '&:hover': { borderColor: COLORS.primary, backgroundColor: '#F8FAFC' },
 
@@ -581,7 +585,7 @@ const iconSquareBtnSx = {
 
 const controlSx = {
 
-  fontFamily: "'Inter', sans-serif",
+  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
 
   '& .MuiOutlinedInput-root': {
 
@@ -627,7 +631,7 @@ const dateControlSx = {
 
     "& input[type='date']": {
 
-      fontFamily: "'Inter', sans-serif",
+      fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
 
       fontSize: '0.78rem',
 
@@ -651,7 +655,7 @@ const FieldLabel = ({ children }) => (
 
       fontWeight: 800,
 
-      color: COLORS.textSecondary,
+      color: "#111827",
 
       textTransform: 'uppercase',
 
@@ -659,7 +663,7 @@ const FieldLabel = ({ children }) => (
 
       mb: 0.5,
 
-      fontFamily: "'Inter', sans-serif",
+      fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
 
     }}
 
@@ -917,11 +921,11 @@ const EmptyState = ({ onAdd }) => (
 
         fontWeight: 700,
 
-        color: COLORS.textPrimary,
+        color: "#111827",
 
         mb: 0.5,
 
-        fontFamily: "'Inter', sans-serif",
+        fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
 
       }}
 
@@ -937,7 +941,7 @@ const EmptyState = ({ onAdd }) => (
 
       sx={{
 
-        color: COLORS.textMuted,
+        color: "#111827",
 
         maxWidth: 380,
 
@@ -945,7 +949,7 @@ const EmptyState = ({ onAdd }) => (
 
         textAlign: 'center',
 
-        fontFamily: "'Inter', sans-serif",
+        fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
 
       }}
 
@@ -983,7 +987,7 @@ const EmptyState = ({ onAdd }) => (
 
           py: 1,
 
-          fontFamily: "'Inter', sans-serif",
+          fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
 
           '&:hover': { backgroundColor: COLORS.primaryDark },
 
@@ -1167,7 +1171,7 @@ const QuickRemarkInput = ({ lead, onSave }) => {
 
 // ======================================================
 
-const exportLeadsToPdf = (rows, companyData) => {
+const exportLeadsToPdf = async (rows, companyData) => {
 
   if (!rows || !rows.length) return;
 
@@ -1367,9 +1371,9 @@ const exportLeadsToPdf = (rows, companyData) => {
 
             ${rows
 
-      .map(
+              .map(
 
-        (r, idx) => `
+                (r, idx) => `
 
               <tr>
 
@@ -1397,9 +1401,9 @@ const exportLeadsToPdf = (rows, companyData) => {
 
             `
 
-      )
+              )
 
-      .join('')}
+              .join('')}
 
           </tbody>
 
@@ -1431,7 +1435,8 @@ const exportLeadsToPdf = (rows, companyData) => {
 
 
 
-  printWindow.document.write(htmlContent);
+  try { companyData=await loadCompanyBranding(); } catch { if(!companyData){printWindow.close();return;} }
+  printWindow.document.write(brandPrintHtml(htmlContent,companyData,{logoSrc:await companyLogoData(companyData),title:'Lead directory'}));
 
   printWindow.document.close();
 
@@ -1445,7 +1450,8 @@ const exportLeadsToPdf = (rows, companyData) => {
 
    ============================================================ */
 
-export default function Leads() {
+export default function Leads({followupView = false}) {
+  const [scheduledFollowup,setScheduledFollowup]=useState(null);
 
   const location = useLocation();
 
@@ -1473,8 +1479,7 @@ export default function Leads() {
 
   // View Mode: "box" (Default), "table", "grid"
 
-  const [viewMode, setViewMode] = useState('table');
-  const [drawerLead, setDrawerLead] = useState(null);
+  const [viewMode, setViewMode] = useState('box');
 
   const [sortBy, setSortBy] = useState('newest');
 
@@ -1716,23 +1721,13 @@ export default function Leads() {
 
 
 
-  const canExportData = useMemo(() => {
-
-    if (isSales) return false;
-
-    if (!userRole) return true;
-
-    const isBlocked =
-
-      userRole.includes('sales') || userRole.includes('telecaller') || userRole.includes('caller');
-
-    if (isBlocked) return false;
-
-    return userRole.includes('admin') || userRole.includes('manager') || userRole === 'super_admin';
-
-  }, [userRole, isSales]);
-
-
+  const canExportData = Number(user?.role_id) === 1;
+  const workspaceParams = new URLSearchParams(location.search);
+  const calendarFilter = workspaceParams.get('filter') || 'today';
+  const calendarDate = workspaceParams.get('date') || new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  const workspaceTitle = followupView ? (calendarFilter==='all'?'All Follow-ups':calendarFilter==='overdue'?'Overdue Follow-ups':calendarFilter==='today'?"Today's Follow-up":'Follow-ups') : workspaceParams.get('status_group')==='inactive'?'Inactive Leads':(workspaceParams.has('assigned_to')||workspaceParams.get('scope')==='mine')?'Your Leads':Number(user?.role_id)===1?'All Leads':Number(user?.role_id)===2?'Team Leads':'Your Leads';
+  const recordPath = (row, history=false) => `${isSales?'/sales':Number(user?.role_id)===2?'/manager':''}/leads/${row.reference || row.id}/${history?'history':'view'}`;
+  const openRecord = (row,history=false) => navigate(recordPath(row,history));
 
   const openWhatsAppDrawer = useCallback((lead) => {
 
@@ -1856,6 +1851,8 @@ export default function Leads() {
 
       next_step_type: filters.next_step_type,
 
+      calendar_filter: followupView ? (new URLSearchParams(location.search).get('filter') || 'today') : '',
+      calendar_date: new URLSearchParams(location.search).get('date') || '',
       search: filters.search,
 
       status: filters.status,
@@ -1864,7 +1861,9 @@ export default function Leads() {
 
       lead_source: filters.lead_source,
 
-      assigned_to: filters.assigned_to,
+      assigned_to: new URLSearchParams(location.search).get('assigned_to') || filters.assigned_to,
+      status_group: new URLSearchParams(location.search).get('status_group') || '',
+      workspace_scope: new URLSearchParams(location.search).get('scope') || '',
 
       solar_requirement: filters.solar_requirement,
 
@@ -1884,7 +1883,7 @@ export default function Leads() {
 
     }),
 
-    [filters, sortBy, location.search]
+    [filters, sortBy, location.search, followupView]
 
   );
 
@@ -1925,6 +1924,7 @@ export default function Leads() {
     }
 
   }, [buildQueryParams, page, rowsPerPage, showSnackbar]);
+  useEffect(()=>{const refresh=()=>fetchLeadsList();window.addEventListener('lead-activity-updated',refresh);return()=>window.removeEventListener('lead-activity-updated',refresh);},[fetchLeadsList]);
 
 
 
@@ -2022,7 +2022,7 @@ export default function Leads() {
 
         const res = await getActivityLogs(target.id, { filter: 'all', limit: 20 });
 
-        setActivityPage(1); setActivityTotal(Math.max(Number(res?.data?.total) || 0, res?.data?.data?.length || 0));
+      setActivityPage(1); setActivityTotal(Math.max(Number(res?.data?.total) || 0, res?.data?.data?.length || 0));
 
         if (res?.data?.data) {
 
@@ -2360,7 +2360,7 @@ export default function Leads() {
 
         }
 
-      } catch (_) { }
+      } catch (_) {}
 
       if (target.state) {
 
@@ -2504,9 +2504,7 @@ export default function Leads() {
 
         errors.required_kw = 'Enter a positive required capacity';
 
-      if (formData.interest_status === 'Not Interested' && !formData.remark.trim())
 
-        errors.remark = 'A remark is required';
 
       setFormErrors(errors);
 
@@ -2646,13 +2644,13 @@ export default function Leads() {
 
           ? Object.fromEntries(
 
-            salesFields
+              salesFields
 
-              .filter((key) => payload[key] !== undefined)
+                .filter((key) => payload[key] !== undefined)
 
-              .map((key) => [key, payload[key]])
+                .map((key) => [key, payload[key]])
 
-          )
+            )
 
           : payload;
 
@@ -2760,7 +2758,7 @@ export default function Leads() {
 
     const view = new URLSearchParams(location.search).get('view');
 
-    if (/^\d+$/.test(view || '')) openViewModal({ id: Number(view) });
+    if (/^\d+$/.test(view || '')) navigate(`${isSales?'/sales':Number(user?.role_id)===2?'/manager':''}/leads/${view}/view`,{replace:true});
 
   }, [location.search, openViewModal]);
 
@@ -3042,6 +3040,11 @@ export default function Leads() {
 
   useEffect(() => {
 
+    const sidebarParams = new URLSearchParams(location.search);
+    if (sidebarParams.has('assigned_to') || sidebarParams.has('scope') || sidebarParams.has('status_group') || !location.search) {
+      setFilters(previous => ({ ...previous, status: sidebarParams.get('status') || '', assigned_to: sidebarParams.get('assigned_to') || '' }));
+      setPage(0);
+    }
     const status = new URLSearchParams(location.search).get('status');
 
     if (status !== null) {
@@ -3055,6 +3058,9 @@ export default function Leads() {
   }, [location.search]);
 
 
+
+  const editLinkHandled=useRef('');
+  useEffect(()=>{const id=new URLSearchParams(location.search).get('edit');if(!id){editLinkHandled.current='';return;}if(editLinkHandled.current===id)return;editLinkHandled.current=id;getLeadById(id).then(response=>{const row=response.data;if(!row)throw Error();openEditDialog(row);}).catch(()=>showSnackbar('Could not open this lead for editing.','error'));},[location.search,openEditDialog]);
 
   const handleMenuClose = useCallback(() => {
 
@@ -3280,896 +3286,9 @@ export default function Leads() {
 
       <Box sx={{ width: '100%', maxWidth: '100%', mx: 'auto' }}>
 
-        {/* BREADCRUMBS */}
-
-        <Breadcrumbs
-
-          separator={
-
-            <NavigateNextRoundedIcon sx={{ fontSize: '0.8rem', color: COLORS.textMuted }} />
-
-          }
-
-          sx={{ mb: 1.5 }}
-
-        >
-
-          <Stack direction="row" alignItems="center" gap={0.5}>
-
-            <HomeOutlinedIcon sx={{ fontSize: '0.8rem', color: COLORS.textMuted }} />
-
-            <Typography sx={{ fontSize: '0.75rem', fontWeight: 600, color: COLORS.textMuted }}>
-
-              Dashboard
-
-            </Typography>
-
-          </Stack>
-
-          <Typography sx={{ fontSize: '0.75rem', fontWeight: 700, color: COLORS.primaryDark }}>
-
-            {isSales ? 'My Leads' : 'Lead Management'}
-
-          </Typography>
-
-        </Breadcrumbs>
-
-
-
-        {/* HERO HEADER */}
-
-        <Paper
-
-          elevation={0}
-
-          sx={{
-
-            p: 2,
-
-            mb: 2,
-
-            borderRadius: '12px',
-
-            border: `1px solid ${COLORS.border}`,
-
-            backgroundColor: COLORS.card,
-
-            display: 'flex',
-
-            flexDirection: { xs: 'column', sm: 'row' },
-
-            justifyContent: 'space-between',
-
-            alignItems: { xs: 'flex-start', sm: 'center' },
-
-            gap: 1.5,
-
-            width: '100%',
-
-            boxSizing: 'border-box',
-
-          }}
-
-        >
-
-          <Box>
-
-            <Typography
-
-              variant="h6"
-
-              sx={{ fontWeight: 800, color: COLORS.textPrimary, fontSize: '1.05rem' }}
-
-            >
-
-              {isSales
-
-                ? 'My Leads'
-
-                : Number(user?.role_id) === 2
-
-                  ? 'Sales Team Leads'
-
-                  : 'Lead Management Directory'}
-
-            </Typography>
-
-            <Typography
-
-              variant="body2"
-
-              sx={{ color: COLORS.textSecondary, fontSize: '0.75rem', mt: 0.1 }}
-
-            >
-
-              Manage customer enquiries, assignments, site surveys &amp; follow-up pipeline.
-
-            </Typography>
-
-          </Box>
-
-
-
-          <Stack
-
-            direction="row"
-
-            alignItems="center"
-
-            gap={1}
-
-            sx={{
-
-              minWidth: 0,
-
-              maxWidth: '100%',
-
-              flexShrink: 1,
-
-              flexWrap: 'wrap',
-
-              gap: 1,
-
-              alignItems: 'center',
-
-            }}
-
-          >
-
-            <ToggleButtonGroup
-              value={viewMode}
-              exclusive
-              onChange={(e, newView) => newView && setViewMode(newView)}
-              size="small"
-              sx={{
-                height: 36,
-                backgroundColor: '#F1F5F9',
-                borderRadius: '6px',
-                p: 0.3,
-                '& .MuiToggleButton-root': {
-                  border: 0,
-                  borderRadius: '4px',
-                  px: 1.2,
-                  py: 0.4,
-                  color: COLORS.textSecondary,
-                  '&.Mui-selected': {
-                    backgroundColor: COLORS.card,
-                    color: COLORS.primary,
-                    fontWeight: 700,
-                    boxShadow: '0 1px 3px rgba(0,0,0,0.08)',
-                  },
-                },
-              }}
-            >
-              <ToggleButton value="table">
-                <Tooltip title="Table View (Default)">
-                  <Stack direction="row" alignItems="center" gap={0.5}>
-                    <TableChartOutlinedIcon sx={{ fontSize: 17 }} />
-                    <Typography sx={{ fontSize: '0.72rem', fontWeight: 700 }}>Table</Typography>
-                  </Stack>
-                </Tooltip>
-              </ToggleButton>
-              <ToggleButton value="box">
-                <Tooltip title="Box List View">
-                  <Stack direction="row" alignItems="center" gap={0.5}>
-                    <ViewListOutlinedIcon sx={{ fontSize: 17 }} />
-                    <Typography sx={{ fontSize: '0.72rem', fontWeight: 700 }}>Box</Typography>
-                  </Stack>
-                </Tooltip>
-              </ToggleButton>
-            </ToggleButtonGroup>
-
-
-
-            {/* Refresh */}
-
-            <Tooltip title="Refresh Directory">
-
-              <IconButton
-
-                onClick={handleRefresh}
-
-                disabled={loading}
-
-                size="small"
-
-                sx={iconSquareBtnSx}
-
-              >
-
-                <RefreshIcon
-
-                  sx={{
-
-                    fontSize: 17,
-
-                    animation: loading ? 'spin 0.8s linear infinite' : 'none',
-
-                    '@keyframes spin': {
-
-                      from: { transform: 'rotate(0deg)' },
-
-                      to: { transform: 'rotate(360deg)' },
-
-                    },
-
-                  }}
-
-                />
-
-              </IconButton>
-
-            </Tooltip>
-
-
-
-            {Number(user?.role_id) === 1 && <DuplicateReport onChanged={fetchLeadsList} />}
-
-            {!isSales && can('has_csv_import_export') && (
-
-              <Button
-
-                variant="outlined"
-
-                size="small"
-
-                startIcon={<UploadFileIcon sx={{ fontSize: 15 }} />}
-
-                onClick={() => setImportDialogOpen(true)}
-
-                sx={outlinedButtonSx}
-
-              >
-
-                Import
-
-              </Button>
-
-            )}
-
-
-
-            {can('has_csv_import_export') && canExportData && (
-
-              <Button
-
-                variant="outlined"
-
-                size="small"
-
-                startIcon={<DownloadIcon sx={{ fontSize: 15 }} />}
-
-                onClick={() => setExportModalOpen(true)}
-
-                disabled={leads.length === 0}
-
-                sx={outlinedButtonSx}
-
-              >
-
-                Export
-
-              </Button>
-
-            )}
-
-
-
-            <Button
-
-              variant="contained"
-
-              size="small"
-
-              startIcon={<AddIcon sx={{ fontSize: 16 }} />}
-
-              onClick={openCreateDialog}
-
-              sx={primaryButtonSx}
-
-            >
-
-              Add Lead
-
-            </Button>
-
-          </Stack>
-
-        </Paper>
-
-
-
-        {/* UNLIMITED / EXTENSIVE MULTIPLE FILTERS PANEL */}
-
-        <Paper
-
-          elevation={0}
-
-          sx={{ ...cardSx, p: 1.8, mb: 2, width: '100%', boxSizing: 'border-box' }}
-
-        >
-
-          <Stack spacing={1.5}>
-
-            {/* Filter Row 1 */}
-
-            <Box
-
-              sx={{
-
-                display: 'flex',
-
-                flexWrap: 'wrap',
-
-                alignItems: 'flex-end',
-
-                gap: 1.2,
-
-                width: '100%',
-
-              }}
-
-            >
-
-              {/* Search */}
-
-              <Box sx={{ flex: '1 1 200px', minWidth: 160 }}>
-
-                <FieldLabel>Search Leads</FieldLabel>
-
-                <TextField
-
-                  fullWidth
-
-                  size="small"
-
-                  placeholder="Name, phone, email, ID, city..."
-
-                  value={searchInput}
-
-                  onChange={(e) => setSearchInput(e.target.value)}
-
-                  onKeyDown={handleSearchKeyDown}
-
-                  onBlur={handleSearchBlur}
-
-                  sx={controlSx}
-
-                  InputProps={{
-
-                    startAdornment: (
-
-                      <InputAdornment position="start">
-
-                        <SearchIcon fontSize="small" sx={{ color: COLORS.textMuted }} />
-
-                      </InputAdornment>
-
-                    ),
-
-                  }}
-
-                />
-
-              </Box>
-
-
-
-              {/* Status */}
-
-              <Box sx={{ flex: '0 1 140px', minWidth: 120 }}>
-
-                <FieldLabel>Pipeline Status</FieldLabel>
-
-                <Select
-
-                  fullWidth
-
-                  displayEmpty
-
-                  size="small"
-
-                  value={filters.status}
-
-                  onChange={(e) => handleFilterChange('status', e.target.value)}
-
-                  sx={controlSx}
-
-                >
-
-                  <MenuItem value="" sx={{ fontSize: '0.78rem' }}>
-
-                    All Statuses
-
-                  </MenuItem>
-
-                  {dynamicStatuses.map((s) => (
-
-                    <MenuItem key={s} value={s} sx={{ fontSize: '0.78rem' }}>
-
-                      {s}
-
-                    </MenuItem>
-
-                  ))}
-
-                </Select>
-
-              </Box>
-
-
-
-              {/* Source */}
-
-              <Box sx={{ flex: '0 1 130px', minWidth: 110 }}>
-
-                <FieldLabel>Lead Source</FieldLabel>
-
-                <Select
-
-                  fullWidth
-
-                  displayEmpty
-
-                  size="small"
-
-                  value={filters.lead_source}
-
-                  onChange={(e) => handleFilterChange('lead_source', e.target.value)}
-
-                  sx={controlSx}
-
-                >
-
-                  <MenuItem value="" sx={{ fontSize: '0.78rem' }}>
-
-                    All Sources
-
-                  </MenuItem>
-
-                  {dynamicSources.map((s) => (
-
-                    <MenuItem key={s} value={s} sx={{ fontSize: '0.78rem' }}>
-
-                      {s}
-
-                    </MenuItem>
-
-                  ))}
-
-                </Select>
-
-              </Box>
-
-
-
-              {/* Assignee */}
-
-              {isSales ? (
-
-                <Box sx={{ pb: 0.75 }}>
-
-                  <Chip
-
-                    size="small"
-
-                    label="Assigned to me"
-
-                    sx={{ bgcolor: '#E0F2FE', color: '#0369A1', fontWeight: 700 }}
-
-                  />
-
-                </Box>
-
-              ) : (
-
-                <Box sx={{ flex: '0 1 140px', minWidth: 120 }}>
-
-                  <FieldLabel>Assigned Rep</FieldLabel>
-
-                  <Select
-
-                    fullWidth
-
-                    displayEmpty
-
-                    size="small"
-
-                    value={filters.assigned_to}
-
-                    onChange={(e) => handleFilterChange('assigned_to', e.target.value)}
-
-                    sx={controlSx}
-
-                  >
-
-                    <MenuItem value="" sx={{ fontSize: '0.78rem' }}>
-
-                      Everyone
-
-                    </MenuItem>
-
-                    {usersList.filter((u) => Number(u.role_id) === 3 || String(u.role_name || u.role || '').toLowerCase() === 'sales').map((u) => (
-
-                      <MenuItem key={u.id} value={u.id} sx={{ fontSize: '0.78rem' }}>
-
-                        {u.full_name}
-
-                      </MenuItem>
-
-                    ))}
-
-                  </Select>
-
-                </Box>
-
-              )}
-
-
-
-              {/* Priority */}
-
-              <Box sx={{ flex: '0 1 120px', minWidth: 100 }}>
-
-                <FieldLabel>Priority</FieldLabel>
-
-                <Select
-
-                  fullWidth
-
-                  displayEmpty
-
-                  size="small"
-
-                  value={filters.priority}
-
-                  onChange={(e) => handleFilterChange('priority', e.target.value)}
-
-                  sx={controlSx}
-
-                >
-
-                  <MenuItem value="" sx={{ fontSize: '0.78rem' }}>
-
-                    All Priorities
-
-                  </MenuItem>
-
-                  {PRIORITY_OPTIONS.map((p) => (
-
-                    <MenuItem key={p} value={p} sx={{ fontSize: '0.78rem' }}>
-
-                      {p}
-
-                    </MenuItem>
-
-                  ))}
-
-                </Select>
-
-              </Box>
-
-            </Box>
-
-
-
-            {/* Filter Row 2 */}
-
-            <Box
-
-              sx={{
-
-                display: 'flex',
-
-                flexWrap: 'wrap',
-
-                alignItems: 'flex-end',
-
-                gap: 1.2,
-
-                width: '100%',
-
-              }}
-
-            >
-
-              {/* Requirement Type */}
-
-              <Box sx={{ flex: '0 1 140px', minWidth: 120 }}>
-
-                <FieldLabel>Requirement</FieldLabel>
-
-                <Select
-
-                  fullWidth
-
-                  displayEmpty
-
-                  size="small"
-
-                  value={filters.solar_requirement}
-
-                  onChange={(e) => handleFilterChange('solar_requirement', e.target.value)}
-
-                  sx={controlSx}
-
-                >
-
-                  <MenuItem value="" sx={{ fontSize: '0.78rem' }}>
-
-                    All Types
-
-                  </MenuItem>
-
-                  {SOLAR_REQUIREMENT_OPTIONS.map((r) => (
-
-                    <MenuItem key={r} value={r} sx={{ fontSize: '0.78rem' }}>
-
-                      {r}
-
-                    </MenuItem>
-
-                  ))}
-
-                </Select>
-
-              </Box>
-
-
-
-              {/* Capacity Range */}
-
-              <Box sx={{ flex: '0 1 130px', minWidth: 110 }}>
-
-                <FieldLabel>Solar kW Range</FieldLabel>
-
-                <Select
-
-                  fullWidth
-
-                  displayEmpty
-
-                  size="small"
-
-                  value={filters.capacity_range}
-
-                  onChange={(e) => handleFilterChange('capacity_range', e.target.value)}
-
-                  sx={controlSx}
-
-                >
-
-                  <MenuItem value="" sx={{ fontSize: '0.78rem' }}>
-
-                    All Capacity
-
-                  </MenuItem>
-
-                  <MenuItem value="1-3" sx={{ fontSize: '0.78rem' }}>
-
-                    1 - 3 kW
-
-                  </MenuItem>
-
-                  <MenuItem value="3-5" sx={{ fontSize: '0.78rem' }}>
-
-                    3 - 5 kW
-
-                  </MenuItem>
-
-                  <MenuItem value="5-10" sx={{ fontSize: '0.78rem' }}>
-
-                    5 - 10 kW
-
-                  </MenuItem>
-
-                  <MenuItem value="10+" sx={{ fontSize: '0.78rem' }}>
-
-                    10+ kW
-
-                  </MenuItem>
-
-                </Select>
-
-              </Box>
-
-
-
-              {/* From Date */}
-
-              <Box sx={{ flex: '0 1 130px', minWidth: 110 }}>
-
-                <FieldLabel>From Date</FieldLabel>
-
-                <TextField
-
-                  fullWidth
-
-                  size="small"
-
-                  InputLabelProps={{ shrink: true }}
-
-                  type="date"
-
-                  value={filters.date_from}
-
-                  onChange={(e) => handleFilterChange('date_from', e.target.value)}
-
-                  sx={dateControlSx}
-
-                />
-
-              </Box>
-
-
-
-              {/* To Date */}
-
-              <Box sx={{ flex: '0 1 130px', minWidth: 110 }}>
-
-                <FieldLabel>To Date</FieldLabel>
-
-                <TextField
-
-                  fullWidth
-
-                  size="small"
-
-                  InputLabelProps={{ shrink: true }}
-
-                  type="date"
-
-                  value={filters.date_to}
-
-                  onChange={(e) => handleFilterChange('date_to', e.target.value)}
-
-                  sx={dateControlSx}
-
-                />
-
-              </Box>
-
-
-
-              {[['alert_filter', 'Alerts', [['', 'All alerts'], ['any', 'Any alert'], ['overdue', 'Overdue'], ['unassigned', 'Unassigned'], ['no_contact', 'No contact'], ['no_followup', 'No follow-up'], ['followup_today', 'Due today'], ['survey_soon', 'Survey soon'], ['quote_idle', 'Quote idle'], ['duplicate', 'Possible duplicate']]],
-
-              ['next_step_type', 'Next step', [['', 'All next steps'], ['call', 'Call'], ['survey', 'Survey'], ['quotation', 'Quotation'], ['followup', 'Follow-up'], ['handover', 'Handover'], ['reopen', 'Reopen']]]].map(([name, label, options]) => (
-
-                <Box key={name} sx={{ flex: '0 1 160px', minWidth: 130 }}>
-
-                  <FieldLabel>{label}</FieldLabel>
-
-                  <Select fullWidth size="small" value={filters[name] || ''} onChange={event => { setFilters(previous => ({ ...previous, [name]: event.target.value })); setPage(0); }} sx={controlSx} inputProps={{ 'aria-label': label }}>
-
-                    {options.map(([value, text]) => <MenuItem key={value} value={value}>{text}</MenuItem>)}
-
-                  </Select>
-
-                </Box>
-
-              ))}
-
-              {/* Sort By */}
-
-              <Box sx={{ flex: '0 1 160px', minWidth: 130 }}>
-
-                <FieldLabel>Sort Order</FieldLabel>
-
-                <Select
-
-                  fullWidth
-
-                  size="small"
-
-                  value={sortBy}
-
-                  onChange={(e) => {
-
-                    setSortBy(e.target.value);
-
-                    setPage(0);
-
-                  }}
-
-                  sx={controlSx}
-
-                  startAdornment={
-
-                    <InputAdornment position="start">
-
-                      <SortRoundedIcon
-
-                        sx={{ color: COLORS.textMuted, fontSize: '0.85rem', ml: 0.5 }}
-
-                      />
-
-                    </InputAdornment>
-
-                  }
-
-                >
-
-                  <MenuItem value="next_action_due">Next action due (earliest)</MenuItem>
-
-                  <MenuItem value="newest" sx={{ fontSize: '0.78rem' }}>
-
-                    Newest First
-
-                  </MenuItem>
-
-                  <MenuItem value="oldest" sx={{ fontSize: '0.78rem' }}>
-
-                    Oldest First
-
-                  </MenuItem>
-
-                  <MenuItem value="name_asc" sx={{ fontSize: '0.78rem' }}>
-
-                    Name (A-Z)
-
-                  </MenuItem>
-
-                  <MenuItem value="name_desc" sx={{ fontSize: '0.78rem' }}>
-
-                    Name (Z-A)
-
-                  </MenuItem>
-
-                  <MenuItem value="kw_high" sx={{ fontSize: '0.78rem' }}>
-
-                    Capacity (High to Low)
-
-                  </MenuItem>
-
-                </Select>
-
-              </Box>
-
-
-
-              {/* Reset */}
-
-              <Box sx={{ flex: '0 0 auto' }}>
-
-                <Tooltip title="Reset All Filters">
-
-                  <span>
-
-                    <IconButton
-
-                      onClick={handleResetFilters}
-
-                      disabled={!hasActiveFilters}
-
-                      size="small"
-
-                      sx={{
-
-                        ...iconSquareBtnSx,
-
-                        color: hasActiveFilters ? COLORS.primary : COLORS.textMuted,
-
-                      }}
-
-                    >
-
-                      <FilterListOffIcon fontSize="small" />
-
-                    </IconButton>
-
-                  </span>
-
-                </Tooltip>
-
-              </Box>
-
-            </Box>
-
-          </Stack>
-
-        </Paper>
-
-
+        <LeadWorkspaceToolbar title={workspaceTitle} filters={filters} onApply={values=>{const {sort_by,...next}=values;setFilters(next);if(sort_by)setSortBy(sort_by);setPage(0);}} onReset={handleResetFilters}
+          users={usersList} sources={dynamicSources} statuses={dynamicStatuses} viewMode={viewMode} onView={setViewMode} onCreate={openCreateDialog} onImport={()=>setImportDialogOpen(true)} onExport={()=>setExportModalOpen(true)} onRefresh={handleRefresh}
+          isAdmin={canExportData && can('has_csv_import_export')} allowImport={!isSales && can('has_csv_import_export')} isSales={isSales} loading={loading} total={totalCount} followupView={followupView} calendarFilter={calendarFilter} calendarDate={calendarDate} onCalendar={(filter,date)=>{const q=new URLSearchParams(location.search);q.set('filter',filter);if(date)q.set('date',date);navigate(`${location.pathname}?${q}`);setPage(0);}} />
 
         {/* BULK ACTIONS AND ARCHIVE WORKSPACE */}
 
@@ -4203,52 +3322,52 @@ export default function Leads() {
 
           </Paper>
 
-        ) : viewMode === 'box' ? (
-          <Box sx={{ width: '100%' }}>
+        ) : viewMode !== 'table' ? (
+
+          /* ================= DEFAULT BOX LIST VIEW ================= */
+
+          <Box sx={{ width: '100%', display: 'grid', gridTemplateColumns:'1fr', gap: 2 }}>
+
             {processedLeads.map(row => <LeadConceptCard key={row.id} lead={row} selected={selectedIds.includes(row.id)} selectable hideActions={selectedIds.length > 0}
+
               onSelect={() => handleToggleSelect(row.id)} onCall={() => handleCall(row.mobile_number)} onWhatsApp={() => openWhatsAppDrawer(row)}
-              onQuote={() => handleOpenCreateQuotation(row)} onMenu={event => handleMenuOpen(event, row)} onActivity={() => handleOpenRemarksHistory(row)}
+
+              onQuote={() => handleOpenCreateQuotation(row)} onMenu={event => handleMenuOpen(event, row)} onActivity={() => openRecord(row,true)} onEdit={()=>openEditDialog(row)} onView={()=>openRecord(row)} onFollowup={()=>setScheduledFollowup(row)}
+
               onCustomer={!isSales ? () => navigate(`/customers/${row.customer_id}`) : undefined}
+
               onProject={!isSales && row.linked_project ? () => navigate(`/projects/${row.linked_project.project_uuid || row.linked_project.id}`) : undefined}
+
               onPrimary={event => {
+
                 const action = row.primary_action?.type;
+
                 if (action === 'call') handleCall(row.mobile_number);
+
                 else if (action === 'quote') handleOpenCreateQuotation(row);
+
                 else if (action === 'survey' && can('has_site_survey')) openScheduleSurvey(row);
+
                 else if (action === 'followup') openFollowupModal(row);
+
                 else if (action === 'project' && !isSales) navigate(`/projects/${row.linked_project.project_uuid || row.linked_project.id}`);
+
                 else if (action === 'reopen') handleMenuOpen(event, row);
+
                 else handleOpenRemarksHistory(row);
+
               }} />)}
+
           </Box>
+
         ) : (
-          <>
-            <AllLeadsTable
-              leads={processedLeads}
-              selectedIds={selectedIds}
-              onToggleSelect={handleToggleSelect}
-              onToggleSelectAll={(checked) => {
-                if (checked) setSelectedIds(processedLeads.map((l) => l.id));
-                else setSelectedIds([]);
-              }}
-              onOpenDrawer={(lead) => setDrawerLead(lead)}
-              onCall={(phone) => handleCall(phone)}
-              onAssign={(lead) => openAssignModal(lead)}
-            />
-            <LeadDetailDrawer
-              open={Boolean(drawerLead)}
-              lead={drawerLead}
-              userId={user?.id}
-              onClose={() => setDrawerLead(null)}
-              onCall={(phone) => handleCall(phone)}
-              onWhatsApp={(lead) => openWhatsAppDrawer(lead)}
-              onCreateQuotation={(lead) => handleOpenCreateQuotation(lead)}
-              onReschedule={(lead) => openFollowupModal(lead)}
-              onScheduleSurvey={(lead) => openScheduleSurvey(lead)}
-              onOpenMenu={(event, lead) => handleMenuOpen(event, lead)}
-              onLeadUpdated={() => fetchLeads?.()}
-            />
-          </>
+
+          <LeadSummaryViews mode={viewMode} leads={processedLeads} selectedIds={selectedIds}
+
+            selectable hideActions={selectedIds.length > 0} onSelect={handleToggleSelect} onMenu={handleMenuOpen}
+
+            onActivity={row=>openRecord(row,true)} onEdit={openEditDialog} onView={row=>openRecord(row)} onFollowup={setScheduledFollowup} />
+
         )}
 
 
@@ -4301,13 +3420,14 @@ export default function Leads() {
 
 
 
+      {scheduledFollowup&&<LeadFollowupDialog lead={scheduledFollowup} onClose={()=>setScheduledFollowup(null)} onSaved={fetchLeadsList}/>}
       {/* FIXED 3-DOTS ACTIONS CONTEXT MENU */}
 
       <LeadActionsMenu anchorEl={selectedIds.length ? null : anchorEl} lead={activeLead} onClose={handleMenuClose} onSurvey={openScheduleSurvey}
 
-        onCallLog={openFollowupModal} onQuote={handleOpenCreateQuotation} onAssign={openAssignModal} onProfile={openViewModal}
+        onCallLog={openFollowupModal} onQuote={handleOpenCreateQuotation} onAssign={openAssignModal} onProfile={row=>openRecord(row)} onFollowup={setScheduledFollowup}
 
-        onActivity={handleOpenRemarksHistory} onAI={openAICopilot} onEdit={openEditDialog} onArchive={openDeleteDialog}
+        onActivity={row=>openRecord(row,true)} onAI={openAICopilot} onEdit={openEditDialog} onArchive={openDeleteDialog}
 
         onCall={row => handleCall(row.mobile_number)} onRevise={row => navigate(`/quotations?edit=${row.linked_quotation.id}`)}
 
@@ -4379,7 +3499,7 @@ export default function Leads() {
 
         <DialogContent sx={{ p: 2.5 }}>
 
-          <Typography sx={{ fontSize: '0.8rem', color: COLORS.textSecondary, mb: 2 }}>
+          <Typography sx={{ fontSize: '0.8rem', color: "#111827", mb: 2 }}>
 
             Select your preferred report export format:
 
@@ -4437,7 +3557,7 @@ export default function Leads() {
 
                       <Typography
 
-                        sx={{ fontWeight: 800, fontSize: '0.85rem', color: COLORS.textPrimary }}
+                        sx={{ fontWeight: 800, fontSize: '0.85rem', color: "#111827" }}
 
                       >
 
@@ -4445,7 +3565,7 @@ export default function Leads() {
 
                       </Typography>
 
-                      <Typography sx={{ fontSize: '0.72rem', color: COLORS.textSecondary }}>
+                      <Typography sx={{ fontSize: '0.72rem', color: "#111827" }}>
 
                         Download complete formatted spreadsheet data.
 
@@ -4505,7 +3625,7 @@ export default function Leads() {
 
                       <Typography
 
-                        sx={{ fontWeight: 800, fontSize: '0.85rem', color: COLORS.textPrimary }}
+                        sx={{ fontWeight: 800, fontSize: '0.85rem', color: "#111827" }}
 
                       >
 
@@ -4513,7 +3633,7 @@ export default function Leads() {
 
                       </Typography>
 
-                      <Typography sx={{ fontSize: '0.72rem', color: COLORS.textSecondary }}>
+                      <Typography sx={{ fontSize: '0.72rem', color: "#111827" }}>
 
                         Print-ready PDF report with Company Logo &amp; Header details.
 
@@ -4659,7 +3779,7 @@ export default function Leads() {
 
             <Box sx={{ mb: 2 }}>
 
-              <Typography sx={{ fontWeight: 800, fontSize: '1.1rem', color: COLORS.textPrimary }}>
+              <Typography sx={{ fontWeight: 800, fontSize: '1.1rem', color: "#111827" }}>
 
                 {viewLead.customer_name}
 
@@ -4667,7 +3787,7 @@ export default function Leads() {
 
               <DuplicateLinks record={viewLead} />
 
-              <Typography sx={{ fontSize: '0.78rem', color: COLORS.textMuted }}>
+              <Typography sx={{ fontSize: '0.78rem', color: "#111827" }}>
 
                 Lead ID:{' '}
 
@@ -4675,7 +3795,7 @@ export default function Leads() {
 
               </Typography>
 
-              <Stack direction="row" gap={1} sx={{ mt: 1 }}>
+              <Stack direction="row" spacing={1} sx={{ mt: 1 }}>
 
                 <StatusChip status={viewLead.status} />
 
@@ -4699,7 +3819,7 @@ export default function Leads() {
 
                 <Typography
 
-                  sx={{ fontSize: '0.85rem', fontWeight: 700, color: COLORS.textPrimary }}
+                  sx={{ fontSize: '0.85rem', fontWeight: 700, color: "#111827" }}
 
                 >
 
@@ -4715,7 +3835,7 @@ export default function Leads() {
 
                 <Typography
 
-                  sx={{ fontSize: '0.85rem', fontWeight: 600, color: COLORS.textPrimary }}
+                  sx={{ fontSize: '0.85rem', fontWeight: 600, color: "#111827" }}
 
                 >
 
@@ -4731,7 +3851,7 @@ export default function Leads() {
 
                 <Typography
 
-                  sx={{ fontSize: '0.85rem', fontWeight: 600, color: COLORS.textPrimary }}
+                  sx={{ fontSize: '0.85rem', fontWeight: 600, color: "#111827" }}
 
                 >
 
@@ -4745,7 +3865,7 @@ export default function Leads() {
 
                 <FieldLabel>Solar Requirement</FieldLabel>
 
-                <Typography sx={{ fontSize: '0.85rem', fontWeight: 700, color: COLORS.primary }}>
+                <Typography sx={{ fontSize: '0.85rem', fontWeight: 700, color: "#111827" }}>
 
                   {viewLead.solar_requirement || 'Residential'} ({viewLead.required_kw || 1} kW)
 
@@ -4759,7 +3879,7 @@ export default function Leads() {
 
                 <Typography
 
-                  sx={{ fontSize: '0.85rem', fontWeight: 600, color: COLORS.textPrimary }}
+                  sx={{ fontSize: '0.85rem', fontWeight: 600, color: "#111827" }}
 
                 >
 
@@ -4775,7 +3895,7 @@ export default function Leads() {
 
                 <Typography
 
-                  sx={{ fontSize: '0.85rem', fontWeight: 600, color: COLORS.textPrimary }}
+                  sx={{ fontSize: '0.85rem', fontWeight: 600, color: "#111827" }}
 
                 >
 
@@ -4793,7 +3913,7 @@ export default function Leads() {
 
                   <Typography
 
-                    sx={{ fontSize: '0.85rem', fontWeight: 600, color: COLORS.textPrimary }}
+                    sx={{ fontSize: '0.85rem', fontWeight: 600, color: "#111827" }}
 
                   >
 
@@ -4813,7 +3933,7 @@ export default function Leads() {
 
                   <Typography
 
-                    sx={{ fontSize: '0.85rem', fontWeight: 600, color: COLORS.textPrimary }}
+                    sx={{ fontSize: '0.85rem', fontWeight: 600, color: "#111827" }}
 
                   >
 
@@ -4837,7 +3957,7 @@ export default function Leads() {
 
                     <Typography
 
-                      sx={{ fontSize: '0.85rem', fontWeight: 700, color: COLORS.textPrimary }}
+                      sx={{ fontSize: '0.85rem', fontWeight: 700, color: "#111827" }}
 
                     >
 
@@ -4881,7 +4001,7 @@ export default function Leads() {
 
                   fontWeight: 800,
 
-                  color: COLORS.primary,
+                  color: "#111827",
 
                   textTransform: 'uppercase',
 
@@ -4935,7 +4055,7 @@ export default function Leads() {
 
             {viewFollowups.length === 0 && !viewLead.initial_remark && !viewLead.remark ? (
 
-              <Typography sx={{ fontSize: '0.75rem', color: COLORS.textMuted }}>
+              <Typography sx={{ fontSize: '0.75rem', color: "#111827" }}>
 
                 No follow-up records logged yet.
 
@@ -4981,7 +4101,7 @@ export default function Leads() {
 
                     >
 
-                      <Stack direction="row" alignItems="center" gap={0.6}>
+                      <Stack direction="row" alignItems="center" spacing={0.6}>
 
                         {idx === 0 && (
 
@@ -5033,7 +4153,7 @@ export default function Leads() {
 
                         <Typography
 
-                          sx={{ fontSize: '0.72rem', fontWeight: 700, color: COLORS.textPrimary }}
+                          sx={{ fontSize: '0.72rem', fontWeight: 700, color: "#111827" }}
 
                         >
 
@@ -5043,7 +4163,7 @@ export default function Leads() {
 
                       </Stack>
 
-                      <Typography sx={{ fontSize: '0.68rem', color: COLORS.textMuted }}>
+                      <Typography sx={{ fontSize: '0.68rem', color: "#111827" }}>
 
                         {formatDateTime(f.created_at)}
 
@@ -5057,7 +4177,7 @@ export default function Leads() {
 
                         fontSize: '0.78rem',
 
-                        color: COLORS.textPrimary,
+                        color: "#111827",
 
                         fontWeight: 500,
 
@@ -5091,7 +4211,7 @@ export default function Leads() {
 
         >
 
-          <Stack direction="row" gap={1}>
+          <Stack direction="row" spacing={1}>
 
             {viewLead && (
 
@@ -5275,7 +4395,7 @@ export default function Leads() {
 
             </MenuItem>
 
-            {usersList.filter((u) => Number(u.role_id) === 3 || String(u.role_name || u.role || '').toLowerCase() === 'sales').map((u) => (
+            {usersList.map((u) => (
 
               <MenuItem key={u.id} value={u.id} sx={{ fontSize: '0.8rem' }}>
 
@@ -5579,7 +4699,7 @@ export default function Leads() {
 
                 fontWeight: 800,
 
-                color: COLORS.primary,
+                color: "#111827",
 
                 textTransform: 'uppercase',
 
@@ -5907,7 +5027,7 @@ export default function Leads() {
 
                     fontWeight: 800,
 
-                    color: COLORS.primary,
+                    color: "#111827",
 
                     textTransform: 'uppercase',
 
@@ -6105,7 +5225,7 @@ export default function Leads() {
 
                 fontWeight: 800,
 
-                color: COLORS.primary,
+                color: "#111827",
 
                 textTransform: 'uppercase',
 
@@ -6167,7 +5287,7 @@ export default function Leads() {
 
                     <Typography
 
-                      sx={{ fontSize: '0.78rem', fontWeight: 700, color: COLORS.textPrimary }}
+                      sx={{ fontSize: '0.78rem', fontWeight: 700, color: "#111827" }}
 
                     >
 
@@ -6431,7 +5551,7 @@ export default function Leads() {
 
                     </MenuItem>
 
-                    {usersList.filter((u) => Number(u.role_id) === 3 || String(u.role_name || u.role || '').toLowerCase() === 'sales').map((u) => (
+                    {usersList.map((u) => (
 
                       <MenuItem key={u.id} value={u.id} sx={{ fontSize: '0.78rem' }}>
 
@@ -6619,7 +5739,7 @@ export default function Leads() {
 
                 fontWeight: 800,
 
-                color: COLORS.primary,
+                color: "#111827",
 
                 textTransform: 'uppercase',
 
@@ -6771,19 +5891,19 @@ export default function Leads() {
 
         <Box sx={{ p: 2, textAlign: 'center' }}>
 
-          <Typography sx={{ fontWeight: 800, fontSize: '1rem', color: COLORS.textPrimary, mb: 1 }}>
+          <Typography sx={{ fontWeight: 800, fontSize: '1rem', color: "#111827", mb: 1 }}>
 
             Delete lead?
 
           </Typography>
 
-          <Typography sx={{ fontSize: '0.8rem', color: COLORS.textSecondary, mb: 2 }}>
+          <Typography sx={{ fontSize: '0.8rem', color: "#111827", mb: 2 }}>
 
             Permanently delete this lead and its history: <strong>{activeLead?.customer_name}</strong>?
 
           </Typography>
 
-          <Stack direction="row" gap={1} justifyContent="center">
+          <Stack direction="row" spacing={1} justifyContent="center">
 
             <Button
 
@@ -6825,875 +5945,7 @@ export default function Leads() {
 
       {/* ================= ALL REMARKS & FOLLOW-UP HISTORY MODAL (LIFO) ================= */}
 
-      <Dialog
-
-        open={remarksModalOpen}
-
-        onClose={() => setRemarksModalOpen(false)}
-
-        maxWidth="sm"
-
-        fullWidth
-
-        PaperProps={{
-
-          sx: {
-
-            borderRadius: '14px',
-
-            overflow: 'hidden',
-
-            boxShadow: '0 20px 40px rgba(15,23,42,0.18)',
-
-          },
-
-        }}
-
-      >
-
-        {/* Header */}
-
-        <Box
-
-          sx={{
-
-            display: 'flex',
-
-            alignItems: 'center',
-
-            justifyContent: 'space-between',
-
-            px: 2.5,
-
-            py: 1.8,
-
-            backgroundColor: COLORS.primary,
-
-            color: '#FFFFFF',
-
-          }}
-
-        >
-
-          <Box>
-
-            <Stack direction="row" alignItems="center" gap={1}>
-
-              <NotesIcon sx={{ fontSize: 20, color: '#38BDF8' }} />
-
-              <Typography sx={{ fontWeight: 800, fontSize: '0.98rem', letterSpacing: '0.01em' }}>
-
-                Lead Activity
-
-              </Typography>
-
-            </Stack>
-
-            {remarksModalLead && (
-
-              <Typography sx={{ fontSize: '0.72rem', color: '#94A3B8', mt: 0.3 }}>
-
-                Lead:{' '}
-
-                <strong>
-
-                  {remarksModalLead.lead_code ||
-
-                    `LE${String(remarksModalLead.id).padStart(5, '0')}`}
-
-                </strong>{' '}
-
-                - {remarksModalLead.customer_name} ({remarksModalLead.mobile_number})
-
-              </Typography>
-
-            )}
-
-          </Box>
-
-          <IconButton
-
-            size="small"
-
-            onClick={() => setRemarksModalOpen(false)}
-
-            sx={{ color: '#FFFFFF', opacity: 0.85, '&:hover': { opacity: 1 } }}
-
-          >
-
-            <CloseIcon fontSize="small" />
-
-          </IconButton>
-
-        </Box>
-
-
-
-        <DialogContent
-
-          sx={{
-
-            p: 2.5,
-
-            maxHeight: '75vh',
-
-            overflowY: 'auto',
-
-            ...customScrollbarSx,
-
-            backgroundColor: '#F8FAFC',
-
-          }}
-
-        >
-
-          {false && <>
-
-            {/* Quick Add New Remark Section */}
-
-            <Paper
-
-              elevation={0}
-
-              sx={{
-
-                p: 2,
-
-                mb: 2.5,
-
-                borderRadius: '10px',
-
-                border: `1px solid ${COLORS.border}`,
-
-                backgroundColor: '#FFFFFF',
-
-                boxShadow: '0 1px 3px rgba(0,0,0,0.04)',
-
-              }}
-
-            >
-
-              <Typography
-
-                sx={{
-
-                  fontSize: '0.76rem',
-
-                  fontWeight: 800,
-
-                  color: COLORS.textPrimary,
-
-                  mb: 1,
-
-                  textTransform: 'uppercase',
-
-                  letterSpacing: '0.04em',
-
-                }}
-
-              >
-
-                + Add Activity / Remark
-
-              </Typography>
-
-
-
-              <TextField
-
-                fullWidth
-
-                multiline
-
-                rows={2}
-
-                size="small"
-
-                placeholder="Enter new remark, customer conversation notes, or action item..."
-
-                value={newRemarkText}
-
-                onChange={(e) => setNewRemarkText(e.target.value)}
-
-                disabled={newRemarkSaving}
-
-                sx={{
-
-                  mb: 1.2,
-
-                  '& .MuiOutlinedInput-root': {
-
-                    fontSize: '0.8rem',
-
-                    borderRadius: '8px',
-
-                    backgroundColor: '#FAFBFC',
-
-                    '& fieldset': { borderColor: COLORS.border },
-
-                    '&:hover fieldset': { borderColor: COLORS.borderStrong },
-
-                    '&.Mui-focused fieldset': { borderColor: COLORS.primary },
-
-                  },
-
-                }}
-
-              />
-
-
-
-              <Box
-
-                sx={{
-
-                  display: 'flex',
-
-                  justifyContent: 'space-between',
-
-                  alignItems: 'center',
-
-                  flexWrap: 'wrap',
-
-                  gap: 1,
-
-                }}
-
-              >
-
-                <Stack direction="row" alignItems="center" gap={0.8}>
-
-                  <Typography
-
-                    sx={{ fontSize: '0.72rem', color: COLORS.textSecondary, fontWeight: 600 }}
-
-                  >
-
-                    Mode:
-
-                  </Typography>
-
-                  <Select
-
-                    size="small"
-
-                    value={newRemarkType}
-
-                    onChange={(e) => setNewRemarkType(e.target.value)}
-
-                    sx={{
-
-                      height: 30,
-
-                      fontSize: '0.74rem',
-
-                      borderRadius: '6px',
-
-                      minWidth: 110,
-
-                      backgroundColor: '#F1F5F9',
-
-                      '& .MuiOutlinedInput-notchedOutline': { borderColor: COLORS.border },
-
-                    }}
-
-                  >
-
-                    <MenuItem value="Call" sx={{ fontSize: '0.75rem' }}>
-
-                      📞 Phone Call
-
-                    </MenuItem>
-
-                    <MenuItem value="WhatsApp" sx={{ fontSize: '0.75rem' }}>
-
-                      💬 WhatsApp
-
-                    </MenuItem>
-
-                    <MenuItem value="Meeting" sx={{ fontSize: '0.75rem' }}>
-
-                      🤝 Meeting
-
-                    </MenuItem>
-
-                    <MenuItem value="Site Visit" sx={{ fontSize: '0.75rem' }}>
-
-                      🏡 Site Visit
-
-                    </MenuItem>
-
-                    <MenuItem value="Note" sx={{ fontSize: '0.75rem' }}>
-
-                      📝 Note
-
-                    </MenuItem>
-
-                  </Select>
-
-                </Stack>
-
-
-
-                <FormControlLabel
-
-                  sx={{ mr: 'auto', ml: 0, '& .MuiFormControlLabel-label': { fontSize: '0.7rem', color: COLORS.textSecondary } }}
-
-                  control={<Checkbox size="small" checked={internalActivity} onChange={(e) => setInternalActivity(e.target.checked)} />}
-
-                  label="Internal only"
-
-                />
-
-                <Button
-
-                  variant="contained"
-
-                  size="small"
-
-                  onClick={handleAddRemarkFromModal}
-
-                  disabled={!newRemarkText.trim() || newRemarkSaving}
-
-                  startIcon={
-
-                    newRemarkSaving ? (
-
-                      <CircularProgress size={12} color="inherit" />
-
-                    ) : (
-
-                      <SendIcon sx={{ fontSize: 13 }} />
-
-                    )
-
-                  }
-
-                  sx={{
-
-                    backgroundColor: COLORS.primary,
-
-                    color: '#FFFFFF',
-
-                    fontWeight: 700,
-
-                    fontSize: '0.74rem',
-
-                    textTransform: 'none',
-
-                    borderRadius: '6px',
-
-                    px: 2,
-
-                    py: 0.6,
-
-                    '&:hover': { backgroundColor: COLORS.primaryDark },
-
-                  }}
-
-                >
-
-                  {newRemarkSaving ? 'Saving...' : 'Save activity'}
-
-                </Button>
-
-              </Box>
-
-            </Paper>
-
-          </>}
-
-
-
-          {/* Remarks Timeline Header */}
-
-          <Box
-
-            sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5 }}
-
-          >
-
-            <Stack direction="row" alignItems="center" gap={0.8}>
-
-              <HistoryIcon sx={{ fontSize: 16, color: COLORS.primary }} />
-
-              <Typography sx={{ fontSize: '0.8rem', fontWeight: 800, color: COLORS.textPrimary }}>
-
-                Activity timeline - Newest first
-
-              </Typography>
-
-            </Stack>
-
-            <Chip
-
-              label={`${activityTotal} updates`}
-
-              size="small"
-
-              sx={{
-
-                height: 20,
-
-                fontSize: '0.68rem',
-
-                fontWeight: 700,
-
-                backgroundColor: '#E2E8F0',
-
-                color: COLORS.textPrimary,
-
-              }}
-
-            />
-
-          </Box>
-
-
-
-          <Stack direction="row" spacing={0.8} sx={{ mb: 1.5, flexWrap: 'wrap', rowGap: 0.8 }}>
-
-            {[['all', 'All'], ['calls', 'Calls'], ['survey', 'Survey'], ['status', 'Status'], ['quotation', 'Quotation'], ['notes', 'Notes']].map(([value, label]) => (
-
-              <Chip key={value} label={label} clickable onClick={() => handleActivityFilter(value)}
-
-                color={activityFilter === value ? 'primary' : 'default'} variant={activityFilter === value ? 'filled' : 'outlined'}
-
-                sx={{ fontWeight: 700, fontSize: '0.7rem' }} />
-
-            ))}
-
-          </Stack>
-
-
-
-          {/* Remarks List */}
-
-          {remarksLoading ? (
-
-            <Stack spacing={1.5}>
-
-              <Skeleton variant="rounded" height={60} sx={{ borderRadius: '8px' }} />
-
-              <Skeleton variant="rounded" height={60} sx={{ borderRadius: '8px' }} />
-
-              <Skeleton variant="rounded" height={60} sx={{ borderRadius: '8px' }} />
-
-            </Stack>
-
-          ) : remarksList.length === 0 &&
-
-            !remarksModalLead?.initial_remark &&
-
-            !remarksModalLead?.remark ? (
-
-            <Paper
-
-              elevation={0}
-
-              sx={{
-
-                p: 4,
-
-                textAlign: 'center',
-
-                borderRadius: '10px',
-
-                border: `1px dashed ${COLORS.border}`,
-
-                bgcolor: '#FFFFFF',
-
-              }}
-
-            >
-
-              <NotesIcon sx={{ fontSize: 36, color: COLORS.textMuted, mb: 1 }} />
-
-              <Typography sx={{ fontSize: '0.82rem', fontWeight: 700, color: COLORS.textPrimary }}>
-
-                No Remarks Recorded Yet
-
-              </Typography>
-
-              <Typography sx={{ fontSize: '0.72rem', color: COLORS.textMuted, mt: 0.5 }}>
-
-                Log a call or follow-up to record an activity.
-
-              </Typography>
-
-            </Paper>
-
-          ) : (
-
-            <Stack spacing={1.5}>
-
-              {/* LIFO: Newest remarks on top */}
-
-              {remarksList.map((f, idx) => {
-
-                const isLatest = idx === 0;
-
-                return (
-
-                  <Paper
-
-                    key={f.id || idx}
-
-                    elevation={0}
-
-                    sx={{
-
-                      p: 1.6,
-
-                      borderRadius: '10px',
-
-                      backgroundColor: '#FFFFFF',
-
-                      border: `1px solid ${isLatest ? '#93C5FD' : COLORS.border}`,
-
-                      boxShadow: isLatest ? '0 2px 8px rgba(37,99,235,0.08)' : 'none',
-
-                    }}
-
-                  >
-
-                    <Box
-
-                      sx={{
-
-                        display: 'flex',
-
-                        justifyContent: 'space-between',
-
-                        alignItems: 'flex-start',
-
-                        mb: 0.8,
-
-                      }}
-
-                    >
-
-                      <Stack
-
-                        direction="row"
-
-                        alignItems="center"
-
-                        gap={0.8}
-
-                        sx={{ flexWrap: 'wrap' }}
-
-                      >
-
-                        {isLatest && (
-
-                          <Chip
-
-                            label="Latest"
-
-                            size="small"
-
-                            sx={{
-
-                              height: 18,
-
-                              fontSize: '0.62rem',
-
-                              fontWeight: 800,
-
-                              backgroundColor: '#DCFCE7',
-
-                              color: '#166534',
-
-                              borderRadius: '4px',
-
-                            }}
-
-                          />
-
-                        )}
-
-                        <Chip
-
-                          label={f.event_type || f.followup_type || 'Activity'}
-
-                          size="small"
-
-                          sx={{
-
-                            height: 18,
-
-                            fontSize: '0.62rem',
-
-                            fontWeight: 700,
-
-                            backgroundColor: '#EFF6FF',
-
-                            color: '#1E40AF',
-
-                            borderRadius: '4px',
-
-                          }}
-
-                        />
-
-                        <Typography
-
-                          sx={{ fontSize: '0.72rem', fontWeight: 700, color: COLORS.textPrimary }}
-
-                        >
-
-                          {f.actor_name || f.created_by_name || 'System'}
-
-                        </Typography>
-
-                      </Stack>
-
-
-
-                      <Typography
-
-                        sx={{ fontSize: '0.68rem', color: COLORS.textMuted, fontWeight: 500 }}
-
-                      >
-
-                        {formatDateTime(f.created_at)}
-
-                      </Typography>
-
-                    </Box>
-
-
-
-                    <Typography
-
-                      sx={{
-
-                        fontSize: '0.8rem',
-
-                        color: COLORS.textPrimary,
-
-                        fontWeight: 500,
-
-                        lineHeight: 1.5,
-
-                        wordBreak: 'break-word',
-
-                        whiteSpace: 'pre-wrap',
-
-                      }}
-
-                    >
-
-                      {f.text || f.note || ''}
-
-                    </Typography>
-
-                    <ActivityEventDetails entry={f} />
-
-                    <RelatedActivityRecord leadId={remarksModalLead.id} entry={f} />
-
-                    {Number(f.actor_id) === Number(user?.id) && new Date(f.editable_until).getTime() > Date.now() && (
-
-                      editingActivity === f.id ? <Stack spacing={1} sx={{ mt: 1 }}>
-
-                        <TextField multiline minRows={2} value={activityEditText} onChange={(event) => setActivityEditText(event.target.value)} inputProps={{ maxLength: 2000 }} label="Edit remark" />
-
-                        <Stack direction="row" spacing={1}>
-
-                          <Button disabled={savingActivityEdit || !activityEditText.trim()} onClick={async () => {
-
-                            setSavingActivityEdit(true);
-
-                            try {
-
-                              await api.patch(`/leads/${remarksModalLead.id}/logs/${f.id}`, { text: activityEditText });
-
-                              setEditingActivity(null);
-
-                              await handleActivityFilter(activityFilter);
-
-                            } catch (error) { showSnackbar(error.response?.data?.message || 'Could not edit remark.', 'error'); }
-
-                            finally { setSavingActivityEdit(false); }
-
-                          }}>Save edit</Button>
-
-                          <Button disabled={savingActivityEdit} onClick={() => setEditingActivity(null)}>Cancel</Button>
-
-                        </Stack>
-
-                      </Stack> : <Button size="small" onClick={() => { setEditingActivity(f.id); setActivityEditText(f.text || ''); }}>Edit remark</Button>
-
-                    )}
-
-                    {(() => {
-
-                      let metadata = f.metadata;
-
-                      if (typeof metadata === 'string') { try { metadata = JSON.parse(metadata); } catch (_) { metadata = {}; } }
-
-                      const history = metadata?.edit_history || [];
-
-                      return history.length > 0 && <Box component="details" sx={{ mt: 1, fontSize: '0.75rem' }}><summary>Edit history ({history.length})</summary>{history.map((edit, index) => <Box key={index} sx={{ mt: 1, whiteSpace: 'pre-wrap' }}>{formatDateTime(edit.edited_at)}: {edit.previous_text}</Box>)}</Box>;
-
-                    })()}
-
-                  </Paper>
-
-                );
-
-              })}
-
-
-
-
-
-              <Stack direction="row" spacing={1} alignItems="center" sx={{ py: 1 }}>
-
-                <Typography variant="caption">{remarksList.length} of {activityTotal} updates loaded</Typography>
-
-                {remarksList.length < activityTotal && <Button disabled={loadingMoreActivity || remarksLoading} onClick={async () => {
-
-                  if (loadingMoreActivity) return;
-
-                  setLoadingMoreActivity(true);
-
-                  try {
-
-                    const response = await api.get(`/leads/${remarksModalLead.id}/logs`, { params: { page: activityPage + 1, limit: 20, filter: activityFilter } });
-
-                    const pageData = response.data.data;
-
-                    setRemarksList(previous => [...previous, ...(pageData.data || []).filter(entry => !previous.some(old => old.id === entry.id)).map(entry => ({ ...entry, note: entry.text, followup_type: entry.event_type, created_by_name: entry.actor_name }))]);
-
-                    setActivityPage(pageData.page); setActivityTotal(Number(pageData.total));
-
-                  } catch (error) { showSnackbar('Could not load older activities. Please retry.', 'error'); }
-
-                  finally { setLoadingMoreActivity(false); }
-
-                }}>{loadingMoreActivity ? 'Loading...' : 'Load more'}</Button>}
-
-              </Stack>
-
-
-
-            </Stack>
-
-          )}
-
-        </DialogContent>
-
-
-
-        <DialogActions
-
-          sx={{
-
-            p: 2,
-
-            borderTop: `1px solid ${COLORS.border}`,
-
-            justifyContent: 'space-between',
-
-            backgroundColor: '#FFFFFF',
-
-          }}
-
-        >
-
-          <Stack direction="row" gap={1}>
-
-            {remarksModalLead && (
-
-              <>
-
-                <Button
-
-                  size="small"
-
-                  startIcon={<CallIcon sx={{ fontSize: 14 }} />}
-
-                  onClick={() => handleCall(remarksModalLead.mobile_number)}
-
-                  sx={{
-
-                    color: COLORS.primary,
-
-                    bgcolor: COLORS.primarySoft,
-
-                    fontWeight: 700,
-
-                    fontSize: '0.74rem',
-
-                  }}
-
-                >
-
-                  Call
-
-                </Button>
-
-                <IconButton
-
-                  size="small"
-
-                  onClick={() => {
-
-                    const l = remarksModalLead;
-
-                    setRemarksModalOpen(false);
-
-                    openWhatsAppDrawer(l);
-
-                  }}
-
-                  sx={{
-
-                    color: '#16A34A',
-
-                    bgcolor: '#DCFCE7',
-
-                    width: 28,
-
-                    height: 28,
-
-                    borderRadius: '6px',
-
-                  }}
-
-                >
-
-                  <WhatsAppIcon sx={{ fontSize: 15 }} />
-
-                </IconButton>
-
-              </>
-
-            )}
-
-          </Stack>
-
-
-
-          <Button
-
-            variant="outlined"
-
-            onClick={() => setRemarksModalOpen(false)}
-
-            sx={outlinedButtonSx}
-
-          >
-
-            Close
-
-          </Button>
-
-        </DialogActions>
-
-      </Dialog>
+<Dialog open={remarksModalOpen} onClose={()=>setRemarksModalOpen(false)} fullWidth maxWidth="md"><DialogTitle>{remarksModalLead?.customer_name}</DialogTitle><DialogContent sx={{p:{xs:2,sm:3}}}>{remarksModalLead&&<LeadActivityPanel leadId={remarksModalLead.id}/>}</DialogContent><DialogActions><Button variant="outlined" onClick={()=>setRemarksModalOpen(false)}>Close</Button></DialogActions></Dialog>
 
 
 

@@ -161,16 +161,7 @@ async function getMany(db, customers, openings = [], options = {}) {
      WHERE c.id IN (?) AND LOWER(COALESCE(i.status,'')) NOT IN ('cancelled','canceled','void','draft')${require('../utils/managerScope').managerId(db) ? ` AND (i.lead_id IS NULL OR i.lead_id IN (SELECT ml.id FROM leads ml WHERE ${require('../utils/managerScope').leadFor(db.managerScopeId, 'ml')}))` : ''}`,
     [ids]
   );
-  const [tables] = await db.query(
-    "SELECT TABLE_NAME AS name FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='solar_loans'"
-  );
-  let loans = [];
-  if (tables.length)
-    [loans] = await db.query(
-      `SELECT c.id AS ledger_customer_id,s.* FROM customers c
-     JOIN leads l ON l.customer_id=c.id OR l.id=c.lead_id JOIN solar_loans s ON s.lead_id=l.id WHERE c.id IN (?)${require('../utils/managerScope').lead(db, 'l')}`,
-      [ids]
-    );
+  const loans=await require('./customerLoanRecords').list(db,customers);
   const [refundRows] = await db.query(
     "SELECT *,DATE_FORMAT(refund_date,'%Y-%m-%d') AS refund_date FROM customer_refunds WHERE customer_id IN (?) ORDER BY refund_date,id",
     [ids]

@@ -37,7 +37,6 @@ for (const [name, change] of [
   ['future date', { credit_date: '2099-01-01' }],
   ['commissioning day', { credit_date: '2026-11-19' }],
   ['pre-commissioning', { credit_date: '2026-11-18' }],
-  ['shortfall without remark', { amount_received: 50000 }],
   ['invalid money', { amount_received: 'NaN' }],
   ['fraction below a paise', { amount_received:0.001 }],
   ['amount outside database range', { amount_received:100000000 }],
@@ -83,8 +82,8 @@ test('rejected application cannot use rejection to skip unfinished stages', () =
     /last completed/
   );
 });
-test('credited rollback needs current Super Admin and mandatory reason', () => {
-  for (const options of [{}, { isAdmin: true }, { reason: 'Correction' }])
+test('credited rollback needs current Super Admin while a reason is optional', () => {
+  for (const options of [{}, { reason: 'Correction' }])
     assert.throws(
       () =>
         rules.validateTransition(

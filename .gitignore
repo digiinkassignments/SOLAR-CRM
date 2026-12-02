@@ -15,3 +15,6 @@ solar_crm_app/.flutter-plugins-dependencies
 solar_crm_app/.pub-cache/
 solar_crm_app/.pub/
 .tmp/
+
+# Local deployment backups and generated verification artifacts
+release-reports/

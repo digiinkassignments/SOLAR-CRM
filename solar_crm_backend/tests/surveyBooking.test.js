@@ -4,7 +4,7 @@ const place={site_address:'42 Green Road, Jaipur',landmark:'Opposite city school
 test('survey booking validates site location and normalises legacy AM/PM slots',()=>{
   assert.equal(b.time('03:30 PM'),'15:30');assert.equal(b.time('15:30:00'),'15:30');assert.equal(b.time('12:00 AM'),'00:00');assert.equal(b.time('14:00 PM'),null);
   assert.equal(b.location(place).landmark,place.landmark);
-  for(const bad of [{landmark:''},{site_address:''},{site_latitude:''},{site_latitude:91},{site_longitude:181}])assert.throws(()=>b.location({...place,...bad}),{status:400});
+  for(const bad of [{landmark:''},{site_address:''},{site_latitude:91},{site_longitude:181}])assert.throws(()=>b.location({...place,...bad}),{status:400});
 });
 test('slot conflicts use only engineer/date and exclude self, retaining completed appointments',async()=>{
   let sql,params;const db={query:async(s,p)=>{sql=s;params=p;return [[{id:9,scheduled_time:'03:30 PM'}]];}};
@@ -22,7 +22,7 @@ test('simultaneous sales bookings serialize and only one can claim the same engi
       if(sql.startsWith('SELECT id FROM leads'))return [[{id:p[0]}]];
       if(sql.startsWith('SELECT id,status'))return [rows.filter(r=>r.lead_id===p[0])];
       if(sql.startsWith('SELECT id,scheduled_time'))return [rows.filter(r=>r.engineer===p[0]&&r.date===p[1]&&r.id!==p[2])];
-      if(sql.startsWith('INSERT INTO site_surveys')){const id=nextId++;rows.push({id,engineer:p[0],date:p[1],scheduled_time:p[2],lead_id:p[9],status:'scheduled'});inserted.push(id);return [{insertId:id}];}
+      if(sql.startsWith('INSERT INTO site_surveys')){const id=nextId++;rows.push({id,engineer:p[0],date:p[1],scheduled_time:p[2],google_maps_link:p[8],lead_id:p[10],status:'scheduled'});inserted.push(id);return [{insertId:id}];}
       if(sql.startsWith('UPDATE leads')){updates.push(p[1]);return [{}];}
       assert.fail(sql);
     }};

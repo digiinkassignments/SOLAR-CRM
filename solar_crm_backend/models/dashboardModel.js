@@ -232,7 +232,30 @@ const getAdminOverview = async (db = defaultDb) => {
     console.error("Error fetching top performer:", err);
   }
 
+  // Tenant-wide operational cards are only returned for the admin overview.
+  const operations = {};
+  if (!managerScope.managerId(db)) {
+    const queries = {
+      customers: "SELECT COUNT(*) value FROM customers",
+      quotations: "SELECT COUNT(*) value FROM quotations",
+      draft_quotes: "SELECT COUNT(*) value FROM quotations WHERE status='Draft'",
+      accepted_quotes: "SELECT COUNT(*) value FROM quotations WHERE status='Accepted'",
+      issued_invoices: "SELECT COUNT(*) value FROM invoices WHERE status='Issued'",
+      unpaid_invoices: "SELECT COUNT(*) value FROM invoices WHERE status='Issued' AND balance_due>0",
+      projects: "SELECT COUNT(*) value FROM projects WHERE is_deleted=0",
+      pending_surveys: "SELECT COUNT(*) value FROM site_surveys s JOIN leads l ON l.id=s.lead_id WHERE l.is_deleted=0 AND s.status='scheduled'",
+      completed_surveys: "SELECT COUNT(*) value FROM site_surveys s JOIN leads l ON l.id=s.lead_id WHERE l.is_deleted=0 AND s.status='completed'",
+      unassigned_leads: "SELECT COUNT(*) value FROM leads WHERE is_deleted=0 AND assigned_to IS NULL AND status NOT IN ('Won','Lost','Invalid','Not Interested')",
+      overdue_followups: "SELECT COUNT(*) value FROM leads WHERE is_deleted=0 AND next_follow_up_date<CURDATE() AND status NOT IN ('Won','Lost','Invalid','Not Interested')"
+    };
+    await Promise.all(Object.entries(queries).map(async ([key,sql]) => {
+      try { const [[row]]=await db.query(sql); operations[key]=Number(row.value); }
+      catch (error) { operations[key]=null; console.error('Dashboard metric unavailable:',key,error.code); }
+    }));
+  }
+
   return {
+    operations,
     total_leads: Number(r.total_leads) || 0,
     won_leads: Number(r.won_leads) || 0,
     lost_leads: Number(r.lost_leads) || 0,

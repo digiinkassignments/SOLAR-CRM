@@ -1,6 +1,8 @@
 const managerScope=require("../utils/managerScope");
 const { db: defaultDb } = require("../config/db");
 
+const customerLinkReady=new WeakSet();
+const loanScope=(db,alias)=>{const id=managerScope.managerId(db);return id?` AND (${alias}.lead_id IN (SELECT ml.id FROM leads ml WHERE ${managerScope.leadFor(id,'ml')}) OR (${alias}.lead_id IS NULL AND ${alias}.customer_id IN (SELECT c.id FROM customers c WHERE c.assigned_to IN (${managerScope.team(id)}) AND LOWER(COALESCE(c.status,'')) NOT IN ('archived','deleted'))))`:'';};
 const numberOr = (value, fallback) => {
   const parsed = parseFloat(value);
   return Number.isFinite(parsed) ? parsed : fallback;
@@ -91,6 +93,13 @@ const ensureLoanTables = async (db = defaultDb) => {
   ];
   for (const m of migrations) {
     try { await db.query(m); } catch (e) {}
+  }
+
+  if(db.getConnection&&!customerLinkReady.has(db)){
+    const [cols]=await db.query("SHOW COLUMNS FROM solar_loans LIKE 'customer_id'");
+    if(!cols.length){try{await db.query('ALTER TABLE solar_loans ADD COLUMN customer_id INT NULL');}catch(e){if(e.code!=='ER_DUP_FIELDNAME')throw e;}}
+    for(const table of ['solar_loans','loan_documents']){const [fields]=await db.query(`SHOW COLUMNS FROM ${table} LIKE 'lead_id'`);if(fields[0]?.Null==='NO')await db.query(`ALTER TABLE ${table} MODIFY COLUMN lead_id INT NULL`);}
+    customerLinkReady.add(db);
   }
 
   // Migrate legacy stage names
@@ -189,7 +198,7 @@ const createLoan = async (data, db = defaultDb) => {
 
   const query = `
     INSERT INTO solar_loans (
-      lead_id, project_id, customer_name, customer_phone, customer_email, city, state,
+      customer_id, lead_id, project_id, customer_name, customer_phone, customer_email, city, state,
       bank_name, bank_branch, bank_ifsc, bank_dsa_name, bank_dsa_phone, portal_application_no,
       loan_stage, side_status, rejection_reason, stopped_at_stage, subsidy_credited_to_loan, backward_reason,
       system_capacity_kw, total_project_cost, subsidy_expected, down_payment_amount,
@@ -197,11 +206,12 @@ const createLoan = async (data, db = defaultDb) => {
       cibil_score, electricity_consumer_no, co_applicant_name, co_applicant_relation,
       applied_date, sanction_date, disbursal_date, first_emi_date, bank_query_remarks, internal_notes,
       sanction_letter_url, created_by
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   `;
 
   const values = [
-    data.lead_id,
+    data.customer_id || null,
+    data.lead_id || null,
     data.project_id || null,
     data.customer_name || null,
     data.customer_phone || null,
@@ -301,7 +311,7 @@ const getLoanByProjectId = async (projectId, db = defaultDb) => {
 const getAllLoans = async ({ search = "", stage = "", bank = "", side_status = "", page = 1, limit = 20 }, db = defaultDb) => {
   await ensureLoanTables(db);
 
-  let whereClauses = ["1=1"+managerScope.linked(db,"l.lead_id")];
+  let whereClauses = ["1=1"+loanScope(db,"l")];
   let params = [];
 
   if (search && search.trim()) {
@@ -381,7 +391,7 @@ const getLoanStats = async (db = defaultDb) => {
       COALESCE(SUM(loan_amount_applied), 0) AS total_applied_amount,
       COALESCE(SUM(sanctioned_amount), 0) AS total_sanctioned_amount,
       COALESCE(SUM(disbursed_amount), 0) AS total_disbursed_amount
-    FROM solar_loans WHERE 1=1${managerScope.linked(db,"solar_loans.lead_id")}
+    FROM solar_loans WHERE 1=1${loanScope(db,"solar_loans")}
   `);
   return rows[0] || {};
 };

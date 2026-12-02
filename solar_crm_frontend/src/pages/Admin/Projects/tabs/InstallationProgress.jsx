@@ -1,3 +1,4 @@
+import { uiColors } from '../../../../theme/tokens';
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import axios from "axios";
 import {
@@ -60,7 +61,7 @@ import { getStockItems } from "../../../../services/stockService";
 
 // Design Palette
 const COLORS = {
-  primary: "#0F172A",
+  primary: uiColors.primary,
   secondary: "#F59E0B",
   success: "#10B981",
   error: "#EF4444",
@@ -68,7 +69,7 @@ const COLORS = {
   bg: "#F8FAFC",
   cardBg: "#FFFFFF",
   border: "#E2E8F0",
-  textPrimary: "#0F172A",
+  textPrimary: "#111827",
   textSecondary: "#475569",
   textMuted: "#94A3B8",
 };
@@ -977,23 +978,23 @@ export default function InstallationProgress({ project, projectId }) {
           <Grid size={{ xs: 12, md: 7 }}>
             <Stack direction="row"   sx={{alignItems: "center", gap: 1.2,  mb: 0.5 }}>
               <ConstructionIcon sx={{ color: COLORS.secondary, fontSize: 24 }} />
-              <Typography sx={{ fontSize: "1.05rem", fontWeight: 800, color: COLORS.textPrimary }}>
+              <Typography sx={{ fontSize: "1.05rem", fontWeight: 800, color: "#111827" }}>
                 Installation Execution & Daily Site Progress
               </Typography>
             </Stack>
-            <Typography sx={{ fontSize: "0.78rem", color: COLORS.textSecondary, mb: 2 }}>
+            <Typography sx={{ fontSize: "0.78rem", color: "#111827", mb: 2 }}>
               Track daily field developments, crew attendance, material consumption, and safety adherence.
             </Typography>
 
             <Grid container spacing={2}>
               {/* Start Date (Auto-filled from Log 1 if not set) */}
               <Grid size={{ xs: 6, sm: 3.5 }}>
-                <Typography sx={{ fontSize: "0.7rem", fontWeight: 700, color: COLORS.textMuted, textTransform: "uppercase" }}>
+                <Typography sx={{ fontSize: "0.7rem", fontWeight: 700, color: "#111827", textTransform: "uppercase" }}>
                   Start Date
                 </Typography>
                 <Stack direction="row"   sx={{alignItems: "center", gap: 0.6,  mt: 0.3 }}>
                   <CalendarTodayIcon sx={{ fontSize: 13, color: COLORS.textSecondary }} />
-                  <Typography sx={{ fontSize: "0.85rem", fontWeight: 700, color: COLORS.textPrimary }}>
+                  <Typography sx={{ fontSize: "0.85rem", fontWeight: 700, color: "#111827" }}>
                     {formatCleanDate(autoStartDate)}
                   </Typography>
                 </Stack>
@@ -1001,7 +1002,7 @@ export default function InstallationProgress({ project, projectId }) {
 
               {/* Expected Completion Date (Settable before work begins) */}
               <Grid size={{ xs: 12, sm: 5.5 }}>
-                <Typography sx={{ fontSize: "0.7rem", fontWeight: 700, color: COLORS.textMuted, textTransform: "uppercase" }}>
+                <Typography sx={{ fontSize: "0.7rem", fontWeight: 700, color: "#111827", textTransform: "uppercase" }}>
                   Target Completion
                 </Typography>
                 <Box sx={{ display: "flex", alignItems: "center", gap: 0.8, mt: 0.3, flexWrap: "wrap" }}>
@@ -1009,7 +1010,7 @@ export default function InstallationProgress({ project, projectId }) {
                     <>
                       <Stack sx={{ alignItems: "center", gap: 0.5 }} direction="row"  >
                         <CalendarTodayIcon sx={{ fontSize: 14, color: COLORS.textSecondary }} />
-                        <Typography sx={{ fontSize: "0.85rem", fontWeight: 800, color: COLORS.textPrimary }}>
+                        <Typography sx={{ fontSize: "0.85rem", fontWeight: 800, color: "#111827" }}>
                           {formatCleanDate(localProjectDates.end)}
                         </Typography>
                         <Tooltip title="Edit target delivery date">
@@ -1074,10 +1075,10 @@ export default function InstallationProgress({ project, projectId }) {
 
               {/* Total Logs */}
               <Grid size={{ xs: 6, sm: 3 }}>
-                <Typography sx={{ fontSize: "0.7rem", fontWeight: 700, color: COLORS.textMuted, textTransform: "uppercase" }}>
+                <Typography sx={{ fontSize: "0.7rem", fontWeight: 700, color: "#111827", textTransform: "uppercase" }}>
                   Field Logs
                 </Typography>
-                <Typography sx={{ fontSize: "0.85rem", fontWeight: 800, color: COLORS.textPrimary, mt: 0.3 }}>
+                <Typography sx={{ fontSize: "0.85rem", fontWeight: 800, color: "#111827", mt: 0.3 }}>
                   {logs.length} Entries
                 </Typography>
               </Grid>
@@ -1102,7 +1103,7 @@ export default function InstallationProgress({ project, projectId }) {
                 <Typography sx={{ fontSize: "2rem", fontWeight: 900, color: COLORS.secondary, lineHeight: 1 }}>
                   {currentProgress}%
                 </Typography>
-                <Typography sx={{ fontSize: "0.7rem", fontWeight: 800, color: COLORS.textSecondary, textTransform: "uppercase", mt: 0.5 }}>
+                <Typography sx={{ fontSize: "0.7rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", mt: 0.5 }}>
                   Overall Progress
                 </Typography>
               </Box>
@@ -1137,7 +1138,7 @@ export default function InstallationProgress({ project, projectId }) {
 
         {/* 5-PHASE INTERACTIVE MILESTONE STEPPER */}
         <Box>
-          <Typography sx={{ fontSize: "0.72rem", fontWeight: 800, color: COLORS.textMuted, textTransform: "uppercase", letterSpacing: "0.04em", mb: 1.5 }}>
+          <Typography sx={{ fontSize: "0.72rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em", mb: 1.5 }}>
             5-Stage Solar Engineering Sequence
           </Typography>
 
@@ -1209,18 +1210,18 @@ export default function InstallationProgress({ project, projectId }) {
                             }}
                           />
                         ) : (
-                          <Typography sx={{ fontSize: "0.72rem", color: COLORS.textMuted, fontWeight: 700 }}>
+                          <Typography sx={{ fontSize: "0.72rem", color: "#111827", fontWeight: 700 }}>
                             Pending
                           </Typography>
                         )}
                       </Stack>
 
-                      <Typography sx={{ fontSize: "0.88rem", fontWeight: 800, color: COLORS.textPrimary, mb: 0.5, lineHeight: 1.25 }}>
+                      <Typography sx={{ fontSize: "0.88rem", fontWeight: 800, color: "#111827", mb: 0.5, lineHeight: 1.25 }}>
                         {cfg.label}
                       </Typography>
                     </Box>
 
-                    <Typography sx={{ fontSize: "0.72rem", color: COLORS.textSecondary, lineHeight: 1.4, mt: 1 }}>
+                    <Typography sx={{ fontSize: "0.72rem", color: "#111827", lineHeight: 1.4, mt: 1 }}>
                       {cfg.fullName}
                     </Typography>
                   </Box>
@@ -1236,7 +1237,7 @@ export default function InstallationProgress({ project, projectId }) {
       {/* ============================================================== */}
       <Box sx={{ mb: 4 }}>
         <Stack direction="row"   sx={{alignItems: "center", justifyContent: "space-between",  mb: 2 }}>
-          <Typography sx={{ fontSize: "1.05rem", fontWeight: 800, color: COLORS.textPrimary }}>
+          <Typography sx={{ fontSize: "1.05rem", fontWeight: 800, color: "#111827" }}>
             Daily Field Logs & Timeline ({logs.length})
           </Typography>
           <Button
@@ -1257,7 +1258,7 @@ export default function InstallationProgress({ project, projectId }) {
         {loading ? (
           <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", py: 8, gap: 2 }}>
             <CircularProgress size={32} sx={{ color: COLORS.primary }} />
-            <Typography sx={{ fontSize: "0.82rem", color: COLORS.textSecondary }}>
+            <Typography sx={{ fontSize: "0.82rem", color: "#111827" }}>
               Loading site installation logs...
             </Typography>
           </Box>
@@ -1287,10 +1288,10 @@ export default function InstallationProgress({ project, projectId }) {
             >
               <ConstructionIcon sx={{ fontSize: 26 }} />
             </Box>
-            <Typography sx={{ fontWeight: 800, fontSize: "0.95rem", color: COLORS.textPrimary, mb: 0.5 }}>
+            <Typography sx={{ fontWeight: 800, fontSize: "0.95rem", color: "#111827", mb: 0.5 }}>
               No Daily Installation Logs Recorded Yet
             </Typography>
-            <Typography sx={{ fontSize: "0.82rem", color: COLORS.textSecondary, maxWidth: 440, mx: "auto", mb: 2.5 }}>
+            <Typography sx={{ fontSize: "0.82rem", color: "#111827", maxWidth: 440, mx: "auto", mb: 2.5 }}>
               Record today's structural or electrical milestones, worker headcounts, materials consumed, and site photos.
             </Typography>
             <Button
@@ -1334,7 +1335,7 @@ export default function InstallationProgress({ project, projectId }) {
                     {/* Header Row */}
                     <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 2, mb: 1.8 }}>
                       <Box sx={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 1.5 }}>
-                        <Typography sx={{ fontWeight: 800, fontSize: "0.95rem", color: COLORS.textPrimary, mr: 0.8 }}>
+                        <Typography sx={{ fontWeight: 800, fontSize: "0.95rem", color: "#111827", mr: 0.8 }}>
                           {formatCleanDate(log.log_date)}
                         </Typography>
 
@@ -1419,14 +1420,14 @@ export default function InstallationProgress({ project, projectId }) {
                     </Box>
 
                     {/* Work Done Description */}
-                    <Typography sx={{ fontSize: "0.85rem", color: COLORS.textPrimary, lineHeight: 1.6, mb: 1.8, whiteSpace: "pre-line" }}>
+                    <Typography sx={{ fontSize: "0.85rem", color: "#111827", lineHeight: 1.6, mb: 1.8, whiteSpace: "pre-line" }}>
                       {log.work_done}
                     </Typography>
 
                     {/* Structured Materials Consumed Table / Chips */}
                     {materials.length > 0 && (
                       <Box sx={{ mb: 1.8, p: 1.5, borderRadius: "8px", backgroundColor: "#F8FAFC", border: `1px solid ${COLORS.border}` }}>
-                        <Typography sx={{ fontSize: "0.7rem", fontWeight: 800, color: COLORS.textMuted, textTransform: "uppercase", mb: 0.8, display: "flex", alignItems: "center", gap: 0.6 }}>
+                        <Typography sx={{ fontSize: "0.7rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", mb: 0.8, display: "flex", alignItems: "center", gap: 0.6 }}>
                           <Inventory2OutlinedIcon sx={{ fontSize: 14 }} />
                           Materials Consumed on Site
                         </Typography>
@@ -1471,27 +1472,27 @@ export default function InstallationProgress({ project, projectId }) {
                       }}
                     >
                       {log.supervisor_name && (
-                        <Typography sx={{ fontSize: "0.75rem", color: COLORS.textSecondary }}>
+                        <Typography sx={{ fontSize: "0.75rem", color: "#111827" }}>
                           Supervisor: <strong>{log.supervisor_name}</strong>
                         </Typography>
                       )}
 
                       <Stack sx={{ alignItems: "center", gap: 0.5 }} direction="row"  >
                         <PeopleIcon sx={{ fontSize: 15, color: COLORS.textSecondary }} />
-                        <Typography sx={{ fontSize: "0.75rem", color: COLORS.textSecondary }}>
+                        <Typography sx={{ fontSize: "0.75rem", color: "#111827" }}>
                           Workers: <strong>{log.workers_count || 0}</strong>
                         </Typography>
                       </Stack>
 
                       <Stack sx={{ alignItems: "center", gap: 0.5 }} direction="row"  >
                         <AccessTimeIcon sx={{ fontSize: 15, color: COLORS.textSecondary }} />
-                        <Typography sx={{ fontSize: "0.75rem", color: COLORS.textSecondary }}>
+                        <Typography sx={{ fontSize: "0.75rem", color: "#111827" }}>
                           Hours: <strong>{log.hours_worked || 0}h</strong>
                         </Typography>
                       </Stack>
 
                       {log.crew_names && (
-                        <Typography sx={{ fontSize: "0.75rem", color: COLORS.textSecondary }}>
+                        <Typography sx={{ fontSize: "0.75rem", color: "#111827" }}>
                           Crew: <strong>{log.crew_names}</strong>
                         </Typography>
                       )}
@@ -1516,7 +1517,7 @@ export default function InstallationProgress({ project, projectId }) {
                     {/* Site Photos with Captions & Tags */}
                     {log.photos && log.photos.length > 0 && (
                       <Box sx={{ mt: 1.5 }}>
-                        <Typography sx={{ fontSize: "0.7rem", fontWeight: 800, color: COLORS.textMuted, textTransform: "uppercase", mb: 0.8 }}>
+                        <Typography sx={{ fontSize: "0.7rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", mb: 0.8 }}>
                           Field Photos ({log.photos.length})
                         </Typography>
                         <Grid container spacing={1.5}>
@@ -1569,7 +1570,7 @@ export default function InstallationProgress({ project, projectId }) {
                                   )}
                                   {photo.caption && (
                                     <Box sx={{ p: 0.8, backgroundColor: "#FFFFFF", borderTop: `1px solid ${COLORS.border}` }}>
-                                      <Typography sx={{ fontSize: "0.68rem", fontWeight: 600, color: COLORS.textPrimary, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+                                      <Typography sx={{ fontSize: "0.68rem", fontWeight: 600, color: "#111827", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
                                         {photo.caption}
                                       </Typography>
                                     </Box>
@@ -1630,10 +1631,10 @@ export default function InstallationProgress({ project, projectId }) {
           }}
         >
           <Box>
-            <Typography sx={{ fontSize: "1.15rem", fontWeight: 900, color: COLORS.textPrimary }}>
+            <Typography sx={{ fontSize: "1.15rem", fontWeight: 900, color: "#111827" }}>
               {editingLogId ? "Edit Daily Installation Log" : "Log Daily Site Installation Progress"}
             </Typography>
-            <Typography sx={{ fontSize: "0.75rem", color: COLORS.textSecondary, mt: 0.2 }}>
+            <Typography sx={{ fontSize: "0.75rem", color: "#111827", mt: 0.2 }}>
               Project: {project?.project_number} • System: {project?.system_capacity_kw || "N/A"} kW
             </Typography>
           </Box>
@@ -1648,14 +1649,14 @@ export default function InstallationProgress({ project, projectId }) {
 
               {/* SECTION A: DATE, PHASE & STATUS */}
               <Box>
-                <Typography sx={{ fontSize: "0.75rem", fontWeight: 800, color: COLORS.primary, textTransform: "uppercase", letterSpacing: "0.04em", mb: 1.5 }}>
+                <Typography sx={{ fontSize: "0.75rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em", mb: 1.5 }}>
                   Phase & Timeline
                 </Typography>
 
                 <Grid container spacing={2}>
                   {/* Log Date */}
                   <Grid size={{ xs: 12, sm: 6 }}>
-                    <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textSecondary, mb: 0.6 }}>
+                    <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
                       Log Date *
                     </Typography>
                     <TextField
@@ -1671,7 +1672,7 @@ export default function InstallationProgress({ project, projectId }) {
                   {/* Overall Expected Completion Date */}
                   <Grid size={{ xs: 12, sm: 6 }}>
                     <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 0.6 }}>
-                      <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textSecondary }}>
+                      <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827" }}>
                         Overall Expected Completion Date
                       </Typography>
                       {modalTimelineInfo && modalTimelineInfo.status !== "unset" && (
@@ -1778,10 +1779,10 @@ export default function InstallationProgress({ project, projectId }) {
                         }
                         label={
                           <Box>
-                            <Typography sx={{ fontSize: "0.82rem", fontWeight: 700, color: COLORS.textPrimary }}>
+                            <Typography sx={{ fontSize: "0.82rem", fontWeight: 700, color: "#111827" }}>
                               Mark Phase as Completed Today
                             </Typography>
-                            <Typography sx={{ fontSize: "0.7rem", color: COLORS.textSecondary }}>
+                            <Typography sx={{ fontSize: "0.7rem", color: "#111827" }}>
                               Advances milestone stepper to the next stage
                             </Typography>
                           </Box>
@@ -1796,7 +1797,7 @@ export default function InstallationProgress({ project, projectId }) {
 
               {/* SECTION B: WORK DONE TODAY */}
               <Box>
-                <Typography sx={{ fontSize: "0.75rem", fontWeight: 800, color: COLORS.primary, textTransform: "uppercase", letterSpacing: "0.04em", mb: 1 }}>
+                <Typography sx={{ fontSize: "0.75rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em", mb: 1 }}>
                   Work Done Today (Detailed Description) *
                 </Typography>
                 <TextField
@@ -1821,7 +1822,7 @@ export default function InstallationProgress({ project, projectId }) {
 
               {/* SECTION C: PERSONNEL & SUPERVISOR */}
               <Box>
-                <Typography sx={{ fontSize: "0.75rem", fontWeight: 800, color: COLORS.primary, textTransform: "uppercase", letterSpacing: "0.04em", mb: 1.5 }}>
+                <Typography sx={{ fontSize: "0.75rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em", mb: 1.5 }}>
                   Field Personnel & Attendance
                 </Typography>
                 <Grid container spacing={2}>
@@ -1885,10 +1886,10 @@ export default function InstallationProgress({ project, projectId }) {
               <Box>
                 <Stack direction="row"   sx={{alignItems: "center", justifyContent: "space-between",  mb: 1.2 }}>
                   <Box>
-                    <Typography sx={{ fontSize: "0.75rem", fontWeight: 800, color: COLORS.primary, textTransform: "uppercase", letterSpacing: "0.04em" }}>
+                    <Typography sx={{ fontSize: "0.75rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em" }}>
                       Materials Consumed on Site Today
                     </Typography>
-                    <Typography sx={{ fontSize: "0.7rem", color: COLORS.textSecondary }}>
+                    <Typography sx={{ fontSize: "0.7rem", color: "#111827" }}>
                       Structured items with quantities and units for inventory tracking
                     </Typography>
                   </Box>
@@ -1980,10 +1981,10 @@ export default function InstallationProgress({ project, projectId }) {
                                   <MenuItem key={s.id} value={s.name} sx={{ py: 0.8 }}>
                                     <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", gap: 1 }}>
                                       <Box sx={{ minWidth: 0 }}>
-                                        <Typography sx={{ fontSize: "0.82rem", fontWeight: 700, color: COLORS.textPrimary }} noWrap>
+                                        <Typography sx={{ fontSize: "0.82rem", fontWeight: 700, color: "#111827" }} noWrap>
                                           {s.name}
                                         </Typography>
-                                        <Typography sx={{ fontSize: "0.7rem", color: COLORS.textSecondary }}>
+                                        <Typography sx={{ fontSize: "0.7rem", color: "#111827" }}>
                                           {s.brand ? `${s.brand} • ` : ""}{s.item_code || `Code: ${s.id}`}
                                         </Typography>
                                       </Box>
@@ -2102,7 +2103,7 @@ export default function InstallationProgress({ project, projectId }) {
 
               {/* SECTION E: SAFETY CHECKLIST */}
               <Box>
-                <Typography sx={{ fontSize: "0.75rem", fontWeight: 800, color: COLORS.primary, textTransform: "uppercase", letterSpacing: "0.04em", mb: 1.2, display: "flex", alignItems: "center", gap: 0.8 }}>
+                <Typography sx={{ fontSize: "0.75rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em", mb: 1.2, display: "flex", alignItems: "center", gap: 0.8 }}>
                   <SecurityIcon sx={{ color: "#16A34A", fontSize: 16 }} />
                   Rooftop Safety Compliance Checklist
                 </Typography>
@@ -2170,7 +2171,7 @@ export default function InstallationProgress({ project, projectId }) {
 
               {/* SECTION F: PROGRESS %, ISSUES & SIGN-OFF */}
               <Box>
-                <Typography sx={{ fontSize: "0.75rem", fontWeight: 800, color: COLORS.primary, textTransform: "uppercase", letterSpacing: "0.04em", mb: 1.5 }}>
+                <Typography sx={{ fontSize: "0.75rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em", mb: 1.5 }}>
                   Project Progress & Verification
                 </Typography>
 
@@ -2212,10 +2213,10 @@ export default function InstallationProgress({ project, projectId }) {
                         }
                         label={
                           <Box>
-                            <Typography sx={{ fontSize: "0.82rem", fontWeight: 700, color: COLORS.textPrimary }}>
+                            <Typography sx={{ fontSize: "0.82rem", fontWeight: 700, color: "#111827" }}>
                               Supervisor Sign-Off & Verification
                             </Typography>
-                            <Typography sx={{ fontSize: "0.7rem", color: COLORS.textSecondary }}>
+                            <Typography sx={{ fontSize: "0.7rem", color: "#111827" }}>
                               Confirms quality standards meet DISCOM norms
                             </Typography>
                           </Box>
@@ -2240,7 +2241,7 @@ export default function InstallationProgress({ project, projectId }) {
 
                   {/* Issues Faced */}
                   <Grid size={12}>
-                    <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textSecondary, mb: 0.6 }}>
+                    <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
                       Issues Faced / Field Roadblocks
                     </Typography>
                     <TextField
@@ -2267,10 +2268,10 @@ export default function InstallationProgress({ project, projectId }) {
               {/* SECTION G: PHOTOS UPLOAD (UP TO 10 PHOTOS WITH CAPTIONS & TAGS) */}
               <Box>
                 <Stack direction="row"   sx={{alignItems: "center", justifyContent: "space-between",  mb: 1 }}>
-                  <Typography sx={{ fontSize: "0.75rem", fontWeight: 800, color: COLORS.primary, textTransform: "uppercase", letterSpacing: "0.04em" }}>
+                  <Typography sx={{ fontSize: "0.75rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em" }}>
                     Site Photos (Up to 10 with Before/After Captions)
                   </Typography>
-                  <Typography sx={{ fontSize: "0.7rem", color: COLORS.textSecondary }}>
+                  <Typography sx={{ fontSize: "0.7rem", color: "#111827" }}>
                     {selectedPhotos.length} / 10 Selected
                   </Typography>
                 </Stack>
@@ -2312,10 +2313,10 @@ export default function InstallationProgress({ project, projectId }) {
                     }}
                   />
                   <CloudUploadIcon sx={{ fontSize: 32, color: COLORS.textMuted, mb: 0.5 }} />
-                  <Typography sx={{ fontSize: "0.82rem", fontWeight: 700, color: COLORS.textPrimary }}>
+                  <Typography sx={{ fontSize: "0.82rem", fontWeight: 700, color: "#111827" }}>
                     Click or drag & drop installation photos
                   </Typography>
-                  <Typography sx={{ fontSize: "0.72rem", color: COLORS.textSecondary, mt: 0.2 }}>
+                  <Typography sx={{ fontSize: "0.72rem", color: "#111827", mt: 0.2 }}>
                     Upload structure alignment, inverter connections, cable crimping & earthing pits
                   </Typography>
                 </Box>
@@ -2441,12 +2442,12 @@ export default function InstallationProgress({ project, projectId }) {
           Set Target Completion Date
         </DialogTitle>
         <DialogContent>
-          <Typography sx={{ fontSize: "0.78rem", color: COLORS.textSecondary, mb: 2 }}>
+          <Typography sx={{ fontSize: "0.78rem", color: "#111827", mb: 2 }}>
             Specify the scheduled installation completion date before commencing rooftop work.
           </Typography>
           <Box>
             <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 0.6 }}>
-              <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textSecondary }}>
+              <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827" }}>
                 Target Completion Date
               </Typography>
               {newTargetDate && dialogTimelineInfo.status !== "unset" && (

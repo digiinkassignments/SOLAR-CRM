@@ -32,22 +32,20 @@ export function bomIssue(value, rows, confirmation, draft = false) {
     if (row.kind === 'structure' && !noteOnly && (!['Set', 'LS'].includes(row.unit) || row.quantity !== 1)) return 'Structure must use 1 Set or 1 LS.';
     if (row.kind === 'cables' && !noteOnly && !['Mtr', 'LS'].includes(row.unit)) return 'Cables require Mtr or LS.';
   }
-  if (!draft && (!rows.some(row => row.include_in_pdf) || confirmation !== bomFingerprint(value, rows))) return 'Confirm the final BOM review before generating.';
   return '';
 }
 
-export default function QuotationBomReview({ value, rows, onChange, confirmation, onConfirm, hasGst = true }) {
+export default function QuotationBomReview({ value, rows, onChange, hasGst = true }) {
   const current = rows ?? seedBom(value);
   const change = (index, key, input) => onChange(current.map((row, i) => i === index ? { ...row, [key]: input } : row));
-  const error = bomIssue(value, current, confirmation, true);
+  const error = bomIssue(value, current);
   const total = Number(value.panel_count) * Number(value.panel_wattage_wp) / 1000;
-  const fingerprint = bomFingerprint(value, current);
   const standards = [['cables', 'DC & AC cables'], ['boxes', 'ACDB / DCDB'], ['earthing', 'Earthing & lightning protection'], ['meters', 'Meters & signage']];
   return <Paper variant="outlined" sx={{ p: { xs: 1.5, sm: 2.5 }, borderRadius: 2, my: 2 }}><Stack spacing={2}>
     <Typography variant="h6" fontWeight={800}>BOM review — equipment scope</Typography>
     <Alert severity="info">Turnkey price stays in the pricing section. Review exactly which equipment lines should appear in the PDF.</Alert>
     <Typography variant="body2">Entered capacity {value.system_capacity_kw || '—'} kW. Panels {value.panel_count || '—'} × {value.panel_wattage_wp || '—'} Wp = {Number.isFinite(total) && total > 0 ? Number(total.toFixed(3)) : '—'} kWp. Inverter {value.inverter_capacity_kw || '—'} kW.</Typography>
-    <Stack direction={{ xs: 'column', sm: 'row' }} useFlexGap flexWrap="wrap" gap={1} sx={{ '& > .MuiButton-root': { width: { xs: '100%', sm: 'auto' }, flexShrink: 0 } }}>
+    <Stack direction={{ xs: 'column', sm: 'row' }} useFlexGap flexWrap="wrap" spacing={1} sx={{ '& > .MuiButton-root': { width: { xs: '100%', sm: 'auto' }, flexShrink: 0 } }}>
       <Button variant="outlined" onClick={() => onChange([...current, line('other', '')])}>Add equipment line</Button>
       <Button variant="outlined" onClick={() => onChange([...current, ...standards.filter(([kind]) => !current.some(row => row.kind === kind)).map(([kind, text]) => line(kind, text, 'Included', '', '', '', true))])}>Add standard inclusions</Button>
       <Button onClick={() => {
@@ -55,6 +53,7 @@ export default function QuotationBomReview({ value, rows, onChange, confirmation
         onChange([...seeded, ...current.filter(row => !['structure', 'panels', 'inverter'].includes(row.kind))]);
       }}>Refresh equipment from specifications</Button>
     </Stack>
+    <Typography variant="caption" color="text.secondary">HSN/SAC comes from the company-approved Settings configuration. Missing codes stay blank. It does not change the turnkey price or equipment quantities.</Typography>
     <Typography variant="caption" color="text.secondary">Refresh replaces the structure, panel and inverter rows with the current specifications; other lines remain. Standard inclusions start without quantities or makes.</Typography>
     <Box sx={{ overflowX: 'auto' }}><Table size="small" sx={{ minWidth: 850 }}>
       <TableHead><TableRow>{['#', 'Equipment', 'Specification', 'Unit', 'Quantity', 'Make', ...(hasGst ? ['HSN/SAC'] : []), 'Include in PDF', ''].map((text, i) => <TableCell key={i}>{text}</TableCell>)}</TableRow></TableHead>
@@ -74,6 +73,5 @@ export default function QuotationBomReview({ value, rows, onChange, confirmation
     </Table></Box>
     {!current.length && <Alert severity="info">No equipment lines yet. Fill specifications or add a line.</Alert>}
     {error && <Alert severity="error">{error}</Alert>}
-    <FormControlLabel control={<Checkbox checked={confirmation === fingerprint} disabled={Boolean(error) || !current.some(row => row.include_in_pdf)} onChange={event => { onChange(current); onConfirm(event.target.checked ? fingerprint : null); }} />} label="I have reviewed and approve this final equipment list for the quotation PDF." />
   </Stack></Paper>;
 }

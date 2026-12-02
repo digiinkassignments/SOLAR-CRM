@@ -56,7 +56,7 @@ function validate(type, body) {
   if (typeof body.gst_applicable !== 'boolean') invalid('Choose Charged or Not charged.');
   if (!Number.isSafeInteger(body.version) || body.version < 1) invalid('Refresh the rules before saving.');
   const reason = typeof body.reason === 'string' ? body.reason.trim() : '';
-  if (!reason || reason.length > 1000) invalid('Enter a reason of up to 1,000 characters.');
+  if (reason.length > 1000) invalid('Enter a reason of up to 1,000 characters.');
   return reason;
 }
 

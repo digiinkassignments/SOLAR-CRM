@@ -1,3 +1,5 @@
+import { uiColors } from '../../../theme/tokens';
+import { workspacePrefix } from '../../../utils/portalRoles';
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../../context/AuthContext";
@@ -63,13 +65,13 @@ import {
 
 // Theme constants
 const COLORS = {
-  primary: "#0F172A",
+  primary: uiColors.primary,
   primaryHover: "#020617",
   secondary: "#F59E0B",
   background: "#F8FAFC",
   card: "#FFFFFF",
   border: "#E2E8F0",
-  textPrimary: "#0F172A",
+  textPrimary: "#111827",
   textSecondary: "#475569",
   textMuted: "#94A3B8",
 };
@@ -82,8 +84,9 @@ export default function ProjectsList() {
   const isEngineer = Number(user?.role_id) === 4 || roleName.includes("engineer");
   const canCreate = [1, 2].includes(Number(user?.role_id));
   const canDelete = [1,2].includes(Number(user?.role_id));
-  const projectBasePath = isEngineer ? "/engineer/projects" : isManager ? "/manager/projects" : "/projects";
-  const dashboardPath = isEngineer ? "/engineer/dashboard" : isManager ? "/manager/dashboard" : "/dashboard";
+  const projectPrefix = isEngineer ? "/engineer" : workspacePrefix(user);
+  const projectBasePath = `${projectPrefix}/projects`;
+  const dashboardPath = `${projectPrefix}/dashboard`;
 
   // State
   const [projects, setProjects] = useState([]);
@@ -519,7 +522,7 @@ export default function ProjectsList() {
                     sx={{
                       fontSize: "0.75rem",
                       fontWeight: 800,
-                      color: COLORS.primary,
+                      color: "#111827",
                       textTransform: "uppercase",
                       letterSpacing: "0.04em",
                     }}
@@ -633,7 +636,7 @@ export default function ProjectsList() {
                   sx={{
                     fontSize: "0.75rem",
                     fontWeight: 800,
-                    color: COLORS.primary,
+                    color: "#111827",
                     textTransform: "uppercase",
                     letterSpacing: "0.04em",
                     mb: 1.5,
@@ -732,7 +735,7 @@ export default function ProjectsList() {
                   sx={{
                     fontSize: "0.75rem",
                     fontWeight: 800,
-                    color: COLORS.primary,
+                    color: "#111827",
                     textTransform: "uppercase",
                     letterSpacing: "0.04em",
                     mb: 1.5,
@@ -852,7 +855,7 @@ export default function ProjectsList() {
               {/* SECTION D: Commercial Contract & Payment Details */}
               <Box>
                 <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 2 }}>
-                  <Typography sx={{ fontSize: "0.88rem", fontWeight: 700, color: COLORS.textPrimary }}>
+                  <Typography sx={{ fontSize: "0.88rem", fontWeight: 700, color: "#111827" }}>
                     Step 4: Commercial Contract & Payment Details
                   </Typography>
                   <Chip
@@ -908,7 +911,7 @@ export default function ProjectsList() {
                         });
                       }}
                       InputProps={{
-                        startAdornment: <Typography sx={{ fontSize: "0.85rem", color: COLORS.textMuted, mr: 0.5 }}>₹</Typography>,
+                        startAdornment: <Typography sx={{ fontSize: "0.85rem", color: "#111827", mr: 0.5 }}>₹</Typography>,
                       }}
                     />
                   </Grid>
@@ -933,7 +936,7 @@ export default function ProjectsList() {
                         });
                       }}
                       InputProps={{
-                        startAdornment: <Typography sx={{ fontSize: "0.85rem", color: COLORS.textMuted, mr: 0.5 }}>₹</Typography>,
+                        startAdornment: <Typography sx={{ fontSize: "0.85rem", color: "#111827", mr: 0.5 }}>₹</Typography>,
                       }}
                     />
                   </Grid>
@@ -1004,7 +1007,7 @@ export default function ProjectsList() {
           Delete Solar Project?
         </DialogTitle>
         <DialogContent dividers sx={{ borderColor: COLORS.border }}>
-          <Typography variant="body2" sx={{ color: COLORS.textSecondary, mb: 1.5 }}>
+          <Typography variant="body2" sx={{ color: "#111827", mb: 1.5 }}>
             Are you sure you want to delete project{" "}
             <strong>{projectToDelete?.project_number}</strong> for{" "}
             <strong>{projectToDelete?.customer_name}</strong>?

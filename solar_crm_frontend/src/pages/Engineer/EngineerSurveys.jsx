@@ -222,10 +222,7 @@ export default function EngineerSurveys() {
       setModalError("Proposed capacity (kW) must be a positive number.");
       return;
     }
-    if (form.feasibility_verdict === "Not feasible" && (!form.not_feasible_reason || !form.not_feasible_reason.trim())) {
-      setModalError("Please select or enter the specific reason why this site is Not Feasible.");
-      return;
-    }
+
 
     try {
       setSaving(true);
@@ -502,7 +499,7 @@ export default function EngineerSurveys() {
 
           {form.feasibility_verdict === "Not feasible" && (
             <Alert severity="warning" sx={{ mb: 2 }}>
-              ⚠️ Site marked as <strong>Not Feasible</strong>. Please select the specific technical reason and choose the action for this lead.
+              ⚠️ Site marked as <strong>Not Feasible</strong>. You may add a reason and choose the action for this lead.
             </Alert>
           )}
 
@@ -739,7 +736,7 @@ export default function EngineerSurveys() {
               <>
                 <Grid item xs={12} sm={4}>
                   <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: "#DC2626", mb: 0.5 }}>
-                    Reason for Not Feasible *
+                    Reason (optional)
                   </Typography>
                   <Select
                     fullWidth

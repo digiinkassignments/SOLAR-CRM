@@ -1,3 +1,4 @@
+import { uiColors } from '../theme/tokens';
 import api from '../api/axios';
 import { normalizeMobile } from './DuplicateGuard';
 import React, { useState, useCallback } from 'react';
@@ -40,14 +41,14 @@ import CloudUploadOutlinedIcon from '@mui/icons-material/CloudUploadOutlined';
 import { getLeads, bulkImportLeads } from '../services/leadService';
 
 const COLORS = {
-  primary: '#0F172A',
-  primaryDark: '#020617',
+  primary: uiColors.primary,
+  primaryDark: uiColors.primaryDark,
   primarySoft: '#E6F0FA',
   accent: '#F59E0B',
   bg: '#F8FAFC',
   card: '#FFFFFF',
   border: '#E2E8F0',
-  textPrimary: '#0F172A',
+  textPrimary: "#111827",
   textSecondary: '#64748B',
   textMuted: '#94A3B8',
   success: '#16A34A',
@@ -468,10 +469,10 @@ const ImportLeadsDialog = ({
               }}
             >
               <CloudUploadOutlinedIcon sx={{ fontSize: 52, color: COLORS.primary }} />
-              <Typography sx={{ fontWeight: 800, fontSize: '0.95rem', color: COLORS.textPrimary }}>
+              <Typography sx={{ fontWeight: 800, fontSize: '0.95rem', color: "#111827" }}>
                 {parsing ? 'Parsing spreadsheet...' : 'Drag and drop or browse CSV/Excel file'}
               </Typography>
-              <Typography sx={{ fontSize: '0.75rem', color: COLORS.textSecondary }}>
+              <Typography sx={{ fontSize: '0.75rem', color: "#111827" }}>
                 Supported file formats: .csv, .xlsx, .xls (Up to 5,000 rows)
               </Typography>
 
@@ -541,7 +542,7 @@ const ImportLeadsDialog = ({
               </Button>
 
               <Typography
-                sx={{ fontSize: '0.72rem', color: COLORS.textMuted, fontStyle: 'italic' }}
+                sx={{ fontSize: '0.72rem', color: "#111827", fontStyle: 'italic' }}
               >
                 * Mandatory fields: customer_name, mobile_number
               </Typography>
@@ -767,11 +768,11 @@ const ImportLeadsDialog = ({
               <CheckCircleOutlineIcon sx={{ fontSize: 34 }} />
             </Box>
             <Typography
-              sx={{ fontWeight: 800, fontSize: '1.1rem', color: COLORS.textPrimary, mb: 0.5 }}
+              sx={{ fontWeight: 800, fontSize: '1.1rem', color: "#111827", mb: 0.5 }}
             >
               Leads Imported Successfully!
             </Typography>
-            <Typography sx={{ fontSize: '0.85rem', color: COLORS.textSecondary, mb: 3 }}>
+            <Typography sx={{ fontSize: '0.85rem', color: "#111827", mb: 3 }}>
               <strong style={{ color: COLORS.success }}>{importResult.imported}</strong> leads added
               to your CRM pipeline
               {importResult.failed > 0 && (
@@ -795,7 +796,7 @@ const ImportLeadsDialog = ({
                 }}
               >
                 {importResult.errors.map((e, idx) => (
-                  <Typography key={idx} sx={{ fontSize: '0.75rem', color: COLORS.danger, mb: 0.5 }}>
+                  <Typography key={idx} sx={{ fontSize: '0.75rem', color: "#111827", mb: 0.5 }}>
                     Row {e.row}: {e.reason}
                   </Typography>
                 ))}

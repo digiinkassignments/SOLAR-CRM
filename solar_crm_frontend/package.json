@@ -24,7 +24,9 @@
     "dotenv": "^17.4.2",
     "driver.js": "^1.8.0",
     "html2pdf.js": "^0.14.0",
+    "jspdf": "4.2.1",
     "papaparse": "^5.5.4",
+    "qrcode": "^1.5.4",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "react-hook-form": "^7.84.0",
@@ -32,8 +34,7 @@
     "react-router-dom": "^7.18.2",
     "recharts": "^3.10.1",
     "xlsx": "^0.18.5",
-    "yup": "^1.7.1",
-    "jspdf": "4.2.1"
+    "yup": "^1.7.1"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

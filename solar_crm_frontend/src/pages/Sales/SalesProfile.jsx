@@ -1,3 +1,4 @@
+import { uiColors } from '../../theme/tokens';
 import React, { useState, useEffect } from "react";
 import {
   Box,
@@ -61,8 +62,8 @@ const COLORS = {
   danger: "#DC2626",
   warning: "#D97706",
   info: "#0284C7",
-  textPrimary: "#0F172A",
-  textSecondary: "#64748B",
+  textPrimary: "#111827",
+  textSecondary: "#374151",
 };
 
 const fieldSx = (readOnly) => ({
@@ -93,7 +94,7 @@ const cardSx = {
 
 const sectionTitleSx = {
   fontWeight: 800,
-  color: COLORS.primaryDark,
+  color: "#111827",
   fontSize: "0.95rem",
   letterSpacing: "-0.2px",
 };
@@ -546,10 +547,10 @@ const SalesProfile = () => {
                   />
                 )}
 
-                <Typography variant="h6" sx={{ fontWeight: 800, color: COLORS.textPrimary, fontSize: "1.05rem", lineHeight: 1.2 }}>
+                <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827", fontSize: "1.05rem", lineHeight: 1.2 }}>
                   {profileData?.full_name}
                 </Typography>
-                <Typography variant="body2" sx={{ color: COLORS.textSecondary, fontSize: "0.78rem", mb: 1 }}>
+                <Typography variant="body2" sx={{ color: "#111827", fontSize: "0.78rem", mb: 1 }}>
                   @{profileData?.username}
                 </Typography>
 
@@ -616,14 +617,14 @@ const SalesProfile = () => {
                 <Box sx={{ display: "flex", justifyContent: "space-around", alignItems: "center", flexWrap: "wrap", gap: 1, textAlign: "left" }}>
                   <Box sx={{ display: "flex", alignItems: "center", gap: 0.8 }}>
                     <MailOutlineOutlinedIcon sx={{ fontSize: "0.95rem", color: COLORS.primary }} />
-                    <Typography variant="body2" sx={{ color: COLORS.textPrimary, fontWeight: 600, fontSize: "0.78rem" }}>
+                    <Typography variant="body2" sx={{ color: "#111827", fontWeight: 600, fontSize: "0.78rem" }}>
                       {profileData?.email || "N/A"}
                     </Typography>
                   </Box>
 
                   <Box sx={{ display: "flex", alignItems: "center", gap: 0.8 }}>
                     <PhoneOutlinedIcon sx={{ fontSize: "0.95rem", color: COLORS.primary }} />
-                    <Typography variant="body2" sx={{ color: COLORS.textPrimary, fontWeight: 600, fontSize: "0.78rem" }}>
+                    <Typography variant="body2" sx={{ color: "#111827", fontWeight: 600, fontSize: "0.78rem" }}>
                       {profileData?.phone || "N/A"}
                     </Typography>
                   </Box>
@@ -699,14 +700,14 @@ const SalesProfile = () => {
 
                     <Box sx={{ flexGrow: 1, width: "100%" }}>
                       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%" }}>
-                        <Typography variant="subtitle2" sx={{ fontWeight: 800, color: COLORS.textPrimary, fontSize: "0.825rem" }}>
+                        <Typography variant="subtitle2" sx={{ fontWeight: 800, color: "#111827", fontSize: "0.825rem" }}>
                           {item.label}
                         </Typography>
-                        <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontWeight: 700, backgroundColor: "#F1F5F9", px: 1, py: 0.2, borderRadius: "4px", fontSize: "0.72rem" }}>
+                        <Typography variant="caption" sx={{ color: "#111827", fontWeight: 700, backgroundColor: "#F1F5F9", px: 1, py: 0.2, borderRadius: "4px", fontSize: "0.72rem" }}>
                           {item.date}
                         </Typography>
                       </Box>
-                      <Typography variant="caption" sx={{ color: COLORS.textSecondary, mt: 0.2, display: "block", fontSize: "0.75rem" }}>
+                      <Typography variant="caption" sx={{ color: "#111827", mt: 0.2, display: "block", fontSize: "0.75rem" }}>
                         {item.description}
                       </Typography>
                     </Box>

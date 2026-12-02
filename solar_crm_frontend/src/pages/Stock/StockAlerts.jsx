@@ -80,7 +80,7 @@ const StockAlerts = () => {
       {/* Header */}
       <Box sx={{ mb: 3, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 2 }}>
         <Box>
-          <Typography variant="h4" sx={{ fontFamily: "'Outfit', sans-serif", fontWeight: 700, color: "#0F172A", display: "flex", alignItems: "center", gap: 1.5 }}>
+          <Typography variant="h4" sx={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 700, color: "#0F172A", display: "flex", alignItems: "center", gap: 1.5 }}>
             <WarningAmberIcon sx={{ color: "#EF4444", fontSize: 32 }} /> Low Stock & Inventory Alerts
           </Typography>
           <Typography variant="body2" color="textSecondary" sx={{ mt: 0.5 }}>
@@ -102,7 +102,7 @@ const StockAlerts = () => {
         <Grid item xs={12} sm={4}>
           <Paper sx={{ p: 2.5, borderRadius: "12px", borderLeft: "4px solid #DC2626", backgroundColor: "#FFFFFF" }}>
             <Typography variant="caption" sx={{ fontWeight: 700, color: "#DC2626" }}>OUT OF STOCK ITEMS</Typography>
-            <Typography variant="h4" sx={{ fontWeight: 700, color: "#DC2626", my: 0.5, fontFamily: "'Outfit', sans-serif" }}>
+            <Typography variant="h4" sx={{ fontWeight: 700, color: "#DC2626", my: 0.5, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
               {outOfStockCount}
             </Typography>
             <Typography variant="caption" color="textSecondary">Stock quantity is 0</Typography>
@@ -112,7 +112,7 @@ const StockAlerts = () => {
         <Grid item xs={12} sm={4}>
           <Paper sx={{ p: 2.5, borderRadius: "12px", borderLeft: "4px solid #F59E0B", backgroundColor: "#FFFFFF" }}>
             <Typography variant="caption" sx={{ fontWeight: 700, color: "#D97706" }}>LOW STOCK THRESHOLD</Typography>
-            <Typography variant="h4" sx={{ fontWeight: 700, color: "#D97706", my: 0.5, fontFamily: "'Outfit', sans-serif" }}>
+            <Typography variant="h4" sx={{ fontWeight: 700, color: "#D97706", my: 0.5, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
               {lowStockCount}
             </Typography>
             <Typography variant="caption" color="textSecondary">Current stock ≤ Min stock level</Typography>
@@ -122,7 +122,7 @@ const StockAlerts = () => {
         <Grid item xs={12} sm={4}>
           <Paper sx={{ p: 2.5, borderRadius: "12px", borderLeft: "4px solid #3B82F6", backgroundColor: "#FFFFFF" }}>
             <Typography variant="caption" sx={{ fontWeight: 700, color: "#2563EB" }}>REORDER RECOMMENDED</Typography>
-            <Typography variant="h4" sx={{ fontWeight: 700, color: "#2563EB", my: 0.5, fontFamily: "'Outfit', sans-serif" }}>
+            <Typography variant="h4" sx={{ fontWeight: 700, color: "#2563EB", my: 0.5, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
               {reorderCount}
             </Typography>
             <Typography variant="caption" color="textSecondary">Stock at reorder point</Typography>

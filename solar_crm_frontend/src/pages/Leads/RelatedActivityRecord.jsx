@@ -14,6 +14,7 @@ export default function RelatedActivityRecord({ leadId, entry }) {
   if (typeof metadata === 'string') { try { metadata = JSON.parse(metadata); } catch { metadata = {}; } }
   const prefix = location.pathname.startsWith('/manager') ? '/manager' : '';
   const recordPath = kind => location.pathname.startsWith('/sales') ? `/sales/leads/${leadId}/activity/${entry.id}/${kind}` : `${prefix}/${kind === 'customer' ? 'customers' : 'projects'}/${kind === 'customer' ? metadata.customer_id : entry.related_id}`;
+  if(entry.event_type==='Document Uploaded'&&metadata.document_id&&entry.can_view_document!==false)return <><Button variant="outlined" size="small" sx={{mt:1.5}} onClick={async()=>{const tab=window.open('about:blank','_blank');try{const response=await api.get(`/leads/${leadId}/logs/${entry.id}/related`,{params:{document:'1'},responseType:'blob'});const url=URL.createObjectURL(response.data);if(tab)tab.location.href=url;else{const a=document.createElement('a');a.href=url;a.download=metadata.document_name||'document';a.click();}setTimeout(()=>URL.revokeObjectURL(url),60000);}catch{tab?.close();setError('Document unavailable or access denied.');}}}>View document</Button>{error&&<Alert severity="error" sx={{mt:1}}>{error}</Alert>}</>;
   if (!['survey', 'quotation', 'project'].includes(entry.related_type) || !entry.related_id) return null;
   const load = async () => {
     setOpen(true); setError(''); setRecord(null);

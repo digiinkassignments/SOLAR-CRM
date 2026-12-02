@@ -6,6 +6,7 @@ const app = express();
 
 // ── Middlewares ──────────────────────────────────────────────
 app.use(cors());
+app.use('/api/leads/events/send-wish', express.json({limit:'5mb'}));
 app.use(
   express.json({
     verify: (req, res, buffer) => {
@@ -36,6 +37,7 @@ app.use((req, res, next) => {
 });
 
 // ── Route Imports (existing) ─────────────────────────────────
+app.use('/api/enquiry', require('./routes/publicEnquiryRoutes'));
 app.use(require('./middleware/portalContext'));
 app.use('/api/portals', require('./routes/portalRoutes'));
 app.use(require('./middleware/managerContext'));

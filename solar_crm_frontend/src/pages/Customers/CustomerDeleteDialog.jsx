@@ -99,7 +99,7 @@ export default function CustomerDeleteDialog({ customer, onClose, onDeleted }) {
             </Box>
             {preview.financial_warning && (
               <Alert severity="error" sx={{ mb: 2 }}>
-                Financial records deleted honge. Export your records before continuing.
+                Financial records will be deleted. Export your records before continuing.
               </Alert>
             )}
             <Stack direction="row" useFlexGap sx={{ gap: 1, flexWrap: 'wrap', mb: 2 }}>
@@ -137,10 +137,10 @@ export default function CustomerDeleteDialog({ customer, onClose, onDeleted }) {
             />
             <TextField
               fullWidth
-              required
+              
               multiline
               minRows={2}
-              label="Reason for deletion"
+              label="Reason (optional)"
               helperText="Do not include personal information. The reason is removed at permanent purge."
               value={reason}
               onChange={(e) => setReason(e.target.value)}
@@ -156,7 +156,7 @@ export default function CustomerDeleteDialog({ customer, onClose, onDeleted }) {
         <Button
           color="error"
           variant="contained"
-          disabled={busy || !preview || name !== preview.customer_name || !reason.trim()}
+          disabled={busy || !preview || name !== preview.customer_name}
           onClick={remove}
         >
           {busy ? 'Processing…' : 'Move to recycle bin'}

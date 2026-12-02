@@ -1,0 +1,3 @@
+require('dotenv').config({quiet:true});
+const {masterDb}=require('../config/masterDb');const {getClientPool}=require('../config/clientDb');
+(async()=>{const [[t]]=await masterDb.query('SELECT id,db_name FROM clients WHERE subdomain=?',['digiinksolutions']);const db=getClientPool(t.db_name);const result=await require('../models/dashboardModel').getAdminOverview(db);if(Object.keys(result.operations).length!==11||Object.values(result.operations).some(v=>v===null))throw Error('Operational metric unavailable');console.log(JSON.stringify({operations:result.operations}));process.exit(0)})().catch(e=>{console.error(e.message);process.exit(1)});

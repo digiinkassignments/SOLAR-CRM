@@ -32,7 +32,10 @@ test('finance privilege is resolved from current tenant role, not arbitrary JWT 
  assert.equal((await request({path:'/api/users'})).code,403);
  assert.equal((await request({path:'/api/subsidy/list'})).next,true); // Dedicated tracker guard provides masked read-only data.
 });
-test('application manager only reaches subsidy and loan operations',async()=>{
+test('application manager reaches projects read-only alongside subsidy and loans',async()=>{
+ for(const path of ['/api/projects','/api/projects/stats','/api/projects/3','/api/projects/3/inspection'])assert.equal((await request({role:'Application Manager',path})).next,true,path);
+ for(const method of ['POST','PUT','DELETE'])assert.equal((await request({role:'Application Manager',path:'/api/projects/3',method})).code,403);
+ assert.equal((await request({role:'Finance',path:'/api/projects'})).code,403);
  assert.equal((await request({role:'Application Manager',path:'/api/subsidy/apply',method:'POST'})).next,true);
  assert.equal((await request({role:'Application Manager',path:'/api/loans'})).next,true);
  assert.equal((await request({role:'Application Manager',path:'/api/customers'})).code,403);

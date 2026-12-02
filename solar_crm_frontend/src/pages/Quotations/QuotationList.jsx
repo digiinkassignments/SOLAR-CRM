@@ -1,3 +1,4 @@
+import { uiColors } from '../../theme/tokens';
 import GstExceptionBadge from './GstExceptionBadge';
 import { useLocation } from 'react-router-dom';
 import {portalRole} from "../../utils/portalRoles";
@@ -84,16 +85,16 @@ import ConvertInvoiceModal from "../Invoices/ConvertInvoiceModal";
    DESIGN TOKENS (PROFESSIONAL EXECUTIVE CRM STYLE)
    ============================================================ */
 const COLORS = {
-  primary: "#0F172A",
-  primaryDark: "#020617",
-  primarySoft: "#F1F5F9",
+  primary: uiColors.primary,
+  primaryDark: uiColors.primaryDark,
+  primarySoft: uiColors.primarySoft,
   secondary: "#D97706",
   bg: "#F8FAFC",
   card: "#FFFFFF",
   border: "#E2E8F0",
   borderStrong: "#CBD5E1",
-  textPrimary: "#0F172A",
-  textSecondary: "#64748B",
+  textPrimary: "#111827",
+  textSecondary: "#374151",
   textMuted: "#94A3B8",
   success: "#16A34A",
   successSoft: "#DCFCE7",
@@ -136,7 +137,7 @@ const primaryButtonSx = {
   backgroundColor: COLORS.primary,
   color: "#FFFFFF",
   whiteSpace: "nowrap",
-  fontFamily: "'Inter', sans-serif",
+  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
   "&:hover": { backgroundColor: COLORS.primaryDark },
 };
 
@@ -151,7 +152,7 @@ const outlinedButtonSx = {
   backgroundColor: COLORS.card,
   color: COLORS.textPrimary,
   whiteSpace: "nowrap",
-  fontFamily: "'Inter', sans-serif",
+  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
   "&:hover": { borderColor: COLORS.primary, backgroundColor: "#F8FAFC" },
 };
 
@@ -170,7 +171,7 @@ const iconActionBtnSx = {
 };
 
 const controlSx = {
-  fontFamily: "'Inter', sans-serif",
+  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
   "& .MuiOutlinedInput-root": {
     borderRadius: "10px",
     backgroundColor: "#FAFBFC",
@@ -517,13 +518,13 @@ const QuotationList = () => {
 
         {/* BREADCRUMBS */}
         <Breadcrumbs separator={<NavigateNextRoundedIcon sx={{ fontSize: "0.9rem", color: COLORS.textMuted }} />} sx={{ mb: 2 }}>
-          <Stack direction="row" alignItems="center" gap={0.5}>
+          <Stack direction="row" alignItems="center" spacing={0.5}>
             <HomeOutlinedIcon sx={{ fontSize: "0.8rem", color: COLORS.textMuted }} />
-            <Typography sx={{ fontSize: "0.75rem", fontWeight: 600, color: COLORS.textMuted }}>
+            <Typography sx={{ fontSize: "0.75rem", fontWeight: 600, color: "#111827" }}>
               Dashboard
             </Typography>
           </Stack>
-          <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: COLORS.primaryDark }}>
+          <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: "#111827" }}>
             Quotations &amp; Proposals
           </Typography>
         </Breadcrumbs>
@@ -548,15 +549,15 @@ const QuotationList = () => {
           }}
         >
           <Box>
-            <Typography variant="h5" sx={{ fontWeight: 800, color: COLORS.textPrimary, fontSize: { xs: "1.2rem", sm: "1.45rem" }, letterSpacing: "-0.025em" }}>
+            <Typography variant="h5" sx={{ fontWeight: 800, color: "#111827", fontSize: { xs: "1.2rem", sm: "1.45rem" }, letterSpacing: "-0.025em" }}>
               Quotations &amp; Proposals
             </Typography>
-            <Typography variant="body2" sx={{ color: COLORS.textSecondary, fontSize: "0.9rem", mt: 0.5, maxWidth: 680, lineHeight: 1.55 }}>
+            <Typography variant="body2" sx={{ color: "#111827", fontSize: "0.9rem", mt: 0.5, maxWidth: 680, lineHeight: 1.55 }}>
               Prepare itemized solar quotations, review customer approvals, and download shareable PDFs.
             </Typography>
           </Box>
 
-            <Stack direction={{ xs: "column", sm: "row" }} alignItems={{ xs: "stretch", sm: "center" }} gap={1.25} sx={{ flexShrink: 0, flexWrap: "wrap", width: { xs: "100%", sm: "auto" }, "& .MuiToggleButtonGroup-root": { height: 42, borderRadius: "10px" } }}>
+            <Stack direction={{ xs: "column", sm: "row" }} alignItems={{ xs: "stretch", sm: "center" }} spacing={1.25} sx={{ flexShrink: 0, flexWrap: "wrap", width: { xs: "100%", sm: "auto" }, "& .MuiToggleButtonGroup-root": { height: 42, borderRadius: "10px" } }}>
             <ToggleButtonGroup
               value={viewMode}
               exclusive
@@ -584,7 +585,7 @@ const QuotationList = () => {
             >
               <ToggleButton value="box">
                 <Tooltip title="Card View">
-                  <Stack direction="row" alignItems="center" gap={0.5}>
+                  <Stack direction="row" alignItems="center" spacing={0.5}>
                     <ViewListOutlinedIcon sx={{ fontSize: 16 }} />
                     <Typography sx={{ fontSize: "0.72rem", fontWeight: 700 }}>Box</Typography>
                   </Stack>
@@ -592,7 +593,7 @@ const QuotationList = () => {
               </ToggleButton>
               <ToggleButton value="table">
                 <Tooltip title="Table View">
-                  <Stack direction="row" alignItems="center" gap={0.5}>
+                  <Stack direction="row" alignItems="center" spacing={0.5}>
                     <TableChartOutlinedIcon sx={{ fontSize: 16 }} />
                     <Typography sx={{ fontSize: "0.72rem", fontWeight: 700 }}>Table</Typography>
                   </Stack>
@@ -644,13 +645,13 @@ const QuotationList = () => {
             >
               <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
                 <Box>
-                  <Typography sx={{ fontSize: "0.68rem", fontWeight: 700, color: COLORS.textSecondary, textTransform: "uppercase", letterSpacing: "0.04em" }}>
+                  <Typography sx={{ fontSize: "0.68rem", fontWeight: 700, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em" }}>
                     Total Quotations
                   </Typography>
-                  <Typography variant="h5" sx={{ fontWeight: 800, color: COLORS.textPrimary, mt: 0.5 }}>
+                  <Typography variant="h5" sx={{ fontWeight: 800, color: "#111827", mt: 0.5 }}>
                     {totalCount}
                   </Typography>
-                  <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontWeight: 600, mt: 0.3, display: "block" }}>
+                  <Typography variant="caption" sx={{ color: "#111827", fontWeight: 600, mt: 0.3, display: "block" }}>
                     Pipeline: {formatCurrency(totalValue)}
                   </Typography>
                 </Box>
@@ -679,13 +680,13 @@ const QuotationList = () => {
             >
               <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
                 <Box>
-                  <Typography sx={{ fontSize: "0.68rem", fontWeight: 700, color: COLORS.success, textTransform: "uppercase", letterSpacing: "0.04em" }}>
+                  <Typography sx={{ fontSize: "0.68rem", fontWeight: 700, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em" }}>
                     Accepted / Won
                   </Typography>
-                  <Typography variant="h5" sx={{ fontWeight: 800, color: COLORS.textPrimary, mt: 0.5 }}>
+                  <Typography variant="h5" sx={{ fontWeight: 800, color: "#111827", mt: 0.5 }}>
                     {acceptedList.length}
                   </Typography>
-                  <Typography variant="caption" sx={{ color: COLORS.success, fontWeight: 700, mt: 0.3, display: "block" }}>
+                  <Typography variant="caption" sx={{ color: "#111827", fontWeight: 700, mt: 0.3, display: "block" }}>
                     Closed: {formatCurrency(acceptedValue)}
                   </Typography>
                 </Box>
@@ -717,10 +718,10 @@ const QuotationList = () => {
                   <Typography sx={{ fontSize: "0.68rem", fontWeight: 700, color: "#0369A1", textTransform: "uppercase", letterSpacing: "0.04em" }}>
                     Active Sent
                   </Typography>
-                  <Typography variant="h5" sx={{ fontWeight: 800, color: COLORS.textPrimary, mt: 0.5 }}>
+                  <Typography variant="h5" sx={{ fontWeight: 800, color: "#111827", mt: 0.5 }}>
                     {sentCount}
                   </Typography>
-                  <Typography variant="caption" sx={{ color: COLORS.textSecondary, mt: 0.3, display: "block" }}>
+                  <Typography variant="caption" sx={{ color: "#111827", mt: 0.3, display: "block" }}>
                     Awaiting Customer Approval
                   </Typography>
                 </Box>
@@ -749,13 +750,13 @@ const QuotationList = () => {
             >
               <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
                 <Box>
-                  <Typography sx={{ fontSize: "0.68rem", fontWeight: 700, color: COLORS.textSecondary, textTransform: "uppercase", letterSpacing: "0.04em" }}>
+                  <Typography sx={{ fontSize: "0.68rem", fontWeight: 700, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em" }}>
                     Draft Proposals
                   </Typography>
-                  <Typography variant="h5" sx={{ fontWeight: 800, color: COLORS.textPrimary, mt: 0.5 }}>
+                  <Typography variant="h5" sx={{ fontWeight: 800, color: "#111827", mt: 0.5 }}>
                     {draftCount}
                   </Typography>
-                  <Typography variant="caption" sx={{ color: COLORS.textMuted, mt: 0.3, display: "block" }}>
+                  <Typography variant="caption" sx={{ color: "#111827", mt: 0.3, display: "block" }}>
                     Under Preparation
                   </Typography>
                 </Box>
@@ -771,7 +772,7 @@ const QuotationList = () => {
         <Paper elevation={0} sx={{ ...cardSx, p: 1.5, mb: 2, width: "100%", boxSizing: "border-box" }}>
           <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", gap: 1.5, width: "100%" }}>
             <Box sx={{ flex: "1 1 280px", minWidth: 220 }}>
-              <Typography sx={{ fontSize: "0.68rem", fontWeight: 800, color: COLORS.textSecondary, textTransform: "uppercase", letterSpacing: "0.04em", mb: 0.5 }}>
+              <Typography sx={{ fontSize: "0.68rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em", mb: 0.5 }}>
                 Search Proposals
               </Typography>
               <TextField
@@ -792,7 +793,7 @@ const QuotationList = () => {
             </Box>
 
             <Box>
-              <Typography sx={{ fontSize: "0.68rem", fontWeight: 800, color: COLORS.textSecondary, textTransform: "uppercase", letterSpacing: "0.04em", mb: 0.5 }}>
+              <Typography sx={{ fontSize: "0.68rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em", mb: 0.5 }}>
                 Filter Status
               </Typography>
               <ToggleButtonGroup
@@ -887,10 +888,10 @@ const QuotationList = () => {
             >
               <DescriptionIcon sx={{ fontSize: 26 }} />
             </Box>
-            <Typography variant="h6" sx={{ fontWeight: 800, color: COLORS.textPrimary, mb: 0.5, fontSize: "1rem" }}>
+            <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827", mb: 0.5, fontSize: "1rem" }}>
               No Quotations Found
             </Typography>
-            <Typography variant="body2" sx={{ color: COLORS.textMuted, maxWidth: 400, mx: "auto", mb: 2, fontSize: "0.78rem" }}>
+            <Typography variant="body2" sx={{ color: "#111827", maxWidth: 400, mx: "auto", mb: 2, fontSize: "0.78rem" }}>
               No solar proposals matched your search or status filter. Create a new quotation to get started.
             </Typography>
             <Button
@@ -987,7 +988,7 @@ const QuotationList = () => {
                         sx={{
                           fontWeight: 800,
                           fontSize: "1.02rem",
-                          color: COLORS.textPrimary,
+                          color: "#111827",
                           letterSpacing: "-0.01em",
                         }}
                       >
@@ -1146,23 +1147,23 @@ const QuotationList = () => {
                           gap: 1,
                         }}
                       >
-                        <Typography sx={{ fontSize: "0.68rem", fontWeight: 800, color: COLORS.textSecondary, textTransform: "uppercase", letterSpacing: "0.04em", display: "flex", alignItems: "center", gap: 0.6 }}>
+                        <Typography sx={{ fontSize: "0.68rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em", display: "flex", alignItems: "center", gap: 0.6 }}>
                           <SolarIcon sx={{ fontSize: 15, color: COLORS.secondary }} /> Technical System Specs
                         </Typography>
 
-                        <Typography sx={{ fontSize: "0.8rem", color: COLORS.textSecondary }}>
+                        <Typography sx={{ fontSize: "0.8rem", color: "#111827" }}>
                           Capacity: <Box component="span" sx={{ fontWeight: 800, color: COLORS.textPrimary }}>{q.system_capacity_kw} kW ({q.system_type || "On-Grid"})</Box>
                         </Typography>
 
-                        <Typography sx={{ fontSize: "0.8rem", color: COLORS.textSecondary }}>
+                        <Typography sx={{ fontSize: "0.8rem", color: "#111827" }}>
                           PV Modules: <Box component="span" sx={{ fontWeight: 600, color: COLORS.textPrimary }}>{q.panel_brand || "Waaree Mono PERC"} {q.panel_count ? `(${q.panel_count} Nos)` : ""}</Box>
                         </Typography>
 
-                        <Typography sx={{ fontSize: "0.8rem", color: COLORS.textSecondary }}>
+                        <Typography sx={{ fontSize: "0.8rem", color: "#111827" }}>
                           Inverter: <Box component="span" sx={{ fontWeight: 600, color: COLORS.textPrimary }}>{q.inverter_brand || "Growatt / Solis"} ({q.inverter_capacity_kw || q.system_capacity_kw} kW)</Box>
                         </Typography>
 
-                        <Typography sx={{ fontSize: "0.74rem", color: COLORS.textSecondary, mt: "auto", pt: 0.8 }}>
+                        <Typography sx={{ fontSize: "0.74rem", color: "#111827", mt: "auto", pt: 0.8 }}>
                           Mounting: <Box component="span" sx={{ fontWeight: 600, color: COLORS.textPrimary }}>{q.structure_type || "Elevated GI Structure"}</Box>
                         </Typography>
                       </Box>
@@ -1183,13 +1184,13 @@ const QuotationList = () => {
                           gap: 1,
                         }}
                       >
-                        <Typography sx={{ fontSize: "0.68rem", fontWeight: 800, color: COLORS.textSecondary, textTransform: "uppercase", letterSpacing: "0.04em", display: "flex", alignItems: "center", gap: 0.6 }}>
+                        <Typography sx={{ fontSize: "0.68rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em", display: "flex", alignItems: "center", gap: 0.6 }}>
                           <PersonIcon sx={{ fontSize: 15, color: COLORS.primary }} /> Client &amp; Location
                         </Typography>
 
                         <Box sx={{ display: "flex", alignItems: "center", gap: 0.8 }}>
                           <PhoneIcon sx={{ fontSize: 15, color: COLORS.textMuted }} />
-                          <Typography sx={{ fontSize: "0.8rem", color: COLORS.textSecondary }}>
+                          <Typography sx={{ fontSize: "0.8rem", color: "#111827" }}>
                             Phone:{" "}
                             <Box
                               component="a"
@@ -1203,21 +1204,21 @@ const QuotationList = () => {
 
                         <Box sx={{ display: "flex", alignItems: "center", gap: 0.8 }}>
                           <EmailIcon sx={{ fontSize: 15, color: COLORS.textMuted }} />
-                          <Typography sx={{ fontSize: "0.8rem", color: COLORS.textSecondary, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                          <Typography sx={{ fontSize: "0.8rem", color: "#111827", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                             Email: <Box component="span" sx={{ fontWeight: 600, color: COLORS.textPrimary }}>{q.customer_email || "Not provided"}</Box>
                           </Typography>
                         </Box>
 
                         <Box sx={{ display: "flex", alignItems: "center", gap: 0.8 }}>
                           <LocationIcon sx={{ fontSize: 15, color: COLORS.textMuted }} />
-                          <Typography sx={{ fontSize: "0.8rem", color: COLORS.textSecondary }}>
+                          <Typography sx={{ fontSize: "0.8rem", color: "#111827" }}>
                             Location: <Box component="span" sx={{ fontWeight: 600, color: COLORS.textPrimary }}>{[q.city, q.state].filter(Boolean).join(", ") || "Site Address"}</Box>
                           </Typography>
                         </Box>
 
                         <Box sx={{ display: "flex", alignItems: "center", gap: 0.8, mt: "auto", pt: 0.8 }}>
                           <CalendarIcon sx={{ fontSize: 15, color: COLORS.textMuted }} />
-                          <Typography sx={{ fontSize: "0.74rem", color: COLORS.textSecondary }}>
+                          <Typography sx={{ fontSize: "0.74rem", color: "#111827" }}>
                             Created: <Box component="span" sx={{ fontWeight: 600, color: COLORS.textPrimary }}>{formatDate(q.created_at)}</Box>
                           </Typography>
                         </Box>
@@ -1239,21 +1240,21 @@ const QuotationList = () => {
                           gap: 1,
                         }}
                       >
-                        <Typography sx={{ fontSize: "0.68rem", fontWeight: 800, color: COLORS.textSecondary, textTransform: "uppercase", letterSpacing: "0.04em", display: "flex", alignItems: "center", gap: 0.6 }}>
+                        <Typography sx={{ fontSize: "0.68rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em", display: "flex", alignItems: "center", gap: 0.6 }}>
                           <TrendingUpIcon sx={{ fontSize: 15, color: COLORS.success }} /> Commercial Financials
                         </Typography>
 
                         <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                          <Typography sx={{ fontSize: "0.78rem", color: COLORS.textSecondary }}>Gross System Cost:</Typography>
-                          <Typography sx={{ fontSize: "0.82rem", fontWeight: 700, color: COLORS.textPrimary }}>
+                          <Typography sx={{ fontSize: "0.78rem", color: "#111827" }}>Gross System Cost:</Typography>
+                          <Typography sx={{ fontSize: "0.82rem", fontWeight: 700, color: "#111827" }}>
                             {formatCurrency(q.total_amount || (Number(q.net_payable_amount) + Number(q.subsidy_amount || 0)))}
                           </Typography>
                         </Box>
 
                         {Number(q.subsidy_amount) > 0 && (
                           <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                            <Typography sx={{ fontSize: "0.78rem", color: COLORS.success, fontWeight: 700 }}>PM Surya Ghar Subsidy:</Typography>
-                            <Typography sx={{ fontSize: "0.82rem", fontWeight: 800, color: COLORS.success }}>
+                            <Typography sx={{ fontSize: "0.78rem", color: "#111827", fontWeight: 700 }}>PM Surya Ghar Subsidy:</Typography>
+                            <Typography sx={{ fontSize: "0.82rem", fontWeight: 800, color: "#111827" }}>
                               - {formatCurrency(q.subsidy_amount)}
                             </Typography>
                           </Box>
@@ -1261,10 +1262,10 @@ const QuotationList = () => {
 
                         <Box sx={{ p: 1.4, bgcolor: "#FFFFFF", borderRadius: "8px", border: `1px solid ${COLORS.border}`, display: "flex", justifyContent: "space-between", alignItems: "center", mt: "auto" }}>
                           <Box>
-                            <Typography sx={{ fontSize: "0.66rem", fontWeight: 700, color: COLORS.textSecondary, textTransform: "uppercase" }}>
+                            <Typography sx={{ fontSize: "0.66rem", fontWeight: 700, color: "#111827", textTransform: "uppercase" }}>
                               Net Investment Payable
                             </Typography>
-                            <Typography sx={{ fontSize: "1.1rem", fontWeight: 900, color: COLORS.primaryDark, mt: 0.2 }}>
+                            <Typography sx={{ fontSize: "1.1rem", fontWeight: 900, color: "#111827", mt: 0.2 }}>
                               {formatCurrency(q.net_payable_amount)}
                             </Typography>
                           </Box>

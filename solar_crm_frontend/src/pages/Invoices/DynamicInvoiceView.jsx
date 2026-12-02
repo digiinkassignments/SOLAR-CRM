@@ -1,4 +1,5 @@
-﻿import { useState, useEffect, useCallback, useRef } from "react";
+import {companyLogoData} from '../../utils/companyDocumentBranding';
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, useSearchParams } from "react-router-dom";
 import { Box, Paper, Typography, Button, Stack, CircularProgress } from "@mui/material";
 import PrintIcon from "@mui/icons-material/Print";
@@ -52,7 +53,7 @@ export default function DynamicInvoiceView() {
     try {
       const [{ createSolarInvoicePdf }, logo] = await Promise.all([
         import("./solarInvoicePdf"),
-        invoiceLogoAsPng(logoSrc),
+        companyLogoData(invoice.company||{}),
       ]);
       const reference = String(invoice.invoice_number || "Invoice");
       const pdf = createSolarInvoicePdf({ invoice, logoSrc: logo });

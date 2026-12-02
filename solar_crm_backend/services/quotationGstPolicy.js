@@ -34,7 +34,7 @@ function customerType(value) {
   return value;
 }
 
-async function resolve(db, body, current, user) {
+async function resolve(db, body, current, user, options = {}) {
   const issued = current && current.status !== 'Draft';
   const type = body.customer_type ?? current?.customer_type;
   if (issued) {
@@ -50,6 +50,13 @@ async function resolve(db, body, current, user) {
       legacy: !current.gst_policy_json || JSON.parse(current.gst_policy_json).legacy === true, issued: true };
   }
   customerType(type);
+  // Residential quotation GST is a per-document choice; legacy CA flags are irrelevant.
+  if (type === 'Residential' && !options.invoice) {
+    const requested = body.gst_applicable ?? body.gst_override ?? (current?.customer_type === type ? current.gst_applicable : false);
+    if (![true,false,0,1].includes(requested)) fail('Invalid GST status.');
+    return {customer_type:type,gst_applicable:Boolean(Number(requested)),gst_rule_applicable:false,
+      gst_rule_version:null,gst_exception:false,gst_override_reason:null,legacy:false,issued:false};
+  }
   // Rule reads use the already prepared transaction connection, without DDL.
   const [[rule]] = await db.query('SELECT * FROM crm_customer_type_gst_rules WHERE customer_type=? LOCK IN SHARE MODE', [type]);
   if (!rule) fail('GST rule unavailable. Ask Super Admin to review Settings.', 409);
@@ -65,7 +72,7 @@ async function resolve(db, body, current, user) {
     if (Number(user.role_id) !== 1) fail('Only Super Admin can override a document GST rule.', 403);
     if (typeof body.gst_override !== 'boolean') fail('Choose an explicit GST override value.');
     reason = typeof body.gst_override_reason === 'string' ? body.gst_override_reason.trim() : '';
-    if (!reason || reason.length > 1000) fail('A GST override requires a reason of up to 1,000 characters.');
+    if (reason.length > 1000) fail('Reason must be at most 1,000 characters.');
     applicable = body.gst_override;
   }
   if (!rule.enabled && !applicable) fail('Residential Not charged is pending CA acknowledgement. Ask Super Admin to activate the rule in Settings.', 409);

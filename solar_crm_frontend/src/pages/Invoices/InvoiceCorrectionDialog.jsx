@@ -38,8 +38,8 @@ export default function InvoiceCorrectionDialog({ invoice, onClose, onChanged, o
         {canCorrect && data.invoice.status !== 'Draft' && remaining > 0 && <>
           <Divider /><Typography variant="subtitle1" fontWeight={700}>Credit remaining invoice value</Typography>
           <Typography variant="body2">This issues a credit note for {money(remaining)}, retaining the original GST treatment. You can then prepare a corrected replacement invoice.</Typography>
-          <TextField required multiline minRows={2} label="Reason for correction" value={reason} onChange={e => setReason(e.target.value)} disabled={busy} slotProps={{htmlInput:{maxLength:1000}}} />
-          <Button color="error" variant="outlined" disabled={busy || !reason.trim()} onClick={credit}>{busy ? 'Issuing credit note…' : `Issue credit note · ${money(remaining)}`}</Button>
+          <TextField multiline minRows={2} label="Reason (optional)" value={reason} onChange={e => setReason(e.target.value)} disabled={busy} slotProps={{htmlInput:{maxLength:1000}}} />
+          <Button color="error" variant="outlined" disabled={busy} onClick={credit}>{busy ? 'Issuing credit note…' : `Issue credit note · ${money(remaining)}`}</Button>
         </>}
         {canCorrect && remaining === 0 && <Button variant="contained" onClick={() => onReplacement(data.invoice)}>Create replacement draft</Button>}
         <Divider /><Typography variant="subtitle2">Audit trail</Typography>

@@ -1,3 +1,4 @@
+import { uiColors } from '../theme/tokens';
 import React, { useState } from "react";
 import { Outlet } from "react-router-dom";
 import { Box, Toolbar } from "@mui/material";
@@ -31,7 +32,7 @@ const AdminLayout = () => {
   const currentSidebarWidth = collapsed ? COLLAPSED_SIDEBAR_WIDTH : EXPANDED_SIDEBAR_WIDTH;
 
   return (
-    <Box sx={{ display: "flex", minHeight: "100vh", backgroundColor: "#F8FAFC" }}>
+    <Box sx={{ display: "flex", minHeight: "100vh", backgroundColor: uiColors.background }}>
       {!portalRole(user) && <OnboardingTour role="admin" />}
       {/* Fixed Navbar */}
       <Navbar
@@ -56,11 +57,12 @@ const AdminLayout = () => {
         component="main"
         sx={{
           flexGrow: 1,
+          minWidth: 0,
           width: { md: `calc(100% - ${currentSidebarWidth}px)` },
           minHeight: "100vh",
           display: "flex",
           flexDirection: "column",
-          backgroundColor: "#F8FAFC",
+          backgroundColor: uiColors.background,
           transition: "width 0.25s cubic-bezier(0.4, 0, 0.2, 1), margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1)",
         }}
       >
@@ -70,6 +72,7 @@ const AdminLayout = () => {
         <Box
           sx={{
             flexGrow: 1,
+          minWidth: 0,
             p: { xs: 2, sm: 3 },
             overflowY: "auto",
           }}

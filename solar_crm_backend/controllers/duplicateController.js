@@ -81,10 +81,9 @@ exports.merge = async (req, res) => {
       service.fail('Select two different leads.');
     if (
       req.body.confirm !== true ||
-      !String(req.body.reason || '').trim() ||
-      String(req.body.reason).length > 1000
+      String(req.body.reason || '').length > 1000
     )
-      service.fail('Confirm the merge and enter a reason (up to 1000 characters).');
+      service.fail('Confirm the merge. Any reason must be under 1000 characters.');
     await service.ensure(req.db);
     connection = await req.db.getConnection();
     await connection.beginTransaction();

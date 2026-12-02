@@ -1,3 +1,4 @@
+import { uiColors } from '../theme/tokens';
 import ReminderInbox from "../components/ReminderInbox";
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -53,7 +54,7 @@ const SalesNavbar = ({ handleDrawerToggle, handleToggleCollapse, collapsed, side
   const { user } = useAuth();
 
   const [profileDialogOpen, setProfileDialogOpen] = useState(false);
-  const [currentTime, setCurrentTime] = useState(new Date());
+
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   useEffect(() => {
@@ -74,13 +75,7 @@ const SalesNavbar = ({ handleDrawerToggle, handleToggleCollapse, collapsed, side
     }
   };
 
-  // Real-time Clock
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setCurrentTime(new Date());
-    }, 1000);
-    return () => clearInterval(timer);
-  }, []);
+
 
   const fullName = user?.full_name || user?.name || "Sales Executive";
   const roleName = user?.role_name || user?.role || "Salesperson";
@@ -112,18 +107,7 @@ const SalesNavbar = ({ handleDrawerToggle, handleToggleCollapse, collapsed, side
   const pageMeta = getSalesPageMetadata(location.pathname);
 
   // Date Formatting
-  const dayName = currentTime.toLocaleDateString("en-US", { weekday: "long" });
-  const formattedDate = currentTime.toLocaleDateString("en-GB", {
-    day: "2-digit",
-    month: "long",
-    year: "numeric",
-  });
-  const formattedTime = currentTime.toLocaleTimeString("en-US", {
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hour12: true,
-  });
+
 
   const handleOpenProfileConfirm = () => {
     setProfileDialogOpen(false);
@@ -167,7 +151,7 @@ const SalesNavbar = ({ handleDrawerToggle, handleToggleCollapse, collapsed, side
                 }}
                 sx={{
                   color: "#0F172A",
-                  bgcolor: "#F8FAFC",
+                  bgcolor: uiColors.background,
                   border: "1px solid #E2E8F0",
                   borderRadius: "8px",
                   p: 0.8,
@@ -214,55 +198,7 @@ const SalesNavbar = ({ handleDrawerToggle, handleToggleCollapse, collapsed, side
             </Box>
           </Box>
 
-          {/* CENTER SECTION: Date & Time Widget */}
-          <Box
-            sx={{
-              display: { xs: "none", lg: "flex" },
-              alignItems: "center",
-              gap: 1.2,
-              backgroundColor: "#FFFFFF",
-              border: "1px solid #E5E7EB",
-              borderRadius: "8px",
-              px: 2,
-              height: "46px",
-              boxShadow: "0 1px 2px 0 rgba(0, 0, 0, 0.02)",
-            }}
-          >
-            <AccessTimeOutlinedIcon sx={{ color: "#005BAC", fontSize: "1.25rem", flexShrink: 0 }} />
-
-            <Box sx={{ display: "flex", flexDirection: "column", justifyContent: "center" }}>
-              <Typography
-                variant="caption"
-                sx={{
-                  fontWeight: 600,
-                  fontSize: "0.7rem",
-                  color: "#64748B",
-                  lineHeight: 1.1,
-                }}
-              >
-                <Box component="span" sx={{ color: "#1E293B", fontWeight: 700 }}>
-                  {dayName}
-                </Box>
-                {" • "}
-                {formattedDate}
-              </Typography>
-
-              <Typography
-                variant="body2"
-                sx={{
-                  fontWeight: 700,
-                  fontSize: "0.95rem",
-                  color: "#005BAC",
-                  fontVariantNumeric: "tabular-nums",
-                  lineHeight: 1.1,
-                  letterSpacing: "-0.01em",
-                  mt: 0.1,
-                }}
-              >
-                {formattedTime}
-              </Typography>
-            </Box>
-          </Box>
+          <GlobalSearch />
 
           {/* RIGHT SECTION: Profile Trigger + Fullscreen */}
           <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 1.2, sm: 2 } }}>
@@ -271,8 +207,9 @@ const SalesNavbar = ({ handleDrawerToggle, handleToggleCollapse, collapsed, side
               <IconButton
                 onClick={toggleFullscreen}
                 sx={{
+                  display: { xs: 'none', sm: 'inline-flex' },
                   color: "#475569",
-                  backgroundColor: "#F8FAFC",
+                  backgroundColor: uiColors.background,
                   border: "1px solid #E2E8F0",
                   borderRadius: "10px",
                   width: 38,
@@ -295,7 +232,7 @@ const SalesNavbar = ({ handleDrawerToggle, handleToggleCollapse, collapsed, side
                 p: 0.6,
                 borderRadius: "8px",
                 "&:hover": {
-                  backgroundColor: "#F8FAFC",
+                  backgroundColor: uiColors.background,
                   boxShadow: "0 1px 2px 0 rgba(0, 0, 0, 0.03)",
                 },
                 transition: "all 0.2s ease-in-out",
@@ -401,3 +338,4 @@ const SalesNavbar = ({ handleDrawerToggle, handleToggleCollapse, collapsed, side
 };
 
 export default SalesNavbar;
+import GlobalSearch from '../components/GlobalSearch';

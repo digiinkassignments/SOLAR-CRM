@@ -309,8 +309,8 @@ async function saveAttempt(db, input, actor, access) {
       id = result.insertId;
     }
     if (input.rejection_category) {
-      if (!String(input.rejection_reason || '').trim() || !String(input.fix_task || '').trim())
-        throw rules.invalid('Rejection reason and an Application Manager fix task are required.');
+      if (!String(input.fix_task || '').trim())
+        throw rules.invalid('An Application Manager fix task is required.');
       await connection.query(
         `INSERT INTO subsidy_rejection_logs(subsidy_id,lead_id,stage_at_rejection,
         rejection_category,rejection_reason,fix_task) VALUES (?,?,?,?,?,?)`,
@@ -319,7 +319,7 @@ async function saveAttempt(db, input, actor, access) {
           leadId,
           previous?.portal_status || 'registered',
           input.rejection_category,
-          input.rejection_reason,
+          String(input.rejection_reason || ''),
           input.fix_task,
         ]
       );

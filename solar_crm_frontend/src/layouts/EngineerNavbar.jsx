@@ -124,6 +124,7 @@ export default function EngineerNavbar({
         </Box>
 
         {/* RIGHT ACTIONS */}
+        <GlobalSearch />
         <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexShrink: 0 }}>
           <ReminderInbox />
             <Tooltip title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}>
@@ -153,3 +154,4 @@ export default function EngineerNavbar({
     </AppBar>
   );
 }
+import GlobalSearch from '../components/GlobalSearch';

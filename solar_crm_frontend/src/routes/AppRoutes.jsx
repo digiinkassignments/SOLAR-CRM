@@ -1,9 +1,13 @@
+import LeadRecordPage from '../pages/Leads/LeadRecordPage';
+import UserDetail from '../pages/Users/UserDetail';
+import SolarEnquiry from '../pages/Public/SolarEnquiry';
 import LeadRelatedPage from '../pages/Leads/LeadRelatedPage';
 import PortalDashboard from "../pages/Portals/PortalDashboard";
 import {portalRole, homePath} from "../utils/portalRoles";
 import FieldWorkspace from "../pages/Engineer/field/FieldWorkspace";
 import React, { useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, useNavigate, Navigate, useParams } from "react-router-dom";
+import WorkspaceLoadingScreen from '../components/WorkspaceLoadingScreen';
 import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
 
@@ -136,7 +140,9 @@ function RedirectToEngineerProject() {
 const AppRoutes = () => {
   return (
     <BrowserRouter>
+      <WorkspaceLoadingScreen />
       <Routes>
+        <Route path="/enquire" element={<SolarEnquiry />} />
         <Route path="/"                element={<HomeOrLogin />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
         <Route path="/reset-password"  element={<ResetPassword />} />
@@ -151,9 +157,12 @@ const AppRoutes = () => {
           <Route element={<SubscriptionGuard><AdminLayout /></SubscriptionGuard>}>
             <Route path="/dashboard"  element={<Dashboard />} />
             <Route path="/users"      element={<Users />} />
+            <Route path="/users/:id" element={<UserDetail />} />
             <Route path="/leads" element={<Leads />} />
             <Route path="/leads/today-followups" element={<TodayFollowups />} />
             <Route path="/leads/birthdays" element={<BirthdayEvents />} />
+            <Route path="/leads/:reference/view" element={<LeadRecordPage />} />
+            <Route path="/leads/:reference/history" element={<LeadRecordPage />} />
             <Route path="/customers"   element={<CustomersList />} />
             <Route path="/customers/:id" element={<CustomerDetail />} />
             <Route path="/calculator" element={<SolarCalculator />} />
@@ -184,6 +193,8 @@ const AppRoutes = () => {
             <Route path="/manager/leads" element={<Leads />} />
             <Route path="/manager/leads/today-followups" element={<TodayFollowups />} />
             <Route path="/manager/leads/birthdays" element={<BirthdayEvents />} />
+            <Route path="/manager/leads/:reference/view" element={<LeadRecordPage />} />
+            <Route path="/manager/leads/:reference/history" element={<LeadRecordPage />} />
             <Route path="/manager/customers"  element={<CustomersList />} />
             <Route path="/manager/customers/:id" element={<CustomerDetail />} />
             <Route path="/manager/calculator" element={<SolarCalculator />} />
@@ -217,6 +228,8 @@ const AppRoutes = () => {
             <Route path="/sales/followups" element={<Navigate to="/sales/leads/today-followups" replace />} />
             <Route path="/sales/leads/today-followups" element={<TodayFollowups salesMode />} />
             <Route path="/sales/leads/birthdays" element={<BirthdayEvents salesMode />} />
+            <Route path="/sales/leads/:reference/view" element={<LeadRecordPage />} />
+            <Route path="/sales/leads/:reference/history" element={<LeadRecordPage />} />
             <Route path="/sales/calculator" element={<SolarCalculator />} />
             <Route path="/sales/quotations" element={<QuotationList />} />
             <Route path="/sales/invoices"   element={<InvoiceList />} />
@@ -262,6 +275,8 @@ const AppRoutes = () => {
 <Route element={<PrivateRoute allowedRoles={["Application Manager"]} />}>
 <Route element={<SubscriptionGuard><AdminLayout /></SubscriptionGuard>}>
 <Route path="/applications/dashboard" element={<PortalDashboard/>}/>
+<Route path="/applications/projects" element={<ProjectsList/>}/>
+<Route path="/applications/projects/:id" element={<ProjectDetail/>}/>
 <Route path="/applications/subsidies" element={<FinancingHub/>}/>
 <Route path="/applications/subsidies/loans" element={<FinancingHub/>}/>
 <Route path="/applications/subsidies/:leadId" element={<SubsidyDetail/>}/>

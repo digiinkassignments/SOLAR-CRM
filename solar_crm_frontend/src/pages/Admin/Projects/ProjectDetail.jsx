@@ -1,3 +1,5 @@
+import { uiColors } from '../../../theme/tokens';
+import { workspacePrefix } from '../../../utils/portalRoles';
 import { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../context/AuthContext";
@@ -70,13 +72,13 @@ import {
 
 // Theme constants
 const COLORS = {
-  primary: "#0F172A",
+  primary: uiColors.primary,
   primaryHover: "#020617",
   secondary: "#F59E0B",
   background: "#F8FAFC",
   card: "#FFFFFF",
   border: "#E2E8F0",
-  textPrimary: "#0F172A",
+  textPrimary: "#111827",
   textSecondary: "#475569",
   textMuted: "#94A3B8",
 };
@@ -90,8 +92,9 @@ export default function ProjectDetail() {
   const isEngineer = Number(user?.role_id) === 4 || roleName.includes("engineer");
   const canEdit = [1, 2, 4].includes(Number(user?.role_id));
   const canDelete = [1,2].includes(Number(user?.role_id));
-  const projectBasePath = isEngineer ? "/engineer/projects" : isManager ? "/manager/projects" : "/projects";
-  const dashboardPath = isEngineer ? "/engineer/dashboard" : isManager ? "/manager/dashboard" : "/dashboard";
+  const projectPrefix = isEngineer ? "/engineer" : workspacePrefix(user);
+  const projectBasePath = `${projectPrefix}/projects`;
+  const dashboardPath = `${projectPrefix}/dashboard`;
 
   // Project Data State
   const [project, setProject] = useState(null);
@@ -385,10 +388,10 @@ export default function ProjectDetail() {
           }}
         >
           <ErrorOutlineOutlinedIcon sx={{ fontSize: 56, color: "#DC2626", mb: 1.5 }} />
-          <Typography variant="h6" sx={{ fontWeight: 800, color: COLORS.textPrimary, mb: 1 }}>
+          <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827", mb: 1 }}>
             Project Not Found
           </Typography>
-          <Typography variant="body2" sx={{ color: COLORS.textSecondary, mb: 3 }}>
+          <Typography variant="body2" sx={{ color: "#111827", mb: 3 }}>
             {error || "The project you are looking for does not exist or may have been removed."}
           </Typography>
           <Button
@@ -453,8 +456,8 @@ export default function ProjectDetail() {
                 sx={{
                   fontSize: "0.75rem",
                   fontWeight: 600,
-                  color: COLORS.textMuted,
-                  "&:hover": { color: COLORS.primary },
+                  color: "#111827",
+                  "&:hover": { color: "#111827" },
                 }}
               >
                 Dashboard
@@ -465,9 +468,9 @@ export default function ProjectDetail() {
               sx={{
                 fontSize: "0.75rem",
                 fontWeight: 600,
-                color: COLORS.textMuted,
+                color: "#111827",
                 cursor: "pointer",
-                "&:hover": { color: COLORS.primary },
+                "&:hover": { color: "#111827" },
               }}
               onClick={() => navigate(projectBasePath)}
             >
@@ -478,7 +481,7 @@ export default function ProjectDetail() {
               sx={{
                 fontSize: "0.75rem",
                 fontWeight: 700,
-                color: COLORS.textPrimary,
+                color: "#111827",
               }}
             >
               {project.project_number}
@@ -513,7 +516,7 @@ export default function ProjectDetail() {
           {Number(project.subsidy_applicable) !== 0 && project.subsidy_tracker && <Box sx={{ mt: 2, p: 2, border: '1px solid', borderColor: 'divider', borderRadius: 2 }}>
             <Stack direction="row" sx={{ justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
               <Typography sx={{ fontWeight: 700 }}>Subsidy Tracker <Chip size="small" label="Automatic · Read-only here" /></Typography>
-              <Button size="small" onClick={() => navigate(`${isEngineer ? '/engineer' : isManager ? '/manager' : ''}/subsidies/${project.lead_id || `project-${project.id}`}`)}>Open tracker</Button>
+              <Button size="small" onClick={() => navigate(`${projectPrefix}/subsidies/${project.lead_id || `project-${project.id}`}`)}>Open tracker</Button>
             </Stack>
             <Typography variant="body2" sx={{ mt: 1 }}>Stage: {project.subsidy_tracker.portal_status.replaceAll('_', ' ')} · {project.subsidy_tracker.days_in_stage || 0} days</Typography>
             <Typography variant="body2" sx={{ mt: 0.5 }}>Expected: ₹{Number(project.subsidy_tracker.expected_subsidy || 0).toLocaleString('en-IN')} · Received: ₹{Number(project.subsidy_tracker.portal_status === 'subsidy_credited' ? project.subsidy_tracker.amount_received : 0).toLocaleString('en-IN')}</Typography>
@@ -602,7 +605,7 @@ export default function ProjectDetail() {
                     sx={{
                       fontSize: "0.75rem",
                       fontWeight: 800,
-                      color: COLORS.primary,
+                      color: "#111827",
                       textTransform: "uppercase",
                       letterSpacing: "0.04em",
                       mb: 1.5,
@@ -613,16 +616,16 @@ export default function ProjectDetail() {
 
                   <Grid container spacing={2}>
                     <Grid size={{ xs: 12, sm: 6 }}>
-                      <Typography sx={{ fontSize: "0.72rem", color: COLORS.textMuted }}>
+                      <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>
                         Customer Name
                       </Typography>
-                      <Typography sx={{ fontSize: "0.9rem", fontWeight: 700, color: COLORS.textPrimary }}>
+                      <Typography sx={{ fontSize: "0.9rem", fontWeight: 700, color: "#111827" }}>
                         {project.customer_name}
                       </Typography>
                     </Grid>
 
                     <Grid size={{ xs: 12, sm: 6 }}>
-                      <Typography sx={{ fontSize: "0.72rem", color: COLORS.textMuted }}>
+                      <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>
                         Mobile Phone
                       </Typography>
                       <Stack sx={{ alignItems: "center", gap: 0.5 }} direction="row"  >
@@ -644,12 +647,12 @@ export default function ProjectDetail() {
                     </Grid>
 
                     <Grid size={12}>
-                      <Typography sx={{ fontSize: "0.72rem", color: COLORS.textMuted }}>
+                      <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>
                         Installation Site Location
                       </Typography>
                       <Stack direction="row"   sx={{alignItems: "flex-start", gap: 0.6,  mt: 0.2 }}>
                         <LocationOnIcon sx={{ fontSize: 17, color: COLORS.textMuted, mt: 0.2 }} />
-                        <Typography sx={{ fontSize: "0.85rem", color: COLORS.textPrimary }}>
+                        <Typography sx={{ fontSize: "0.85rem", color: "#111827" }}>
                           {[project.customer_address, project.city, project.state, project.pincode]
                             .filter(Boolean)
                             .join(", ") || "Site address not specified"}
@@ -667,7 +670,7 @@ export default function ProjectDetail() {
                     sx={{
                       fontSize: "0.75rem",
                       fontWeight: 800,
-                      color: COLORS.primary,
+                      color: "#111827",
                       textTransform: "uppercase",
                       letterSpacing: "0.04em",
                       mb: 1.5,
@@ -678,31 +681,31 @@ export default function ProjectDetail() {
 
                   <Grid container spacing={2}>
                     <Grid size={{ xs: 12, sm: 4 }}>
-                      <Typography sx={{ fontSize: "0.72rem", color: COLORS.textMuted }}>
+                      <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>
                         System Capacity
                       </Typography>
                       <Stack direction="row"   sx={{alignItems: "center", gap: 0.6,  mt: 0.2 }}>
                         <SolarPowerIcon sx={{ fontSize: 20, color: "#D97706" }} />
-                        <Typography sx={{ fontSize: "0.95rem", fontWeight: 800, color: COLORS.textPrimary }}>
+                        <Typography sx={{ fontSize: "0.95rem", fontWeight: 800, color: "#111827" }}>
                           {parseFloat(project.system_capacity_kw || 1).toFixed(2)} kW
                         </Typography>
                       </Stack>
                     </Grid>
 
                     <Grid size={{ xs: 12, sm: 4 }}>
-                      <Typography sx={{ fontSize: "0.72rem", color: COLORS.textMuted }}>
+                      <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>
                         Solar Modules
                       </Typography>
-                      <Typography sx={{ fontSize: "0.9rem", fontWeight: 700, color: COLORS.textPrimary, mt: 0.2 }}>
+                      <Typography sx={{ fontSize: "0.9rem", fontWeight: 700, color: "#111827", mt: 0.2 }}>
                         {project.panel_count ? `${project.panel_count} Panels` : "Standard Array"}
                       </Typography>
                     </Grid>
 
                     <Grid size={{ xs: 12, sm: 4 }}>
-                      <Typography sx={{ fontSize: "0.72rem", color: COLORS.textMuted }}>
+                      <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>
                         Grid Inverter
                       </Typography>
-                      <Typography sx={{ fontSize: "0.9rem", fontWeight: 700, color: COLORS.textPrimary, mt: 0.2 }}>
+                      <Typography sx={{ fontSize: "0.9rem", fontWeight: 700, color: "#111827", mt: 0.2 }}>
                         {project.inverter_kw ? `${project.inverter_kw} kW Smart` : "Grid-Tied"}
                       </Typography>
                     </Grid>
@@ -717,7 +720,7 @@ export default function ProjectDetail() {
                     sx={{
                       fontSize: "0.75rem",
                       fontWeight: 800,
-                      color: COLORS.primary,
+                      color: "#111827",
                       textTransform: "uppercase",
                       letterSpacing: "0.04em",
                       mb: 1.5,
@@ -728,25 +731,25 @@ export default function ProjectDetail() {
 
                   <Grid container spacing={2}>
                     <Grid size={{ xs: 12, sm: 4 }}>
-                      <Typography sx={{ fontSize: "0.72rem", color: COLORS.textMuted }}>
+                      <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>
                         Installation Start Date
                       </Typography>
-                      <Typography sx={{ fontSize: "0.85rem", fontWeight: 600, color: COLORS.textPrimary, mt: 0.2 }}>
+                      <Typography sx={{ fontSize: "0.85rem", fontWeight: 600, color: "#111827", mt: 0.2 }}>
                         {formatDate(project.installation_start_date)}
                       </Typography>
                     </Grid>
 
                     <Grid size={{ xs: 12, sm: 4 }}>
-                      <Typography sx={{ fontSize: "0.72rem", color: COLORS.textMuted }}>
+                      <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>
                         Target Completion Date
                       </Typography>
-                      <Typography sx={{ fontSize: "0.85rem", fontWeight: 600, color: COLORS.textPrimary, mt: 0.2 }}>
+                      <Typography sx={{ fontSize: "0.85rem", fontWeight: 600, color: "#111827", mt: 0.2 }}>
                         {formatDate(project.installation_end_date)}
                       </Typography>
                     </Grid>
 
                     <Grid size={{ xs: 12, sm: 4 }}>
-                      <Typography sx={{ fontSize: "0.72rem", color: COLORS.textMuted }}>
+                      <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>
                         Actual Handover Date
                       </Typography>
                       <Typography sx={{ fontSize: "0.85rem", fontWeight: 700, color: "#16A34A", mt: 0.2 }}>
@@ -764,7 +767,7 @@ export default function ProjectDetail() {
                         sx={{
                           fontSize: "0.75rem",
                           fontWeight: 800,
-                          color: COLORS.primary,
+                          color: "#111827",
                           textTransform: "uppercase",
                           letterSpacing: "0.04em",
                           mb: 0.6,
@@ -775,7 +778,7 @@ export default function ProjectDetail() {
                       <Typography
                         sx={{
                           fontSize: "0.82rem",
-                          color: COLORS.textSecondary,
+                          color: "#111827",
                           backgroundColor: "#F8FAFC",
                           p: 1.5,
                           borderRadius: "8px",
@@ -809,13 +812,13 @@ export default function ProjectDetail() {
                       sx={{
                         fontSize: "0.9rem",
                         fontWeight: 900,
-                        color: COLORS.textPrimary,
+                        color: "#111827",
                         letterSpacing: "-0.01em",
                       }}
                     >
                       Delivery milestones
                     </Typography>
-                    <Typography sx={{ fontSize: "0.74rem", color: COLORS.textSecondary, mt: 0.3 }}>
+                    <Typography sx={{ fontSize: "0.74rem", color: "#111827", mt: 0.3 }}>
                       Track your delivery milestones, approvals and customer handover
                     </Typography>
                   </Box>
@@ -836,7 +839,7 @@ export default function ProjectDetail() {
                 {/* Stepper Progress Bar */}
                 <Box sx={{ mb: 2.5 }}>
                   <Box sx={{ display: "flex", justifyContent: "space-between", mb: 0.5 }}>
-                    <Typography sx={{ fontSize: "0.72rem", fontWeight: 700, color: COLORS.textSecondary }}>
+                    <Typography sx={{ fontSize: "0.72rem", fontWeight: 700, color: "#111827" }}>
                       Stage {currentStageIndex + 1} of 10: {stageConfig.label}
                     </Typography>
                     <Typography sx={{ fontSize: "0.72rem", fontWeight: 800, color: stageConfig.color }}>
@@ -954,7 +957,7 @@ export default function ProjectDetail() {
 
                             {stageName === 'Subsidy Received' && !isCompleted && !isSkipped && <Typography variant="body2" sx={{ mt: 0.75 }}>Waiting: {project.subsidy_tracker ? `tracker at ${project.subsidy_tracker.portal_status.replaceAll('_', ' ')}, day ${project.subsidy_tracker.days_in_stage || 0}` : 'Tracker not created'}</Typography>}
 
-                            <Typography sx={{ fontSize: "0.72rem", color: COLORS.textSecondary, mt: 0.3 }}>
+                            <Typography sx={{ fontSize: "0.72rem", color: "#111827", mt: 0.3 }}>
                               {itemConfig.description}
                             </Typography>
 
@@ -1016,7 +1019,7 @@ export default function ProjectDetail() {
               Stage Transition Audit Trail
             </Typography>
             {!project.stage_logs?.length ? (
-              <Typography sx={{ fontSize: "0.82rem", color: COLORS.textMuted }}>
+              <Typography sx={{ fontSize: "0.82rem", color: "#111827" }}>
                 No stage changes logged yet.
               </Typography>
             ) : (
@@ -1040,15 +1043,15 @@ export default function ProjectDetail() {
                           </Box>
                         </Typography>
                       </Stack>
-                      <Typography sx={{ fontSize: "0.72rem", color: COLORS.textMuted }}>
+                      <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>
                         {formatDateTime(log.created_at)}
                       </Typography>
                     </Box>
-                    <Typography sx={{ fontSize: "0.74rem", color: COLORS.textSecondary }}>
+                    <Typography sx={{ fontSize: "0.74rem", color: "#111827" }}>
                       Changed by: <strong>{log.changed_by_name || "System"}</strong>
                     </Typography>
                     {log.notes && (
-                      <Typography sx={{ fontSize: "0.74rem", color: COLORS.textPrimary, mt: 0.5, fontStyle: "italic" }}>
+                      <Typography sx={{ fontSize: "0.74rem", color: "#111827", mt: 0.5, fontStyle: "italic" }}>
                         "{log.notes}"
                       </Typography>
                     )}
@@ -1062,42 +1065,54 @@ export default function ProjectDetail() {
         {/* TAB 2: PRE-INSTALL INSPECTION */}
         {activeTab === 2 && (
           <Box sx={{ mt: 1 }}>
-            <PreInstallInspection project={project} projectId={project?.id || id} />
+            <Box component="fieldset" disabled={!canEdit} sx={{ border: 0, p: 0, m: 0, minWidth: 0 }}>
+              <PreInstallInspection project={project} projectId={project?.id || id} />
+            </Box>
           </Box>
         )}
 
         {/* TAB 3: INSTALLATION PROGRESS */}
         {activeTab === 3 && (
           <Box sx={{ mt: 1 }}>
-            <InstallationProgress project={project} projectId={project?.id || id} />
+            <Box component="fieldset" disabled={!canEdit} sx={{ border: 0, p: 0, m: 0, minWidth: 0 }}>
+              <InstallationProgress project={project} projectId={project?.id || id} />
+            </Box>
           </Box>
         )}
 
         {/* TAB 4: COMMISSIONING */}
         {activeTab === 4 && (
           <Box sx={{ mt: 1 }}>
-            <Commissioning project={project} projectId={project?.id || id} />
+            <Box component="fieldset" disabled={!canEdit} sx={{ border: 0, p: 0, m: 0, minWidth: 0 }}>
+              <Commissioning project={project} projectId={project?.id || id} />
+            </Box>
           </Box>
         )}
 
         {/* TAB 5: FINAL INSPECTION */}
         {activeTab === 5 && (
           <Box sx={{ mt: 1 }}>
-            <FinalInspection project={project} projectId={project?.id || id} />
+            <Box component="fieldset" disabled={!canEdit} sx={{ border: 0, p: 0, m: 0, minWidth: 0 }}>
+              <FinalInspection project={project} projectId={project?.id || id} />
+            </Box>
           </Box>
         )}
 
         {/* TAB 6: CUSTOMER HANDOVER */}
         {activeTab === 6 && (
           <Box sx={{ mt: 1 }}>
-            <CustomerHandover project={project} projectId={project?.id || id} />
+            <Box component="fieldset" disabled={!canEdit} sx={{ border: 0, p: 0, m: 0, minWidth: 0 }}>
+              <CustomerHandover project={project} projectId={project?.id || id} />
+            </Box>
           </Box>
         )}
 
         {/* TAB 7: WARRANTY & AMC */}
         {activeTab === 7 && (
           <Box sx={{ mt: 1 }}>
-            <WarrantyAMC project={project} projectId={project?.id || id} />
+            <Box component="fieldset" disabled={!canEdit} sx={{ border: 0, p: 0, m: 0, minWidth: 0 }}>
+              <WarrantyAMC project={project} projectId={project?.id || id} />
+            </Box>
           </Box>
         )}
 
@@ -1138,7 +1153,7 @@ export default function ProjectDetail() {
         <Box component="form" onSubmit={handleSubmitStageChange}>
           <DialogContent dividers sx={{ borderColor: COLORS.border, py: 2.5 }}>
             <Box sx={{ mb: 2.5 }}>
-              <Typography sx={{ fontSize: "0.72rem", color: COLORS.textMuted, mb: 0.5 }}>
+              <Typography sx={{ fontSize: "0.72rem", color: "#111827", mb: 0.5 }}>
                 Current Active Stage
               </Typography>
               {renderStageBadge(project.stage)}
@@ -1149,7 +1164,7 @@ export default function ProjectDetail() {
                 sx={{
                   fontSize: "0.75rem",
                   fontWeight: 800,
-                  color: COLORS.primary,
+                  color: "#111827",
                   mb: 0.8,
                 }}
               >
@@ -1187,7 +1202,7 @@ export default function ProjectDetail() {
                 sx={{
                   fontSize: "0.75rem",
                   fontWeight: 800,
-                  color: COLORS.primary,
+                  color: "#111827",
                   mb: 0.8,
                 }}
               >
@@ -1276,7 +1291,7 @@ export default function ProjectDetail() {
                   sx={{
                     fontSize: "0.75rem",
                     fontWeight: 800,
-                    color: COLORS.primary,
+                    color: "#111827",
                     textTransform: "uppercase",
                     letterSpacing: "0.04em",
                     mb: 1.5,
@@ -1369,7 +1384,7 @@ export default function ProjectDetail() {
                   sx={{
                     fontSize: "0.75rem",
                     fontWeight: 800,
-                    color: COLORS.primary,
+                    color: "#111827",
                     textTransform: "uppercase",
                     letterSpacing: "0.04em",
                     mb: 1.5,
@@ -1430,7 +1445,7 @@ export default function ProjectDetail() {
                   sx={{
                     fontSize: "0.75rem",
                     fontWeight: 800,
-                    color: COLORS.primary,
+                    color: "#111827",
                     textTransform: "uppercase",
                     letterSpacing: "0.04em",
                     mb: 1.5,
@@ -1500,7 +1515,7 @@ export default function ProjectDetail() {
                   sx={{
                     fontSize: "0.75rem",
                     fontWeight: 800,
-                    color: COLORS.primary,
+                    color: "#111827",
                     textTransform: "uppercase",
                     letterSpacing: "0.04em",
                     mb: 1.5,
@@ -1542,7 +1557,7 @@ export default function ProjectDetail() {
                     sx={{
                       fontSize: "0.75rem",
                       fontWeight: 800,
-                      color: COLORS.primary,
+                      color: "#111827",
                       textTransform: "uppercase",
                       letterSpacing: "0.04em",
                     }}
@@ -1603,7 +1618,7 @@ export default function ProjectDetail() {
                         });
                       }}
                       InputProps={{
-                        startAdornment: <Typography sx={{ fontSize: "0.85rem", color: COLORS.textMuted, mr: 0.5 }}>₹</Typography>,
+                        startAdornment: <Typography sx={{ fontSize: "0.85rem", color: "#111827", mr: 0.5 }}>₹</Typography>,
                       }}
                     />
                   </Grid>
@@ -1628,7 +1643,7 @@ export default function ProjectDetail() {
                         });
                       }}
                       InputProps={{
-                        startAdornment: <Typography sx={{ fontSize: "0.85rem", color: COLORS.textMuted, mr: 0.5 }}>₹</Typography>,
+                        startAdornment: <Typography sx={{ fontSize: "0.85rem", color: "#111827", mr: 0.5 }}>₹</Typography>,
                       }}
                     />
                   </Grid>
@@ -1702,7 +1717,7 @@ export default function ProjectDetail() {
           Delete Solar Project?
         </DialogTitle>
         <DialogContent dividers sx={{ borderColor: COLORS.border }}>
-          <Typography variant="body2" sx={{ color: COLORS.textSecondary, mb: 1.5 }}>
+          <Typography variant="body2" sx={{ color: "#111827", mb: 1.5 }}>
             Are you sure you want to delete project{" "}
             <strong>{project?.project_number}</strong> for{" "}
             <strong>{project?.customer_name}</strong>?

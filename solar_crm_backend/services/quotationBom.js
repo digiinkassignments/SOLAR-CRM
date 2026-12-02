@@ -41,11 +41,6 @@ function prepare(body, current, equipment) {
     try { input = JSON.parse(current?.bom_lines_json || '[]'); } catch { input = []; }
   }
   const lines = rows(input, equipment);
-  const fingerprint = JSON.stringify([source({ ...current, ...body, ...equipment }), lines]);
-  const confirmed = body.bom_confirmation === fingerprint;
-  if ((body.status ?? current?.status ?? 'Sent') !== 'Draft' && (!confirmed || !lines.some(row => row.include_in_pdf))) {
-    throw Object.assign(new Error('Review the BOM, include at least one line and confirm the final equipment list before generating.'), { status: 400 });
-  }
-  return { bom_lines_json: JSON.stringify(lines), bom_confirmation_json: confirmed ? fingerprint : null };
+  return { bom_lines_json: JSON.stringify(lines), bom_confirmation_json: null };
 }
 module.exports = { source, rows, prepare };

@@ -35,7 +35,7 @@ function handler(action) {
       const summary = (await state.load(c,[lead])).get(Number(lead.id));
       const reason = String(req.body.reason || req.body.remark || '').trim();
       // A discussion note is optional for ordinary status changes and assignments.
-      // Reasons remain required by validateChange for destructive/backward changes.
+      // Reasons are optional for every status and assignment action.
       if (reason.length>4000) fail('Reason must be 4,000 characters or less.');
       let eventType, oldValue, newValue, relatedType = null, relatedId = null;
       let eventDetails = {};
@@ -48,7 +48,7 @@ function handler(action) {
 
         await c.query("UPDATE site_surveys SET status='cancelled',updated_at=CURRENT_TIMESTAMP WHERE id=?",[survey.id]);
         // Side statuses remain explicit; an active scheduled lead returns to Qualified.
-        const next = ['On Hold','Lost','Invalid'].includes(summary.status) ? summary.status : 'Qualified';
+        const next = ['On Hold','Lost','Invalid','Quotation Sent','Negotiation','Won'].includes(summary.status) ? summary.status : 'Qualified';
         await c.query('UPDATE leads SET status=?,site_visit_date=NULL,updated_at=CURRENT_TIMESTAMP WHERE id=?',[next,lead.id]);
         eventType='Survey Cancelled';oldValue=summary.status;newValue=next;relatedType='survey';relatedId=survey.id;
         if (survey.assigned_engineer_id) notify.add(survey.assigned_engineer_id);
@@ -61,19 +61,22 @@ function handler(action) {
         if (Number(lead.assigned_to)===assigned) fail('This salesperson already owns the lead.');
         await c.query('UPDATE leads SET assigned_to=?,assigned_by=?,updated_at=CURRENT_TIMESTAMP WHERE id=?',[assigned,req.user.id,lead.id]);
         await c.query('INSERT INTO lead_assignments (lead_id,assigned_to,assigned_by) VALUES (?,?,?)',[lead.id,assigned,req.user.id]);
+        const [[toUser]]=await c.query('SELECT full_name FROM users WHERE id=?',[assigned]);
+        const [[fromUser]]=await c.query('SELECT full_name FROM users WHERE id=?',[lead.assigned_to || 0]);
+        eventDetails={assigned_to:assigned,assigned_to_name:toUser?.full_name || '',previous_assigned_to:lead.assigned_to || null,previous_assigned_name:fromUser?.full_name || ''};
         eventType=lead.assigned_to?'Lead Reassigned':'Lead Assigned';oldValue=lead.assigned_to?String(lead.assigned_to):null;newValue=String(assigned);
         notify.add(assigned);
       } else {
         const target = state.canonical(req.body.status);
         if (target===summary.status) fail('Choose a different status.');
         if (summary.status==='Won') fail('A won lead must be managed through its customer and project workspace.',409);
-        if (summary.next_survey?.status==='scheduled' && ['On Hold','Lost','Invalid'].includes(target)) fail('Cancel the scheduled survey with a reason before closing or holding this lead.',409);
+        if (summary.next_survey?.status==='scheduled' && ['On Hold','Lost','Invalid'].includes(target)) fail('Cancel the scheduled survey before closing or holding this lead.',409);
         await state.validateChange(c,lead,target,reason);
         const [notes] = await c.query("SELECT id,remark FROM lead_activity_logs WHERE lead_id=? AND is_deleted=0 AND remark IS NOT NULL AND action_type IN ('Manual Remark','Follow-up Added','Lead Closed') ORDER BY created_at DESC,id DESC LIMIT 1",[lead.id]);
         const note = notes[0];
         const conflict = !['On Hold','Lost','Invalid'].includes(target) && /another vendor|other vendor|already signed|not interested|wrong number|duplicate|fake lead|dusre vendor|doosre vendor/i.test(note?.remark || lead.lost_reason || '');
         if (conflict && !(req.body.confirm_contradiction===true && Number(req.body.conflict_activity_id)===Number(note?.id || 0))) {
-          fail('The latest discussion conflicts with this status. Confirm the change and explain why in your reason.',409,{code:'STATUS_CONTRADICTION',conflict_activity_id:note?.id || 0});
+          fail('The latest discussion conflicts with this status. Confirm the change to continue; a reason is optional.',409,{code:'STATUS_CONTRADICTION',conflict_activity_id:note?.id || 0});
         }
         if (target==='Quotation Sent' && !summary.linked_quotation) fail('Send a quotation before using Quotation Sent.',409);
         let revisit = null;
@@ -87,7 +90,7 @@ function handler(action) {
         }
         const closed = ['Won','Lost','Invalid'].includes(target);
         await c.query('UPDATE leads SET status=?,closed_at=?,updated_at=CURRENT_TIMESTAMP WHERE id=?',[target,closed?new Date():null,lead.id]);
-        eventType=['Lost','On Hold','Invalid'].includes(summary.status) && !['Lost','On Hold','Invalid'].includes(target) ? 'Lead Reopened' : closed ? 'Lead Closed' : 'Status Changed';
+        eventType=['Lost','On Hold','Invalid'].includes(summary.status) && !['Lost','On Hold','Invalid'].includes(target) ? 'Lead Reopened' : target==='Won' ? 'Lead Won' : target==='Lost' ? 'Lead Lost' : target==='On Hold' ? 'On Hold' : 'Status Changed';
         oldValue=summary.status;newValue=target;
       }
       // Schema is ensured before the transaction; retain the event atomically with the action.

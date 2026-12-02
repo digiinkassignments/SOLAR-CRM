@@ -1,3 +1,4 @@
+import { uiColors } from '../../theme/tokens';
 import useWorkspaceNavigate from "../../hooks/useWorkspaceNavigate";
 import React, { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
@@ -37,15 +38,15 @@ const API_BASE_URL =
   "http://localhost:5000";
 
 const COLORS = {
-  primary: "#0F172A",
-  primaryDark: "#020617",
-  primarySoft: "#F1F5F9",
+  primary: uiColors.primary,
+  primaryDark: uiColors.primaryDark,
+  primarySoft: uiColors.primarySoft,
   secondary: "#F59E0B",
   card: "#FFFFFF",
   border: "#E2E8F0",
   borderStrong: "#CBD5E1",
-  textPrimary: "#1E293B",
-  textSecondary: "#64748B",
+  textPrimary: "#111827",
+  textSecondary: "#374151",
   textMuted: "#94A3B8",
   success: "#16A34A",
   successSoft: "#DCFCE7",
@@ -165,7 +166,7 @@ const StockDetail = () => {
           >
             Stock Inventory
           </Link>
-          <Typography color="text.primary" sx={{ fontWeight: 600, color: COLORS.primary }}>
+          <Typography color="text.primary" sx={{ fontWeight: 600, color: "#111827" }}>
             {item.name}
           </Typography>
         </Breadcrumbs>
@@ -312,10 +313,10 @@ const StockDetail = () => {
                   variant="outlined"
                   sx={{ fontWeight: 700, mb: 0.8, fontSize: "0.68rem", color: COLORS.primary, borderColor: COLORS.border }}
                 />
-                <Typography variant="h6" noWrap sx={{ fontWeight: 700, color: COLORS.primary, fontFamily: "'Outfit', sans-serif" }}>
+                <Typography variant="h6" noWrap sx={{ fontWeight: 700, color: "#111827", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
                   {item.name}
                 </Typography>
-                <Typography variant="body2" sx={{ color: COLORS.textSecondary, fontSize: "0.8125rem" }}>
+                <Typography variant="body2" sx={{ color: "#111827", fontSize: "0.8125rem" }}>
                   Brand: <strong>{item.brand || "—"}</strong> {item.model ? `• Model: ${item.model}` : ""}
                 </Typography>
               </Box>
@@ -325,27 +326,27 @@ const StockDetail = () => {
 
             <Grid container spacing={2} sx={{ mb: 2 }}>
               <Grid item xs={6}>
-                <Typography variant="caption" sx={{ color: COLORS.textSecondary, textTransform: "uppercase", fontSize: "0.68rem", fontWeight: 600 }}>Item Code (SKU)</Typography>
-                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: COLORS.textPrimary }}>{item.item_code}</Typography>
+                <Typography variant="caption" sx={{ color: "#111827", textTransform: "uppercase", fontSize: "0.68rem", fontWeight: 600 }}>Item Code (SKU)</Typography>
+                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827" }}>{item.item_code}</Typography>
               </Grid>
               <Grid item xs={6}>
-                <Typography variant="caption" sx={{ color: COLORS.textSecondary, textTransform: "uppercase", fontSize: "0.68rem", fontWeight: 600 }}>Unit Measurement</Typography>
-                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: COLORS.textPrimary }}>{item.unit}</Typography>
+                <Typography variant="caption" sx={{ color: "#111827", textTransform: "uppercase", fontSize: "0.68rem", fontWeight: 600 }}>Unit Measurement</Typography>
+                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827" }}>{item.unit}</Typography>
               </Grid>
               <Grid item xs={6}>
-                <Typography variant="caption" sx={{ color: COLORS.textSecondary, textTransform: "uppercase", fontSize: "0.68rem", fontWeight: 600 }}>Unit Price (Excl GST)</Typography>
-                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: COLORS.textPrimary }}>₹{unitPrice.toLocaleString("en-IN")}</Typography>
+                <Typography variant="caption" sx={{ color: "#111827", textTransform: "uppercase", fontSize: "0.68rem", fontWeight: 600 }}>Unit Price (Excl GST)</Typography>
+                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827" }}>₹{unitPrice.toLocaleString("en-IN")}</Typography>
               </Grid>
               <Grid item xs={6}>
-                <Typography variant="caption" sx={{ color: COLORS.textSecondary, textTransform: "uppercase", fontSize: "0.68rem", fontWeight: 600 }}>GST Rate (%)</Typography>
-                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: COLORS.textPrimary }}>{item.gst_rate}% {item.hsn_code ? `(HSN: ${item.hsn_code})` : ""}</Typography>
+                <Typography variant="caption" sx={{ color: "#111827", textTransform: "uppercase", fontSize: "0.68rem", fontWeight: 600 }}>GST Rate (%)</Typography>
+                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827" }}>{item.gst_rate}% {item.hsn_code ? `(HSN: ${item.hsn_code})` : ""}</Typography>
               </Grid>
             </Grid>
 
             {item.description && (
               <Box sx={{ mt: "auto", p: 2, bgcolor: "#FAFBFC", borderRadius: "10px", border: `1px solid ${COLORS.border}` }}>
-                <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontWeight: 700, textTransform: "uppercase", fontSize: "0.68rem" }} display="block">Description / Summary</Typography>
-                <Typography variant="body2" sx={{ color: COLORS.textPrimary, fontSize: "0.8125rem", mt: 0.5, lineHeight: 1.5 }}>{item.description}</Typography>
+                <Typography variant="caption" sx={{ color: "#111827", fontWeight: 700, textTransform: "uppercase", fontSize: "0.68rem" }} display="block">Description / Summary</Typography>
+                <Typography variant="body2" sx={{ color: "#111827", fontSize: "0.8125rem", mt: 0.5, lineHeight: 1.5 }}>{item.description}</Typography>
               </Box>
             )}
           </Paper>
@@ -356,32 +357,32 @@ const StockDetail = () => {
           <Stack spacing={3}>
             {/* Stock Level Gauges */}
             <Paper elevation={0} sx={{ p: 3, borderRadius: "14px", border: `1px solid ${COLORS.border}`, backgroundColor: "#FFFFFF" }}>
-              <Typography variant="subtitle2" sx={{ fontWeight: 700, color: COLORS.primary, mb: 2, textTransform: "uppercase", fontSize: "0.75rem", letterSpacing: "0.05em" }}>
+              <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827", mb: 2, textTransform: "uppercase", fontSize: "0.75rem", letterSpacing: "0.05em" }}>
                 Warehouse Stock Level Overview
               </Typography>
 
               <Grid container spacing={2} sx={{ mb: 2 }}>
                 <Grid item xs={4}>
                   <Box sx={{ p: 2, bgcolor: COLORS.successSoft, borderRadius: "12px", border: `1px solid ${COLORS.success}30`, textAlign: "center" }}>
-                    <Typography variant="caption" sx={{ color: COLORS.success, fontWeight: 700, textTransform: "uppercase", fontSize: "0.68rem" }}>CURRENT STOCK</Typography>
-                    <Typography variant="h4" sx={{ fontWeight: 800, color: COLORS.success, my: 0.5, fontFamily: "'Outfit', sans-serif" }}>{curStock}</Typography>
-                    <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontSize: "0.72rem" }}>{item.unit}</Typography>
+                    <Typography variant="caption" sx={{ color: "#111827", fontWeight: 700, textTransform: "uppercase", fontSize: "0.68rem" }}>CURRENT STOCK</Typography>
+                    <Typography variant="h4" sx={{ fontWeight: 800, color: "#111827", my: 0.5, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>{curStock}</Typography>
+                    <Typography variant="caption" sx={{ color: "#111827", fontSize: "0.72rem" }}>{item.unit}</Typography>
                   </Box>
                 </Grid>
 
                 <Grid item xs={4}>
                   <Box sx={{ p: 2, bgcolor: "#FEF3C7", borderRadius: "12px", border: `1px solid ${COLORS.secondary}30`, textAlign: "center" }}>
                     <Typography variant="caption" sx={{ color: COLORS.secondaryDark, fontWeight: 700, textTransform: "uppercase", fontSize: "0.68rem" }}>RESERVED</Typography>
-                    <Typography variant="h4" sx={{ fontWeight: 800, color: COLORS.secondaryDark, my: 0.5, fontFamily: "'Outfit', sans-serif" }}>{reservedStock}</Typography>
-                    <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontSize: "0.72rem" }}>{item.unit}</Typography>
+                    <Typography variant="h4" sx={{ fontWeight: 800, color: COLORS.secondaryDark, my: 0.5, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>{reservedStock}</Typography>
+                    <Typography variant="caption" sx={{ color: "#111827", fontSize: "0.72rem" }}>{item.unit}</Typography>
                   </Box>
                 </Grid>
 
                 <Grid item xs={4}>
                   <Box sx={{ p: 2, bgcolor: COLORS.infoSoft, borderRadius: "12px", border: `1px solid ${COLORS.info}30`, textAlign: "center" }}>
-                    <Typography variant="caption" sx={{ color: COLORS.info, fontWeight: 700, textTransform: "uppercase", fontSize: "0.68rem" }}>AVAILABLE</Typography>
-                    <Typography variant="h4" sx={{ fontWeight: 800, color: COLORS.info, my: 0.5, fontFamily: "'Outfit', sans-serif" }}>{availStock}</Typography>
-                    <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontSize: "0.72rem" }}>{item.unit}</Typography>
+                    <Typography variant="caption" sx={{ color: "#111827", fontWeight: 700, textTransform: "uppercase", fontSize: "0.68rem" }}>AVAILABLE</Typography>
+                    <Typography variant="h4" sx={{ fontWeight: 800, color: "#111827", my: 0.5, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>{availStock}</Typography>
+                    <Typography variant="caption" sx={{ color: "#111827", fontSize: "0.72rem" }}>{item.unit}</Typography>
                   </Box>
                 </Grid>
               </Grid>
@@ -389,9 +390,9 @@ const StockDetail = () => {
               {/* Threshold level bar */}
               <Box sx={{ mt: 2 }}>
                 <Box sx={{ display: "flex", justifyContent: "space-between", mb: 0.8 }}>
-                  <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontSize: "0.75rem" }}>Min Level: <strong>{minLevel} {item.unit}</strong></Typography>
-                  <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontSize: "0.75rem" }}>Reorder Level: <strong>{reorderLevel} {item.unit}</strong></Typography>
-                  <Typography variant="caption" sx={{ fontWeight: 700, color: COLORS.success, fontSize: "0.75rem" }}>
+                  <Typography variant="caption" sx={{ color: "#111827", fontSize: "0.75rem" }}>Min Level: <strong>{minLevel} {item.unit}</strong></Typography>
+                  <Typography variant="caption" sx={{ color: "#111827", fontSize: "0.75rem" }}>Reorder Level: <strong>{reorderLevel} {item.unit}</strong></Typography>
+                  <Typography variant="caption" sx={{ fontWeight: 700, color: "#111827", fontSize: "0.75rem" }}>
                     Valuation: ₹{totalValuation.toLocaleString("en-IN")}
                   </Typography>
                 </Box>
@@ -406,7 +407,7 @@ const StockDetail = () => {
 
             {/* Technical Specifications Breakdown */}
             <Paper elevation={0} sx={{ p: 3, borderRadius: "14px", border: `1px solid ${COLORS.border}`, backgroundColor: "#FFFFFF" }}>
-              <Typography variant="subtitle2" sx={{ fontWeight: 700, color: COLORS.primary, mb: 2, textTransform: "uppercase", fontSize: "0.75rem", letterSpacing: "0.05em" }}>
+              <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827", mb: 2, textTransform: "uppercase", fontSize: "0.75rem", letterSpacing: "0.05em" }}>
                 Technical Specifications ({item.category_name})
               </Typography>
 
@@ -417,10 +418,10 @@ const StockDetail = () => {
                   return (
                     <Grid item xs={12} sm={6} key={key}>
                       <Box sx={{ p: 1.5, bgcolor: "#FAFBFC", borderRadius: "8px", border: `1px solid ${COLORS.border}` }}>
-                        <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontWeight: 700, display: "block", fontSize: "0.68rem" }}>
+                        <Typography variant="caption" sx={{ color: "#111827", fontWeight: 700, display: "block", fontSize: "0.68rem" }}>
                           {formattedKey}
                         </Typography>
-                        <Typography variant="subtitle2" sx={{ color: COLORS.textPrimary, fontWeight: 600, fontSize: "0.8125rem" }}>
+                        <Typography variant="subtitle2" sx={{ color: "#111827", fontWeight: 600, fontSize: "0.8125rem" }}>
                           {String(val)}
                         </Typography>
                       </Box>
@@ -436,7 +437,7 @@ const StockDetail = () => {
       {/* ── Transaction History Logs Table ──────────────────── */}
       <Paper elevation={0} sx={{ p: 3, borderRadius: "14px", border: `1px solid ${COLORS.border}`, backgroundColor: "#FFFFFF" }}>
         <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2 }}>
-          <Typography variant="h6" sx={{ fontWeight: 700, color: COLORS.primary, fontFamily: "'Outfit', sans-serif" }}>
+          <Typography variant="h6" sx={{ fontWeight: 700, color: "#111827", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
             Stock Movement & Transaction Logs ({item.transactions?.length || 0})
           </Typography>
           <Button
@@ -494,10 +495,10 @@ const StockDetail = () => {
                   <TableCell sx={{ fontSize: "0.8125rem" }}>₹{Number(txn.unit_price).toLocaleString("en-IN")}</TableCell>
                   <TableCell sx={{ fontWeight: 700, color: COLORS.success, fontSize: "0.8125rem" }}>₹{Number(txn.total_value).toLocaleString("en-IN")}</TableCell>
                   <TableCell>
-                    <Typography variant="caption" display="block" sx={{ fontWeight: 600, color: COLORS.textPrimary }}>
+                    <Typography variant="caption" display="block" sx={{ fontWeight: 600, color: "#111827" }}>
                       {txn.reference_type} {txn.reference_number ? `(${txn.reference_number})` : ""}
                     </Typography>
-                    {txn.vendor_name && <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontSize: "0.72rem" }}>{txn.vendor_name}</Typography>}
+                    {txn.vendor_name && <Typography variant="caption" sx={{ color: "#111827", fontSize: "0.72rem" }}>{txn.vendor_name}</Typography>}
                   </TableCell>
                   <TableCell sx={{ fontSize: "0.8125rem" }}>{txn.user_name || "Admin"}</TableCell>
                   <TableCell sx={{ fontSize: "0.78rem", color: COLORS.textSecondary }}>{new Date(txn.created_at).toLocaleString()}</TableCell>
@@ -539,7 +540,7 @@ const StockDetail = () => {
             <Box sx={{ width: 32, height: 32, borderRadius: "8px", bgcolor: COLORS.dangerSoft, color: COLORS.danger, display: "flex", alignItems: "center", justifyContent: "center" }}>
               <DeleteIcon sx={{ fontSize: 18 }} />
             </Box>
-            <Typography variant="h6" sx={{ fontSize: "1rem", fontWeight: 700, color: COLORS.textPrimary, fontFamily: "'Outfit', sans-serif" }}>
+            <Typography variant="h6" sx={{ fontSize: "1rem", fontWeight: 700, color: "#111827", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
               Confirm Delete
             </Typography>
           </Box>
@@ -549,10 +550,10 @@ const StockDetail = () => {
         </DialogTitle>
 
         <DialogContent sx={{ p: 3, backgroundColor: "#FAFBFC" }}>
-          <Typography variant="body2" sx={{ color: COLORS.textPrimary, fontSize: "0.875rem", lineHeight: 1.6 }}>
+          <Typography variant="body2" sx={{ color: "#111827", fontSize: "0.875rem", lineHeight: 1.6 }}>
             Are you sure you want to delete <strong>{item.name}</strong> ({item.item_code})?
           </Typography>
-          <Typography variant="caption" sx={{ color: COLORS.danger, display: "block", mt: 1, fontWeight: 500 }}>
+          <Typography variant="caption" sx={{ color: "#111827", display: "block", mt: 1, fontWeight: 500 }}>
             This action cannot be undone and will delete all associated inventory logs.
           </Typography>
         </DialogContent>

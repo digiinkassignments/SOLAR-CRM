@@ -1,0 +1,1 @@
+﻿const fs=require('fs');(async()=>{const png=await require('../services/greetingMail').defaultCard({customer_name:'Birthday Preview'},{company_name:'Solar CRM',company_phone:'Company helpline'});fs.writeFileSync('/tmp/birthday-card-preview.png',png);console.log('PASS default birthday poster rendered');})().catch(e=>{console.error(e.code||e.name);process.exit(1)});

@@ -26,6 +26,7 @@ const permissions = {
   ],
   'application-manager': [
     'dashboard:view',
+    'projects:view',
     'subsidies:view',
     'subsidies:edit',
     'loans:view',
@@ -85,6 +86,7 @@ function allowed(role, method, pathname) {
     if (read && /^\/api\/quotation-governance\/(pending|\d+\/revisions)$/.test(p)) return true;
   }
   if (role === 'application-manager' && /^\/api\/(subsidy|loans)(?:\/|$)/.test(p)) return true;
+  if (role === 'application-manager' && read && /^\/api\/projects(?:\/|$)/.test(p)) return true;
   return false;
 }
 module.exports = { portalRole, ensurePortalRoles, allowed, permissions };

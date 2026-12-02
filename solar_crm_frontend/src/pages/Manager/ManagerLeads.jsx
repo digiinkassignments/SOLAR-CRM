@@ -1,3 +1,4 @@
+import { uiColors } from '../../theme/tokens';
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import {
   Avatar,
@@ -82,15 +83,15 @@ import SubsidyTrackerDrawer from "../../components/SubsidyTrackerDrawer";
 import { getSurveyByLead } from "../../services/surveyService";
 
 const COLORS = {
-  primary: "#0F172A",
-  primaryDark: "#020617",
+  primary: uiColors.primary,
+  primaryDark: uiColors.primaryDark,
   primarySoft: "#FEF3C7",
   bg: "#F4F6FA",
   card: "#FFFFFF",
   border: "#E2E8F0",
   borderStrong: "#CBD5E1",
-  textPrimary: "#0F172A",
-  textSecondary: "#64748B",
+  textPrimary: "#111827",
+  textSecondary: "#374151",
   textMuted: "#94A3B8",
   success: "#16A34A",
   successSoft: "#DCFCE7",
@@ -150,7 +151,7 @@ const INITIAL_FILTERS = {
 };
 
 const controlSx = {
-  fontFamily: "'Inter', sans-serif",
+  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
   "& .MuiOutlinedInput-root": {
     borderRadius: "8px",
     backgroundColor: "#FAFBFC",
@@ -163,7 +164,7 @@ const controlSx = {
   },
   "& .MuiSelect-select": {
     fontSize: "0.8125rem",
-    fontFamily: "'Inter', sans-serif",
+    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
   },
 };
 
@@ -172,7 +173,7 @@ const dateControlSx = {
   "& .MuiOutlinedInput-root": {
     ...controlSx["& .MuiOutlinedInput-root"],
     "& input[type='date']": {
-      fontFamily: "'Inter', sans-serif",
+      fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
       fontSize: "0.8125rem",
       colorScheme: "light",
     },
@@ -191,11 +192,11 @@ const FieldLabel = ({ children }) => (
     sx={{
       fontSize: "0.6875rem",
       fontWeight: 600,
-      color: COLORS.textSecondary,
+      color: "#111827",
       textTransform: "uppercase",
       letterSpacing: "0.05em",
       mb: 0.5,
-      fontFamily: "'Inter', sans-serif",
+      fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
     }}
   >
     {children}
@@ -253,7 +254,7 @@ const StatusChip = ({ status }) => {
         fontSize: "0.6875rem",
         height: 22,
         borderRadius: "6px",
-        fontFamily: "'Inter', sans-serif",
+        fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
       }}
     />
   );
@@ -274,7 +275,7 @@ const PriorityChip = ({ priority }) => {
         fontSize: "0.6875rem",
         height: 22,
         borderRadius: "6px",
-        fontFamily: "'Inter', sans-serif",
+        fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
       }}
     />
   );
@@ -307,12 +308,12 @@ const KpiCard = ({ icon, label, value, accent, loading, index = 0 }) => (
           <Typography
             variant="caption"
             sx={{
-              color: COLORS.textSecondary,
+              color: "#111827",
               fontWeight: 600,
               fontSize: "0.6875rem",
               textTransform: "uppercase",
               letterSpacing: "0.04em",
-              fontFamily: "'Inter', sans-serif",
+              fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
             }}
           >
             {label}
@@ -336,9 +337,9 @@ const KpiCard = ({ icon, label, value, accent, loading, index = 0 }) => (
             variant="h5"
             sx={{
               fontWeight: 700,
-              color: COLORS.textPrimary,
+              color: "#111827",
               fontSize: "1.25rem",
-              fontFamily: "'Inter', sans-serif",
+              fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
             }}
           >
             {value}
@@ -619,9 +620,6 @@ export default function ManagerLeads() {
       errors.required_kw =
         "Required kW is mandatory when Interest Status is Interested";
     }
-    if (data.interest_status === "Not Interested" && !data.remark.trim()) {
-      errors.remark = "Remark is mandatory when Interest Status is Not Interested";
-    }
     return errors;
   };
 
@@ -728,7 +726,7 @@ export default function ManagerLeads() {
           }
           sx={{ mb: 2 }}
         >
-          <Stack direction="row" alignItems="center" gap={0.5}>
+          <Stack direction="row" alignItems="center" spacing={0.5}>
             <HomeOutlinedIcon
               sx={{ fontSize: "0.8rem", color: COLORS.textMuted }}
             />
@@ -736,8 +734,8 @@ export default function ManagerLeads() {
               sx={{
                 fontSize: "0.8125rem",
                 fontWeight: 500,
-                color: COLORS.textMuted,
-                fontFamily: "'Inter', sans-serif",
+                color: "#111827",
+                fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
               }}
             >
               Dashboard
@@ -747,8 +745,8 @@ export default function ManagerLeads() {
             sx={{
               fontSize: "0.8125rem",
               fontWeight: 600,
-              color: COLORS.primaryDark,
-              fontFamily: "'Inter', sans-serif",
+              color: "#111827",
+              fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
             }}
           >
             Manager Leads
@@ -778,7 +776,7 @@ export default function ManagerLeads() {
                 fontWeight: 700,
                 color: "#FFF",
                 fontSize: "1.25rem",
-                fontFamily: "'Inter', sans-serif",
+                fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                 letterSpacing: "-0.01em",
               }}
             >
@@ -789,7 +787,7 @@ export default function ManagerLeads() {
                 color: "rgba(255,255,255,0.7)",
                 fontSize: "0.8125rem",
                 mt: 0.4,
-                fontFamily: "'Inter', sans-serif",
+                fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
               }}
             >
               Track, create & reassign solar leads across your sales team
@@ -798,7 +796,7 @@ export default function ManagerLeads() {
           <Stack
             direction="row"
             alignItems="center"
-            gap={1.2}
+            spacing={1.2}
             sx={{ flexShrink: 0, position: "relative", zIndex: 1 }}
           >
             <Button
@@ -815,7 +813,7 @@ export default function ManagerLeads() {
                 fontSize: "0.8125rem",
                 borderColor: "rgba(255,255,255,0.3)",
                 color: "#FFF",
-                fontFamily: "'Inter', sans-serif",
+                fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                 "&:hover": { borderColor: "#FFF", backgroundColor: "rgba(255,255,255,0.1)" },
               }}
             >
@@ -865,7 +863,7 @@ export default function ManagerLeads() {
                 backgroundColor: "#FFF",
                 color: COLORS.primaryDark,
                 boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
-                fontFamily: "'Inter', sans-serif",
+                fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                 "&:hover": { backgroundColor: "#F1F5F9", boxShadow: "0 4px 12px rgba(0,0,0,0.15)" },
               }}
             >
@@ -972,12 +970,12 @@ export default function ManagerLeads() {
                 }
                 sx={controlSx}
               >
-                <MenuItem value="" sx={{ fontSize: "0.8125rem", fontFamily: "'Inter', sans-serif" }}>All</MenuItem>
+                <MenuItem value="" sx={{ fontSize: "0.8125rem", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>All</MenuItem>
                 {STATUS_OPTIONS.map((s) => (
                   <MenuItem
                     key={s}
                     value={s}
-                    sx={{ fontSize: "0.8125rem", fontFamily: "'Inter', sans-serif" }}
+                    sx={{ fontSize: "0.8125rem", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
                   >
                     {s}
                   </MenuItem>
@@ -997,12 +995,12 @@ export default function ManagerLeads() {
                 }
                 sx={controlSx}
               >
-                <MenuItem value="" sx={{ fontSize: "0.8125rem", fontFamily: "'Inter', sans-serif" }}>All</MenuItem>
+                <MenuItem value="" sx={{ fontSize: "0.8125rem", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>All</MenuItem>
                 {PRIORITY_OPTIONS.map((p) => (
                   <MenuItem
                     key={p}
                     value={p}
-                    sx={{ fontSize: "0.8125rem", fontFamily: "'Inter', sans-serif" }}
+                    sx={{ fontSize: "0.8125rem", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
                   >
                     {p}
                   </MenuItem>
@@ -1022,12 +1020,12 @@ export default function ManagerLeads() {
                 }
                 sx={controlSx}
               >
-                <MenuItem value="" sx={{ fontSize: "0.8125rem", fontFamily: "'Inter', sans-serif" }}>All</MenuItem>
+                <MenuItem value="" sx={{ fontSize: "0.8125rem", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>All</MenuItem>
                 {LEAD_SOURCE_OPTIONS.map((s) => (
                   <MenuItem
                     key={s}
                     value={s}
-                    sx={{ fontSize: "0.8125rem", fontFamily: "'Inter', sans-serif" }}
+                    sx={{ fontSize: "0.8125rem", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
                   >
                     {s}
                   </MenuItem>
@@ -1050,12 +1048,12 @@ export default function ManagerLeads() {
                 }
                 sx={controlSx}
               >
-                <MenuItem value="" sx={{ fontSize: "0.8125rem", fontFamily: "'Inter', sans-serif" }}>Everyone</MenuItem>
+                <MenuItem value="" sx={{ fontSize: "0.8125rem", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>Everyone</MenuItem>
                 {teamMembers.map((u) => (
                   <MenuItem
                     key={u.id}
                     value={u.id}
-                    sx={{ fontSize: "0.8125rem", fontFamily: "'Inter', sans-serif" }}
+                    sx={{ fontSize: "0.8125rem", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
                   >
                     {u.full_name}
                   </MenuItem>
@@ -1098,7 +1096,7 @@ export default function ManagerLeads() {
                           width: head.width,
                           borderBottom: `2px solid ${COLORS.border}`,
                           whiteSpace: "nowrap",
-                          fontFamily: "'Inter', sans-serif",
+                          fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                         }}
                       >
                         {head.label}
@@ -1125,7 +1123,7 @@ export default function ManagerLeads() {
                           textAlign: "center",
                           py: 8,
                           color: COLORS.textMuted,
-                          fontFamily: "'Inter', sans-serif",
+                          fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                         }}
                       >
                         No Leads Found
@@ -1155,9 +1153,9 @@ export default function ManagerLeads() {
                             <Typography
                               sx={{
                                 fontWeight: 700,
-                                color: COLORS.primary,
+                                color: "#111827",
                                 fontSize: "0.78rem",
-                                fontFamily: "'Inter', sans-serif",
+                                fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                               }}
                             >
                               {row.lead_code}
@@ -1178,7 +1176,7 @@ export default function ManagerLeads() {
                                   fontSize: "0.65rem",
                                   bgcolor: COLORS.primaryDark,
                                   fontWeight: 600,
-                                  fontFamily: "'Inter', sans-serif",
+                                  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                                 }}
                               >
                                 {getInitials(row.customer_name)}
@@ -1189,7 +1187,7 @@ export default function ManagerLeads() {
                                   sx={{
                                     fontWeight: 600,
                                     fontSize: "0.8rem",
-                                    fontFamily: "'Inter', sans-serif",
+                                    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                                     lineHeight: 1.2,
                                   }}
                                 >
@@ -1198,8 +1196,8 @@ export default function ManagerLeads() {
                                 <Typography
                                   sx={{
                                     fontSize: "0.7rem",
-                                    color: COLORS.textSecondary,
-                                    fontFamily: "'Inter', sans-serif",
+                                    color: "#111827",
+                                    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                                   }}
                                 >
                                   {row.mobile_number}
@@ -1214,7 +1212,7 @@ export default function ManagerLeads() {
                               fontSize: "0.75rem",
                               whiteSpace: "nowrap",
                               color: COLORS.textSecondary,
-                              fontFamily: "'Inter', sans-serif",
+                              fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                             }}
                           >
                             {row.city || row.state || "—"}
@@ -1224,11 +1222,11 @@ export default function ManagerLeads() {
                           <TableCell
                             sx={{
                               fontSize: "0.75rem",
-                              fontFamily: "'Inter', sans-serif",
+                              fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                               whiteSpace: "nowrap",
                             }}
                           >
-                            <Typography sx={{ fontSize: "0.75rem", fontWeight: 500, color: COLORS.textPrimary }}>
+                            <Typography sx={{ fontSize: "0.75rem", fontWeight: 500, color: "#111827" }}>
                               {row.solar_requirement || "Residential"}
                               {row.required_kw ? ` · ${row.required_kw} kW` : ""}
                             </Typography>
@@ -1251,7 +1249,7 @@ export default function ManagerLeads() {
                               whiteSpace: "nowrap",
                               color: COLORS.textSecondary,
                               fontWeight: 500,
-                              fontFamily: "'Inter', sans-serif",
+                              fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                             }}
                           >
                             {row.assigned_to_name || "Unassigned"}
@@ -1263,7 +1261,7 @@ export default function ManagerLeads() {
                               fontSize: "0.72rem",
                               whiteSpace: "nowrap",
                               color: COLORS.textMuted,
-                              fontFamily: "'Inter', sans-serif",
+                              fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                             }}
                           >
                             {formatDate(row.next_follow_up_date)}
@@ -1389,7 +1387,7 @@ export default function ManagerLeads() {
                 "& .MuiTablePagination-displayedRows, & .MuiTablePagination-selectLabel": {
                   fontSize: "0.78rem",
                   color: COLORS.textSecondary,
-                  fontFamily: "'Inter', sans-serif",
+                  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                 },
               }}
             />
@@ -1422,7 +1420,7 @@ export default function ManagerLeads() {
               py: 1.2,
               px: 1.5,
               fontSize: "0.8125rem",
-              fontFamily: "'Inter', sans-serif",
+              fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
               gap: 1.5,
               "&:hover": { backgroundColor: COLORS.primarySoft },
             }}
@@ -1446,7 +1444,7 @@ export default function ManagerLeads() {
               py: 1.2,
               px: 1.5,
               fontSize: "0.8125rem",
-              fontFamily: "'Inter', sans-serif",
+              fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
               gap: 1.5,
               "&:hover": { backgroundColor: COLORS.purpleSoft },
             }}
@@ -1483,8 +1481,8 @@ export default function ManagerLeads() {
                 sx={{
                   fontWeight: 700,
                   fontSize: "1rem",
-                  color: COLORS.textPrimary,
-                  fontFamily: "'Inter', sans-serif",
+                  color: "#111827",
+                  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                 }}
               >
                 Reassign Lead
@@ -1516,11 +1514,11 @@ export default function ManagerLeads() {
                 <Typography
                   sx={{
                     fontSize: "0.6875rem",
-                    color: COLORS.textMuted,
+                    color: "#111827",
                     fontWeight: 600,
                     textTransform: "uppercase",
                     mb: 0.5,
-                    fontFamily: "'Inter', sans-serif",
+                    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                   }}
                 >
                   Lead
@@ -1529,7 +1527,7 @@ export default function ManagerLeads() {
                   sx={{
                     fontSize: "0.9375rem",
                     fontWeight: 600,
-                    fontFamily: "'Inter', sans-serif",
+                    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                   }}
                 >
                   {activeLead.customer_name} ({activeLead.lead_code})
@@ -1566,7 +1564,7 @@ export default function ManagerLeads() {
                           height: 28,
                           fontSize: "0.7rem",
                           bgcolor: COLORS.primaryDark,
-                          fontFamily: "'Inter', sans-serif",
+                          fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                         }}
                       >
                         {getInitials(option.full_name)}
@@ -1575,7 +1573,7 @@ export default function ManagerLeads() {
                         sx={{
                           fontWeight: 500,
                           fontSize: "0.875rem",
-                          fontFamily: "'Inter', sans-serif",
+                          fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                         }}
                       >
                         {option.full_name}
@@ -1598,7 +1596,7 @@ export default function ManagerLeads() {
                 fontWeight: 600,
                 fontSize: "0.875rem",
                 backgroundColor: COLORS.primary,
-                fontFamily: "'Inter', sans-serif",
+                fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                 "&:hover": { backgroundColor: COLORS.primaryDark },
                 "&.Mui-disabled": {
                   backgroundColor: COLORS.border,
@@ -1639,7 +1637,7 @@ export default function ManagerLeads() {
             sx={{
               fontSize: "1.0625rem",
               fontWeight: 700,
-              fontFamily: "'Inter', sans-serif",
+              fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
               pb: 1.5,
               borderBottom: `1px solid ${COLORS.border}`,
               display: "flex",
@@ -1688,9 +1686,9 @@ export default function ManagerLeads() {
                     <Typography
                       sx={{
                         fontSize: "0.8125rem",
-                        color: COLORS.warning,
+                        color: "#111827",
                         fontWeight: 700,
-                        fontFamily: "'Inter', sans-serif",
+                        fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                       }}
                     >
                       Duplicate Lead Detected
@@ -1702,7 +1700,7 @@ export default function ManagerLeads() {
                       color: "#92400E",
                       fontWeight: 500,
                       lineHeight: 1.6,
-                      fontFamily: "'Inter', sans-serif",
+                      fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                       mb: 1,
                     }}
                   >
@@ -1721,7 +1719,7 @@ export default function ManagerLeads() {
                       color: "#A16207",
                       fontWeight: 500,
                       lineHeight: 1.5,
-                      fontFamily: "'Inter', sans-serif",
+                      fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                       fontStyle: "italic",
                     }}
                   >
@@ -1750,9 +1748,9 @@ export default function ManagerLeads() {
                   <Typography
                     sx={{
                       fontSize: "0.8125rem",
-                      color: COLORS.primary,
+                      color: "#111827",
                       fontWeight: 500,
-                      fontFamily: "'Inter', sans-serif",
+                      fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                     }}
                   >
                     Checking for duplicate lead...
@@ -1834,14 +1832,14 @@ export default function ManagerLeads() {
                     }
                     sx={controlSx}
                   >
-                    <MenuItem value="" sx={{ fontSize: "0.8125rem", fontFamily: "'Inter', sans-serif" }}>
+                    <MenuItem value="" sx={{ fontSize: "0.8125rem", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
                       <em>Unassigned</em>
                     </MenuItem>
                     {teamMembers.map((u) => (
                       <MenuItem
                         key={u.id}
                         value={u.id}
-                        sx={{ fontSize: "0.8125rem", fontFamily: "'Inter', sans-serif" }}
+                        sx={{ fontSize: "0.8125rem", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
                       >
                         {u.full_name}
                       </MenuItem>
@@ -1860,14 +1858,14 @@ export default function ManagerLeads() {
                     onChange={handleStateChange}
                     sx={controlSx}
                   >
-                    <MenuItem value="" sx={{ fontFamily: "'Inter', sans-serif", fontSize: "0.8125rem" }}>
+                    <MenuItem value="" sx={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontSize: "0.8125rem" }}>
                       Select State
                     </MenuItem>
                     {indianStates.map((s) => (
                       <MenuItem
                         key={s.isoCode}
                         value={s.name}
-                        sx={{ fontSize: "0.8125rem", fontFamily: "'Inter', sans-serif" }}
+                        sx={{ fontSize: "0.8125rem", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
                       >
                         {s.name}
                       </MenuItem>
@@ -1887,14 +1885,14 @@ export default function ManagerLeads() {
                     disabled={!formData.state}
                     sx={controlSx}
                   >
-                    <MenuItem value="" sx={{ fontFamily: "'Inter', sans-serif", fontSize: "0.8125rem" }}>
+                    <MenuItem value="" sx={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontSize: "0.8125rem" }}>
                       {formData.state ? "Select City" : "Select state first"}
                     </MenuItem>
                     {cityOptions.map((c) => (
                       <MenuItem
                         key={c.name}
                         value={c.name}
-                        sx={{ fontSize: "0.8125rem", fontFamily: "'Inter', sans-serif" }}
+                        sx={{ fontSize: "0.8125rem", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}
                       >
                         {c.name}
                       </MenuItem>
@@ -2213,7 +2211,7 @@ export default function ManagerLeads() {
                 px: 3,
                 fontSize: "0.875rem",
                 backgroundColor: COLORS.primary,
-                fontFamily: "'Inter', sans-serif",
+                fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                 "&:hover": { backgroundColor: COLORS.primaryDark },
                 "&.Mui-disabled": {
                   backgroundColor: COLORS.border,
@@ -2263,7 +2261,7 @@ export default function ManagerLeads() {
               borderRadius: "10px",
               fontWeight: 600,
               fontSize: "0.875rem",
-              fontFamily: "'Inter', sans-serif",
+              fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
             }}
           >
             {snackbar.message}

@@ -1,0 +1,8 @@
+const {chromium}=require('../.tmp/project-ui/node_modules/playwright'),assert=require('node:assert/strict');
+(async()=>{const b=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});try{const p=await b.newPage();p.on('pageerror',e=>console.error(e.message));await p.route('**/api/**',r=>new URL(r.request().url()).pathname.startsWith('/api/')?r.fulfill({json:{success:true,data:{hsn_codes:{},hsn_approved:false,fields:[]}}}):r.continue());await p.goto('http://127.0.0.1:4175/enquire');await p.evaluate(async()=>{const {mount}=await import('/qa-quotation-gates.jsx');mount();});const t=p.locator('#test-root');await t.getByRole('switch',{name:'Charge GST on this quotation'}).waitFor();assert.equal(await t.getByRole('switch',{name:'Charge GST on this quotation'}).isChecked(),false);await t.getByRole('switch',{name:'Charge GST on this quotation'}).check();assert.equal(await t.getByRole('switch',{name:'Charge GST on this quotation'}).isChecked(),true);await t.getByRole('switch',{name:'Charge GST on this quotation'}).uncheck();assert.equal(await t.getByText('I have reviewed',{exact:false}).count(),0);assert.equal(await t.getByText('Use a Super Admin',{exact:false}).count(),0);assert.equal(await t.locator('#issue').innerText(),'Ready to generate');await t.getByRole('button',{name:'Remove line 1',exact:true}).click();assert.equal(await t.locator('#issue').innerText(),'Ready to generate');console.log('PASS residential GST switch without admin approval, no BOM checkbox, standard inclusion and empty BOM generate validation');}finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});
+
+
+
+
+
+

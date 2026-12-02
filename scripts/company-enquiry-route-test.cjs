@@ -1,0 +1,14 @@
+﻿const assert=require('node:assert/strict'),express=require('../solar_crm_backend/node_modules/express');process.env.JWT_SECRET='local-qr-route-test-only';
+const events=require('../solar_crm_backend/services/leadActivityEvents');events.prepare=async()=>{};
+const intake=require('../solar_crm_backend/services/automaticLeadIntake');let received=[];intake.receive=async(req,provider,key,fields,note)=>{received.push({db:req.db.tenant,provider,key,fields,note});return{id:1};};
+const config={enabled:true,title:'Solar enquiry',description:'Contact us',thank_you:'Thanks',fields:['email','city','solar_requirement','required_kw','address','note']};
+const db={tenant:'one',query:async sql=>sql.startsWith('SELECT config')?[[{config}]]:[[]]};
+const app=express();app.use(express.json());app.use((req,res,next)=>{req.db=db;req.clientInfo={id:req.headers['x-test-tenant']==='two'?2:1,status:'Active',business_name:'Test Solar'};next();});app.use('/api/enquiry',require('../solar_crm_backend/routes/publicEnquiryRoutes'));
+(async()=>{const server=app.listen(0,'127.0.0.1');await new Promise(r=>server.once('listening',r));try{const base='http://127.0.0.1:'+server.address().port+'/api/enquiry';const get=await fetch(base);assert.equal(get.status,200);const form=(await get.json()).data;assert(form.form_token);assert(!('updated_by' in form));
+const body={form_token:form.form_token,customer_name:'Test Customer',mobile_number:'9876543210',email:'test@example.com',city:'Jaipur',solar_requirement:'Residential',required_kw:'3.5',address:'Test roof',note:'Call in evening',consent:true};const post=(b,headers={})=>fetch(base,{method:'POST',headers:{'content-type':'application/json',...headers},body:JSON.stringify(b)});
+assert.equal((await post({...body,consent:false})).status,400);assert.equal(received.length,0);
+assert.equal((await post({...body,required_kw:-1})).status,400);assert.equal((await post(body,{'x-test-tenant':'two'})).status,400);
+assert.equal((await post(body)).status,200);assert.equal(received.length,1);assert.equal(received[0].db,'one');assert.equal(received[0].fields.required_kw,'3.5');assert.equal(received[0].provider,'website');
+assert.equal((await post(body)).status,200);assert.equal(received[0].key,received[1].key,'retry must reuse same intake key');
+assert.equal((await post({...body,website:'spam'})).status,400);assert.equal((await fetch(base+'/manage')).status,401);config.enabled=false;assert.equal((await fetch(base)).status,404);
+console.log('PASS public config, validation, tenant token isolation, consent, idempotency key, honeypot, access guard, paused form');}finally{server.close();}})().catch(e=>{console.error(e);process.exitCode=1});

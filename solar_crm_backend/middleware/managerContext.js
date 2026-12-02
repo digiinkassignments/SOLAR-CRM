@@ -81,6 +81,10 @@ module.exports = async (req, res, next) => {
         }
       }
     }
+    let selectedLoanCustomer=false;
+    if(module==='loans'&&req.method==='POST'&&!key&&body.customer_id){
+      try{await require('../services/customerWorkspace').accessibleCustomer(req.db,body.customer_id,user);selectedLoanCustomer=true;}catch(e){if([403,404].includes(e.status))return deny();throw e;}
+    }
     if (module === 'users' && key && !['team', 'fcm-token'].includes(key))
       return res.sendStatus(403);
     if (module === 'customers' && parts[3] === 'restore') return next();
@@ -101,14 +105,15 @@ module.exports = async (req, res, next) => {
       const where = module === 'projects' ? '(id=? OR project_uuid=? OR project_number=?)' : 'id=?';
       const values = module === 'projects' ? [Number(key) || 0, key, key] : [key];
       const [rows] = await req.db.query(
-        `SELECT lead_id${module === 'customers' ? ',assigned_to' : ''} FROM ${table} WHERE ${where} LIMIT 1`,
+        `SELECT lead_id${module === 'customers' ? ',assigned_to' : module==='loans'?',customer_id':''} FROM ${table} WHERE ${where} LIMIT 1`,
         values
       );
       if (
         !rows[0] ||
         !(
           (await allowedLead(rows[0].lead_id)) ||
-          (module === 'customers' && !rows[0].lead_id && (await allowedRep(rows[0].assigned_to)))
+          (module === 'customers' && !rows[0].lead_id && (await allowedRep(rows[0].assigned_to))) ||
+          (module==='loans'&&!rows[0].lead_id&&rows[0].customer_id&&await (async()=>{try{await require('../services/customerWorkspace').accessibleCustomer(req.db,rows[0].customer_id,user);return true;}catch(e){if([403,404].includes(e.status))return false;throw e;}})())
         )
       )
         return deny();
@@ -153,7 +158,7 @@ module.exports = async (req, res, next) => {
       req.method === 'POST' &&
       !key &&
       ['projects', 'quotations', 'invoices', 'loans'].includes(module) &&
-      !leadId
+      !leadId && !(module==='loans'&&selectedLoanCustomer)
     )
       return res
         .status(400)

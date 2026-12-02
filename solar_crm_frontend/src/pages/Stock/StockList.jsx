@@ -1,3 +1,4 @@
+import { uiColors } from '../../theme/tokens';
 import useWorkspaceNavigate from "../../hooks/useWorkspaceNavigate";
 import { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
@@ -63,9 +64,9 @@ const API_BASE_URL =
    DESIGN TOKENS (Matching Leads.jsx)
    ============================================================ */
 const COLORS = {
-  primary: "#0F172A",
-  primaryDark: "#020617",
-  primarySoft: "#F1F5F9",
+  primary: uiColors.primary,
+  primaryDark: uiColors.primaryDark,
+  primarySoft: uiColors.primarySoft,
   secondary: "#F59E0B",
   secondaryDark: "#D97706",
   secondarySoft: "#FEF3C7",
@@ -73,8 +74,8 @@ const COLORS = {
   card: "#FFFFFF",
   border: "#E2E8F0",
   borderStrong: "#CBD5E1",
-  textPrimary: "#1E293B",
-  textSecondary: "#64748B",
+  textPrimary: "#111827",
+  textSecondary: "#374151",
   textMuted: "#94A3B8",
   success: "#16A34A",
   successSoft: "#DCFCE7",
@@ -98,7 +99,7 @@ const controlSx = {
     "&.Mui-focused fieldset": { borderColor: COLORS.primary, borderWidth: "1.5px" },
   },
   "& .MuiInputBase-input": {
-    fontFamily: "'Inter', sans-serif",
+    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
     fontSize: "0.8125rem",
     py: 0.8,
   },
@@ -106,11 +107,11 @@ const controlSx = {
     display: "flex",
     alignItems: "center",
     fontSize: "0.8125rem",
-    fontFamily: "'Inter', sans-serif",
+    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
     py: 0.8,
   },
   "& .MuiInputLabel-root": {
-    fontFamily: "'Inter', sans-serif",
+    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
     fontSize: "0.8125rem",
     color: COLORS.textSecondary,
     "&.Mui-focused": { color: COLORS.primary },
@@ -160,12 +161,12 @@ const KpiCard = ({ icon, label, value, subtext, accent, onClick, index = 0 }) =>
           <Typography
             variant="caption"
             sx={{
-              color: COLORS.textSecondary,
+              color: "#111827",
               fontWeight: 600,
               fontSize: "0.6875rem",
               letterSpacing: "0.05em",
               textTransform: "uppercase",
-              fontFamily: "'Inter', sans-serif",
+              fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
             }}
           >
             {label}
@@ -178,16 +179,16 @@ const KpiCard = ({ icon, label, value, subtext, accent, onClick, index = 0 }) =>
           variant="h5"
           sx={{
             fontWeight: 700,
-            color: COLORS.textPrimary,
+            color: "#111827",
             fontSize: "1.35rem",
             lineHeight: 1.2,
-            fontFamily: "'Inter', sans-serif",
+            fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
             mb: 0.4,
           }}
         >
           {value}
         </Typography>
-        <Typography variant="caption" sx={{ color: COLORS.textMuted, fontSize: "0.72rem", fontFamily: "'Inter', sans-serif", mt: "auto" }}>
+        <Typography variant="caption" sx={{ color: "#111827", fontSize: "0.72rem", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", mt: "auto" }}>
           {subtext}
         </Typography>
       </CardContent>
@@ -370,10 +371,10 @@ const StockList = () => {
       <Box sx={{ mb: 3, mt: 2, p: { xs: 2, sm: 2.5 }, bgcolor: COLORS.card, border: `1px solid ${COLORS.border}`, borderRadius: "14px" }}>
         {/* Title Row */}
         <Box sx={{ mb: 2 }}>
-          <Typography variant="h5" sx={{ fontFamily: "'Outfit', sans-serif", fontWeight: 700, color: COLORS.primary, fontSize: { xs: "1.25rem", sm: "1.4rem" } }}>
+          <Typography variant="h5" sx={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 700, color: "#111827", fontSize: { xs: "1.25rem", sm: "1.4rem" } }}>
             Stock Management
           </Typography>
-          <Typography variant="body2" sx={{ color: COLORS.textSecondary, fontSize: "0.8125rem", mt: 0.3 }}>
+          <Typography variant="body2" sx={{ color: "#111827", fontSize: "0.8125rem", mt: 0.3 }}>
             Track solar panels, inverters, mounting structures, cables, BOS & warehouse inventory valuations.
           </Typography>
         </Box>
@@ -698,7 +699,7 @@ const StockList = () => {
         </Box>
       </Paper>
 
-      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1, mb: 2 }}><Typography sx={{ color: COLORS.textPrimary, fontWeight: 700, fontSize: "0.9rem" }}>Inventory items <Box component="span" sx={{ ml: 0.75, color: COLORS.textSecondary, fontWeight: 500 }}>({items.length})</Box></Typography><Typography sx={{ fontSize: "0.75rem", color: COLORS.textSecondary }}>Prices in INR</Typography></Box>
+      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 1, mb: 2 }}><Typography sx={{ color: "#111827", fontWeight: 700, fontSize: "0.9rem" }}>Inventory items <Box component="span" sx={{ ml: 0.75, color: COLORS.textSecondary, fontWeight: 500 }}>({items.length})</Box></Typography><Typography sx={{ fontSize: "0.75rem", color: "#111827" }}>Prices in INR</Typography></Box>
       {/* Loading Progress */}
       {loading && <LinearProgress color="warning" sx={{ mb: 2, borderRadius: "4px" }} />}
 
@@ -743,10 +744,10 @@ const StockList = () => {
           >
             <Inventory2Icon sx={{ fontSize: 32 }} />
           </Box>
-          <Typography variant="h6" sx={{ fontWeight: 700, color: COLORS.textPrimary, mb: 0.5, fontFamily: "'Outfit', sans-serif" }}>
+          <Typography variant="h6" sx={{ fontWeight: 700, color: "#111827", mb: 0.5, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
             No Stock Items Found
           </Typography>
-          <Typography variant="body2" sx={{ color: COLORS.textSecondary, maxWidth: 440, mx: "auto", mb: 2.5 }}>
+          <Typography variant="body2" sx={{ color: "#111827", maxWidth: 440, mx: "auto", mb: 2.5 }}>
             {search || selectedCategory || (selectedStatus && selectedStatus !== "all")
               ? "No items match your active filters. Try resetting search or category filters."
               : "Your inventory catalog is currently empty. Add items manually or import multiple SKUs using a CSV template."}
@@ -852,7 +853,7 @@ const StockList = () => {
                         variant="subtitle2"
                         sx={{
                           fontWeight: 700,
-                          color: COLORS.textPrimary,
+                          color: "#111827",
                           cursor: "pointer",
                           fontSize: "0.85rem",
                           display: "-webkit-box",
@@ -865,14 +866,14 @@ const StockList = () => {
                       >
                         {item.name}
                       </Typography>
-                      <Typography variant="caption" noWrap sx={{ color: COLORS.textSecondary, fontSize: "0.72rem", display: "block" }}>
+                      <Typography variant="caption" noWrap sx={{ color: "#111827", fontSize: "0.72rem", display: "block" }}>
                         {item.brand ? `${item.brand} ${item.model ? "• " + item.model : ""}` : item.item_code}
                       </Typography>
                     </Box>
                   </Box>
 
                   <CardContent sx={{ flex: 1, py: 2, px: 2 }}>
-                    <Box sx={{ display: "flex", alignItems: "baseline", gap: 0.75, mb: 1.5 }}><Typography sx={{ fontSize: "1.65rem", fontWeight: 800, lineHeight: 1.2 }}>{Number(item.current_stock || 0).toLocaleString("en-IN")}</Typography><Typography sx={{ color: COLORS.textSecondary, fontSize: "0.75rem" }}>{item.unit} available</Typography></Box>
+                    <Box sx={{ display: "flex", alignItems: "baseline", gap: 0.75, mb: 1.5 }}><Typography sx={{ fontSize: "1.65rem", fontWeight: 800, lineHeight: 1.2 }}>{Number(item.current_stock || 0).toLocaleString("en-IN")}</Typography><Typography sx={{ color: "#111827", fontSize: "0.75rem" }}>{item.unit} available</Typography></Box>
                     <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 1, mb: 1.5 }}>
                       <Chip label={item.item_code} size="small" variant="outlined" sx={{ fontWeight: 600, fontSize: "0.7rem", height: 20 }} />
                       {getStockStatusChip(item)}
@@ -880,18 +881,18 @@ const StockList = () => {
 
                     <Grid container spacing={1} sx={{ bgcolor: COLORS.bg, p: 1.2, borderRadius: "8px", border: `1px solid ${COLORS.border}` }}>
                       <Grid size={{ xs: 6 }}>
-                        <Typography variant="caption" display="block" sx={{ color: COLORS.textSecondary, fontSize: "0.68rem" }}>
+                        <Typography variant="caption" display="block" sx={{ color: "#111827", fontSize: "0.68rem" }}>
                           Unit Price
                         </Typography>
-                        <Typography variant="subtitle2" sx={{ fontWeight: 700, color: COLORS.textPrimary, fontSize: "0.8125rem" }}>
+                        <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827", fontSize: "0.8125rem" }}>
                           ₹{Number(item.unit_price).toLocaleString("en-IN")} / {item.unit}
                         </Typography>
                       </Grid>
                       <Grid size={{ xs: 6 }}>
-                        <Typography variant="caption" display="block" sx={{ color: COLORS.textSecondary, fontSize: "0.68rem" }}>
+                        <Typography variant="caption" display="block" sx={{ color: "#111827", fontSize: "0.68rem" }}>
                           Valuation
                         </Typography>
-                        <Typography variant="subtitle2" sx={{ fontWeight: 700, color: COLORS.success, fontSize: "0.8125rem" }}>
+                        <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827", fontSize: "0.8125rem" }}>
                           ₹{Number(item.current_stock * item.unit_price).toLocaleString("en-IN")}
                         </Typography>
                       </Grid>
@@ -1056,7 +1057,7 @@ const StockList = () => {
                           variant="subtitle2"
                           sx={{
                             fontWeight: 700,
-                            color: COLORS.textPrimary,
+                            color: "#111827",
                             cursor: "pointer",
                             fontSize: "0.85rem",
                             display: "-webkit-box",
@@ -1069,7 +1070,7 @@ const StockList = () => {
                         >
                           {item.name}
                         </Typography>
-                        <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontSize: "0.72rem", display: "block", mt: 0.2 }}>
+                        <Typography variant="caption" sx={{ color: "#111827", fontSize: "0.72rem", display: "block", mt: 0.2 }}>
                           SKU: {item.item_code} {item.barcode ? `• Barcode: ${item.barcode}` : ""}
                         </Typography>
                       </Box>
@@ -1219,39 +1220,39 @@ const StockList = () => {
       {/* Valuation Report Dialog */}
       <Dialog open={reportModalOpen} onClose={() => setReportModalOpen(false)} maxWidth="md" fullWidth PaperProps={{ sx: { borderRadius: "14px" } }}>
         <DialogTitle component="div" sx={{ backgroundColor: COLORS.primary, color: "#FFFFFF", fontWeight: 700, py: 2 }}>
-          <Typography variant="h6" sx={{ fontFamily: "'Outfit', sans-serif", fontWeight: 700 }}>
+          <Typography variant="h6" sx={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 700 }}>
             Stock Inventory & Valuation Report
           </Typography>
         </DialogTitle>
         <DialogContent dividers sx={{ p: 3 }}>
           <Grid container spacing={2} sx={{ mb: 3 }}>
             <Grid size={{ xs: 6, md: 3 }}>
-              <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontWeight: 600 }}>Total Valuation (Excl GST)</Typography>
-              <Typography variant="h5" sx={{ fontWeight: 700, color: COLORS.success, fontFamily: "'Inter', sans-serif" }}>
+              <Typography variant="caption" sx={{ color: "#111827", fontWeight: 600 }}>Total Valuation (Excl GST)</Typography>
+              <Typography variant="h5" sx={{ fontWeight: 700, color: "#111827", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
                 ₹{Number(totalValuation).toLocaleString("en-IN")}
               </Typography>
             </Grid>
             <Grid size={{ xs: 6, md: 3 }}>
-              <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontWeight: 600 }}>Total Valuation (Incl GST)</Typography>
-              <Typography variant="h5" sx={{ fontWeight: 700, color: COLORS.info, fontFamily: "'Inter', sans-serif" }}>
+              <Typography variant="caption" sx={{ color: "#111827", fontWeight: 600 }}>Total Valuation (Incl GST)</Typography>
+              <Typography variant="h5" sx={{ fontWeight: 700, color: "#111827", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
                 ₹{Number(summary.total_valuation_with_gst || totalValuation * 1.18).toLocaleString("en-IN")}
               </Typography>
             </Grid>
             <Grid size={{ xs: 6, md: 3 }}>
-              <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontWeight: 600 }}>Total Stock Quantity</Typography>
-              <Typography variant="h5" sx={{ fontWeight: 700, fontFamily: "'Inter', sans-serif" }}>
+              <Typography variant="caption" sx={{ color: "#111827", fontWeight: 600 }}>Total Stock Quantity</Typography>
+              <Typography variant="h5" sx={{ fontWeight: 700, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
                 {summary.total_quantity || 0} Units
               </Typography>
             </Grid>
             <Grid size={{ xs: 6, md: 3 }}>
-              <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontWeight: 600 }}>Catalog SKUs</Typography>
-              <Typography variant="h5" sx={{ fontWeight: 700, fontFamily: "'Inter', sans-serif" }}>
+              <Typography variant="caption" sx={{ color: "#111827", fontWeight: 600 }}>Catalog SKUs</Typography>
+              <Typography variant="h5" sx={{ fontWeight: 700, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
                 {summary.total_items || items.length} SKUs
               </Typography>
             </Grid>
           </Grid>
 
-          <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1.5, color: COLORS.textPrimary }}>
+          <Typography variant="subtitle2" sx={{ fontWeight: 700, mb: 1.5, color: "#111827" }}>
             Category-wise Stock Valuation
           </Typography>
           <TableContainer component={Paper} variant="outlined" sx={{ borderRadius: "8px" }}>
@@ -1308,7 +1309,7 @@ const StockList = () => {
             <Box sx={{ width: 32, height: 32, borderRadius: "8px", bgcolor: COLORS.dangerSoft, color: COLORS.danger, display: "flex", alignItems: "center", justifyContent: "center" }}>
               <DeleteIcon sx={{ fontSize: 18 }} />
             </Box>
-            <Typography variant="h6" sx={{ fontSize: "1rem", fontWeight: 700, color: COLORS.textPrimary, fontFamily: "'Outfit', sans-serif" }}>
+            <Typography variant="h6" sx={{ fontSize: "1rem", fontWeight: 700, color: "#111827", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
               Confirm Delete
             </Typography>
           </Box>
@@ -1318,10 +1319,10 @@ const StockList = () => {
         </DialogTitle>
 
         <DialogContent sx={{ p: 3, backgroundColor: "#FAFBFC" }}>
-          <Typography variant="body2" sx={{ color: COLORS.textPrimary, fontSize: "0.875rem", lineHeight: 1.6 }}>
+          <Typography variant="body2" sx={{ color: "#111827", fontSize: "0.875rem", lineHeight: 1.6 }}>
             Are you sure you want to delete <strong>{activeItem?.name}</strong> ({activeItem?.item_code})?
           </Typography>
-          <Typography variant="caption" sx={{ color: COLORS.danger, display: "block", mt: 1, fontWeight: 500 }}>
+          <Typography variant="caption" sx={{ color: "#111827", display: "block", mt: 1, fontWeight: 500 }}>
             This action cannot be undone and will delete all associated inventory logs.
           </Typography>
         </DialogContent>

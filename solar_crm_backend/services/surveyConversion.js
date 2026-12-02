@@ -45,7 +45,7 @@ async function convertFeasibleSurvey(db, surveyId, actorId) {
     // The auto-increment project ID is allocated atomically by MySQL.
     project.project_number = `PROJ-${new Date().getFullYear()}-${String(result.insertId).padStart(5, '0')}`;
     await db.query('UPDATE projects SET project_number=? WHERE id=?', [project.project_number, project.id]);
-    await require('./leadActivityEvents').enqueue(db,{key:'project:created:'+result.insertId,leadId:lead.id,type:'Moved to Customers',actorId:null,text:`Customer mein shift ho gaya. Project ${project.project_number} automatically ban gaya.`,relatedType:'project',relatedId:result.insertId,metadata:{survey_id:surveyId,customer_id:customerId,project_id:project.id,project_number:project.project_number,automatic:true}});
+    await require('./leadActivityEvents').enqueue(db,{key:'project:created:'+result.insertId,leadId:lead.id,type:'Moved to Customers',actorId:null,text:`Moved to Customers. Project ${project.project_number} was created automatically.`,relatedType:'project',relatedId:result.insertId,metadata:{survey_id:surveyId,customer_id:customerId,project_id:project.id,project_number:project.project_number,automatic:true},occurredAt:survey.completed_at || null});
 
     await db.query(`INSERT INTO project_stage_logs (project_id,from_stage,to_stage,changed_by,notes)
       VALUES (?,NULL,'Pre-Install Inspection',?,'Automatically created from feasible site survey')`, [project.id, actorId || null]);

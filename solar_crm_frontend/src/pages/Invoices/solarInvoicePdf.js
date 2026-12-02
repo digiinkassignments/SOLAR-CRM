@@ -1,3 +1,4 @@
+import {drawCompanyPdfHeader,drawCompanyPdfFooter} from '../../utils/companyDocumentBranding';
 import { jsPDF } from "jspdf";
 import { getInvoiceTitle, invoiceHasGst, getInvoiceLines, getInvoiceTotals, invoiceAmountWords } from "./invoiceDocumentHelpers.js";
 
@@ -24,7 +25,7 @@ export function createSolarInvoicePdf({ invoice: inv, logoSrc }) {
   const wrap = (value, width, size = 9, bold = false) => { font(size, bold); return pdf.splitTextToSize(clean(value || ""), width); };
   const lines = (value, x, top, width, options = {}) => { const { size = 9, bold = false, grey = 25, leading = 4.3, align = "left" } = options; const output = wrap(value, width, size, bold); output.forEach((line, index) => text(line, x, top + index * leading, { size, bold, grey, align })); return top + output.length * leading; };
   const rule = (top, dark = false) => { pdf.setDrawColor(dark ? 35 : 185); pdf.setLineWidth(dark ? .45 : .18); pdf.line(L, top, R, top); };
-  const newPage = () => { pdf.addPage(); y = 15; };
+  const newPage = () => { pdf.addPage(); y = drawCompanyPdfHeader(pdf,company,{logoSrc,y:10,width:180,showTax:showGst,compact:true})+7; };
   const ensure = (height) => { if (y + height > BOTTOM) newPage(); };
   const heading = (label) => { ensure(15); text(label, L, y, { size: 11, bold: true }); y += 6; rule(y, true); y += 4; };
   const paragraph = (value, options = {}) => { const { size = 8.8, leading = 4.3, grey = 35 } = options; clean(value).split("\n").forEach((raw) => { if (!raw.trim()) { y += 2; return; } wrap(raw, W, size).forEach((line) => { ensure(leading); text(line, L, y, { size, grey }); y += leading; }); }); };
@@ -42,10 +43,7 @@ export function createSolarInvoicePdf({ invoice: inv, logoSrc }) {
   };
 
   const companyAddress = [company.address || company.company_address, company.city, company.state, company.pincode, company.country].filter(Boolean).join(", ");
-  let companyY = y;
-  if (logoSrc) { try { const image = pdf.getImageProperties(logoSrc); const scale = Math.min(42 / image.width, 18 / image.height); pdf.addImage(logoSrc, image.fileType, L, companyY, image.width * scale, image.height * scale); companyY += image.height * scale + 2; } catch { /* Company name remains visible. */ } }
-  companyY = lines(companyName, L, companyY, 105, { size: 16, bold: true, leading: 6.2 }) + 1;
-  [companyAddress, company.company_phone || company.phone ? `Contact: ${company.company_phone || company.phone}` : "", company.company_email || company.email, showGst && company.gst_number ? `GSTIN: ${company.gst_number}` : "", company.pan_number ? `PAN: ${company.pan_number}` : ""].filter(Boolean).forEach((value) => { companyY = lines(value, L, companyY, 106, { size: 8, grey: 75, leading: 3.9 }); });
+  const companyY=drawCompanyPdfHeader(pdf,company,{logoSrc,y,width:106,showTax:showGst});
   text(documentTitle.toUpperCase(), R, 16, { size: 19, bold: true, align: "right" });
   [["Invoice No.", reference], ["Invoice Date", date(inv.invoice_date)], ["Due Date", date(inv.due_date)], ["Payment Status", totals.status]].forEach(([label, value], index) => { text(label, 127, 31 + index * 6, { size: 8, grey: 85 }); text(value, R, 31 + index * 6, { size: 8.5, bold: true, align: "right" }); });
   y = Math.max(companyY, 55) + 4; rule(y, true); y += 6;
@@ -83,7 +81,7 @@ export function createSolarInvoicePdf({ invoice: inv, logoSrc }) {
   y += 12; ensure(48); rule(y, true); y += 8; text(`For ${companyName}`, L, y, { size: 9.5, bold: true }); text("Customer acknowledgement", 112, y, { size: 9.5, bold: true }); y += 27; text("Authorized signatory", L, y, { size: 9, bold: true }); text("Signature / name / date", 112, y, { size: 9, grey: 75 });
 
   const count = pdf.internal.getNumberOfPages();
-  for (let page = 1; page <= count; page += 1) { pdf.setPage(page); rule(FOOT - 4); text(companyName, L, FOOT, { size: 7.5, grey: 100 }); text(`${reference}  |  Page ${page} of ${count}`, R, FOOT, { size: 7.5, grey: 100, align: "right" }); }
+  for(let page=1;page<=count;page++){pdf.setPage(page);drawCompanyPdfFooter(pdf,company,{reference,page,total:count});}
   return pdf;
 }
 

@@ -108,7 +108,6 @@ const createInvoice = async (data, createdBy = null, db = defaultDb) => {
   await ensureInvoiceTables(db);
   await ensureTaxColumns(db, "invoices");
   const gstApplicable = !(data.gst_applicable === false || data.gst_applicable === 0 || data.gst_mode === "none");
-  if (!gstApplicable && !String(data.gst_off_reason || '').trim()) throw new Error("Reason is required when GST is not applicable.");
   const invoiceNumber = data.invoice_number || (await generateInvoiceNumber(db, gstApplicable));
   const publicToken = crypto.randomBytes(24).toString("hex");
 

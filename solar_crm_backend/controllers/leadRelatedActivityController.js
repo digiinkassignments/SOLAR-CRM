@@ -8,6 +8,7 @@ module.exports = async (req, res) => {
     }
     const [[saved]] = await req.db.query('SELECT id,lead_id,action_type,old_value,new_value,remark,metadata,related_type,related_id FROM lead_activity_logs WHERE id=? AND lead_id=? AND is_deleted=0', [req.params.entryId, req.params.id]);
     const entry = saved ? await require('../services/leadActivityLinks').resolve(req.db, saved) : null;
+    if(entry?.action_type==='Document Uploaded'&&req.query.document==='1')return require('../services/leadActivityDocument')(req.db,entry,req.user,res);
     const specs = {
       survey: ['site_surveys', ['id','status','scheduled_date','scheduled_time','site_address','assigned_engineer_id','roof_type','roof_area_sqft','shadow_conditions','electrical_phase','sanctioned_load_kw','roof_orientation','roof_tilt_angle','roof_ownership','noc_status','feasibility_verdict','not_feasible_reason','proposed_capacity_kw','photos','completed_at']],
       quotation: ['quotations', ['id','quotation_number','status','created_at']],

@@ -1,10 +1,11 @@
+import { uiColors } from '../../theme/tokens';
 import { loadReportLeads } from "./reportData";
 import { useState, useEffect, useMemo, useRef } from "react";
 import api from "../../api/axios";
 import ReportsWorkspace from "./ReportsWorkspace";
 import BillingTaxReports from "./BillingTaxReports";
 import EngineerReports from "./EngineerReports";
-import { downloadCsv, downloadExcel, downloadReportPdf, startBackgroundReportExport, getBackgroundExportHistory, retryBackgroundReportExport } from "./reportExport";
+import { downloadCsv } from "./reportExport";
 import { getUsers } from "../../services/userServices";
 import { getLeads } from "../../services/leadService";
 
@@ -69,8 +70,8 @@ const API_BASE_URL =
   (typeof window !== "undefined" ? window.location.origin : "");
 
 const C = {
-  primary: "#0F172A",
-  primaryDark: "#020617",
+  primary: uiColors.primary,
+  primaryDark: uiColors.primaryDark,
   primarySoft: "#FEF3C7",
   accent: "#F59E0B",
   bg: "#F8FAFC",
@@ -87,35 +88,26 @@ const C = {
   infoSoft: "#E0F2FE",
   purple: "#7C3AED",
   purpleSoft: "#EDE9FE",
-  textPrimary: "#0F172A",
-  textSecondary: "#64748B",
+  textPrimary: "#111827",
+  textSecondary: "#374151",
   textMuted: "#94A3B8",
 };
 
 const PERIOD_OPTIONS = [
   { value: "all", label: "All Time" },
-  { value: "today", label: "Today" },
-  { value: "7d", label: "Last 7 Days" },
-  { value: "30d", label: "Last 30 Days" },
   { value: "this_month", label: "This Month" },
-  { value: "last_month", label: "Last Month" },
   { value: "this_quarter", label: "This Quarter" },
   { value: "this_year", label: "This Year" },
-  { value: "financial_year", label: "Financial Year" },
 ];
 
 const getPeriodRange = (p) => {
   const n = new Date();
-  if (p === "today") return { start: new Date(n.getFullYear(), n.getMonth(), n.getDate()), end: n };
-  if (p === "7d" || p === "30d") return { start: new Date(n.getFullYear(), n.getMonth(), n.getDate() - (p === "7d" ? 6 : 29)), end: n };
   if (p === "this_month") return { start: new Date(n.getFullYear(), n.getMonth(), 1), end: n };
-  if (p === "last_month") return { start: new Date(n.getFullYear(), n.getMonth() - 1, 1), end: new Date(n.getFullYear(), n.getMonth(), 0, 23, 59, 59) };
   if (p === "this_quarter") {
     const q = Math.floor(n.getMonth() / 3);
     return { start: new Date(n.getFullYear(), q * 3, 1), end: n };
   }
   if (p === "this_year") return { start: new Date(n.getFullYear(), 0, 1), end: n };
-  if (p === "financial_year") return { start: new Date(n.getMonth() >= 3 ? n.getFullYear() : n.getFullYear() - 1, 3, 1), end: n };
   return null;
 };
 
@@ -324,12 +316,8 @@ const Reports = () => {
   const requestSequence = useRef(0);
 
   // Global Date Filter applied across all tabs
-  const [period, setPeriod] = useState(() => new URLSearchParams(window.location.search).get('period') || "all");
-  const [exportJob, setExportJob] = useState(null);
-  const [exportHistory, setExportHistory] = useState(null);
+  const [period, setPeriod] = useState("all");
   const [loading, setLoading] = useState(true);
-  const [overviewData, setOverviewData] = useState(null);
-  const [analyticsData, setAnalyticsData] = useState(null);
 
   // Tab 1 Data States
   const [leads, setLeads] = useState([]);
@@ -364,15 +352,13 @@ const Reports = () => {
     setLoading(true);
     setEngineerRefresh(value => value + 1);
     try {
-      const [leadsRes, usersRes, projRes, finRes, opsRes, warRes, overviewRes, analyticsRes] = await Promise.allSettled([
+      const [leadsRes, usersRes, projRes, finRes, opsRes, warRes] = await Promise.allSettled([
         loadReportLeads(),
         getUsers({ limit: 200 }),
         api.get("/reports/projects"),
         api.get("/reports/financials"),
         api.get("/reports/field-operations"),
         api.get("/reports/warranty-amc"),
-        api.get("/reports/overview", { params: { period } }),
-        api.get("/reports/analytics", { params: { period } }),
       ]);
 
       if (request !== requestSequence.current) return;
@@ -408,12 +394,6 @@ const Reports = () => {
       if (warRes.status === "fulfilled" && warRes.value?.data?.success) {
         setWarrantyData(warRes.value.data.data);
       }
-      if (overviewRes.status === "fulfilled" && overviewRes.value?.data?.success) {
-        setOverviewData(overviewRes.value.data.data);
-      }
-      if (analyticsRes.status === "fulfilled" && analyticsRes.value?.data?.success) {
-        setAnalyticsData(analyticsRes.value.data.data);
-      }
     } catch (err) {
       console.error("Error fetching report data:", err);
     } finally {
@@ -425,13 +405,7 @@ const Reports = () => {
     const requests = requestSequence;
     const timer = setTimeout(fetchAllData, 0);
     return () => { clearTimeout(timer); requests.current++; };
-  }, [period]);
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (period === 'all') params.delete('period'); else params.set('period', period);
-    window.history.replaceState({}, '', `${window.location.pathname}${params.toString() ? `?${params}` : ''}`);
-  }, [period]);
+  }, []);
 
   // ─────────────────────────────────────────────────────────────
   // TAB 1: SALES & LEADS MEMOIZED ANALYTICS
@@ -707,12 +681,7 @@ const Reports = () => {
   // ─────────────────────────────────────────────────────────────
   const exportCsv = (headers, rows, filename) => {
     const clean = rows.map(row => row.map(value => typeof value === "string" && value.startsWith('"') && value.endsWith('"') ? value.slice(1,-1) : value));
-    downloadCsv(headers, clean, `${filename}_${new Date().toISOString().slice(0,10)}.csv`, { meta: [
-      ['Report', filename.replaceAll('_', ' ')],
-      ['Filter period', PERIOD_OPTIONS.find((option) => option.value === period)?.label || 'All Time'],
-      ['Generated at', new Date().toLocaleString('en-IN')],
-      ['Total rows', clean.length],
-    ] });
+    downloadCsv(headers, clean, `${filename}_${new Date().toISOString().slice(0,10)}.csv`);
   };
 
   const handleExportCSV = () => {
@@ -794,84 +763,10 @@ const Reports = () => {
     }
   };
 
-  const handleExportExcel = async () => {
-    const periodText = PERIOD_OPTIONS.find((option) => option.value === period)?.label || 'All Time';
-    const detail = [];
-    let title = 'Solar CRM Report';
-    if (mainTab === 0) {
-      title = activeLeadView === 0 ? 'Sales Manager Report' : 'Sales Representative Report';
-      const rows = activeLeadView === 0 ? managerReports : repReports;
-      const headers = activeLeadView === 0 ? ['Manager Name','Email','Team Size','Total Leads','Active','Won','Lost','Conversion Rate (%)','Revenue Won'] : ['Rep Name','Email','Reporting Manager','Total Leads','Active','Won','Lost','Conversion Rate (%)','Revenue Won'];
-      detail.push(headers, ...rows.map((r) => activeLeadView === 0 ? [r.name,r.email,r.teamSize,r.total,r.active,r.won,r.lost,r.rate,r.revenue] : [r.name,r.email,r.managerName,r.total,r.active,r.won,r.lost,r.rate,r.revenue]));
-    } else if (mainTab === 1) {
-      title = 'Project Execution Report';
-      detail.push(['Project Number','Customer Name','System Size (kW)','Stage','Assigned Team','Start Date','Days Elapsed'], ...filteredProjects.map((p) => { const start = p.installation_start_date ? new Date(p.installation_start_date) : new Date(p.created_at); return [p.project_number,p.customer_name,p.system_capacity_kw || 0,p.stage,p.assigned_to_name || 'Unassigned',formatDate(p.installation_start_date || p.created_at),Math.max(0,Math.floor((new Date()-start)/86400000))]; }));
-    } else if (mainTab === 2) {
-      title = 'Financial Report';
-      detail.push(['Invoice #','Customer','Total Amount','Paid Amount','Balance','Refund Due','Refunds Paid','Status','Due Date'], ...filteredInvoices.map((inv) => [inv.invoice_number,inv.customer_name,inv.total_amount,inv.paid_amount || 0,inv.balance_amount || 0,inv.refund_due || 0,inv.refunds_paid || 0,inv.payment_status,formatDate(inv.due_date)]));
-    } else if (mainTab === 3) {
-      title = 'Field Operations Report';
-      detail.push(['Project #','Customer','Inspection Status','Installation Progress (%)','Phase','Commissioning Result','Final Inspection','Handover Status'], ...filteredOperations.map((op) => [op.project_number,op.customer_name,op.inspection_status,op.installation_percent || 0,op.current_phase,op.commissioning_result,op.final_inspection,op.handover_status]));
-    } else if (mainTab === 4) {
-      title = 'AMC & Warranty Report';
-      detail.push(['Project #','Customer','System Size (kW)','AMC Plan','AMC Expiry','Last Visit','Next Due Visit','Status'], ...filteredAmcList.map((a) => [a.project_number,a.customer_name,a.system_capacity_kw || 0,a.amc_plan,formatDate(a.expiry_date),formatDate(a.last_visit),formatDate(a.next_due_visit),a.status]));
-    } else return;
-    const summary = [['Report', title], ['Filter period', periodText], ['Generated at', new Date().toLocaleString('en-IN')], ['Rows', Math.max(0, detail.length - 1)]];
-    const breakdown = detail.length > 1 ? [['Field', 'Value'], ['Status/Stage coverage', 'See Detail sheet'], ['Filter scope', periodText]] : [['Field', 'Value'], ['Status', 'No rows matched the selected filters']];
-    const insights = [['Insight'], ...(analyticsData?.insights || []).map((value) => [value]), ...(overviewData?.dataHealth ? Object.entries(overviewData.dataHealth).filter(([, value]) => Number(value) > 0).map(([key, value]) => [`Data health: ${key.replaceAll('_',' ')} (${value})`]) : [])];
-    const chartRows = [['Chart data (use Insert → Chart in Excel)','Value'], ['Leads created', overviewData?.kpis?.leads ?? 0], ['Won revenue', overviewData?.kpis?.revenueWon ?? 0], ['Active projects', overviewData?.kpis?.activeProjects ?? 0], ['Outstanding', overviewData?.kpis?.outstanding ?? 0]];
-    await downloadExcel({ Summary: summary, KPIs: [['Metric','Value'], ...chartRows.slice(1)], Charts: chartRows, Insights: insights, Breakdowns: breakdown, Detail: detail }, `${title.replaceAll(' ','_')}_${new Date().toISOString().slice(0,10)}`);
-  };
-
-  const handleExportPdf = async () => {
-    const periodText = PERIOD_OPTIONS.find((option) => option.value === period)?.label || 'All Time';
-    let title = 'Solar CRM Report', headers = [], rows = [];
-    if (mainTab === 0) { title = activeLeadView === 0 ? 'Sales Manager Report' : 'Sales Representative Report'; const list = activeLeadView === 0 ? managerReports : repReports; headers = activeLeadView === 0 ? ['Manager','Email','Team Size','Total Leads','Active','Won','Lost','Rate','Revenue'] : ['Representative','Email','Manager','Total Leads','Active','Won','Lost','Rate','Revenue']; rows = list.map((r) => activeLeadView === 0 ? [r.name,r.email,r.teamSize,r.total,r.active,r.won,r.lost,`${r.rate}%`,r.revenue] : [r.name,r.email,r.managerName,r.total,r.active,r.won,r.lost,`${r.rate}%`,r.revenue]); }
-    else if (mainTab === 1) { title = 'Project Execution Report'; headers = ['Project','Customer','Size kW','Stage','Assigned','Start','Days']; rows = filteredProjects.map((p) => [p.project_number,p.customer_name,p.system_capacity_kw || 0,p.stage,p.assigned_to_name || 'Unassigned',formatDate(p.installation_start_date || p.created_at),Math.max(0,Math.floor((new Date() - new Date(p.installation_start_date || p.created_at)) / 86400000))]); }
-    else if (mainTab === 2) { title = 'Financial Report'; headers = ['Invoice','Customer','Total','Paid','Balance','Refund Due','Refunds Paid','Status','Due']; rows = filteredInvoices.map((i) => [i.invoice_number,i.customer_name,i.total_amount,i.paid_amount || 0,i.balance_amount || 0,i.refund_due || 0,i.refunds_paid || 0,i.payment_status,formatDate(i.due_date)]); }
-    else if (mainTab === 3) { title = 'Field Operations Report'; headers = ['Project','Customer','Inspection','Progress','Phase','Commissioning','Final Inspection','Handover']; rows = filteredOperations.map((o) => [o.project_number,o.customer_name,o.inspection_status,`${o.installation_percent || 0}%`,o.current_phase,o.commissioning_result,o.final_inspection,o.handover_status]); }
-    else if (mainTab === 4) { title = 'AMC Warranty Report'; headers = ['Project','Customer','Size kW','Plan','Expiry','Last Visit','Next Visit','Status']; rows = filteredAmcList.map((a) => [a.project_number,a.customer_name,a.system_capacity_kw || 0,a.amc_plan,formatDate(a.expiry_date),formatDate(a.last_visit),formatDate(a.next_due_visit),a.status]); }
-    else return;
-    await downloadReportPdf({ title, period: periodText, kpis: [['Leads created', overviewData?.kpis?.leads ?? 0], ['Won revenue', overviewData?.kpis?.revenueWon ?? 0], ['Active projects', overviewData?.kpis?.activeProjects ?? 0], ['Outstanding', overviewData?.kpis?.outstanding ?? 0]], chartData: [['Leads', overviewData?.kpis?.leads ?? 0], ['Won revenue', overviewData?.kpis?.revenueWon ?? 0], ['Active projects', overviewData?.kpis?.activeProjects ?? 0], ['Outstanding', overviewData?.kpis?.outstanding ?? 0]], insights: analyticsData?.insights || [], detailHeaders: headers, detailRows: rows, definitions: [['Filter period', periodText], ['Rows included', rows.length], ['Generated in', 'Asia/Kolkata'], ['Currency', 'INR (₹)']] });
-  };
-
-  const handleBackgroundExport = async () => {
-    const type = ['executive', 'projects', 'financial', 'field', 'amc'][mainTab] || 'executive';
-    setExportJob({ status: 'queued', progress: 0 });
-    try { const completed = await startBackgroundReportExport(type, setExportJob); setExportJob(completed); }
-    catch (error) { setExportJob({ status: 'failed', progress: 0, error: error.message }); }
-  };
-  const handleDedicatedPack = async (type) => {
-    setExportJob({ status: 'queued', progress: 0, type });
-    try { const completed = await startBackgroundReportExport(type, setExportJob); setExportJob(completed); }
-    catch (error) { setExportJob({ status: 'failed', progress: 0, error: error.message }); }
-  };
-  const handleExportHistory = async () => {
-    try { setExportHistory(await getBackgroundExportHistory()); } catch (error) { setExportJob({ status: 'failed', error: error.message, progress: 0 }); }
-  };
-  const handleRetryExport = async (job) => {
-    try {
-      const token = localStorage.getItem('token');
-      let current = await retryBackgroundReportExport(job.id);
-      setExportJob(current);
-      while (current.status === 'queued' || current.status === 'running') {
-        await new Promise((resolve) => setTimeout(resolve, 700));
-        const response = await fetch(`/api/reports/exports/${job.id}`, { headers: { Authorization: `Bearer ${token}` } });
-        if (!response.ok) throw new Error('Could not read retry progress.');
-        current = (await response.json()).data;
-        setExportJob(current);
-      }
-      if (current.status === 'failed') throw new Error(current.error || 'Report export failed again.');
-      setExportHistory(await getBackgroundExportHistory());
-    } catch (error) { setExportJob({ status: 'failed', error: error.message, progress: 0 }); }
-  };
-
   const periodLabel = PERIOD_OPTIONS.find((p) => p.value === period)?.label || "All Time";
 
   return (
     <ReportsWorkspace><Box sx={{ pb: 4, minWidth: 0 }}>
-      {exportJob && <Alert severity={exportJob.status === 'failed' ? 'error' : exportJob.status === 'completed' ? 'success' : 'info'} sx={{ mb: 2 }} onClose={() => setExportJob(null)}>{exportJob.status === 'completed' ? 'Background export completed and downloaded.' : exportJob.status === 'failed' ? `Background export failed: ${exportJob.error}` : <Box><Typography variant="body2">Preparing background report export… {exportJob.progress || 0}%</Typography><LinearProgress variant="determinate" value={exportJob.progress || 0} sx={{ mt: 1 }} /></Box>}</Alert>}
-      {exportHistory && <Paper variant="outlined" sx={{ mb: 2, p: 2, borderRadius: 2.5 }}><Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 1 }}><Typography sx={{ fontWeight: 800 }}>Export history</Typography><Button size="small" onClick={() => setExportHistory(null)}>Close</Button></Stack>{exportHistory.length === 0 ? <Typography variant="body2" color="text.secondary">No background exports yet.</Typography> : <Stack spacing={.75}>{exportHistory.map((job) => <Stack key={job.id} direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" alignItems={{ sm: 'center' }} sx={{ p: 1, border: '1px solid', borderColor: 'divider', borderRadius: 1.5 }}><Box><Typography variant="body2" sx={{ fontWeight: 700 }}>{job.type} report</Typography><Typography variant="caption" color="text.secondary">{new Date(job.created_at).toLocaleString('en-IN')} • {job.status} • attempt {job.attempts}</Typography></Box><Stack direction="row" spacing={1}>{job.status === 'failed' && <Button size="small" color="error" onClick={() => handleRetryExport(job)}>Retry</Button>}{job.status === 'completed' && <Button size="small" onClick={async () => { const token=localStorage.getItem('token'); const response=await fetch(`/api/reports/exports/${job.id}/download`,{headers:{Authorization:`Bearer ${token}`}}); const blob=await response.blob(); const url=URL.createObjectURL(blob); const link=document.createElement('a'); link.href=url; link.download=`solar-crm-${job.type}-${job.id}.json`; link.click(); URL.revokeObjectURL(url); }}>Download</Button>}</Stack></Stack>)}</Stack>}</Paper>}
       {/* ── HEADER BANNER ── */}
       <Box sx={{ mb: 3, display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 2, flexWrap: "wrap" }}>
         <Box><Typography variant="overline" color="text.secondary">BUSINESS PERFORMANCE</Typography><Typography component="h1" variant="h4" sx={{fontWeight:700}}>Reports & analytics</Typography><Typography variant="body2" color="text.secondary" sx={{mt:1}}>Review sales, project delivery, engineer workload and recorded collections.</Typography></Box>
@@ -968,71 +863,7 @@ const Reports = () => {
         >
           Export CSV
         </Button>
-        <Button variant="outlined" size="small" startIcon={<DownloadIcon sx={{ fontSize: 17 }} />} onClick={handleExportExcel} disabled={loading || Boolean(reportErrors[mainTab])} style={{ display: mainTab === 5 ? "none" : undefined }} sx={{ textTransform: "none", fontWeight: 700, borderRadius: "8px", px: 2, height: 36, fontSize: "0.78rem" }}>
-          Export Excel
-        </Button>
-        <Button variant="outlined" size="small" startIcon={<DownloadIcon sx={{ fontSize: 17 }} />} onClick={handleExportPdf} disabled={loading || Boolean(reportErrors[mainTab])} style={{ display: mainTab === 5 ? "none" : undefined }} sx={{ textTransform: "none", fontWeight: 700, borderRadius: "8px", px: 2, height: 36, fontSize: "0.78rem" }}>
-          Export PDF
-        </Button>
-        <Button variant="outlined" size="small" startIcon={<DownloadIcon sx={{ fontSize: 17 }} />} onClick={handleBackgroundExport} disabled={loading || Boolean(reportErrors[mainTab]) || ['queued','running'].includes(exportJob?.status)} style={{ display: mainTab === 5 ? "none" : undefined }} sx={{ textTransform: "none", fontWeight: 700, borderRadius: "8px", px: 2, height: 36, fontSize: "0.78rem" }}>
-          Background export
-        </Button>
-        <Button variant="outlined" size="small" onClick={() => handleDedicatedPack('subsidy')} disabled={loading || ['queued','running'].includes(exportJob?.status)} sx={{ textTransform: "none", fontWeight: 700, borderRadius: "8px", px: 1.5, height: 36, fontSize: "0.78rem" }}>
-          Subsidy pack
-        </Button>
-        <Button variant="outlined" size="small" onClick={() => handleDedicatedPack('inventory')} disabled={loading || ['queued','running'].includes(exportJob?.status)} sx={{ textTransform: "none", fontWeight: 700, borderRadius: "8px", px: 1.5, height: 36, fontSize: "0.78rem" }}>
-          Inventory pack
-        </Button>
-        <Button variant="text" size="small" onClick={handleExportHistory} sx={{ textTransform: "none", fontWeight: 700, height: 36, fontSize: "0.78rem" }}>History</Button>
       </Paper>
-
-      <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2,minmax(0,1fr))', md: 'repeat(4,minmax(0,1fr))' }, gap: 1.5, mb: 2.5 }}>
-        {[
-          ['Leads created', overviewData?.kpis?.leads, '#2563EB', overviewData?.previous?.leads],
-          ['Won revenue', overviewData?.kpis?.revenueWon, '#047857', overviewData?.previous?.revenueWon],
-          ['Active projects', overviewData?.kpis?.activeProjects, '#7C3AED', overviewData?.previous?.activeProjects],
-          ['Outstanding', overviewData?.kpis?.outstanding, '#C2410C', null],
-        ].map(([label, value, color, previous]) => <Paper key={label} variant="outlined" sx={{ p: 1.8, borderRadius: 2.5, borderColor: C.border, boxShadow: 'none' }}>
-          <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700 }}>{label}</Typography>
-          <Typography sx={{ mt: .5, fontSize: '1.35rem', fontWeight: 800, color, fontVariantNumeric: 'tabular-nums' }}>{typeof value === 'number' && label !== 'Leads created' && label !== 'Active projects' ? `₹${value.toLocaleString('en-IN')}` : (value ?? '—')}</Typography>
-          {typeof previous === 'number' && <Typography variant="caption" sx={{ color: Number(value) >= previous ? C.success : C.danger, fontWeight: 700 }}>{previous ? `${Number(value) >= previous ? '↑' : '↓'} ${Math.abs(Number((((Number(value) - previous) / previous) * 100).toFixed(1)))}%` : Number(value) ? 'New this period' : 'No change'} vs previous</Typography>}
-        </Paper>)}
-      </Box>
-      {overviewData?.dataHealth && Object.values(overviewData.dataHealth).some(Number) && <Alert severity="warning" sx={{ mb: 2.5, borderRadius: 2.5 }}>
-        Data health needs attention: {Object.entries(overviewData.dataHealth).filter(([, value]) => Number(value) > 0).map(([key, value]) => `${key.replaceAll('_', ' ')} (${value})`).join(' · ')}
-      </Alert>}
-      {analyticsData?.insights?.length > 0 && <Paper variant="outlined" sx={{ p: 2, mb: 2.5, borderRadius: 2.5, borderColor: C.border, boxShadow: 'none' }}>
-        <Typography sx={{ fontWeight: 800, mb: 1 }}>What needs attention</Typography>
-        <Stack spacing={0.7}>{analyticsData.insights.map((insight, index) => <Typography key={index} variant="body2" color="text.secondary">• {insight}</Typography>)}</Stack>
-      </Paper>}
-      {analyticsData && <Paper variant="outlined" sx={{ p: 2, mb: 2.5, borderRadius: 2.5, borderColor: C.border, boxShadow: 'none' }}>
-        <Typography sx={{ fontWeight: 800, mb: 1.5 }}>Phase 2 analysis snapshot</Typography>
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2,minmax(0,1fr))' }, gap: 2 }}>
-          <Box><Typography variant="subtitle2" sx={{ fontWeight: 800, mb: 0.7 }}>Sales funnel</Typography>
-            {Object.entries(analyticsData.funnel || {}).slice(0, 8).map(([stage, count]) => <Box key={stage} sx={{ display: 'flex', justifyContent: 'space-between', py: 0.35, borderBottom: `1px solid ${C.borderLight}` }}><Typography variant="body2" color="text.secondary">{stage}</Typography><Typography variant="body2" sx={{ fontWeight: 700 }}>{count}</Typography></Box>)}
-          </Box>
-          <Box><Typography variant="subtitle2" sx={{ fontWeight: 800, mb: 0.7 }}>Projects needing attention</Typography>
-            {(analyticsData.delayed_projects || []).slice(0, 5).map((project) => <Box key={project.id} sx={{ display: 'flex', justifyContent: 'space-between', gap: 1, py: 0.35, borderBottom: `1px solid ${C.borderLight}` }}><Typography variant="body2" noWrap color="text.secondary">{project.customer_name || project.project_number}</Typography><Chip size="small" color="warning" label={`${project.age_days}d`} /></Box>)}
-            {!analyticsData.delayed_projects?.length && <Typography variant="body2" color="text.secondary">No delayed projects found.</Typography>}
-          </Box>
-          <Box><Typography variant="subtitle2" sx={{ fontWeight: 800, mb: 0.7 }}>Engineer workload</Typography>
-            {(analyticsData.engineer_scorecard || []).slice(0, 5).map((engineer) => <Box key={engineer.id} sx={{ display: 'flex', justifyContent: 'space-between', py: 0.35, borderBottom: `1px solid ${C.borderLight}` }}><Typography variant="body2" color="text.secondary">{engineer.full_name}</Typography><Typography variant="body2" sx={{ fontWeight: 700 }}>{engineer.active_projects} active · {Number(engineer.capacity_kw || 0).toLocaleString('en-IN')} kW</Typography></Box>)}
-          </Box>
-          <Box><Typography variant="subtitle2" sx={{ fontWeight: 800, mb: 0.7 }}>Lead source performance</Typography>
-            {(analyticsData.source_performance || []).slice(0, 5).map((source) => <Box key={source.source} sx={{ display: 'flex', justifyContent: 'space-between', py: 0.35, borderBottom: `1px solid ${C.borderLight}` }}><Typography variant="body2" color="text.secondary">{source.source}</Typography><Typography variant="body2" sx={{ fontWeight: 700 }}>{source.won} won / {source.leads}</Typography></Box>)}
-          </Box>
-        </Box>
-      </Paper>}
-      {analyticsData?.predictive?.alerts?.length > 0 && <Paper variant="outlined" sx={{ p: 2, mb: 2.5, borderRadius: 2.5, borderColor: C.border, boxShadow: 'none' }}>
-        <Typography sx={{ fontWeight: 800, mb: 1.5 }}>Predictive alerts & recommended actions</Typography>
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(2,minmax(0,1fr))' }, gap: 1.2 }}>
-          {analyticsData.predictive.alerts.slice(0, 8).map((alert, index) => <Box key={`${alert.type}-${index}`} sx={{ p: 1.2, border: `1px solid ${C.borderLight}`, borderRadius: 1.5, bgcolor: alert.severity === 'high' ? '#FFF7ED' : '#F8FAFC' }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 1 }}><Typography variant="body2" sx={{ fontWeight: 800 }}>{alert.title}</Typography><Chip size="small" label={alert.severity} color={alert.severity === 'high' ? 'error' : 'warning'} /></Box>
-            <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 0.35 }}>{alert.detail}</Typography>
-            <Typography variant="caption" sx={{ mt: 0.6, display: 'block', color: C.primary }}>{alert.action}</Typography>
-          </Box>)}
-        </Box>
-      </Paper>}
 
       {/* ── 5 MAIN TABS NAVIGATION BAR ── */}
       <Paper
@@ -1126,7 +957,7 @@ const Reports = () => {
                       <Typography sx={{ fontWeight: 800, fontSize: "0.85rem", color: C.textPrimary, mb: 2 }}>
                         Lead Source Performance
                       </Typography>
-                      <Stack gap={1.6}>
+                      <Stack spacing={1.6}>
                         {sourcePerformance.map((item, i) => {
                           const maxVal = Math.max(1, ...sourcePerformance.map((s) => s.total));
                           const BAR_COLORS = [C.primary, C.success, C.warning, C.purple, C.info];
@@ -1179,7 +1010,7 @@ const Reports = () => {
                             {managerReports.map((r) => (
                               <TableRow key={r.id} hover>
                                 <TableCell>
-                                  <Stack direction="row" alignItems="center" gap={1.2}>
+                                  <Stack direction="row" alignItems="center" spacing={1.2}>
                                     <UserAvatar user={r.user} size={32} />
                                     <Box>
                                       <Typography sx={{ fontWeight: 700, fontSize: "0.82rem", color: C.textPrimary }}>{r.name}</Typography>
@@ -1218,7 +1049,7 @@ const Reports = () => {
                             {repReports.slice(repPage * repRowsPerPage, repPage * repRowsPerPage + repRowsPerPage).map((r) => (
                               <TableRow key={r.id} hover>
                                 <TableCell>
-                                  <Stack direction="row" alignItems="center" gap={1.2}>
+                                  <Stack direction="row" alignItems="center" spacing={1.2}>
                                     <UserAvatar user={r.user} size={32} />
                                     <Box>
                                       <Typography sx={{ fontWeight: 700, fontSize: "0.82rem", color: C.textPrimary }}>{r.name}</Typography>
@@ -1390,16 +1221,6 @@ const Reports = () => {
                 <StatCard label="Refunds Paid" value={formatINR(financialStats.refundsPaid)} caption="Outgoing customer refunds" icon={<ReplayOutlinedIcon sx={{ fontSize: 18 }} />} color={C.info} softColor={C.infoSoft} />
                 <StatCard label="Refund Due" value={formatINR(financialStats.refundDue)} caption="Overpayment pending return" icon={<WarningAmberOutlinedIcon sx={{ fontSize: 18 }} />} color={C.danger} softColor={C.dangerSoft} />
               </Box>
-
-              <Paper elevation={0} sx={{ p: 2, mb: 2.5, borderRadius: "14px", border: `1px solid ${C.border}`, backgroundColor: C.card }}>
-                <Typography sx={{ fontWeight: 800, fontSize: "0.85rem", color: C.textPrimary, mb: 1.5 }}>Receivables ageing</Typography>
-                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2,minmax(0,1fr))', md: 'repeat(5,minmax(0,1fr))' }, gap: 1 }}>
-                  {Object.entries(financialsData.ageing || {}).map(([bucket, amount]) => <Box key={bucket} sx={{ p: 1.2, borderRadius: 2, bgcolor: '#F8FAFC', border: `1px solid ${C.borderLight}` }}>
-                    <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 700 }}>{bucket}</Typography>
-                    <Typography sx={{ mt: .35, fontWeight: 800, color: Number(amount) > 0 ? C.danger : C.textMuted }}>{formatINR(amount)}</Typography>
-                  </Box>)}
-                </Box>
-              </Paper>
 
               {/* Charts Row */}
               <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 340px" }, gap: 2.5, mb: 2.5 }}>

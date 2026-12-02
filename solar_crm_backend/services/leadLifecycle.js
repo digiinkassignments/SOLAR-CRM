@@ -120,6 +120,7 @@ async function bulk(req,res) {
     const ids=idsFrom(req.body), type=req.body.action;
     if (!['assign','status','export','archive','delete'].includes(type)) fail('Choose a supported bulk action.');
     if (![1,2,3].includes(Number(req.user.role_id)) || (['assign','archive','delete'].includes(type)&&Number(req.user.role_id)===3)) fail('Access denied.',403);
+    if (type==='export' && Number(req.user.role_id)!==1) fail('Only Admin can export leads.',403);
     if (type==='export') {
       const access=scope(req.user);
       const [rows]=await req.db.query(`SELECT l.* FROM leads l WHERE l.is_deleted=0 AND l.id IN (${ids.map(()=>'?').join(',')})${access.sql} ORDER BY l.id`,[...ids,...access.values]);

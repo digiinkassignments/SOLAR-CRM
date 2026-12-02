@@ -1,6 +1,7 @@
-import { PersonOutlined as PersonOutline, Tag, Event, Schedule, Engineering, AssignmentInd, PersonAddAlt, Notes, PhoneOutlined, LocationOnOutlined, SourceOutlined, History, SolarPower, FlagOutlined, CheckCircleOutlined as CheckCircleOutline, VerifiedOutlined, DescriptionOutlined, HandshakeOutlined, EmojiEventsOutlined, WarningAmber, NotificationsActiveOutlined, WhatsApp, ArrowForward, MoreTime } from '@mui/icons-material';
+import { PersonOutlined as PersonOutline, EmailOutlined, Tag, Event, Schedule, Engineering, AssignmentInd, PersonAddAlt, Notes, PhoneOutlined, LocationOnOutlined, SourceOutlined, History, SolarPower, FlagOutlined, CheckCircleOutlined as CheckCircleOutline, VerifiedOutlined, DescriptionOutlined, HandshakeOutlined, EmojiEventsOutlined, WarningAmber, NotificationsActiveOutlined, WhatsApp, ArrowForward, MoreTime } from '@mui/icons-material';
 
 const icons = {
+  email: EmailOutlined, 'alternate phone': PhoneOutlined, 'survey status': Engineering, 'survey date': Event, 'last activity': History, 'quote status': DescriptionOutlined, project: SolarPower,
   name: PersonOutline, id: Tag, 'next step': ArrowForward, when: Event,
   engineer: Engineering, 'scheduled by': AssignmentInd, 'scheduled on': Schedule,
   instructions: Notes, phone: PhoneOutlined, location: LocationOnOutlined,

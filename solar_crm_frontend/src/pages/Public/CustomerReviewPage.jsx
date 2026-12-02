@@ -1,3 +1,4 @@
+import { uiColors } from '../../theme/tokens';
 import React, { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import {
@@ -29,13 +30,13 @@ import api from "../../api/axios";
 import toast from "react-hot-toast";
 
 const COLORS = {
-  primary: "#0F172A", // Slate 900
+  primary: uiColors.primary, // Slate 900
   secondary: "#F59E0B", // Solar Amber
   background: "#F8FAFC",
   card: "#FFFFFF",
   border: "#E2E8F0",
-  textPrimary: "#0F172A",
-  textSecondary: "#64748B",
+  textPrimary: "#111827",
+  textSecondary: "#374151",
   textMuted: "#94A3B8",
   success: "#10B981",
   successBg: "#ECFDF5",
@@ -145,7 +146,7 @@ export default function CustomerReviewPage() {
         }}
       >
         <CircularProgress sx={{ color: COLORS.secondary, mb: 2 }} />
-        <Typography sx={{ fontWeight: 700, color: COLORS.textSecondary, fontSize: "0.9rem" }}>
+        <Typography sx={{ fontWeight: 700, color: "#111827", fontSize: "0.9rem" }}>
           Loading your solar handover review portal...
         </Typography>
       </Box>
@@ -177,10 +178,10 @@ export default function CustomerReviewPage() {
           }}
         >
           <ErrorOutlineOutlinedIcon sx={{ fontSize: 48, color: "#DC2626", mb: 1.5 }} />
-          <Typography variant="h6" sx={{ fontWeight: 800, color: COLORS.primary, mb: 1 }}>
+          <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827", mb: 1 }}>
             Review Link Unavailable
           </Typography>
-          <Typography sx={{ fontSize: "0.85rem", color: COLORS.textSecondary, mb: 3 }}>
+          <Typography sx={{ fontSize: "0.85rem", color: "#111827", mb: 3 }}>
             {errorMsg || "This feedback link may have expired or is invalid. Please contact your solar project engineer."}
           </Typography>
         </Paper>
@@ -202,7 +203,7 @@ export default function CustomerReviewPage() {
       <Box sx={{ maxWidth: 640, mx: "auto" }}>
         {/* BRANDING HEADER */}
         <Box sx={{ textAlign: "center", mb: 3.5 }}>
-          <Stack direction="row" alignItems="center" justifyContent="center" gap={1} sx={{ mb: 1 }}>
+          <Stack direction="row" alignItems="center" justifyContent="center" spacing={1} sx={{ mb: 1 }}>
             <Box
               sx={{
                 width: 38,
@@ -217,11 +218,11 @@ export default function CustomerReviewPage() {
             >
               <SolarPowerOutlinedIcon sx={{ fontSize: 22 }} />
             </Box>
-            <Typography sx={{ fontSize: "1.2rem", fontWeight: 900, color: COLORS.primary, letterSpacing: "-0.01em" }}>
+            <Typography sx={{ fontSize: "1.2rem", fontWeight: 900, color: "#111827", letterSpacing: "-0.01em" }}>
               Solar CRM
             </Typography>
           </Stack>
-          <Typography sx={{ fontSize: "0.82rem", color: COLORS.textSecondary, fontWeight: 600 }}>
+          <Typography sx={{ fontSize: "0.82rem", color: "#111827", fontWeight: 600 }}>
             Customer Project Handover & Satisfaction Review
           </Typography>
         </Box>
@@ -237,16 +238,16 @@ export default function CustomerReviewPage() {
             backgroundColor: COLORS.card,
           }}
         >
-          <Stack direction="row" justifyContent="space-between" alignItems="flex-start" flexWrap="wrap" gap={1.5}>
+          <Stack direction="row" justifyContent="space-between" alignItems="flex-start" flexWrap="wrap" spacing={1.5}>
             <Box>
-              <Typography sx={{ fontSize: "0.72rem", fontWeight: 800, color: COLORS.textMuted, textTransform: "uppercase" }}>
+              <Typography sx={{ fontSize: "0.72rem", fontWeight: 800, color: "#111827", textTransform: "uppercase" }}>
                 Solar Installation Project
               </Typography>
-              <Typography variant="h6" sx={{ fontWeight: 800, color: COLORS.primary, fontSize: "1.1rem", mt: 0.2 }}>
+              <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827", fontSize: "1.1rem", mt: 0.2 }}>
                 {projectData.customer_name}
               </Typography>
 
-              <Stack direction="row" alignItems="center" gap={1.5} sx={{ mt: 0.8 }} flexWrap="wrap">
+              <Stack direction="row" alignItems="center" spacing={1.5} sx={{ mt: 0.8 }} flexWrap="wrap">
                 <Chip
                   label={projectData.project_number}
                   size="small"
@@ -261,9 +262,9 @@ export default function CustomerReviewPage() {
                 />
 
                 {(projectData.city || projectData.state) && (
-                  <Stack direction="row" alignItems="center" gap={0.4}>
+                  <Stack direction="row" alignItems="center" spacing={0.4}>
                     <LocationOnOutlinedIcon sx={{ fontSize: 14, color: COLORS.textMuted }} />
-                    <Typography sx={{ fontSize: "0.75rem", color: COLORS.textSecondary }}>
+                    <Typography sx={{ fontSize: "0.75rem", color: "#111827" }}>
                       {[projectData.city, projectData.state].filter(Boolean).join(", ")}
                     </Typography>
                   </Stack>
@@ -316,10 +317,10 @@ export default function CustomerReviewPage() {
               <VerifiedOutlinedIcon sx={{ fontSize: 36 }} />
             </Box>
 
-            <Typography variant="h6" sx={{ fontWeight: 900, color: COLORS.primary, fontSize: "1.2rem", mb: 0.5 }}>
+            <Typography variant="h6" sx={{ fontWeight: 900, color: "#111827", fontSize: "1.2rem", mb: 0.5 }}>
               Thank You for Your Feedback!
             </Typography>
-            <Typography sx={{ fontSize: "0.85rem", color: COLORS.textSecondary, maxWidth: 440, mx: "auto", mb: 3 }}>
+            <Typography sx={{ fontSize: "0.85rem", color: "#111827", maxWidth: 440, mx: "auto", mb: 3 }}>
               Your verified review and satisfaction rating have been officially recorded in your solar project handover docket.
             </Typography>
 
@@ -356,22 +357,22 @@ export default function CustomerReviewPage() {
                 />
               </Stack>
 
-              <Typography sx={{ fontSize: "0.9rem", fontWeight: 800, color: COLORS.primary, mb: 1 }}>
+              <Typography sx={{ fontSize: "0.9rem", fontWeight: 800, color: "#111827", mb: 1 }}>
                 {RATING_LABELS[rating]}
               </Typography>
 
               {feedback ? (
-                <Typography sx={{ fontSize: "0.85rem", color: COLORS.textSecondary, fontStyle: "italic", lineHeight: 1.5 }}>
+                <Typography sx={{ fontSize: "0.85rem", color: "#111827", fontStyle: "italic", lineHeight: 1.5 }}>
                   "{feedback}"
                 </Typography>
               ) : (
-                <Typography sx={{ fontSize: "0.8rem", color: COLORS.textMuted, fontStyle: "italic" }}>
+                <Typography sx={{ fontSize: "0.8rem", color: "#111827", fontStyle: "italic" }}>
                   (No written comment provided — 5 Star rating recorded)
                 </Typography>
               )}
 
               {projectData.review_submitted_at && (
-                <Typography sx={{ fontSize: "0.7rem", color: COLORS.textMuted, mt: 1.5, textAlign: "right" }}>
+                <Typography sx={{ fontSize: "0.7rem", color: "#111827", mt: 1.5, textAlign: "right" }}>
                   Submitted on {new Date(projectData.review_submitted_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
                 </Typography>
               )}
@@ -411,10 +412,10 @@ export default function CustomerReviewPage() {
               backgroundColor: COLORS.card,
             }}
           >
-            <Typography variant="h6" sx={{ fontWeight: 900, color: COLORS.primary, fontSize: "1.15rem", mb: 0.5 }}>
+            <Typography variant="h6" sx={{ fontWeight: 900, color: "#111827", fontSize: "1.15rem", mb: 0.5 }}>
               Rate Your Solar Handover Experience
             </Typography>
-            <Typography sx={{ fontSize: "0.82rem", color: COLORS.textSecondary, mb: 3 }}>
+            <Typography sx={{ fontSize: "0.82rem", color: "#111827", mb: 3 }}>
               Your honest feedback helps us maintain top-tier engineering standards and ensures smooth warranty handover.
             </Typography>
 
@@ -429,7 +430,7 @@ export default function CustomerReviewPage() {
                 mb: 3,
               }}
             >
-              <Typography sx={{ fontSize: "0.75rem", fontWeight: 800, color: COLORS.textMuted, textTransform: "uppercase", letterSpacing: "0.05em", mb: 1.5 }}>
+              <Typography sx={{ fontSize: "0.75rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", letterSpacing: "0.05em", mb: 1.5 }}>
                 Tap Stars to Rate
               </Typography>
 
@@ -448,14 +449,14 @@ export default function CustomerReviewPage() {
                 emptyIcon={<StarRoundedIcon sx={{ fontSize: 44 }} />}
               />
 
-              <Typography sx={{ fontSize: "0.88rem", fontWeight: 800, color: COLORS.primary, mt: 1 }}>
+              <Typography sx={{ fontSize: "0.88rem", fontWeight: 800, color: "#111827", mt: 1 }}>
                 {activeRatingLabel}
               </Typography>
             </Box>
 
             {/* OPTIONAL WRITTEN FEEDBACK */}
             <Box sx={{ mb: 3 }}>
-              <Typography sx={{ fontSize: "0.8rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.6 }}>
+              <Typography sx={{ fontSize: "0.8rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
                 Your Review / Experience Comments (Optional)
               </Typography>
               <TextField
@@ -477,7 +478,7 @@ export default function CustomerReviewPage() {
 
             {/* REVIEWER NAME (OPTIONAL) */}
             <Box sx={{ mb: 3 }}>
-              <Typography sx={{ fontSize: "0.8rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.6 }}>
+              <Typography sx={{ fontSize: "0.8rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
                 Reviewer Name
               </Typography>
               <TextField

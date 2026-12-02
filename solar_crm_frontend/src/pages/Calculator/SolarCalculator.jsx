@@ -1,3 +1,5 @@
+import {companyHeaderHtml,companyFooterHtml,companyPrintCss} from '../../utils/companyDocumentBranding';
+import { uiColors } from '../../theme/tokens';
 import React, { useState, useEffect, useRef } from "react";
 import {
   Box,
@@ -80,9 +82,9 @@ const API_BASE_URL =
    DESIGN TOKENS (Matching Stock Management & Leads)
    ============================================================ */
 const COLORS = {
-  primary: "#0F172A",
-  primaryDark: "#020617",
-  primarySoft: "#F1F5F9",
+  primary: uiColors.primary,
+  primaryDark: uiColors.primaryDark,
+  primarySoft: uiColors.primarySoft,
   secondary: "#F59E0B",
   secondaryDark: "#D97706",
   secondarySoft: "#FEF3C7",
@@ -90,8 +92,8 @@ const COLORS = {
   card: "#FFFFFF",
   border: "#E2E8F0",
   borderStrong: "#CBD5E1",
-  textPrimary: "#1E293B",
-  textSecondary: "#64748B",
+  textPrimary: "#111827",
+  textSecondary: "#374151",
   textMuted: "#94A3B8",
   success: "#16A34A",
   successSoft: "#DCFCE7",
@@ -115,7 +117,7 @@ const controlSx = {
     "&.Mui-focused fieldset": { borderColor: COLORS.primary, borderWidth: "1.5px" },
   },
   "& .MuiInputBase-input": {
-    fontFamily: "'Inter', sans-serif",
+    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
     fontSize: "0.92rem",
     py: 1,
   },
@@ -123,11 +125,11 @@ const controlSx = {
     display: "flex",
     alignItems: "center",
     fontSize: "0.92rem",
-    fontFamily: "'Inter', sans-serif",
+    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
     py: 1,
   },
   "& .MuiInputLabel-root": {
-    fontFamily: "'Inter', sans-serif",
+    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
     fontSize: "0.92rem",
     color: COLORS.textSecondary,
     "&.Mui-focused": { color: COLORS.primary },
@@ -140,8 +142,8 @@ const FieldLabel = ({ children, required = false }) => (
     sx={{
       display: "block",
       fontWeight: 600,
-      color: COLORS.textPrimary,
-      fontFamily: "'Inter', sans-serif",
+      color: "#111827",
+      fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
       fontSize: "0.88rem",
       mb: 0.6,
     }}
@@ -702,7 +704,9 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
     window.open(`https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`, "_blank");
   };
 
-  const handlePrintPDFReport = () => {
+  const handlePrintPDFReport = async () => {
+    await Promise.all(Array.from(document.images).map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.addEventListener('load',resolve,{once:true});img.addEventListener('error',resolve,{once:true});setTimeout(resolve,5000);})));
+    if(document.fonts)await document.fonts.ready;
     window.print();
   };
 
@@ -786,8 +790,8 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
               variant="h5"
               sx={{
                 fontWeight: 800,
-                color: COLORS.primary,
-                fontFamily: "'Outfit', sans-serif",
+                color: "#111827",
+                fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                 lineHeight: 1.2,
               }}
             >
@@ -796,8 +800,8 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
             <Typography
               variant="caption"
               sx={{
-                color: COLORS.textSecondary,
-                fontFamily: "'Inter', sans-serif",
+                color: "#111827",
+                fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                 fontSize: "0.8rem",
               }}
             >
@@ -820,7 +824,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
               fontWeight: 600,
               fontSize: "0.8125rem",
               textTransform: "none",
-              fontFamily: "'Inter', sans-serif",
+              fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
               "&:hover": {
                 borderColor: COLORS.primary,
                 bgcolor: COLORS.primarySoft,
@@ -843,7 +847,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
               fontWeight: 600,
               fontSize: "0.8125rem",
               textTransform: "none",
-              fontFamily: "'Inter', sans-serif",
+              fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
               "&:hover": {
                 borderColor: COLORS.primary,
                 bgcolor: COLORS.primarySoft,
@@ -865,7 +869,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
               fontWeight: 700,
               fontSize: "0.8125rem",
               textTransform: "none",
-              fontFamily: "'Inter', sans-serif",
+              fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
               boxShadow: "0 2px 6px rgba(15, 23, 42, 0.2)",
               "&:hover": {
                 bgcolor: COLORS.primaryDark,
@@ -887,7 +891,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
               fontWeight: 600,
               fontSize: "0.8125rem",
               textTransform: "none",
-              fontFamily: "'Inter', sans-serif",
+              fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
               "&:hover": {
                 borderColor: COLORS.primary,
                 bgcolor: COLORS.primarySoft,
@@ -909,7 +913,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
               fontWeight: 600,
               fontSize: "0.8125rem",
               textTransform: "none",
-              fontFamily: "'Inter', sans-serif",
+              fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
               "&:hover": {
                 borderColor: COLORS.success,
                 bgcolor: COLORS.successSoft,
@@ -958,7 +962,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
         <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, flex: 1, minWidth: 280 }}>
           <PersonIcon sx={{ color: COLORS.primary, fontSize: 24 }} />
           <Box sx={{ flex: 1 }}>
-            <Typography variant="caption" sx={{ fontWeight: 700, color: COLORS.textSecondary, textTransform: "uppercase", display: "block" }}>
+            <Typography variant="caption" sx={{ fontWeight: 700, color: "#111827", textTransform: "uppercase", display: "block" }}>
               Select Client / Lead to Link Calculation &amp; Proposal
             </Typography>
             <TextField
@@ -999,10 +1003,10 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
           </Box>
         ) : (
           <Box sx={{ p: 1, px: 2, bgcolor: "#F8FAFC", borderRadius: "8px", border: "1px dashed #CBD5E1", textAlign: "right" }}>
-            <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontWeight: 600, display: "block" }}>
+            <Typography variant="caption" sx={{ color: "#111827", fontWeight: 600, display: "block" }}>
               Calculation unlinked
             </Typography>
-            <Typography variant="caption" sx={{ color: COLORS.textMuted }}>
+            <Typography variant="caption" sx={{ color: "#111827" }}>
               Select a lead above to auto-link
             </Typography>
           </Box>
@@ -1044,8 +1048,8 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                   variant="subtitle2"
                   sx={{
                     fontWeight: 700,
-                    color: COLORS.primary,
-                    fontFamily: "'Outfit', sans-serif",
+                    color: "#111827",
+                    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                     textTransform: "uppercase",
                     letterSpacing: 0.5,
                   }}
@@ -1090,7 +1094,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                             fontWeight: isSelected ? 700 : 500,
                             color: isSelected ? COLORS.primary : COLORS.textPrimary,
                             fontSize: "0.75rem",
-                            fontFamily: "'Inter', sans-serif",
+                            fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                           }}
                         >
                           {mode.label}
@@ -1117,12 +1121,12 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                         input: {
                           startAdornment: (
                             <InputAdornment position="start">
-                              <Typography sx={{ fontWeight: 700, color: COLORS.textSecondary, fontSize: "0.85rem" }}>₹</Typography>
+                              <Typography sx={{ fontWeight: 700, color: "#111827", fontSize: "0.85rem" }}>₹</Typography>
                             </InputAdornment>
                           ),
                           endAdornment: (
                             <InputAdornment position="end">
-                              <Typography sx={{ color: COLORS.textMuted, fontSize: "0.75rem" }}>/ month</Typography>
+                              <Typography sx={{ color: "#111827", fontSize: "0.75rem" }}>/ month</Typography>
                             </InputAdornment>
                           ),
                         },
@@ -1130,7 +1134,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                       sx={controlSx}
                     />
                     <Stack direction="row" spacing={0.8} mt={1.5} sx={{ flexWrap: "wrap", gap: 0.8 }}>
-                      <Typography variant="caption" sx={{ color: COLORS.textMuted, fontSize: "0.75rem", alignSelf: "center", mr: 0.5 }}>
+                      <Typography variant="caption" sx={{ color: "#111827", fontSize: "0.75rem", alignSelf: "center", mr: 0.5 }}>
                         Quick Select:
                       </Typography>
                       {[2500, 5000, 10000, 20000, 50000].map((amt) => (
@@ -1175,7 +1179,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                           ),
                           endAdornment: (
                             <InputAdornment position="end">
-                              <Typography sx={{ color: COLORS.textMuted, fontSize: "0.75rem" }}>kWh / mo</Typography>
+                              <Typography sx={{ color: "#111827", fontSize: "0.75rem" }}>kWh / mo</Typography>
                             </InputAdornment>
                           ),
                         },
@@ -1183,7 +1187,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                       sx={controlSx}
                     />
                     <Stack direction="row" spacing={0.8} mt={1.5} sx={{ flexWrap: "wrap", gap: 0.8 }}>
-                      <Typography variant="caption" sx={{ color: COLORS.textMuted, fontSize: "0.75rem", alignSelf: "center", mr: 0.5 }}>
+                      <Typography variant="caption" sx={{ color: "#111827", fontSize: "0.75rem", alignSelf: "center", mr: 0.5 }}>
                         Quick Select:
                       </Typography>
                       {[300, 600, 1200, 2500, 5000].map((u) => (
@@ -1228,7 +1232,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                           ),
                           endAdornment: (
                             <InputAdornment position="end">
-                              <Typography sx={{ color: COLORS.textMuted, fontSize: "0.75rem" }}>sq.ft</Typography>
+                              <Typography sx={{ color: "#111827", fontSize: "0.75rem" }}>sq.ft</Typography>
                             </InputAdornment>
                           ),
                         },
@@ -1237,7 +1241,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                     />
 
                     <Stack direction="row" spacing={0.8} mt={1.5} mb={2} sx={{ flexWrap: "wrap", gap: 0.8 }}>
-                      <Typography variant="caption" sx={{ color: COLORS.textMuted, fontSize: "0.75rem", alignSelf: "center", mr: 0.5 }}>
+                      <Typography variant="caption" sx={{ color: "#111827", fontSize: "0.75rem", alignSelf: "center", mr: 0.5 }}>
                         Quick Select:
                       </Typography>
                       {[300, 500, 1000, 2000, 5000].map((a) => (
@@ -1322,8 +1326,8 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                   variant="subtitle2"
                   sx={{
                     fontWeight: 700,
-                    color: COLORS.primary,
-                    fontFamily: "'Outfit', sans-serif",
+                    color: "#111827",
+                    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                     textTransform: "uppercase",
                     letterSpacing: 0.5,
                   }}
@@ -1417,8 +1421,8 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                   variant="subtitle2"
                   sx={{
                     fontWeight: 700,
-                    color: COLORS.primary,
-                    fontFamily: "'Outfit', sans-serif",
+                    color: "#111827",
+                    fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                     textTransform: "uppercase",
                     letterSpacing: 0.5,
                   }}
@@ -1428,7 +1432,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
               </Box>
 
               <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1 }}>
-                <Typography variant="body2" sx={{ fontWeight: 700, color: COLORS.primary, fontFamily: "'Outfit', sans-serif" }}>
+                <Typography variant="body2" sx={{ fontWeight: 700, color: "#111827", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
                   ₹{Number(tariffRate).toFixed(2)} <span style={{ fontSize: "0.75rem", color: COLORS.textSecondary, fontWeight: 500 }}>per kWh (unit)</span>
                 </Typography>
                 <TextField
@@ -1465,7 +1469,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
 
               <Box sx={{ mt: 1.5, p: 1.2, bgcolor: COLORS.primarySoft, borderRadius: "8px", display: "flex", alignItems: "center", gap: 1 }}>
                 <InfoOutlinedIcon sx={{ color: COLORS.info, fontSize: 18 }} />
-                <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontSize: "0.75rem" }}>
+                <Typography variant="caption" sx={{ color: "#111827", fontSize: "0.75rem" }}>
                   Auto-populated benchmark tariff for <strong>{selectedState}</strong>. Can be manually fine-tuned.
                 </Typography>
               </Box>
@@ -1485,7 +1489,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                   borderRadius: "8px",
                   fontWeight: 700,
                   py: 1.2,
-                  fontFamily: "'Inter', sans-serif",
+                  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                   fontSize: "0.9rem",
                   textTransform: "none",
                   boxShadow: "0 2px 8px rgba(15, 23, 42, 0.25)",
@@ -1515,10 +1519,10 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
             {/* Screen Header Title */}
             <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2.5, flexWrap: "wrap", gap: 1.5 }}>
               <Box>
-                <Typography variant="h6" sx={{ fontWeight: 800, color: COLORS.primary, fontFamily: "'Outfit', sans-serif" }}>
+                <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
                   Engineering Sizing & Financial Appraisal
                 </Typography>
-                <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontFamily: "'Inter', sans-serif" }}>
+                <Typography variant="caption" sx={{ color: "#111827", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
                   Configured for {propertyType} consumer in {selectedState} ({calcResult.connection_phase || "Single Phase"})
                 </Typography>
               </Box>
@@ -1549,13 +1553,13 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
             >
               <Grid container spacing={2} sx={{ alignItems: "center" }}>
                 <Grid item xs={12} sm={6}>
-                  <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5 }}>
+                  <Typography variant="caption" sx={{ color: "#111827", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5 }}>
                     Recommended Plant Capacity
                   </Typography>
-                  <Typography variant="h3" sx={{ fontWeight: 900, color: COLORS.primary, fontFamily: "'Outfit', sans-serif", my: 0.5 }}>
+                  <Typography variant="h3" sx={{ fontWeight: 900, color: "#111827", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", my: 0.5 }}>
                     {calcResult.recommended_kw ?? 0} <span style={{ fontSize: "1.2rem", fontWeight: 700 }}>kWp</span>
                   </Typography>
-                  <Typography variant="caption" sx={{ color: COLORS.textSecondary, display: "block" }}>
+                  <Typography variant="caption" sx={{ color: "#111827", display: "block" }}>
                     {calcResult.panel_count ?? 0} Panels × {calcResult.panel_wattage ?? 550}W Mono PERC Half-Cut
                   </Typography>
                 </Grid>
@@ -1563,17 +1567,17 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                 <Grid item xs={12} sm={6}>
                   <Box sx={{ p: 2, bgcolor: COLORS.card, borderRadius: "10px", border: `1px solid ${COLORS.border}` }}>
                     <Box sx={{ display: "flex", justifyContent: "space-between", mb: 0.5 }}>
-                      <Typography variant="caption" sx={{ color: COLORS.textSecondary }}>Gross System Cost:</Typography>
-                      <Typography variant="caption" sx={{ fontWeight: 700, color: COLORS.textPrimary }}>{formatIndianCurrency(calcResult.gross_cost)}</Typography>
+                      <Typography variant="caption" sx={{ color: "#111827" }}>Gross System Cost:</Typography>
+                      <Typography variant="caption" sx={{ fontWeight: 700, color: "#111827" }}>{formatIndianCurrency(calcResult.gross_cost)}</Typography>
                     </Box>
                     <Box sx={{ display: "flex", justifyContent: "space-between", mb: 0.8 }}>
-                      <Typography variant="caption" sx={{ color: COLORS.success, fontWeight: 600 }}>PM Surya Ghar Subsidy:</Typography>
-                      <Typography variant="caption" sx={{ fontWeight: 700, color: COLORS.success }}>- ₹{(calcResult.subsidy_amount ?? 0).toLocaleString("en-IN")}</Typography>
+                      <Typography variant="caption" sx={{ color: "#111827", fontWeight: 600 }}>PM Surya Ghar Subsidy:</Typography>
+                      <Typography variant="caption" sx={{ fontWeight: 700, color: "#111827" }}>- ₹{(calcResult.subsidy_amount ?? 0).toLocaleString("en-IN")}</Typography>
                     </Box>
                     <Divider sx={{ my: 0.6 }} />
                     <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                      <Typography variant="subtitle2" sx={{ fontWeight: 800, color: COLORS.primary }}>Net Investment:</Typography>
-                      <Typography variant="h6" sx={{ fontWeight: 800, color: COLORS.primary, fontFamily: "'Outfit', sans-serif" }}>{formatIndianCurrency(calcResult.net_cost)}</Typography>
+                      <Typography variant="subtitle2" sx={{ fontWeight: 800, color: "#111827" }}>Net Investment:</Typography>
+                      <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>{formatIndianCurrency(calcResult.net_cost)}</Typography>
                     </Box>
                   </Box>
                 </Grid>
@@ -1590,7 +1594,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                 mb: 3,
                 borderBottom: `1px solid ${COLORS.border}`,
                 "& .MuiTab-root": {
-                  fontFamily: "'Inter', sans-serif",
+                  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                   fontSize: "0.8125rem",
                   fontWeight: 600,
                   textTransform: "none",
@@ -1618,36 +1622,36 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                 <Grid container spacing={2} mb={3}>
                   <Grid item xs={12} sm={4}>
                     <Box sx={{ p: 2, bgcolor: "#FAFBFC", borderRadius: "10px", border: `1px solid ${COLORS.border}`, textAlign: "center" }}>
-                      <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontWeight: 600, textTransform: "uppercase" }}>Monthly Generation</Typography>
-                      <Typography variant="h6" sx={{ fontWeight: 800, color: COLORS.primary, fontFamily: "'Outfit', sans-serif", my: 0.3 }}>
+                      <Typography variant="caption" sx={{ color: "#111827", fontWeight: 600, textTransform: "uppercase" }}>Monthly Generation</Typography>
+                      <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", my: 0.3 }}>
                         {(calcResult.monthly_generation_kwh ?? 0).toLocaleString("en-IN")} kWh
                       </Typography>
-                      <Typography variant="caption" sx={{ color: COLORS.textMuted }}>~{calcResult.daily_generation_kwh ?? 0} units/day</Typography>
+                      <Typography variant="caption" sx={{ color: "#111827" }}>~{calcResult.daily_generation_kwh ?? 0} units/day</Typography>
                     </Box>
                   </Grid>
 
                   <Grid item xs={12} sm={4}>
                     <Box sx={{ p: 2, bgcolor: "#FAFBFC", borderRadius: "10px", border: `1px solid ${COLORS.border}`, textAlign: "center" }}>
-                      <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontWeight: 600, textTransform: "uppercase" }}>Monthly Bill Savings</Typography>
-                      <Typography variant="h6" sx={{ fontWeight: 800, color: COLORS.success, fontFamily: "'Outfit', sans-serif", my: 0.3 }}>
+                      <Typography variant="caption" sx={{ color: "#111827", fontWeight: 600, textTransform: "uppercase" }}>Monthly Bill Savings</Typography>
+                      <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", my: 0.3 }}>
                         ₹{(calcResult.monthly_savings ?? 0).toLocaleString("en-IN")}
                       </Typography>
-                      <Typography variant="caption" sx={{ color: COLORS.textMuted }}>₹{(calcResult.annual_savings ?? 0).toLocaleString("en-IN")} / year</Typography>
+                      <Typography variant="caption" sx={{ color: "#111827" }}>₹{(calcResult.annual_savings ?? 0).toLocaleString("en-IN")} / year</Typography>
                     </Box>
                   </Grid>
 
                   <Grid item xs={12} sm={4}>
                     <Box sx={{ p: 2, bgcolor: "#FAFBFC", borderRadius: "10px", border: `1px solid ${COLORS.border}`, textAlign: "center" }}>
-                      <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontWeight: 600, textTransform: "uppercase" }}>25-Year Net Benefit</Typography>
-                      <Typography variant="h6" sx={{ fontWeight: 800, color: COLORS.primary, fontFamily: "'Outfit', sans-serif", my: 0.3 }}>
+                      <Typography variant="caption" sx={{ color: "#111827", fontWeight: 600, textTransform: "uppercase" }}>25-Year Net Benefit</Typography>
+                      <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", my: 0.3 }}>
                         {formatIndianCurrency(calcResult.twenty_five_year_savings)}
                       </Typography>
-                      <Typography variant="caption" sx={{ color: COLORS.textMuted }}>Payback: {calcResult.payback_years} Yrs</Typography>
+                      <Typography variant="caption" sx={{ color: "#111827" }}>Payback: {calcResult.payback_years} Yrs</Typography>
                     </Box>
                   </Grid>
                 </Grid>
 
-                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: COLORS.primary, mb: 1.5, fontFamily: "'Outfit', sans-serif" }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827", mb: 1.5, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
                   EPC Bill of Materials (BOM) Cost Distribution
                 </Typography>
 
@@ -1701,7 +1705,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                       <ForestIcon fontSize="small" />
                     </Avatar>
                     <Box>
-                      <Typography variant="body2" sx={{ fontWeight: 700, color: COLORS.success }}>
+                      <Typography variant="body2" sx={{ fontWeight: 700, color: "#111827" }}>
                         Environmental Impact (25-Year Lifecycle)
                       </Typography>
                       <Typography variant="caption" sx={{ color: "#14532D" }}>
@@ -1721,7 +1725,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
             {/* SECTION 2: TECHNICAL SPECS & ROOFTOP CLEARANCE */}
             {activeTab === 1 && (
               <Box>
-                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: COLORS.primary, mb: 1.5, fontFamily: "'Outfit', sans-serif" }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827", mb: 1.5, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
                   System Hardware Specifications
                 </Typography>
 
@@ -1737,15 +1741,15 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                     ].map((item, idx) => (
                       <Grid item xs={12} sm={6} key={idx}>
                         <Box sx={{ p: 1.2, bgcolor: "#FAFBFC", borderRadius: "8px", border: `1px solid ${COLORS.border}` }}>
-                          <Typography variant="caption" sx={{ color: COLORS.textSecondary, display: "block" }}>{item.label}</Typography>
-                          <Typography variant="body2" sx={{ fontWeight: 700, color: COLORS.primary }}>{item.val}</Typography>
+                          <Typography variant="caption" sx={{ color: "#111827", display: "block" }}>{item.label}</Typography>
+                          <Typography variant="body2" sx={{ fontWeight: 700, color: "#111827" }}>{item.val}</Typography>
                         </Box>
                       </Grid>
                     ))}
                   </Grid>
                 </Paper>
 
-                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: COLORS.primary, mb: 1.5, fontFamily: "'Outfit', sans-serif" }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827", mb: 1.5, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
                   Rooftop Space Clearance & Structural Feasibility
                 </Typography>
 
@@ -1753,26 +1757,26 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                   <Grid container spacing={2} mb={2}>
                     <Grid item xs={6} sm={3}>
                       <Box sx={{ textAlign: "center" }}>
-                        <Typography variant="caption" sx={{ color: COLORS.textSecondary }}>Available Roof</Typography>
-                        <Typography variant="h6" sx={{ fontWeight: 800, color: COLORS.primary }}>{calcResult.roof_area_sqft || 500} sq.ft</Typography>
+                        <Typography variant="caption" sx={{ color: "#111827" }}>Available Roof</Typography>
+                        <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827" }}>{calcResult.roof_area_sqft || 500} sq.ft</Typography>
                       </Box>
                     </Grid>
                     <Grid item xs={6} sm={3}>
                       <Box sx={{ textAlign: "center" }}>
-                        <Typography variant="caption" sx={{ color: COLORS.textSecondary }}>Usable Space ({calcResult.roof_usable_percent}%)</Typography>
-                        <Typography variant="h6" sx={{ fontWeight: 800, color: COLORS.info }}>{calcResult.usable_roof_area_sqft} sq.ft</Typography>
+                        <Typography variant="caption" sx={{ color: "#111827" }}>Usable Space ({calcResult.roof_usable_percent}%)</Typography>
+                        <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827" }}>{calcResult.usable_roof_area_sqft} sq.ft</Typography>
                       </Box>
                     </Grid>
                     <Grid item xs={6} sm={3}>
                       <Box sx={{ textAlign: "center" }}>
-                        <Typography variant="caption" sx={{ color: COLORS.textSecondary }}>Required Area</Typography>
-                        <Typography variant="h6" sx={{ fontWeight: 800, color: COLORS.primary }}>{calcResult.required_area_sqft} sq.ft</Typography>
+                        <Typography variant="caption" sx={{ color: "#111827" }}>Required Area</Typography>
+                        <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827" }}>{calcResult.required_area_sqft} sq.ft</Typography>
                       </Box>
                     </Grid>
                     <Grid item xs={6} sm={3}>
                       <Box sx={{ textAlign: "center" }}>
-                        <Typography variant="caption" sx={{ color: COLORS.textSecondary }}>Clearance Margin</Typography>
-                        <Typography variant="h6" sx={{ fontWeight: 800, color: COLORS.success }}>{calcResult.remaining_roof_area_sqft} sq.ft</Typography>
+                        <Typography variant="caption" sx={{ color: "#111827" }}>Clearance Margin</Typography>
+                        <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827" }}>{calcResult.remaining_roof_area_sqft} sq.ft</Typography>
                       </Box>
                     </Grid>
                   </Grid>
@@ -1810,7 +1814,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
             {/* SECTION 3: 12-MONTH SEASONAL GENERATION PROFILE */}
             {activeTab === 2 && (
               <Box>
-                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: COLORS.primary, mb: 1.5, fontFamily: "'Outfit', sans-serif" }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827", mb: 1.5, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
                   12-Month Solar Yield Distribution (Seasonality Model)
                 </Typography>
 
@@ -1828,13 +1832,13 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                           "&:hover": { borderColor: COLORS.primary, bgcolor: "#FFFFFF" },
                         }}
                       >
-                        <Typography variant="caption" sx={{ fontWeight: 700, color: COLORS.textSecondary, display: "block" }}>
+                        <Typography variant="caption" sx={{ fontWeight: 700, color: "#111827", display: "block" }}>
                           {m.month.toUpperCase()}
                         </Typography>
-                        <Typography variant="subtitle2" sx={{ fontWeight: 800, color: COLORS.primary, fontFamily: "'Outfit', sans-serif", my: 0.2 }}>
+                        <Typography variant="subtitle2" sx={{ fontWeight: 800, color: "#111827", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", my: 0.2 }}>
                           {m.generation_kwh}
                         </Typography>
-                        <Typography variant="caption" sx={{ color: COLORS.textMuted, fontSize: "0.7rem" }}>
+                        <Typography variant="caption" sx={{ color: "#111827", fontSize: "0.7rem" }}>
                           ~{m.daily_avg_kwh}/day
                         </Typography>
                       </Box>
@@ -1844,7 +1848,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
 
                 <Box sx={{ mt: 2.5, p: 2, bgcolor: COLORS.primarySoft, borderRadius: "10px", display: "flex", alignItems: "center", gap: 1 }}>
                   <InfoOutlinedIcon sx={{ color: COLORS.info, fontSize: 18 }} />
-                  <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontSize: "0.78rem" }}>
+                  <Typography variant="caption" sx={{ color: "#111827", fontSize: "0.78rem" }}>
                     Generation peaks during March–May with average <strong>~{calcResult.daily_generation_kwh ?? 0} kWh/day</strong> based on regional solar irradiance data in {selectedState}.
                   </Typography>
                 </Box>
@@ -1854,10 +1858,10 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
             {/* SECTION 4: 25-YEAR LIFECYCLE CASH FLOW */}
             {activeTab === 3 && (
               <Box>
-                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: COLORS.primary, mb: 1, fontFamily: "'Outfit', sans-serif" }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827", mb: 1, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
                   25-Year Lifecycle Financial Cash Flow Schedule
                 </Typography>
-                <Typography variant="caption" sx={{ color: COLORS.textSecondary, display: "block", mb: 2 }}>
+                <Typography variant="caption" sx={{ color: "#111827", display: "block", mb: 2 }}>
                   Models 0.55% annual PV degradation and 3.0% annual grid electricity tariff inflation.
                 </Typography>
 
@@ -1924,7 +1928,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                   fontWeight: 600,
                   fontSize: "0.8125rem",
                   textTransform: "none",
-                  fontFamily: "'Inter', sans-serif",
+                  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                   "&:hover": {
                     borderColor: COLORS.primary,
                     bgcolor: COLORS.primarySoft,
@@ -1947,7 +1951,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                   py: 1.1,
                   borderRadius: "8px",
                   textTransform: "none",
-                  fontFamily: "'Inter', sans-serif",
+                  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                   boxShadow: "0 2px 8px rgba(15, 23, 42, 0.2)",
                   "&:hover": {
                     bgcolor: COLORS.primaryDark,
@@ -1970,7 +1974,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
         sx={{
           bgcolor: "#FFFFFF",
           color: "#0F172A",
-          fontFamily: "'Inter', 'Helvetica', Arial, sans-serif",
+          fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
           fontSize: "9pt",
           lineHeight: 1.35,
           p: 0,
@@ -1978,27 +1982,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
       >
         {/* 1. Formal Executive Header */}
         <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", pb: 0.8, borderBottom: "2px solid #0F172A" }}>
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, maxWidth: "60%" }}>
-            {logoUrl ? (
-              <img src={logoUrl} alt="Company Logo" style={{ maxHeight: 42, maxWidth: 120, objectFit: "contain" }} />
-            ) : (
-              <Box sx={{ bgcolor: "#0F172A", color: "#FFFFFF", p: 0.8, borderRadius: "4px", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                <SolarPowerIcon sx={{ fontSize: 24 }} />
-              </Box>
-            )}
-            <Box>
-              <Typography sx={{ fontWeight: 900, fontSize: "13pt", color: "#0F172A", lineHeight: 1.1, fontFamily: "'Outfit', sans-serif" }}>
-                {companySettings?.company_name || "SOLAR EPC SOLUTIONS"}
-              </Typography>
-              <Typography sx={{ fontSize: "8pt", color: "#475569", mt: 0.3 }}>
-                {[companySettings?.address, companySettings?.city, companySettings?.state, companySettings?.pincode].filter(Boolean).join(", ")}
-              </Typography>
-              <Typography sx={{ fontSize: "8pt", color: "#475569" }}>
-                Tel: {companySettings?.company_phone || "+91 98765 43210"} | Email: {companySettings?.company_email || "info@solarepc.com"}
-                {companySettings?.gst_number && ` | GSTIN: ${companySettings.gst_number}`}
-              </Typography>
-            </Box>
-          </Box>
+          <Box sx={{maxWidth:'60%'}}><style>{companyPrintCss}</style><div dangerouslySetInnerHTML={{__html:companyHeaderHtml(companySettings||{},{showTax:true})}}/></Box>
 
           <Box sx={{ textAlign: "right", maxWidth: "38%" }}>
             <Typography sx={{ fontWeight: 900, fontSize: "10.5pt", color: "#0F172A", textTransform: "uppercase", letterSpacing: 0.5 }}>
@@ -2026,7 +2010,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
           ].map((item, idx) => (
             <Box key={idx} sx={{ flex: 1, p: 0.7, textAlign: "center", borderRight: idx < 3 ? "1px solid #E2E8F0" : "none" }}>
               <Typography sx={{ fontSize: "7.5pt", color: "#64748B", fontWeight: 700, textTransform: "uppercase" }}>{item.label}</Typography>
-              <Typography sx={{ fontSize: "12pt", fontWeight: 900, color: "#0F172A", my: 0.2, fontFamily: "'Outfit', sans-serif" }}>{item.val}</Typography>
+              <Typography sx={{ fontSize: "12pt", fontWeight: 900, color: "#0F172A", my: 0.2, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>{item.val}</Typography>
               <Typography sx={{ fontSize: "7.5pt", color: "#475569" }}>{item.sub}</Typography>
             </Box>
           ))}
@@ -2182,12 +2166,9 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
           </Box>
         </Box>
 
-        {/* 7. Document Footer */}
-        <Box sx={{ textAlign: "center", mt: 0.8, pt: 0.5, borderTop: "1px dashed #CBD5E1" }}>
-          <Typography sx={{ fontSize: "7pt", color: "#64748B" }}>
-            {companySettings?.company_name || "Solar EPC Solutions"} • {companySettings?.website || "www.solarcrm.com"} • Support: {companySettings?.company_phone || "+91 98765 43210"} • Email: {companySettings?.company_email || "contact@solarepc.com"} • Computer-generated solar proposal.
-          </Typography>
-        </Box>
+        {/* Shared company identity from Settings */}
+        <div dangerouslySetInnerHTML={{__html:companyFooterHtml(companySettings||{})}}/>
+
       </Box>
 
       {/* ============================================================
@@ -2221,10 +2202,10 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
               <MenuBookIcon fontSize="small" />
             </Avatar>
             <Box>
-              <Typography variant="subtitle1" sx={{ fontWeight: 800, color: COLORS.primary, fontFamily: "'Outfit', sans-serif" }}>
+              <Typography variant="subtitle1" sx={{ fontWeight: 800, color: "#111827", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
                 Solar EPC Sizing & Calculator Methodology Guide
               </Typography>
-              <Typography variant="caption" sx={{ color: COLORS.textSecondary, fontFamily: "'Inter', sans-serif" }}>
+              <Typography variant="caption" sx={{ color: "#111827", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
                 How plant capacity, PM Surya Ghar subsidy, rooftop area & 25-yr financial ROI are computed
               </Typography>
             </Box>
@@ -2240,11 +2221,11 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
             <Card elevation={0} sx={{ p: 2, borderRadius: "10px", border: `1px solid ${COLORS.border}`, bgcolor: "#FFFFFF" }}>
               <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 1 }}>
                 <Chip label="STEP 1" size="small" sx={{ bgcolor: COLORS.primary, color: "#FFFFFF", fontWeight: 800, fontSize: "0.72rem" }} />
-                <Typography variant="subtitle2" sx={{ fontWeight: 800, color: COLORS.primary }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 800, color: "#111827" }}>
                   Choose Your Sizing Mode
                 </Typography>
               </Box>
-              <Typography variant="body2" sx={{ color: COLORS.textSecondary, fontSize: "0.82rem", lineHeight: 1.6 }}>
+              <Typography variant="body2" sx={{ color: "#111827", fontSize: "0.82rem", lineHeight: 1.6 }}>
                 • <strong>By Monthly Bill (₹)</strong>: Enter the customer’s regular bi-monthly or monthly electricity bill. The calculator divides the bill by your state’s DISCOM unit rate to derive consumption units, then sizes a plant that offsets ~90–100% of their electricity bill.<br />
                 • <strong>By Monthly Units (kWh)</strong>: If the customer provides their units from the electricity bill, enter it directly for maximum engineering precision.<br />
                 • <strong>By Rooftop Space (sq.ft)</strong>: Enter the total roof footprint and usable percentage. The engine calculates the maximum solar plant capacity that can physically fit on the roof.
@@ -2255,11 +2236,11 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
             <Card elevation={0} sx={{ p: 2, borderRadius: "10px", border: `1px solid ${COLORS.border}`, bgcolor: "#FFFFFF" }}>
               <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 1 }}>
                 <Chip label="STEP 2" size="small" sx={{ bgcolor: COLORS.primary, color: "#FFFFFF", fontWeight: 800, fontSize: "0.72rem" }} />
-                <Typography variant="subtitle2" sx={{ fontWeight: 800, color: COLORS.primary }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 800, color: "#111827" }}>
                   Location, Customer Category & Tariff Auto-Fetch
                 </Typography>
               </Box>
-              <Typography variant="body2" sx={{ color: COLORS.textSecondary, fontSize: "0.82rem", lineHeight: 1.6 }}>
+              <Typography variant="body2" sx={{ color: "#111827", fontSize: "0.82rem", lineHeight: 1.6 }}>
                 • <strong>State Detection</strong>: Selecting the state automatically pulls official average DISCOM tariffs (e.g. Rajasthan ₹8.00/unit, Gujarat ₹7.20/unit, Maharashtra ₹9.50/unit) and regional peak solar irradiation hours.<br />
                 • <strong>Customer Category</strong>: Choose between <em>Residential</em> (eligible for PM Surya Ghar subsidy) and <em>Commercial/Industrial</em> (subsidies do not apply, but commercial users benefit from 40% Accelerated Depreciation tax write-offs).
               </Typography>
@@ -2269,11 +2250,11 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
             <Card elevation={0} sx={{ p: 2, borderRadius: "10px", border: `1px solid ${COLORS.border}`, bgcolor: "#FFFFFF" }}>
               <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 1 }}>
                 <Chip label="STEP 3" size="small" sx={{ bgcolor: COLORS.primary, color: "#FFFFFF", fontWeight: 800, fontSize: "0.72rem" }} />
-                <Typography variant="subtitle2" sx={{ fontWeight: 800, color: COLORS.primary }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 800, color: "#111827" }}>
                   PM Surya Ghar: Muft Bijli Yojana Central Subsidy Rules
                 </Typography>
               </Box>
-              <Typography variant="body2" sx={{ color: COLORS.textSecondary, fontSize: "0.82rem", lineHeight: 1.6 }}>
+              <Typography variant="body2" sx={{ color: "#111827", fontSize: "0.82rem", lineHeight: 1.6 }}>
                 The calculator implements official Central Financial Assistance (CFA) gazette formulas:<br />
                 • <strong>Up to 2.0 kWp</strong>: ₹30,000 per kW (2.0 kWp = <strong>₹60,000</strong>).<br />
                 • <strong>Between 2.0 and 3.0 kWp</strong>: ₹60,000 + (kW − 2.0) × ₹18,000.<br />
@@ -2286,11 +2267,11 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
             <Card elevation={0} sx={{ p: 2, borderRadius: "10px", border: `1px solid ${COLORS.border}`, bgcolor: "#FFFFFF" }}>
               <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 1 }}>
                 <Chip label="STEP 4" size="small" sx={{ bgcolor: COLORS.primary, color: "#FFFFFF", fontWeight: 800, fontSize: "0.72rem" }} />
-                <Typography variant="subtitle2" sx={{ fontWeight: 800, color: COLORS.primary }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 800, color: "#111827" }}>
                   Hardware Sizing, Roof Math & Feasibility Gauge
                 </Typography>
               </Box>
-              <Typography variant="body2" sx={{ color: COLORS.textSecondary, fontSize: "0.82rem", lineHeight: 1.6 }}>
+              <Typography variant="body2" sx={{ color: "#111827", fontSize: "0.82rem", lineHeight: 1.6 }}>
                 • <strong>Solar Modules</strong>: Sized using modern 550W Monocrystalline Half-cut PERC / TopCon panels.<br />
                 • <strong>Rooftop Space Benchmark</strong>: 1 kWp of solar requires <strong>~80 sq.ft</strong> of shadow-free rooftop area. This includes panel dimensions (approx 27.6 sq.ft per 550W panel) plus inter-row pitch spacing to prevent mutual row shading and walkway aisles for module cleaning.<br />
                 • <strong>Inverter Phase</strong>: Systems up to 8 kWp are configured for Single Phase Net Metering; systems above 8 kWp automatically switch to 3-Phase Grid-Tied Inverters.
@@ -2301,11 +2282,11 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
             <Card elevation={0} sx={{ p: 2, borderRadius: "10px", border: `1px solid ${COLORS.border}`, bgcolor: "#FFFFFF" }}>
               <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 1 }}>
                 <Chip label="STEP 5" size="small" sx={{ bgcolor: COLORS.primary, color: "#FFFFFF", fontWeight: 800, fontSize: "0.72rem" }} />
-                <Typography variant="subtitle2" sx={{ fontWeight: 800, color: COLORS.primary }}>
+                <Typography variant="subtitle2" sx={{ fontWeight: 800, color: "#111827" }}>
                   Financial Appraisal, Payback & Proposals
                 </Typography>
               </Box>
-              <Typography variant="body2" sx={{ color: COLORS.textSecondary, fontSize: "0.82rem", lineHeight: 1.6 }}>
+              <Typography variant="body2" sx={{ color: "#111827", fontSize: "0.82rem", lineHeight: 1.6 }}>
                 • <strong>Payback Period</strong>: Calculated as <code>Customer Net Investment ÷ Annual Electricity Savings</code>. In India, residential payback typically ranges between <strong>2.8 to 3.8 years</strong>.<br />
                 • <strong>25-Year Lifecycle Cash Flow</strong>: Models 0.55% annual PV degradation and 3.0% annual DISCOM electricity tariff escalation.<br />
                 • <strong>1-Click Proposal</strong>: Click <em>Create Proposal</em> to generate an official digital web quotation or <em>Print / PDF</em> for an executive appraisal report with your company branding.
@@ -2358,14 +2339,14 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
           {loadingSaved ? (
             <Box sx={{ p: 5, textAlign: "center" }}>
               <CircularProgress size={32} sx={{ color: COLORS.primary }} />
-              <Typography variant="body2" sx={{ mt: 1, color: COLORS.textSecondary }}>Loading records...</Typography>
+              <Typography variant="body2" sx={{ mt: 1, color: "#111827" }}>Loading records...</Typography>
             </Box>
           ) : savedCalculations.length === 0 ? (
             <Box sx={{ p: 5, textAlign: "center" }}>
-              <Typography variant="body1" sx={{ fontWeight: 600, color: COLORS.textSecondary }}>
+              <Typography variant="body1" sx={{ fontWeight: 600, color: "#111827" }}>
                 No saved calculations found yet.
               </Typography>
-              <Typography variant="caption" sx={{ color: COLORS.textMuted }}>
+              <Typography variant="caption" sx={{ color: "#111827" }}>
                 Calculate solar requirements and click "Save Calculation" to persist them.
               </Typography>
             </Box>
@@ -2388,23 +2369,23 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                   }}
                 >
                   <Box>
-                    <Typography variant="subtitle2" sx={{ fontWeight: 700, color: COLORS.primary }}>
+                    <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827" }}>
                       {sc.customer_name || "Direct Client"} • {sc.recommended_kw} kW {sc.property_type || "Residential"}
                     </Typography>
-                    <Typography variant="caption" sx={{ color: COLORS.textSecondary, display: "block" }}>
+                    <Typography variant="caption" sx={{ color: "#111827", display: "block" }}>
                       {sc.phone ? `Ph: ${sc.phone} • ` : ""}{sc.city ? `Location: ${sc.city} • ` : ""}Monthly Bill: ₹{Math.round(sc.monthly_bill || 0).toLocaleString("en-IN")} • Panels: {sc.panel_count} Nos
                     </Typography>
-                    <Typography variant="caption" sx={{ color: COLORS.textMuted, fontSize: "0.72rem" }}>
+                    <Typography variant="caption" sx={{ color: "#111827", fontSize: "0.72rem" }}>
                       Saved on: {new Date(sc.created_at).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}
                     </Typography>
                   </Box>
 
                   <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
                     <Box sx={{ textAlign: "right" }}>
-                      <Typography variant="caption" sx={{ color: COLORS.textSecondary, display: "block" }}>
+                      <Typography variant="caption" sx={{ color: "#111827", display: "block" }}>
                         Net Investment
                       </Typography>
-                      <Typography variant="subtitle2" sx={{ fontWeight: 800, color: COLORS.primary }}>
+                      <Typography variant="subtitle2" sx={{ fontWeight: 800, color: "#111827" }}>
                         ₹{Math.round(sc.net_cost || 0).toLocaleString("en-IN")}
                       </Typography>
                     </Box>

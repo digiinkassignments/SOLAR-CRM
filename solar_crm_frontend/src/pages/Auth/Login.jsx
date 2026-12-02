@@ -226,7 +226,7 @@ login(userData, authToken, subscription);
         backgroundSize: "cover",
         backgroundPosition: "center",
         backgroundRepeat: "no-repeat",
-        fontFamily: "'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+        fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
         p: 2,
         overflow: "hidden",
       }}

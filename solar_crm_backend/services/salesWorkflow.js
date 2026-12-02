@@ -6,6 +6,17 @@ async function ensure(db){if(ensured.has(db))return;
  await db.query("INSERT IGNORE INTO crm_workflow_settings (id) VALUES (1)");
  for(const [table,col,type]of [['leads','next_action','VARCHAR(255) NULL'],['leads','next_follow_up_time','TIME NULL'],['lead_followups','call_outcome','VARCHAR(40) NULL'],['lead_followups','next_action','VARCHAR(255) NULL'],['lead_followups','next_follow_up_time','TIME NULL']]){const[rows]=await db.query(`SHOW COLUMNS FROM ${table} LIKE '${col}'`);if(!rows.length){try{await db.query(`ALTER TABLE ${table} ADD COLUMN ${col} ${type}`);}catch(e){if(e.code!=='ER_DUP_FIELDNAME')throw e;}}}
  try { await db.query("ALTER TABLE lead_followups MODIFY COLUMN status_after_followup VARCHAR(100) NULL"); } catch (e) {}
+ // Legacy tenant templates restrict activity modes to an enum without Note.
+ // Widen only when needed, before any caller-owned activity transaction.
+ for (const [table,column,target,needsChange] of [
+  ['lead_followups','followup_type',"VARCHAR(100) NOT NULL DEFAULT 'Call'",type=>type.startsWith('enum(')],
+  ['lead_followups','note','TEXT NOT NULL',type=>type.startsWith('varchar(')],
+  ['leads','remark','TEXT NULL',type=>type.startsWith('varchar(')],
+  ['lead_activity_logs','remark','TEXT NULL',type=>type.startsWith('varchar(')],
+ ]) {
+  const [columns]=await db.query(`SHOW COLUMNS FROM ${table} LIKE '${column}'`);
+  if(columns[0] && needsChange(String(columns[0].Type).toLowerCase())) await db.query(`ALTER TABLE ${table} MODIFY COLUMN ${column} ${target}`);
+ }
  await db.query(`CREATE TABLE IF NOT EXISTS crm_reminder_deliveries (dedupe_key VARCHAR(191) PRIMARY KEY,user_id INT NOT NULL,kind VARCHAR(40) NOT NULL,status VARCHAR(20) NOT NULL DEFAULT 'queued',created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP)`);
  ensured.add(db);
 }

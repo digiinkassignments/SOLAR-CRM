@@ -62,14 +62,14 @@ function validateTransition(previous, next, { commissioningDate, timeZone, isAdm
     (Number(previous.amount_received) !== Number(next.amount_received) ||
       dateOnly(previous.credit_date) !== dateOnly(next.credit_date) ||
       String(previous.utr_number || '').trim() !== String(next.utr_number || '').trim());
-  if (creditChanged && (!isAdmin || !String(reason || '').trim()))
+  if (creditChanged && (!isAdmin))
     throw invalid(
-      'Changing credited receipt details requires Super Admin approval and a reason.',
+      'Changing credited receipt details requires Super Admin approval.',
       403
     );
   if (before === 'subsidy_credited' && status !== before) {
-    if (!isAdmin || !String(reason || '').trim())
-      throw invalid('Correcting credited subsidy requires Super Admin approval and a reason.', 403);
+    if (!isAdmin)
+      throw invalid('Correcting credited subsidy requires Super Admin approval.', 403);
   } else if (status !== 'rejected' && before !== 'rejected' && to > from + 1) {
     throw invalid('Complete the previous Subsidy Tracker stages first.');
   } else if (
@@ -103,11 +103,6 @@ function validateTransition(previous, next, { commissioningDate, timeZone, isAdm
     throw invalid('Credit date must be after the recorded commissioning date.');
   if (dateOnly(next.credit_date) > today(timeZone))
     throw invalid('Credit date cannot be in the future.');
-  if (
-    Number(next.amount_received) < Number(next.expected_subsidy) &&
-    !String(next.shortfall_remark || '').trim()
-  )
-    throw invalid('A remark is required when credited subsidy is below the expected amount.');
 }
 function plannedStages(projectStage, tracker, handedOver, applicable = true) {
   if (!handedOver) return [];

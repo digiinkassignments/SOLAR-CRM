@@ -26,7 +26,7 @@ const Contact = ({
 }) => <Stack direction="row" useFlexGap sx={{
   gap: 1,
   flexWrap: 'wrap'
-}}>{row.landmark && <Typography variant="body2" sx={{width:'100%',overflowWrap:'anywhere'}}>Landmark: {row.landmark}</Typography>}{row.site_latitude != null && row.site_longitude != null && <Typography variant="caption" sx={{width:'100%'}}>Site GPS: {row.site_latitude}, {row.site_longitude}</Typography>}{row.customer_phone && <Button size="small" startIcon={<CallOutlined />} component="a" href={'tel:' + String(row.customer_phone).replace(/[^+0-9]/g, '')}>Call customer</Button>}{(row.customer_address || row.city) && <Button size="small" startIcon={<RouteOutlined />} component="a" href={'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(row.site_latitude != null && row.site_longitude != null ? `${row.site_latitude},${row.site_longitude}` : [row.customer_address, row.city, row.state].filter(Boolean).join(', '))} target="_blank" rel="noopener noreferrer">Navigate to site</Button>}</Stack>;
+}}>{row.landmark && <Typography variant="body2" sx={{width:'100%',overflowWrap:'anywhere'}}>Landmark: {row.landmark}</Typography>}{row.customer_phone && <Button size="small" startIcon={<CallOutlined />} component="a" href={'tel:' + String(row.customer_phone).replace(/[^+0-9]/g, '')}>Call customer</Button>}{(row.google_maps_link || row.customer_address || row.city) && <Button size="small" startIcon={<RouteOutlined />} component="a" href={row.google_maps_link || 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(row.site_latitude != null && row.site_longitude != null ? `${row.site_latitude},${row.site_longitude}` : [row.customer_address, row.city, row.state].filter(Boolean).join(', '))} target="_blank" rel="noopener noreferrer">{row.google_maps_link ? "Open Google Maps" : "Navigate to site"}</Button>}</Stack>;
 export default function FieldWorkspace({
   mode = 'dashboard',
   resourceType
@@ -191,7 +191,8 @@ export default function FieldWorkspace({
               p: 2.5,
               borderRadius: 3,
               cursor: 'pointer',
-              borderColor: '#E2E8F0'
+              borderColor: `${color}22`,
+              bgcolor: `${color}0D`
             }}><Typography variant="body2" color="text.secondary">{label}</Typography><Typography variant="h4" fontWeight={800} sx={{
                 color,
                 mt: 1
@@ -604,7 +605,7 @@ function RecordEditor({
               gps_latitude: p.coords.latitude,
               gps_longitude: p.coords.longitude
             }));
-          }, () => setError('GPS permission/location unavailable. Enter coordinates manually if known.'), {
+          }, () => setError('GPS permission/location unavailable.'), {
             enableHighAccuracy: true,
             timeout: 15000
           });
@@ -621,7 +622,7 @@ function RecordEditor({
         )}
         {kind === 'survey' && form.feasibility_verdict === 'Not feasible' && (
           <Alert severity="warning">
-            ⚠️ Site marked as <strong>Not Feasible</strong>. Please select the specific reason and choose the action for this lead.
+            ⚠️ Site marked as <strong>Not Feasible</strong>. You may add a reason and choose the action for this lead.
           </Alert>
         )}
         <Box sx={{
@@ -646,7 +647,7 @@ function RecordEditor({
                 key={f.key}
                 select={isSelect}
                 label={f.label}
-                required={f.required || (form.feasibility_verdict === 'Not feasible' && f.key === 'not_feasible_reason')}
+                required={Boolean(f.required) && f.key !== 'not_feasible_reason'}
                 type={['number', 'date'].includes(f.type) ? f.type : 'text'}
                 multiline={isMultiline}
                 minRows={isMultiline ? 3 : undefined}
@@ -827,7 +828,7 @@ function ActionDialog({
         task: 'Task outcome & next action'
       }[dialog.type]}</DialogTitle><DialogContent><Stack spacing={2} sx={{
         pt: 1
-      }}>{error && <Alert severity="error">{error}</Alert>}{['assignment','newTask'].includes(dialog.type)&&!engineers.length&&<Alert severity="info">No active Site Engineers are available. Ask your administrator to create or activate a Site Engineer account first.</Alert>}{dialog.type === 'assignment' && <>{field('engineer_id', 'Site Engineer', 'select', engineers)}{field('note', 'Assignment reason', 'multiline')}</>}{dialog.type === 'newTask' && <>{field('title', 'Task title')}{field('assigned_to', 'Site Engineer', 'select', engineers)}{field('kind', 'Task type', 'select', resourceType==='survey'?['Survey']:['Installation', 'Quality', 'Service', 'AMC', 'Inspection', 'Documents'])}{field('priority', 'Priority', 'select', ['Low', 'Medium', 'High', 'Urgent'])}{field('due_date', 'Due date', 'date')}{field('due_time', 'Exact time', 'time')}{field('next_action', 'Next action / scope', 'multiline')}</>}{dialog.type === 'reschedule' && <>{field('date', 'Visit date', 'date')}{field('time', 'Exact time', 'time')}{field('confirmation', 'Customer confirmation', 'select', ['Unconfirmed', 'Confirmed', 'Customer unavailable'])}{field('reason', 'Reason / customer discussion', 'multiline')}</>}{dialog.type === 'review' && <><Alert severity={form.decision === 'Approved' ? 'success' : 'warning'}>{form.decision === 'Approved' ? 'Approving this site survey will automatically create the Project in Pre-Install Inspection stage and assign it directly to the Site Engineer.' : 'Declining will return this survey record back to the Site Engineer with your comments for correction.'}</Alert><TextField select fullWidth label="Review Decision" value={form.decision || 'Approved'} onChange={e => change('decision', e.target.value)}><MenuItem value="Approved">Approve (Create Project & Assign to Engineer)</MenuItem><MenuItem value="Returned">Decline (Return to Engineer for Revision)</MenuItem></TextField><TextField fullWidth multiline minRows={3} label={form.decision === 'Approved' ? 'Approval Remarks / Instructions' : 'Reason for Decline / Corrections Needed'} placeholder={form.decision === 'Approved' ? 'e.g., Feasible capacity verified. Proceed with pre-install inspection.' : 'e.g., Roof measurements unclear, please re-visit and update observations.'} value={form.note || ''} onChange={e => change('note', e.target.value)} required={form.decision === 'Returned'} /></>}{dialog.type === 'task' && <>{field('status', 'Outcome status', 'select', coordinator ? ['Open', 'In progress', 'Blocked', 'Submitted', 'Completed', 'Cancelled'] : ['In progress', 'Blocked', 'Submitted'])}{field('note', 'Work outcome / blocker / rescheduling reason', 'multiline')}{field('next_action', 'Next action', 'multiline')}{field('due_date', 'Due date', 'date')}{field('due_time', 'Exact time', 'time')}<Alert severity="info">Submit the relevant field record with evidence before submitting work. A coordinator reviews evidence and closes the task.</Alert></>}</Stack></DialogContent><DialogActions sx={{
+      }}>{error && <Alert severity="error">{error}</Alert>}{['assignment','newTask'].includes(dialog.type)&&!engineers.length&&<Alert severity="info">No active Site Engineers are available. Ask your administrator to create or activate a Site Engineer account first.</Alert>}{dialog.type === 'assignment' && <>{field('engineer_id', 'Site Engineer', 'select', engineers)}{field('note', 'Reason (optional)', 'multiline')}</>}{dialog.type === 'newTask' && <>{field('title', 'Task title')}{field('assigned_to', 'Site Engineer', 'select', engineers)}{field('kind', 'Task type', 'select', resourceType==='survey'?['Survey']:['Installation', 'Quality', 'Service', 'AMC', 'Inspection', 'Documents'])}{field('priority', 'Priority', 'select', ['Low', 'Medium', 'High', 'Urgent'])}{field('due_date', 'Due date', 'date')}{field('due_time', 'Exact time', 'time')}{field('next_action', 'Next action / scope', 'multiline')}</>}{dialog.type === 'reschedule' && <>{field('date', 'Visit date', 'date')}{field('time', 'Exact time', 'time')}{field('confirmation', 'Customer confirmation', 'select', ['Unconfirmed', 'Confirmed', 'Customer unavailable'])}{field('reason', 'Reason (optional)', 'multiline')}</>}{dialog.type === 'review' && <><Alert severity={form.decision === 'Approved' ? 'success' : 'warning'}>{form.decision === 'Approved' ? 'Approving this site survey will automatically create the Project in Pre-Install Inspection stage and assign it directly to the Site Engineer.' : 'Declining will return this survey record back to the Site Engineer with your comments for correction.'}</Alert><TextField select fullWidth label="Review Decision" value={form.decision || 'Approved'} onChange={e => change('decision', e.target.value)}><MenuItem value="Approved">Approve (Create Project & Assign to Engineer)</MenuItem><MenuItem value="Returned">Decline (Return to Engineer for Revision)</MenuItem></TextField><TextField fullWidth multiline minRows={3} label={form.decision === 'Approved' ? 'Approval Remarks / Instructions' : 'Reason (optional)'} placeholder={form.decision === 'Approved' ? 'e.g., Feasible capacity verified. Proceed with pre-install inspection.' : 'e.g., Roof measurements unclear, please re-visit and update observations.'} value={form.note || ''} onChange={e => change('note', e.target.value)} /></>}{dialog.type === 'task' && <>{field('status', 'Outcome status', 'select', coordinator ? ['Open', 'In progress', 'Blocked', 'Submitted', 'Completed', 'Cancelled'] : ['In progress', 'Blocked', 'Submitted'])}{field('note', 'Work outcome / blocker / rescheduling reason', 'multiline')}{field('next_action', 'Next action', 'multiline')}{field('due_date', 'Due date', 'date')}{field('due_time', 'Exact time', 'time')}<Alert severity="info">Submit the relevant field record with evidence before submitting work. A coordinator reviews evidence and closes the task.</Alert></>}</Stack></DialogContent><DialogActions sx={{
       p: 2
     }}><Button disabled={busy} onClick={onClose}>Cancel</Button><Button disabled={busy} variant="contained" color={dialog.type === 'review' ? (form.decision === 'Approved' ? 'success' : 'error') : 'primary'} onClick={save}>{busy ? 'Saving…' : dialog.type === 'review' ? (form.decision === 'Approved' ? 'Approve & Create Project' : 'Decline Record') : 'Save'}</Button></DialogActions></Dialog>;
 }

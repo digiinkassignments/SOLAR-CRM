@@ -76,14 +76,14 @@ const EditQuotationModal = ({ open, onClose, quotation, onUpdated }) => {
   const [editedLines, setEditedLines] = useState(null);
   const [saving, setSaving] = useState(false);
   const [bom, setBom] = useState(null);
-  const [bomConfirmation, setBomConfirmation] = useState(null);
+  const [residentialGst, setResidentialGst] = useState(null);
 
   useEffect(() => {
     if (quotation) {
       let savedBom = null;
       try { savedBom = quotation.bom_lines_json ? JSON.parse(quotation.bom_lines_json) : null; } catch { savedBom = null; }
       setBom(Array.isArray(savedBom) ? savedBom : null);
-      setBomConfirmation(null);
+      setResidentialGst(quotation.gst_applicable === 1 || quotation.gst_applicable === true);
       setEditedLines(null);
       setCustomerType(quotation.customer_type || "");
       setGstOverride(false); setGstOverrideReason("");
@@ -166,7 +166,7 @@ const EditQuotationModal = ({ open, onClose, quotation, onUpdated }) => {
     gst_mode: formData.gst_mode, base_price: numBase, structure_installation_cost: numStruct,
     discount_amount: numDiscount, subsidy_amount: numSubsidy, gst_rate: numGstRate,
     ...(savedLines.length ? { line_items: savedLines } : {}),
-    ...(gstOverride ? { gst_override: gstOverrideValue, gst_override_reason: gstOverrideReason } : {}),
+    ...(customerType === 'Residential' ? {gst_applicable: residentialGst ?? false} : gstOverride ? { gst_override: gstOverrideValue, gst_override_reason: gstOverrideReason } : {}),
   });
   const tax = gstPreview.data?.tax || { gst: 0, total: subtotalBeforeGst };
   const gstApplicable = gstPreview.data?.policy.gst_applicable ?? quotation?.gst_applicable !== 0;
@@ -176,7 +176,7 @@ const EditQuotationModal = ({ open, onClose, quotation, onUpdated }) => {
 
   const handleSubmit = async () => {
     const bomLines = bom ?? seedBom(formData);
-    const reviewIssue = bomIssue(formData, bomLines, bomConfirmation, formData.status === 'Draft');
+    const reviewIssue = bomIssue(formData, bomLines, null, formData.status === 'Draft');
     if (reviewIssue) { toast.error(reviewIssue); return; }
     const issue = equipmentIssue(formData, formData.status === 'Draft');
     if (issue) { toast.error(issue); return; }
@@ -191,9 +191,8 @@ const EditQuotationModal = ({ open, onClose, quotation, onUpdated }) => {
       const payload = {
         ...formData,
         bom_lines: bomRows(bomLines),
-        bom_confirmation: bomConfirmation,
         ...(customerType ? { customer_type: customerType } : {}),
-        ...(gstOverride ? { gst_override: gstOverrideValue, gst_override_reason: gstOverrideReason } : {}),
+        ...(customerType === 'Residential' ? {gst_applicable: residentialGst ?? false} : gstOverride ? { gst_override: gstOverrideValue, gst_override_reason: gstOverrideReason } : {}),
         expected_revision: quotation.revision_number || 1,
         ...(savedLines.length ? { line_items: savedLines } : {}),
         subtotal_before_gst: subtotalBeforeGst,
@@ -202,7 +201,7 @@ const EditQuotationModal = ({ open, onClose, quotation, onUpdated }) => {
         net_payable_amount: netPayable,
       };
 
-      delete payload.gst_applicable;
+      if(customerType !== 'Residential') delete payload.gst_applicable;
       delete payload.gst_off_reason;
       const res = await api.put(`/quotations/${quotation.id}`, payload);
       if (res.data?.success) {
@@ -536,7 +535,7 @@ const EditQuotationModal = ({ open, onClose, quotation, onUpdated }) => {
                 />
               </Grid>
               <Grid size={{ xs: 12 }}>
-                <QuotationGstControls customerType={customerType} onType={setCustomerType}
+                <QuotationGstControls customerType={customerType} onType={value=>{setCustomerType(value);setResidentialGst(null);}} applicable={gstApplicable} onApplicable={value=>{setResidentialGst(value);setFormData(previous=>({...previous,gst_mode:'solar_composite'}));}}
                   mode={formData.gst_mode} onMode={value => setFormData(previous => ({ ...previous, gst_mode: value }))}
                   preview={gstPreview} isAdmin={Number(gstUser?.role_id) === 1} issued={quotation?.status !== 'Draft'}
                   override={gstOverride} onOverride={setGstOverride} overrideValue={gstOverrideValue}
@@ -676,7 +675,7 @@ const EditQuotationModal = ({ open, onClose, quotation, onUpdated }) => {
   if (savedLines.length !== 1) { toast.error('A turnkey code applies to one package line; existing item classifications remain unchanged.'); return; }
   setEditedLines(savedLines.map(item => ({ ...item, hsn_code: code })));
 }} />
-<QuotationBomReview value={formData} rows={bom} onChange={setBom} confirmation={bomConfirmation} onConfirm={setBomConfirmation} hasGst={gstApplicable} />
+<QuotationBomReview value={formData} rows={bom} onChange={setBom} hasGst={gstApplicable} />
 <QuotationPaymentSchedule value={formData.payment_schedule || []} onChange={(rows) => setFormData((old) => ({ ...old, payment_schedule: rows }))} />
       </DialogContent>
 

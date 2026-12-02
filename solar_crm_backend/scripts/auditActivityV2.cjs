@@ -1,0 +1,2 @@
+require('dotenv').config({quiet:true});const {masterDb}=require('../config/masterDb'),{getClientPool}=require('../config/clientDb');
+(async()=>{const [[tenant]]=await masterDb.query('SELECT db_name FROM clients WHERE subdomain=?',['digiinksolutions']);const db=getClientPool(tenant.db_name);const [types]=await db.query('SELECT action_type,COUNT(*) AS total FROM lead_activity_logs WHERE is_deleted=0 GROUP BY action_type ORDER BY total DESC');console.log(JSON.stringify(types));process.exit(0)})().catch(e=>{console.error(e.message);process.exit(1)});

@@ -212,10 +212,10 @@ const verifyDocHandler = async (req, res) => {
 const logRejectionHandler = async (req, res) => {
   try {
     const { lead_id, stage_at_rejection, rejection_category, rejection_reason, fix_task } = req.body;
-    if (!lead_id || !rejection_category || !rejection_reason) {
+    if (!lead_id || !rejection_category) {
       return res.status(400).json({
         success: false,
-        message: "lead_id, rejection_category, and rejection_reason are required.",
+        message: "lead_id and rejection_category are required.",
       });
     }
 

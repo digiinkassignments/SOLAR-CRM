@@ -1,3 +1,4 @@
+import { uiColors } from '../theme/tokens';
 import React, { useState, useEffect } from "react";
 import {
   Dialog,
@@ -30,9 +31,9 @@ import RefreshIcon from "@mui/icons-material/Refresh";
 import { getLeadCopilotInsights } from "../services/aiService";
 
 const THEME = {
-  primary: "#0F172A",
-  primaryDark: "#020617",
-  primarySoft: "#F1F5F9",
+  primary: uiColors.primary,
+  primaryDark: uiColors.primaryDark,
+  primarySoft: uiColors.primarySoft,
   secondary: "#F59E0B",
   secondaryDark: "#D97706",
   secondarySoft: "#FEF3C7",
@@ -40,8 +41,8 @@ const THEME = {
   card: "#FFFFFF",
   border: "#E2E8F0",
   borderStrong: "#CBD5E1",
-  textPrimary: "#0F172A",
-  textSecondary: "#64748B",
+  textPrimary: "#111827",
+  textSecondary: "#374151",
   textMuted: "#94A3B8",
   success: "#16A34A",
   successSoft: "#DCFCE7",
@@ -170,7 +171,7 @@ export default function AICopilotModal({ open, onClose, lead }) {
             <AutoAwesomeIcon sx={{ color: THEME.secondary, fontSize: 20 }} />
           </Box>
           <Box>
-            <Stack direction="row" alignItems="center" gap={1}>
+            <Stack direction="row" alignItems="center" spacing={1}>
               <Typography sx={{ fontWeight: 700, fontSize: "1.05rem", color: "#FFFFFF", letterSpacing: -0.2 }}>
                 Solar Lead Copilot
               </Typography>

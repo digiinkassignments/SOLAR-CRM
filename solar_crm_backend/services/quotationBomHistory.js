@@ -38,7 +38,6 @@ function issues(row) {
   if (!Array.isArray(bom)) reasons.push('Original reviewed BOM unavailable; PDF equipment cannot be reconstructed reliably');
   else {
     if (bom.some(line => !line || typeof line !== 'object')) reasons.push('Saved BOM contains invalid lines');
-    if (!row.bom_confirmation_json) reasons.push('BOM approval not recorded');
     if (!bom.some(line => line?.include_in_pdf === true)) reasons.push('No included equipment lines');
     for (const line of bom.filter(line => line?.include_in_pdf === true)) {
       if (line.kind === 'panels' && (line.unit !== 'Nos' || Number(line.quantity) !== Number(row.panel_count))) reasons.push('Panel BOM unit/count differs from saved equipment');

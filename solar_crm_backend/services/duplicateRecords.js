@@ -224,10 +224,6 @@ async function check(db, data, user, type, id) {
     );
   if (data.duplicate_reason && !reasons.includes(data.duplicate_reason))
     fail('Choose a valid duplicate reason.');
-  if (Number(user.role_id) !== 1 && !reasons.includes(data.duplicate_reason))
-    fail('Choose a reason before creating a possible duplicate.');
-  if (data.duplicate_reason === 'Other' && !String(data.duplicate_remarks || '').trim())
-    fail('Enter remarks for Other.');
   if (data.duplicate_remarks != null && typeof data.duplicate_remarks !== 'string')
     fail('Duplicate remarks must be text.');
   if (String(data.duplicate_remarks || '').length > 1000)
@@ -237,7 +233,7 @@ async function check(db, data, user, type, id) {
 
 async function record(db, type, id, matches, data, user) {
   for (const match of matches) {
-    const reason = data.duplicate_reason || 'Admin override';
+    const reason = data.duplicate_reason || '';
     await db.query(
       'INSERT INTO crm_duplicate_links(record_type,record_id,original_type,original_id,reason,remarks,created_by) VALUES (?,?,?,?,?,?,?)',
       [type, id, match.kind, match.id, reason, data.duplicate_remarks || null, user.id]

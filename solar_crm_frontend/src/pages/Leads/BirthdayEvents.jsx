@@ -1,3 +1,4 @@
+import { uiColors } from '../../theme/tokens';
 import useWorkspaceNavigate from "../../hooks/useWorkspaceNavigate";
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
@@ -70,8 +71,8 @@ import GreetingCardModal from "./GreetingCardModal";
    DESIGN TOKENS (EXACT CLEAN WHITISH MATCH WITH LEADS.JSX)
    ============================================================ */
 const COLORS = {
-  primary: "#0F172A",
-  primaryDark: "#020617",
+  primary: uiColors.primary,
+  primaryDark: uiColors.primaryDark,
   primarySoft: "#E6F0FA",
   secondary: "#F59E0B",
   secondaryDark: "#D97706",
@@ -80,8 +81,8 @@ const COLORS = {
   card: "#FFFFFF",
   border: "#E2E8F0",
   borderStrong: "#CBD5E1",
-  textPrimary: "#0F172A",
-  textSecondary: "#64748B",
+  textPrimary: "#111827",
+  textSecondary: "#374151",
   textMuted: "#94A3B8",
   success: "#16A34A",
   successSoft: "#DCFCE7",
@@ -125,7 +126,7 @@ const primaryButtonSx = {
   px: 2,
   backgroundColor: COLORS.primary,
   whiteSpace: "nowrap",
-  fontFamily: "'Inter', sans-serif",
+  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
   "&:hover": { backgroundColor: COLORS.primaryDark },
 };
 
@@ -140,7 +141,7 @@ const outlinedButtonSx = {
   backgroundColor: COLORS.card,
   color: COLORS.textPrimary,
   whiteSpace: "nowrap",
-  fontFamily: "'Inter', sans-serif",
+  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
   "&:hover": { borderColor: COLORS.primary, backgroundColor: "#F8FAFC" },
 };
 
@@ -155,7 +156,7 @@ const iconSquareBtnSx = {
 };
 
 const controlSx = {
-  fontFamily: "'Inter', sans-serif",
+  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
   "& .MuiOutlinedInput-root": {
     borderRadius: "6px",
     backgroundColor: "#FAFBFC",
@@ -178,7 +179,7 @@ const dateControlSx = {
   "& .MuiOutlinedInput-root": {
     ...controlSx["& .MuiOutlinedInput-root"],
     "& input[type='date']": {
-      fontFamily: "'Inter', sans-serif",
+      fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
       fontSize: "0.78rem",
       colorScheme: "light",
     },
@@ -190,11 +191,11 @@ const FieldLabel = ({ children }) => (
     sx={{
       fontSize: "0.68rem",
       fontWeight: 800,
-      color: COLORS.textSecondary,
+      color: "#111827",
       textTransform: "uppercase",
       letterSpacing: "0.04em",
       mb: 0.5,
-      fontFamily: "'Inter', sans-serif",
+      fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
     }}
   >
     {children}
@@ -301,22 +302,8 @@ export default function BirthdayEvents({ salesMode = false }) {
 
   // Handle WhatsApp Wish (Corporate Clean Greeting)
   const handleOpenWhatsAppWish = useCallback((lead, type) => {
-    const isBirthday = type === "birthday";
-    const defaultMsg = isBirthday
-      ? `Dear ${lead.customer_name},\n\nWarm greetings from our Solar team. Wishing you a very Happy Birthday! May this year bring continued happiness, good health, and success.\n\nWarm regards,\nSolar Power Solutions`
-      : `Dear ${lead.customer_name},\n\nHeartiest congratulations on your Anniversary! Wishing you and your family lasting happiness and prosperity.\n\nWarm regards,\nSolar Power Solutions`;
-
-    const cleanPhone = (lead.mobile_number || "").replace(/\D/g, "");
-    const phoneWithCountry = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
-    const encoded = encodeURIComponent(defaultMsg);
-    window.open(`https://wa.me/${phoneWithCountry}?text=${encoded}`, "_blank", "noopener,noreferrer");
-
-    sendClientWish({
-      lead_id: lead.id,
-      event_type: type,
-      channel: "whatsapp",
-      custom_message: defaultMsg,
-    }).catch(() => {});
+    setCardTarget({lead,type});
+    setCardModalOpen(true);
   }, []);
 
   // Open Email Dialog
@@ -345,6 +332,7 @@ export default function BirthdayEvents({ salesMode = false }) {
         event_type: emailTarget.type,
         channel: "email",
         custom_message: emailCustomMessage,
+        subject: emailSubject,
       });
 
       if (res?.success) {
@@ -406,9 +394,9 @@ export default function BirthdayEvents({ salesMode = false }) {
 
         {/* BREADCRUMBS */}
         <Breadcrumbs separator={<NavigateNextRoundedIcon sx={{ fontSize: "0.8rem", color: COLORS.textMuted }} />} sx={{ mb: 1.5 }}>
-          <Stack direction="row" alignItems="center" gap={0.5}>
+          <Stack direction="row" alignItems="center" spacing={0.5}>
             <HomeOutlinedIcon sx={{ fontSize: "0.8rem", color: COLORS.textMuted }} />
-            <Typography sx={{ fontSize: "0.75rem", fontWeight: 600, color: COLORS.textMuted }}>
+            <Typography sx={{ fontSize: "0.75rem", fontWeight: 600, color: "#111827" }}>
               Dashboard
             </Typography>
           </Stack>
@@ -418,7 +406,7 @@ export default function BirthdayEvents({ salesMode = false }) {
           >
             Lead Management
           </Typography>
-          <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: COLORS.primaryDark }}>
+          <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: "#111827" }}>
             Birthdays &amp; Events
           </Typography>
         </Breadcrumbs>
@@ -442,15 +430,15 @@ export default function BirthdayEvents({ salesMode = false }) {
           }}
         >
           <Box>
-            <Typography variant="h6" sx={{ fontWeight: 800, color: COLORS.textPrimary, fontSize: "1.05rem" }}>
+            <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827", fontSize: "1.05rem" }}>
               Client Milestones &amp; Events
             </Typography>
-            <Typography variant="body2" sx={{ color: COLORS.textSecondary, fontSize: "0.75rem", mt: 0.1 }}>
+            <Typography variant="body2" sx={{ color: "#111827", fontSize: "0.75rem", mt: 0.1 }}>
               Track customer birthdays, wedding anniversaries and dispatch greetings via WhatsApp or Email.
             </Typography>
           </Box>
 
-          <Stack direction="row" alignItems="center" gap={1} sx={{ flexShrink: 0, flexWrap: "wrap" }}>
+          <Stack direction="row" alignItems="center" spacing={1} sx={{ flexShrink: 0, flexWrap: "wrap" }}>
             <ToggleButtonGroup
               value={viewMode}
               exclusive
@@ -478,7 +466,7 @@ export default function BirthdayEvents({ salesMode = false }) {
             >
               <ToggleButton value="box">
                 <Tooltip title="Box List View">
-                  <Stack direction="row" alignItems="center" gap={0.5}>
+                  <Stack direction="row" alignItems="center" spacing={0.5}>
                     <ViewListOutlinedIcon sx={{ fontSize: 17 }} />
                     <Typography sx={{ fontSize: "0.72rem", fontWeight: 700 }}>Box</Typography>
                   </Stack>
@@ -486,7 +474,7 @@ export default function BirthdayEvents({ salesMode = false }) {
               </ToggleButton>
               <ToggleButton value="table">
                 <Tooltip title="Table View">
-                  <Stack direction="row" alignItems="center" gap={0.5}>
+                  <Stack direction="row" alignItems="center" spacing={0.5}>
                     <TableChartOutlinedIcon sx={{ fontSize: 17 }} />
                     <Typography sx={{ fontSize: "0.72rem", fontWeight: 700 }}>Table</Typography>
                   </Stack>
@@ -542,13 +530,13 @@ export default function BirthdayEvents({ salesMode = false }) {
               "&:hover": { borderColor: COLORS.primary },
             }}
           >
-            <Typography sx={{ fontSize: "0.68rem", fontWeight: 800, color: COLORS.textSecondary, textTransform: "uppercase", letterSpacing: "0.04em" }}>
+            <Typography sx={{ fontSize: "0.68rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em" }}>
               Today's Birthdays
             </Typography>
-            <Typography variant="h5" sx={{ fontWeight: 800, color: COLORS.textPrimary, mt: 0.5 }}>
+            <Typography variant="h5" sx={{ fontWeight: 800, color: "#111827", mt: 0.5 }}>
               {todayBirthdaysCount}
             </Typography>
-            <Typography variant="caption" sx={{ color: COLORS.textMuted, mt: 0.5, display: "block" }}>
+            <Typography variant="caption" sx={{ color: "#111827", mt: 0.5, display: "block" }}>
               {todayBirthdaysCount > 0 ? "Clients celebrating birthday today" : "No birthdays scheduled today"}
             </Typography>
           </Paper>
@@ -564,13 +552,13 @@ export default function BirthdayEvents({ salesMode = false }) {
               "&:hover": { borderColor: COLORS.primary },
             }}
           >
-            <Typography sx={{ fontSize: "0.68rem", fontWeight: 800, color: COLORS.textSecondary, textTransform: "uppercase", letterSpacing: "0.04em" }}>
+            <Typography sx={{ fontSize: "0.68rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em" }}>
               Today's Anniversaries
             </Typography>
-            <Typography variant="h5" sx={{ fontWeight: 800, color: COLORS.textPrimary, mt: 0.5 }}>
+            <Typography variant="h5" sx={{ fontWeight: 800, color: "#111827", mt: 0.5 }}>
               {todayAnniversariesCount}
             </Typography>
-            <Typography variant="caption" sx={{ color: COLORS.textMuted, mt: 0.5, display: "block" }}>
+            <Typography variant="caption" sx={{ color: "#111827", mt: 0.5, display: "block" }}>
               {todayAnniversariesCount > 0 ? "Wedding anniversaries today" : "No anniversaries scheduled today"}
             </Typography>
           </Paper>
@@ -586,13 +574,13 @@ export default function BirthdayEvents({ salesMode = false }) {
               "&:hover": { borderColor: COLORS.primary },
             }}
           >
-            <Typography sx={{ fontSize: "0.68rem", fontWeight: 800, color: COLORS.textSecondary, textTransform: "uppercase", letterSpacing: "0.04em" }}>
+            <Typography sx={{ fontSize: "0.68rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em" }}>
               This Month Events
             </Typography>
-            <Typography variant="h5" sx={{ fontWeight: 800, color: COLORS.primary, mt: 0.5 }}>
+            <Typography variant="h5" sx={{ fontWeight: 800, color: "#111827", mt: 0.5 }}>
               {filterPeriod === "this_month" ? totalCount : "View"}
             </Typography>
-            <Typography variant="caption" sx={{ color: COLORS.textMuted, mt: 0.5, display: "block" }}>
+            <Typography variant="caption" sx={{ color: "#111827", mt: 0.5, display: "block" }}>
               Client milestones current month
             </Typography>
           </Paper>
@@ -608,13 +596,13 @@ export default function BirthdayEvents({ salesMode = false }) {
               "&:hover": { borderColor: COLORS.primary },
             }}
           >
-            <Typography sx={{ fontSize: "0.68rem", fontWeight: 800, color: COLORS.textSecondary, textTransform: "uppercase", letterSpacing: "0.04em" }}>
+            <Typography sx={{ fontSize: "0.68rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em" }}>
               All Registered Clients
             </Typography>
-            <Typography variant="h5" sx={{ fontWeight: 800, color: COLORS.primary, mt: 0.5 }}>
+            <Typography variant="h5" sx={{ fontWeight: 800, color: "#111827", mt: 0.5 }}>
               {filterPeriod === "all" ? totalCount : "All"}
             </Typography>
-            <Typography variant="caption" sx={{ color: COLORS.textMuted, mt: 0.5, display: "block" }}>
+            <Typography variant="caption" sx={{ color: "#111827", mt: 0.5, display: "block" }}>
               Customer milestone repository
             </Typography>
           </Paper>
@@ -727,10 +715,10 @@ export default function BirthdayEvents({ salesMode = false }) {
             >
               <InboxIcon sx={{ fontSize: 28 }} />
             </Box>
-            <Typography variant="h6" sx={{ fontWeight: 700, color: COLORS.textPrimary, mb: 0.5 }}>
+            <Typography variant="h6" sx={{ fontWeight: 700, color: "#111827", mb: 0.5 }}>
               No Celebration Events Found
             </Typography>
-            <Typography variant="body2" sx={{ color: COLORS.textMuted, maxWidth: 420, mx: "auto", mb: 2 }}>
+            <Typography variant="body2" sx={{ color: "#111827", maxWidth: 420, mx: "auto", mb: 2 }}>
               No client birthdays or wedding anniversaries found for the selected filter. You can record milestone dates in the lead form.
             </Typography>
             <Button
@@ -877,7 +865,7 @@ export default function BirthdayEvents({ salesMode = false }) {
                       <Button
                         size="small"
                         startIcon={<WhatsAppIcon sx={{ fontSize: 15 }} />}
-                        onClick={() => handleOpenWhatsAppWish(client, isBirthdayToday ? "birthday" : "anniversary")}
+                        onClick={() => handleOpenWhatsAppWish(client, isAnniversaryToday && !isBirthdayToday ? "anniversary" : "birthday")}
                         sx={{
                           color: "#15803D",
                           backgroundColor: "#DCFCE7",
@@ -920,7 +908,7 @@ export default function BirthdayEvents({ salesMode = false }) {
                         <Button
                           size="small"
                           startIcon={<EmailIcon sx={{ fontSize: 15 }} />}
-                          onClick={() => handleOpenEmailDialog(client, isBirthdayToday ? "birthday" : "anniversary")}
+                          onClick={() => handleOpenEmailDialog(client, isAnniversaryToday && !isBirthdayToday ? "anniversary" : "birthday")}
                           sx={{
                             color: "#0F172A",
                             backgroundColor: "#FFFFFF",
@@ -968,14 +956,14 @@ export default function BirthdayEvents({ salesMode = false }) {
                       <Stack spacing={0.8}>
                         <Box sx={{ display: "flex", alignItems: "center", gap: 0.8 }}>
                           <CalendarIcon sx={{ fontSize: 15, color: COLORS.textMuted }} />
-                          <Typography sx={{ fontSize: "0.75rem", color: COLORS.textSecondary }}>
+                          <Typography sx={{ fontSize: "0.75rem", color: "#111827" }}>
                             Date of Birth: <Box component="span" sx={{ fontWeight: 700, color: COLORS.textPrimary }}>{client.dob ? formatDate(client.dob) : "Not recorded"}</Box>
                           </Typography>
                         </Box>
 
                         <Box sx={{ display: "flex", alignItems: "center", gap: 0.8 }}>
                           <CalendarIcon sx={{ fontSize: 15, color: COLORS.textMuted }} />
-                          <Typography sx={{ fontSize: "0.75rem", color: COLORS.textSecondary }}>
+                          <Typography sx={{ fontSize: "0.75rem", color: "#111827" }}>
                             Anniversary: <Box component="span" sx={{ fontWeight: 700, color: COLORS.textPrimary }}>{client.anniversary_date ? formatDate(client.anniversary_date) : "Not recorded"}</Box>
                           </Typography>
                         </Box>
@@ -987,7 +975,7 @@ export default function BirthdayEvents({ salesMode = false }) {
                       <Stack spacing={0.8}>
                         <Box sx={{ display: "flex", alignItems: "center", gap: 0.8 }}>
                           <PhoneIcon sx={{ fontSize: 15, color: COLORS.textMuted }} />
-                          <Typography sx={{ fontSize: "0.75rem", color: COLORS.textSecondary }}>
+                          <Typography sx={{ fontSize: "0.75rem", color: "#111827" }}>
                             Phone: <Box component="span" sx={{ fontWeight: 700, color: COLORS.textPrimary }}>{client.mobile_number || "—"}</Box>
                           </Typography>
                         </Box>
@@ -995,7 +983,7 @@ export default function BirthdayEvents({ salesMode = false }) {
                         {client.email && (
                           <Box sx={{ display: "flex", alignItems: "center", gap: 0.8 }}>
                             <EmailIcon sx={{ fontSize: 15, color: COLORS.textMuted }} />
-                            <Typography sx={{ fontSize: "0.75rem", color: COLORS.textSecondary, overflow: "hidden", textOverflow: "ellipsis" }}>
+                            <Typography sx={{ fontSize: "0.75rem", color: "#111827", overflow: "hidden", textOverflow: "ellipsis" }}>
                               {client.email}
                             </Typography>
                           </Box>
@@ -1003,7 +991,7 @@ export default function BirthdayEvents({ salesMode = false }) {
 
                         <Box sx={{ display: "flex", alignItems: "center", gap: 0.8 }}>
                           <LocationIcon sx={{ fontSize: 15, color: COLORS.textMuted }} />
-                          <Typography sx={{ fontSize: "0.75rem", color: COLORS.textSecondary }}>
+                          <Typography sx={{ fontSize: "0.75rem", color: "#111827" }}>
                             Location: <Box component="span" sx={{ fontWeight: 700, color: COLORS.textPrimary }}>{[client.city, client.state].filter(Boolean).join(", ") || "—"}</Box>
                           </Typography>
                         </Box>
@@ -1015,14 +1003,14 @@ export default function BirthdayEvents({ salesMode = false }) {
                       <Stack spacing={0.8}>
                         <Box sx={{ display: "flex", alignItems: "center", gap: 0.8 }}>
                           <PersonIcon sx={{ fontSize: 15, color: COLORS.textMuted }} />
-                          <Typography sx={{ fontSize: "0.75rem", color: COLORS.textSecondary }}>
+                          <Typography sx={{ fontSize: "0.75rem", color: "#111827" }}>
                             Assigned To: <Box component="span" sx={{ fontWeight: 700, color: COLORS.textPrimary }}>{client.assigned_to_name || "Unassigned"}</Box>
                           </Typography>
                         </Box>
 
                         <Box sx={{ display: "flex", alignItems: "center", gap: 0.8 }}>
                           <SolarIcon sx={{ fontSize: 15, color: COLORS.textMuted }} />
-                          <Typography sx={{ fontSize: "0.75rem", color: COLORS.textSecondary }}>
+                          <Typography sx={{ fontSize: "0.75rem", color: "#111827" }}>
                             System: <Box component="span" sx={{ fontWeight: 600 }}>{client.solar_requirement || "Residential"}</Box>
                           </Typography>
                         </Box>
@@ -1123,7 +1111,7 @@ export default function BirthdayEvents({ salesMode = false }) {
           </Box>
           <DialogContent sx={{ p: 2.5, display: "flex", flexDirection: "column", gap: 1.8 }}>
             <Box sx={{ p: 1.2, borderRadius: "6px", bgcolor: "#F8FAFC", border: `1px solid ${COLORS.border}` }}>
-              <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textPrimary }}>
+              <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827" }}>
                 Recipient: {emailTarget?.lead?.customer_name} ({emailTarget?.lead?.email || "No email"})
               </Typography>
             </Box>
@@ -1157,7 +1145,7 @@ export default function BirthdayEvents({ salesMode = false }) {
             <IconButton size="small" onClick={() => setEditDatesOpen(false)} sx={{ color: "#FFFFFF" }}><CloseIcon fontSize="small" /></IconButton>
           </Box>
           <DialogContent sx={{ p: 2.5, display: "flex", flexDirection: "column", gap: 1.8 }}>
-            <Typography sx={{ fontSize: "0.78rem", color: COLORS.textSecondary }}>
+            <Typography sx={{ fontSize: "0.78rem", color: "#111827" }}>
               Update celebration dates for <strong>{editTargetLead?.customer_name}</strong>:
             </Typography>
             <Box>

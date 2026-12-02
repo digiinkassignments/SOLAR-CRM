@@ -1,3 +1,4 @@
+import { uiColors } from '../theme/tokens';
 import api from '../api/axios';
 import React, { useState, useEffect } from "react";
 import {
@@ -28,15 +29,15 @@ import {
 } from "@mui/icons-material";
 
 const COLORS = {
-  primary: "#0F172A",
-  primaryDark: "#020617",
+  primary: uiColors.primary,
+  primaryDark: uiColors.primaryDark,
   primarySoft: "#FEF3C7",
   accent: "#F59E0B",
   bg: "#F4F6FA",
   card: "#FFFFFF",
   border: "#E2E8F0",
-  textPrimary: "#0F172A",
-  textSecondary: "#64748B",
+  textPrimary: "#111827",
+  textSecondary: "#374151",
   textMuted: "#94A3B8",
   whatsappHeader: "#075E54",
   whatsappGreen: "#25D366",
@@ -185,12 +186,12 @@ export default function WhatsAppDrawer({ open, onClose, lead, currentUser }) {
             {lead?.customer_name ? lead.customer_name.charAt(0).toUpperCase() : "C"}
           </Avatar>
           <Box sx={{ minWidth: 0, overflow: "hidden" }}>
-            <Typography noWrap sx={{ fontWeight: 700, fontSize: "1.05rem", fontFamily: "'Outfit', sans-serif", color: "#FFFFFF" }}>
+            <Typography noWrap sx={{ fontWeight: 700, fontSize: "1.05rem", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", color: "#FFFFFF" }}>
               {lead?.customer_name || "Customer Name"}
             </Typography>
             <Box sx={{ display: "flex", alignItems: "center", gap: 0.8, mt: 0.2 }}>
               <Box sx={{ width: 8, height: 8, borderRadius: "50%", backgroundColor: COLORS.whatsappGreen, flexShrink: 0 }} />
-              <Typography noWrap sx={{ fontSize: "0.78rem", color: "rgba(255,255,255,0.85)", fontFamily: "'Inter', sans-serif" }}>
+              <Typography noWrap sx={{ fontSize: "0.78rem", color: "rgba(255,255,255,0.85)", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
                 {lead?.mobile_number ? `+${sanitizePhoneNumber(lead.mobile_number)}` : "WhatsApp Contact"}
               </Typography>
             </Box>
@@ -262,7 +263,7 @@ export default function WhatsAppDrawer({ open, onClose, lead, currentUser }) {
         <Box>
           <Stack direction="row" alignItems="center" spacing={0.8} sx={{ mb: 1 }}>
             <SparklesIcon sx={{ fontSize: 16, color: COLORS.whatsappHeader }} />
-            <Typography sx={{ fontSize: "0.85rem", fontWeight: 700, color: COLORS.textPrimary, fontFamily: "'Outfit', sans-serif" }}>
+            <Typography sx={{ fontSize: "0.85rem", fontWeight: 700, color: "#111827", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
               Select WhatsApp Template
             </Typography>
           </Stack>
@@ -277,7 +278,7 @@ export default function WhatsAppDrawer({ open, onClose, lead, currentUser }) {
                 fontSize: "0.83rem",
                 fontWeight: 600,
                 color: COLORS.textPrimary,
-                fontFamily: "'Inter', sans-serif",
+                fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                 "& .MuiOutlinedInput-notchedOutline": { borderColor: COLORS.border },
                 "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: COLORS.whatsappHeader },
                 "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: COLORS.whatsappHeader },
@@ -295,7 +296,7 @@ export default function WhatsAppDrawer({ open, onClose, lead, currentUser }) {
         {/* AUTHENTIC EDITABLE WHATSAPP CHAT BUBBLE CARD */}
         <Box sx={{ flex: 1, display: "flex", flexDirection: "column" }}>
           <Stack direction="row" alignItems="center" justifyContent="space-between" sx={{ mb: 1 }}>
-            <Typography sx={{ fontSize: "0.85rem", fontWeight: 700, color: COLORS.textPrimary, fontFamily: "'Outfit', sans-serif" }}>
+            <Typography sx={{ fontSize: "0.85rem", fontWeight: 700, color: "#111827", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
               Message Box (Directly Editable)
             </Typography>
             <Chip
@@ -348,7 +349,7 @@ export default function WhatsAppDrawer({ open, onClose, lead, currentUser }) {
                   border: "none",
                   outline: "none",
                   resize: "none",
-                  fontFamily: "'Inter', sans-serif",
+                  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                   fontSize: "0.88rem",
                   lineHeight: 1.6,
                   color: "#111B21",
@@ -362,7 +363,7 @@ export default function WhatsAppDrawer({ open, onClose, lead, currentUser }) {
 
               {/* Timestamp & Double Blue Checkmark */}
               <Stack direction="row" alignItems="center" justifyContent="flex-end" spacing={0.5} sx={{ mt: 1, pt: 0.5, borderTop: "1px solid rgba(0,0,0,0.04)" }}>
-                <Typography sx={{ fontSize: "0.68rem", color: "#667781", fontFamily: "'Inter', sans-serif", fontWeight: 500 }}>
+                <Typography sx={{ fontSize: "0.68rem", color: "#667781", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 500 }}>
                   {currentTimeStr}
                 </Typography>
                 <DoneAllIcon sx={{ fontSize: 16, color: "#53BDEB" }} />
@@ -370,7 +371,7 @@ export default function WhatsAppDrawer({ open, onClose, lead, currentUser }) {
             </Box>
           </Paper>
 
-          <Typography sx={{ fontSize: "0.72rem", color: COLORS.textSecondary, mt: 1, fontFamily: "'Inter', sans-serif" }}>
+          <Typography sx={{ fontSize: "0.72rem", color: "#111827", mt: 1, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
             💡 You can edit text directly inside the green WhatsApp bubble above before dispatching.
           </Typography>
         </Box>
@@ -401,7 +402,7 @@ export default function WhatsAppDrawer({ open, onClose, lead, currentUser }) {
               fontSize: "0.85rem",
               borderColor: COLORS.border,
               color: COLORS.textSecondary,
-              fontFamily: "'Inter', sans-serif",
+              fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
               "&:hover": { borderColor: COLORS.whatsappHeader, color: COLORS.whatsappHeader, backgroundColor: "#F1F5F9" },
             }}
           >
@@ -422,7 +423,7 @@ export default function WhatsAppDrawer({ open, onClose, lead, currentUser }) {
               fontSize: "0.88rem",
               backgroundColor: COLORS.whatsappGreen,
               color: "#FFFFFF",
-              fontFamily: "'Inter', sans-serif",
+              fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
               boxShadow: "0 4px 14px rgba(37, 211, 102, 0.35)",
               "&:hover": { backgroundColor: COLORS.whatsappDarkGreen, boxShadow: "0 6px 18px rgba(18, 140, 126, 0.45)" },
             }}

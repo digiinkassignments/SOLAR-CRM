@@ -1,3 +1,4 @@
+import { uiColors } from '../theme/tokens';
 import { useState, useEffect } from "react";
 import {
   Drawer,
@@ -47,13 +48,13 @@ import {
 } from "../services/subsidyService";
 
 const COLORS = {
-  primary: "#0F172A",
-  primaryDark: "#020617",
+  primary: uiColors.primary,
+  primaryDark: uiColors.primaryDark,
   primarySoft: "#FEF3C7",
   accent: "#F59E0B",
   border: "#E2E8F0",
-  textPrimary: "#0F172A",
-  textSecondary: "#64748B",
+  textPrimary: "#111827",
+  textSecondary: "#374151",
   success: "#16A34A",
   warning: "#D97706",
   danger: "#DC2626",
@@ -319,10 +320,10 @@ export default function SubsidyTrackerDrawer({ open, onClose, lead, showSnackbar
             <ShieldIcon sx={{ color: "#FFFFFF", fontSize: 26 }} />
           </Box>
           <Box>
-            <Typography sx={{ fontWeight: 800, fontSize: "1.1rem", fontFamily: "'Inter', sans-serif" }}>
+            <Typography sx={{ fontWeight: 800, fontSize: "1.1rem", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
               PM Surya Ghar Subsidy Hub & Vault
             </Typography>
-            <Typography sx={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.85)", fontFamily: "'Inter', sans-serif" }}>
+            <Typography sx={{ fontSize: "0.75rem", color: "rgba(255,255,255,0.85)", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
               Track portal status, consumer number, & customer KYC vault
             </Typography>
           </Box>
@@ -346,10 +347,10 @@ export default function SubsidyTrackerDrawer({ open, onClose, lead, showSnackbar
             <Paper elevation={0} sx={{ p: 2, borderRadius: "12px", border: `1px solid ${COLORS.border}`, bgcolor: "#FFFFFF" }}>
               <Grid container spacing={1} alignItems="center">
                 <Grid size={{xs: 12, sm: 7}}   >
-                  <Typography sx={{ fontWeight: 800, fontSize: "0.95rem", color: COLORS.textPrimary }}>
+                  <Typography sx={{ fontWeight: 800, fontSize: "0.95rem", color: "#111827" }}>
                     👤 {lead?.customer_name} ({lead?.lead_code})
                   </Typography>
-                  <Typography sx={{ fontSize: "0.78rem", color: COLORS.textSecondary, mt: 0.3 }}>
+                  <Typography sx={{ fontSize: "0.78rem", color: "#111827", mt: 0.3 }}>
                     📞 {lead?.mobile_number} | 📍 {lead?.city || lead?.state || "India"}
                   </Typography>
                 </Grid>
@@ -360,7 +361,7 @@ export default function SubsidyTrackerDrawer({ open, onClose, lead, showSnackbar
                     size="small"
                     sx={{ fontWeight: 800, fontSize: "0.75rem" }}
                   />
-                  <Typography sx={{ fontSize: "0.75rem", color: COLORS.textSecondary, mt: 0.5 }}>
+                  <Typography sx={{ fontSize: "0.75rem", color: "#111827", mt: 0.5 }}>
                     🏛️ PM Surya Ghar Muft Bijli Yojana
                   </Typography>
                 </Grid>
@@ -369,7 +370,7 @@ export default function SubsidyTrackerDrawer({ open, onClose, lead, showSnackbar
 
             {/* STEPPER: NATIONAL PORTAL PROGRESS */}
             <Paper elevation={0} sx={{ p: 2.5, borderRadius: "12px", border: `1px solid ${COLORS.border}`, bgcolor: "#FFFFFF" }}>
-              <Typography sx={{ fontWeight: 800, fontSize: "0.88rem", color: COLORS.primaryDark, textTransform: "uppercase", letterSpacing: "0.04em", mb: 2 }}>
+              <Typography sx={{ fontWeight: 800, fontSize: "0.88rem", color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em", mb: 2 }}>
                 1. National Subsidy Portal Stepper Progress
               </Typography>
               <Stepper activeStep={activeStepIndex >= 0 ? activeStepIndex : 0} alternativeLabel sx={{ pt: 1 }}>
@@ -395,7 +396,7 @@ export default function SubsidyTrackerDrawer({ open, onClose, lead, showSnackbar
             {/* FORM: CONSUMER & APPLICATION NUMBER DETAILS */}
             <Paper elevation={0} sx={{ p: 2.5, borderRadius: "12px", border: `1px solid ${COLORS.border}`, bgcolor: "#FFFFFF" }}>
               <Stack direction="row"   sx={{alignItems: "center", justifyContent: "space-between",  mb: 2 }}>
-                <Typography sx={{ fontWeight: 800, fontSize: "0.88rem", color: COLORS.primaryDark, textTransform: "uppercase", letterSpacing: "0.04em" }}>
+                <Typography sx={{ fontWeight: 800, fontSize: "0.88rem", color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em" }}>
                   2. DISCOM Consumer & Portal Application Specs
                 </Typography>
                 <Button
@@ -418,7 +419,7 @@ export default function SubsidyTrackerDrawer({ open, onClose, lead, showSnackbar
 
               <Grid container spacing={2}>
                 <Grid size={{xs: 12, sm: 6}}   >
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.8 }}>
+                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.8 }}>
                     Electricity Bill Consumer No. *
                   </Typography>
                   <TextField
@@ -432,7 +433,7 @@ export default function SubsidyTrackerDrawer({ open, onClose, lead, showSnackbar
                 </Grid>
 
                 <Grid size={{xs: 12, sm: 6}}   >
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.8 }}>
+                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.8 }}>
                     PM Surya Ghar Application No.
                   </Typography>
                   <TextField
@@ -446,7 +447,7 @@ export default function SubsidyTrackerDrawer({ open, onClose, lead, showSnackbar
                 </Grid>
 
                 <Grid size={{xs: 12, sm: 6}}   >
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.8 }}>
+                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.8 }}>
                     Portal Status *
                   </Typography>
                   <Select
@@ -465,7 +466,7 @@ export default function SubsidyTrackerDrawer({ open, onClose, lead, showSnackbar
                 </Grid>
 
                 <Grid size={{xs: 12, sm: 6}}   >
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.8 }}>
+                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.8 }}>
                     Eligible Subsidy Amount (₹)
                   </Typography>
                   <TextField
@@ -480,7 +481,7 @@ export default function SubsidyTrackerDrawer({ open, onClose, lead, showSnackbar
                 </Grid>
 
                 <Grid size={{xs: 12, sm: 6}}   >
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.8 }}>
+                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.8 }}>
                     Portal Submission Date
                   </Typography>
                   <TextField
@@ -496,7 +497,7 @@ export default function SubsidyTrackerDrawer({ open, onClose, lead, showSnackbar
                 </Grid>
 
                 <Grid size={{xs: 12, sm: 6}}   >
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textPrimary, mb: 0.8 }}>
+                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.8 }}>
                     Subsidy Approval Date
                   </Typography>
                   <TextField
@@ -515,10 +516,10 @@ export default function SubsidyTrackerDrawer({ open, onClose, lead, showSnackbar
 
             {/* SECTION 3: CUSTOMER KYC DOCUMENT VAULT */}
             <Paper elevation={0} sx={{ p: 2.5, borderRadius: "12px", border: `1px solid ${COLORS.border}`, bgcolor: "#FFFFFF" }}>
-              <Typography sx={{ fontWeight: 800, fontSize: "0.88rem", color: COLORS.primaryDark, textTransform: "uppercase", letterSpacing: "0.04em", mb: 0.5 }}>
+              <Typography sx={{ fontWeight: 800, fontSize: "0.88rem", color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em", mb: 0.5 }}>
                 3. Customer KYC Document Vault & Verification
               </Typography>
-              <Typography sx={{ fontSize: "0.75rem", color: COLORS.textSecondary, mb: 2 }}>
+              <Typography sx={{ fontSize: "0.75rem", color: "#111827", mb: 2 }}>
                 Upload Aadhaar, PAN, Electricity Bill, and Bank Passbook for PM Surya Ghar portal submission.
               </Typography>
 
@@ -556,10 +557,10 @@ export default function SubsidyTrackerDrawer({ open, onClose, lead, showSnackbar
                               {docDef.icon}
                             </Box>
                             <Box>
-                              <Typography sx={{ fontWeight: 700, fontSize: "0.85rem", color: COLORS.textPrimary }}>
+                              <Typography sx={{ fontWeight: 700, fontSize: "0.85rem", color: "#111827" }}>
                                 {docDef.label}
                               </Typography>
-                              <Typography sx={{ fontSize: "0.72rem", color: COLORS.textSecondary }}>
+                              <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>
                                 {uploaded.length > 0 ? `${uploaded.length} file(s) attached` : "Required for portal submission"}
                               </Typography>
                             </Box>
@@ -619,7 +620,7 @@ export default function SubsidyTrackerDrawer({ open, onClose, lead, showSnackbar
                                 <Stack key={doc.id} direction="row"   sx={{alignItems: "center", justifyContent: "space-between",  bgcolor: "#FFFFFF", p: 1, px: 1.5, borderRadius: "6px", border: `1px solid ${COLORS.border}` }}>
                                   <Stack direction="row"  spacing={1} sx={{alignItems: "center",  overflow: "hidden" }}>
                                     <FileIcon sx={{ fontSize: 18, color: COLORS.primary }} />
-                                    <Typography sx={{ fontSize: "0.78rem", fontWeight: 600, color: COLORS.textPrimary, textOverflow: "ellipsis", overflow: "hidden", whiteSpace: "nowrap", maxWidth: 200 }}>
+                                    <Typography sx={{ fontSize: "0.78rem", fontWeight: 600, color: "#111827", textOverflow: "ellipsis", overflow: "hidden", whiteSpace: "nowrap", maxWidth: 200 }}>
                                       {doc.file_name || "Document File"}
                                     </Typography>
                                     <Chip

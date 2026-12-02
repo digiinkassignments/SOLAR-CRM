@@ -1,3 +1,4 @@
+import { uiColors } from '../../../../theme/tokens';
 import AmcPlanManager from '../../../../components/AmcPlanManager';
 import { AMC_FREQUENCIES } from '../../../../utils/amcPlans';
 import { useState, useEffect, useCallback } from "react";
@@ -47,7 +48,7 @@ import ElectricBoltIcon from "@mui/icons-material/ElectricBolt";
 import FactCheckIcon from "@mui/icons-material/FactCheck";
 
 const COLORS = {
-  primary: "#0F172A",
+  primary: uiColors.primary,
   secondary: "#F59E0B",
   success: "#10B981",
   error: "#EF4444",
@@ -55,8 +56,8 @@ const COLORS = {
   bg: "#F8FAFC",
   cardBg: "#FFFFFF",
   border: "#E2E8F0",
-  textPrimary: "#1E293B",
-  textSecondary: "#64748B",
+  textPrimary: "#111827",
+  textSecondary: "#374151",
   textMuted: "#94A3B8",
 };
 
@@ -434,7 +435,7 @@ export default function WarrantyAMC({ project, projectId }) {
               >
                 <ShieldIcon sx={{ color: "#059669", fontSize: 24 }} />
               </Box>
-              <Typography variant="h6" sx={{ fontWeight: 800, color: COLORS.textPrimary }}>
+              <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827" }}>
                 Warranty & AMC
               </Typography>
               <Chip
@@ -449,7 +450,7 @@ export default function WarrantyAMC({ project, projectId }) {
                 }}
               />
             </Stack>
-            <Typography variant="body2" sx={{ color: COLORS.textSecondary, fontSize: "0.85rem" }}>
+            <Typography variant="body2" sx={{ color: "#111827", fontSize: "0.85rem" }}>
               Component warranties, recorded service visits and company-defined AMC contracts.
             </Typography>
           </Box>
@@ -521,10 +522,10 @@ export default function WarrantyAMC({ project, projectId }) {
                 <VerifiedIcon sx={{ color: "#2563EB" }} />
               </Box>
               <Box>
-                <Typography sx={{ fontSize: "0.7rem", fontWeight: 800, color: COLORS.textMuted, textTransform: "uppercase" }}>
+                <Typography sx={{ fontSize: "0.7rem", fontWeight: 800, color: "#111827", textTransform: "uppercase" }}>
                   Warranty Certificate #
                 </Typography>
-                <Typography variant="body1" sx={{ fontWeight: 800, color: COLORS.primary }}>
+                <Typography variant="body1" sx={{ fontWeight: 800, color: "#111827" }}>
                   {warrantyForm.warranty_certificate_no}
                 </Typography>
               </Box>
@@ -532,14 +533,14 @@ export default function WarrantyAMC({ project, projectId }) {
           </Grid>
 
           <Grid size={{ xs: 6, sm: 6, md: 4 }}>
-            <Typography sx={{ fontSize: "0.7rem", color: COLORS.textSecondary }}>Warranty Start Date</Typography>
-            <Typography variant="body2" sx={{ fontWeight: 800, color: COLORS.textPrimary }}>
+            <Typography sx={{ fontSize: "0.7rem", color: "#111827" }}>Warranty Start Date</Typography>
+            <Typography variant="body2" sx={{ fontWeight: 800, color: "#111827" }}>
               {formatDate(warrantyForm.warranty_start_date)}
             </Typography>
           </Grid>
 
           <Grid size={{ xs: 6, sm: 6, md: 4 }}>
-            <Typography sx={{ fontSize: "0.7rem", color: COLORS.textSecondary }}>Free 1st-Year Service</Typography>
+            <Typography sx={{ fontSize: "0.7rem", color: "#111827" }}>Free 1st-Year Service</Typography>
             <Typography variant="body2" sx={{ fontWeight: 800, color: "#059669" }}>
               Ends {formatDate(warrantyForm.free_service_end_date)}
             </Typography>
@@ -552,21 +553,21 @@ export default function WarrantyAMC({ project, projectId }) {
         {/* ASSET SERIAL NUMBERS & MONITORING PORTAL */}
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, md: 6 }}>
-            <Typography sx={{ fontSize: "0.72rem", fontWeight: 700, color: COLORS.textMuted, mb: 0.5 }}>
+            <Typography sx={{ fontSize: "0.72rem", fontWeight: 700, color: "#111827", mb: 0.5 }}>
               Registered Component Hardware Serial Numbers:
             </Typography>
             <Box sx={{ p: 1.2, borderRadius: "8px", backgroundColor: "#F8FAFC", border: `1px solid ${COLORS.border}` }}>
-              <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textPrimary }}>
+              <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827" }}>
                 • Panels: {warrantyForm.panel_serial_numbers}
               </Typography>
-              <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textPrimary }}>
+              <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827" }}>
                 • Inverter: {warrantyForm.inverter_serial_number}
               </Typography>
             </Box>
           </Grid>
 
           <Grid size={{ xs: 12, md: 6 }}>
-            <Typography sx={{ fontSize: "0.72rem", fontWeight: 700, color: COLORS.textMuted, mb: 0.5 }}>
+            <Typography sx={{ fontSize: "0.72rem", fontWeight: 700, color: "#111827", mb: 0.5 }}>
               Cloud Generation Monitoring Portal:
             </Typography>
             <Box sx={{ p: 1.2, borderRadius: "8px", backgroundColor: "#F8FAFC", border: `1px solid ${COLORS.border}`, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
@@ -574,7 +575,7 @@ export default function WarrantyAMC({ project, projectId }) {
                 <Typography sx={{ fontSize: "0.78rem", fontWeight: 800, color: "#2563EB" }}>
                   {warrantyForm.monitoring_portal_url}
                 </Typography>
-                <Typography sx={{ fontSize: "0.72rem", color: COLORS.textSecondary }}>
+                <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>
                   Plant ID: <strong>{warrantyForm.monitoring_plant_id}</strong> | User: <strong>{warrantyForm.monitoring_username}</strong>
                 </Typography>
               </Box>
@@ -590,7 +591,7 @@ export default function WarrantyAMC({ project, projectId }) {
           sx={{
             fontSize: "0.8rem",
             fontWeight: 800,
-            color: COLORS.primary,
+            color: "#111827",
             textTransform: "uppercase",
             letterSpacing: "0.04em",
             mb: 1.5,
@@ -615,18 +616,18 @@ export default function WarrantyAMC({ project, projectId }) {
             >
               <Stack direction="row" spacing={1}  sx={{alignItems: "center",  mb: 1 }}>
                 <SolarPowerIcon sx={{ color: "#0284C7", fontSize: 20 }} />
-                <Typography sx={{ fontWeight: 800, fontSize: "0.85rem", color: COLORS.textPrimary }}>
+                <Typography sx={{ fontWeight: 800, fontSize: "0.85rem", color: "#111827" }}>
                   Panel Product Warranty
                 </Typography>
               </Stack>
-              <Typography sx={{ fontSize: "1.2rem", fontWeight: 900, color: COLORS.primary }}>
+              <Typography sx={{ fontSize: "1.2rem", fontWeight: 900, color: "#111827" }}>
                 {warrantyForm.panel_product_warranty_years ? `${warrantyForm.panel_product_warranty_years} Years` : "Not set"}
               </Typography>
-              <Typography sx={{ fontSize: "0.72rem", color: COLORS.textSecondary, mb: 1 }}>
+              <Typography sx={{ fontSize: "0.72rem", color: "#111827", mb: 1 }}>
                 Materials & Manufacturing Workmanship
               </Typography>
               <Divider sx={{ my: 1 }} />
-              <Typography sx={{ fontSize: "0.72rem", color: COLORS.textMuted }}>
+              <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>
                 Valid Until:{" "}
                 <strong style={{ color: COLORS.textPrimary }}>
                   {formatDate(warrantyForm.panel_product_warranty_end)}
@@ -650,18 +651,18 @@ export default function WarrantyAMC({ project, projectId }) {
             >
               <Stack direction="row" spacing={1}  sx={{alignItems: "center",  mb: 1 }}>
                 <FactCheckIcon sx={{ color: "#2563EB", fontSize: 20 }} />
-                <Typography sx={{ fontWeight: 800, fontSize: "0.85rem", color: COLORS.textPrimary }}>
+                <Typography sx={{ fontWeight: 800, fontSize: "0.85rem", color: "#111827" }}>
                   Panel Power Performance
                 </Typography>
               </Stack>
-              <Typography sx={{ fontSize: "1.2rem", fontWeight: 900, color: COLORS.primary }}>
+              <Typography sx={{ fontSize: "1.2rem", fontWeight: 900, color: "#111827" }}>
                 {warrantyForm.panel_performance_warranty_years ? `${warrantyForm.panel_performance_warranty_years} Years` : "Not set"}
               </Typography>
-              <Typography sx={{ fontSize: "0.72rem", color: COLORS.textSecondary, mb: 1 }}>
+              <Typography sx={{ fontSize: "0.72rem", color: "#111827", mb: 1 }}>
                 Linear Retention Guarantee (&gt;84.8% at 25y)
               </Typography>
               <Divider sx={{ my: 1 }} />
-              <Typography sx={{ fontSize: "0.72rem", color: COLORS.textMuted }}>
+              <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>
                 Valid Until:{" "}
                 <strong style={{ color: COLORS.textPrimary }}>
                   {formatDate(warrantyForm.panel_performance_warranty_end)}
@@ -685,18 +686,18 @@ export default function WarrantyAMC({ project, projectId }) {
             >
               <Stack direction="row" spacing={1}  sx={{alignItems: "center",  mb: 1 }}>
                 <ElectricBoltIcon sx={{ color: "#D97706", fontSize: 20 }} />
-                <Typography sx={{ fontWeight: 800, fontSize: "0.85rem", color: COLORS.textPrimary }}>
+                <Typography sx={{ fontWeight: 800, fontSize: "0.85rem", color: "#111827" }}>
                   Grid Inverter Warranty
                 </Typography>
               </Stack>
-              <Typography sx={{ fontSize: "1.2rem", fontWeight: 900, color: COLORS.primary }}>
+              <Typography sx={{ fontSize: "1.2rem", fontWeight: 900, color: "#111827" }}>
                 {warrantyForm.inverter_warranty_years ? `${warrantyForm.inverter_warranty_years} Years` : "Not set"}
               </Typography>
-              <Typography sx={{ fontSize: "0.72rem", color: COLORS.textSecondary, mb: 1 }}>
+              <Typography sx={{ fontSize: "0.72rem", color: "#111827", mb: 1 }}>
                 OEM Inverter Hardware Replacement
               </Typography>
               <Divider sx={{ my: 1 }} />
-              <Typography sx={{ fontSize: "0.72rem", color: COLORS.textMuted }}>
+              <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>
                 Valid Until:{" "}
                 <strong style={{ color: COLORS.textPrimary }}>
                   {formatDate(warrantyForm.inverter_warranty_end)}
@@ -720,18 +721,18 @@ export default function WarrantyAMC({ project, projectId }) {
             >
               <Stack direction="row" spacing={1}  sx={{alignItems: "center",  mb: 1 }}>
                 <BuildIcon sx={{ color: "#059669", fontSize: 20 }} />
-                <Typography sx={{ fontWeight: 800, fontSize: "0.85rem", color: COLORS.textPrimary }}>
+                <Typography sx={{ fontWeight: 800, fontSize: "0.85rem", color: "#111827" }}>
                   EPC Installation Warranty
                 </Typography>
               </Stack>
-              <Typography sx={{ fontSize: "1.2rem", fontWeight: 900, color: COLORS.primary }}>
+              <Typography sx={{ fontSize: "1.2rem", fontWeight: 900, color: "#111827" }}>
                 {warrantyForm.installation_warranty_years ? `${warrantyForm.installation_warranty_years} Years` : "Not set"}
               </Typography>
-              <Typography sx={{ fontSize: "0.72rem", color: COLORS.textSecondary, mb: 1 }}>
+              <Typography sx={{ fontSize: "0.72rem", color: "#111827", mb: 1 }}>
                 GI Rooftop Structure & Waterproofing
               </Typography>
               <Divider sx={{ my: 1 }} />
-              <Typography sx={{ fontSize: "0.72rem", color: COLORS.textMuted }}>
+              <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>
                 Valid Until:{" "}
                 <strong style={{ color: COLORS.textPrimary }}>
                   {formatDate(warrantyForm.installation_warranty_end)}
@@ -755,8 +756,8 @@ export default function WarrantyAMC({ project, projectId }) {
       >
         <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ alignItems: { xs: "stretch", sm: "center" }, justifyContent: "space-between", mb: 1.5 }}>
           <Box>
-            <Typography sx={{ fontSize: "0.8rem", fontWeight: 800, color: COLORS.primary, textTransform: "uppercase", letterSpacing: "0.04em" }}>Paid Annual Maintenance Contract</Typography>
-            <Typography sx={{ fontSize: "0.74rem", color: COLORS.textSecondary, mt: 0.35 }}>Starts after the free-service period. Confirm plan, pricing and term before saving.</Typography>
+            <Typography sx={{ fontSize: "0.8rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em" }}>Paid Annual Maintenance Contract</Typography>
+            <Typography sx={{ fontSize: "0.74rem", color: "#111827", mt: 0.35 }}>Starts after the free-service period. Confirm plan, pricing and term before saving.</Typography>
           </Box>
           <Button variant="outlined" size="small" startIcon={<EditIcon />} onClick={() => setWarrantyModalOpen(true)} sx={{ alignSelf: { xs: "flex-start", sm: "center" }, textTransform: "none", fontWeight: 700, borderColor: COLORS.border, color: COLORS.primary, whiteSpace: "nowrap" }}>Edit AMC details</Button>
         </Stack>
@@ -764,16 +765,16 @@ export default function WarrantyAMC({ project, projectId }) {
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, md: 4 }}>
             <Box sx={{ p: 2, borderRadius: "10px", backgroundColor: "#F8FAFC", border: `1px solid ${COLORS.border}`, height: "100%" }}>
-              <Typography sx={{ fontSize: "0.72rem", color: COLORS.textMuted, textTransform: "uppercase", fontWeight: 800 }}>
+              <Typography sx={{ fontSize: "0.72rem", color: "#111827", textTransform: "uppercase", fontWeight: 800 }}>
                 Selected Plan
               </Typography>
               <Stack direction="row" spacing={1}  sx={{alignItems: "center",  mt: 0.5, mb: 1 }}>
-                <Typography variant="h6" sx={{ fontWeight: 900, color: COLORS.primary }}>
+                <Typography variant="h6" sx={{ fontWeight: 900, color: "#111827" }}>
                   {warrantyForm.amc_plan ? warrantyForm.amc_plan : "Plan not selected"}
                 </Typography>
                 {warrantyForm.visit_frequency && <Chip label={warrantyForm.visit_frequency} size="small" sx={{ fontWeight: 800, height: 22 }} />}
               </Stack>
-              <Typography sx={{ fontSize: "0.75rem", color: COLORS.textSecondary, lineHeight: 1.5, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+              <Typography sx={{ fontSize: "0.75rem", color: "#111827", lineHeight: 1.5, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
                 {warrantyForm.amc_plan_snapshot?.coverage || (warrantyForm.amc_plan
                   ? 'Legacy contract: coverage was not recorded. Review the agreed terms before selecting a company plan.'
                   : 'No plan selected. Create company plans and select one in Edit AMC details.')}
@@ -784,14 +785,14 @@ export default function WarrantyAMC({ project, projectId }) {
 
           <Grid size={{ xs: 12, sm: 6, md: 4 }}>
             <Box sx={{ p: 2, borderRadius: "10px", backgroundColor: "#F8FAFC", border: `1px solid ${COLORS.border}`, height: "100%" }}>
-              <Typography sx={{ fontSize: "0.72rem", color: COLORS.textMuted, textTransform: "uppercase", fontWeight: 800 }}>
+              <Typography sx={{ fontSize: "0.72rem", color: "#111827", textTransform: "uppercase", fontWeight: 800 }}>
                 Commercial Terms & Fee
               </Typography>
-              <Typography variant="h6" sx={{ fontWeight: 900, color: COLORS.primary, mt: 0.5 }}>
+              <Typography variant="h6" sx={{ fontWeight: 900, color: "#111827", mt: 0.5 }}>
                 {warrantyForm.amc_amount === "" ? "Not set" : `₹${Number(warrantyForm.amc_amount).toLocaleString("en-IN")}`}{" "}
                 <span style={{ fontSize: "0.75rem", fontWeight: 600, color: COLORS.textMuted }}>/ year</span>
               </Typography>
-              <Typography sx={{ fontSize: "0.72rem", color: COLORS.textSecondary, mt: 0.5 }}>
+              <Typography sx={{ fontSize: "0.72rem", color: "#111827", mt: 0.5 }}>
                 {Number(project?.system_capacity_kw) > 0 ? `Calculated for ${Number(project.system_capacity_kw).toLocaleString("en-IN")} kW system` : "System capacity not recorded"}
                 {amcFeePerVisit !== null && serviceVisitsPerYear ? ` · ₹${amcFeePerVisit.toLocaleString("en-IN", { maximumFractionDigits: 2 })} per ${warrantyForm.visit_frequency.toLowerCase()} visit` : " · Per-visit fee not calculated"}
               </Typography>
@@ -808,13 +809,13 @@ export default function WarrantyAMC({ project, projectId }) {
 
           <Grid size={{ xs: 12, sm: 6, md: 4 }}>
             <Box sx={{ p: 2, borderRadius: "10px", backgroundColor: "#F8FAFC", border: `1px solid ${COLORS.border}`, height: "100%" }}>
-              <Typography sx={{ fontSize: "0.72rem", color: COLORS.textMuted, textTransform: "uppercase", fontWeight: 800 }}>
+              <Typography sx={{ fontSize: "0.72rem", color: "#111827", textTransform: "uppercase", fontWeight: 800 }}>
                 Contract Term & Renewal
               </Typography>
-              <Typography sx={{ fontSize: "0.82rem", fontWeight: 800, color: COLORS.textPrimary, mt: 0.5 }}>
+              <Typography sx={{ fontSize: "0.82rem", fontWeight: 800, color: "#111827", mt: 0.5 }}>
                 Effective: {warrantyForm.amc_start_date && warrantyForm.amc_end_date ? `${formatDate(warrantyForm.amc_start_date)} — ${formatDate(warrantyForm.amc_end_date)}` : "Term not set"}
               </Typography>
-              <Typography sx={{ fontSize: "0.72rem", color: COLORS.textSecondary, mt: 0.5 }}>
+              <Typography sx={{ fontSize: "0.72rem", color: "#111827", mt: 0.5 }}>
                 Renewal Date: <strong>{warrantyForm.amc_renewal_date ? formatDate(warrantyForm.amc_renewal_date) : "Not set"}</strong>
               </Typography>
               <Alert severity="info" sx={{ mt: 1.5, py: 0.2, px: 1, fontSize: "0.72rem" }}>
@@ -838,10 +839,10 @@ export default function WarrantyAMC({ project, projectId }) {
       >
         <Stack direction="row"   sx={{justifyContent: "space-between", alignItems: "center",  mb: 2 }}>
           <Box>
-            <Typography variant="subtitle1" sx={{ fontWeight: 800, color: COLORS.textPrimary }}>
+            <Typography variant="subtitle1" sx={{ fontWeight: 800, color: "#111827" }}>
               Preventive maintenance schedule
             </Typography>
-            <Typography variant="body2" sx={{ color: COLORS.textSecondary, fontSize: "0.75rem" }}>
+            <Typography variant="body2" sx={{ color: "#111827", fontSize: "0.75rem" }}>
               Saved service intervals and technical scope. Click a status to update a scheduled visit.
             </Typography>
           </Box>
@@ -910,7 +911,7 @@ export default function WarrantyAMC({ project, projectId }) {
             backgroundColor: COLORS.cardBg,
           }}
         >
-          <Typography variant="subtitle1" sx={{ fontWeight: 800, color: COLORS.textPrimary, mb: 1.5 }}>
+          <Typography variant="subtitle1" sx={{ fontWeight: 800, color: "#111827", mb: 1.5 }}>
             Historical Field Service Logs ({visits.length})
           </Typography>
 
@@ -977,7 +978,7 @@ export default function WarrantyAMC({ project, projectId }) {
                 sx={{
                   fontSize: "0.75rem",
                   fontWeight: 800,
-                  color: COLORS.primary,
+                  color: "#111827",
                   textTransform: "uppercase",
                   letterSpacing: "0.04em",
                   mb: 1.5,
@@ -997,7 +998,7 @@ export default function WarrantyAMC({ project, projectId }) {
                 </Grid>
 
                 <Grid size={{ xs: 12, sm: 4 }}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textSecondary, mb: 0.6 }}>
+                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
                     Warranty Start Date *
                   </Typography>
                   <TextField
@@ -1013,7 +1014,7 @@ export default function WarrantyAMC({ project, projectId }) {
                 </Grid>
 
                 <Grid size={{ xs: 12, sm: 4 }}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textSecondary, mb: 0.6 }}>
+                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
                     Free 1st-Year Service Ends *
                   </Typography>
                   <TextField
@@ -1037,7 +1038,7 @@ export default function WarrantyAMC({ project, projectId }) {
                 sx={{
                   fontSize: "0.75rem",
                   fontWeight: 800,
-                  color: COLORS.primary,
+                  color: "#111827",
                   textTransform: "uppercase",
                   letterSpacing: "0.04em",
                   mb: 1.5,
@@ -1062,7 +1063,7 @@ export default function WarrantyAMC({ project, projectId }) {
                       });
                     }}
                   />
-                  <Typography sx={{ fontSize: "0.7rem", color: COLORS.textMuted, mt: 0.5 }}>
+                  <Typography sx={{ fontSize: "0.7rem", color: "#111827", mt: 0.5 }}>
                     Expires: {formatDate(warrantyForm.panel_product_warranty_end)}
                   </Typography>
                 </Grid>
@@ -1083,7 +1084,7 @@ export default function WarrantyAMC({ project, projectId }) {
                       });
                     }}
                   />
-                  <Typography sx={{ fontSize: "0.7rem", color: COLORS.textMuted, mt: 0.5 }}>
+                  <Typography sx={{ fontSize: "0.7rem", color: "#111827", mt: 0.5 }}>
                     Expires: {formatDate(warrantyForm.panel_performance_warranty_end)}
                   </Typography>
                 </Grid>
@@ -1104,7 +1105,7 @@ export default function WarrantyAMC({ project, projectId }) {
                       });
                     }}
                   />
-                  <Typography sx={{ fontSize: "0.7rem", color: COLORS.textMuted, mt: 0.5 }}>
+                  <Typography sx={{ fontSize: "0.7rem", color: "#111827", mt: 0.5 }}>
                     Expires: {formatDate(warrantyForm.inverter_warranty_end)}
                   </Typography>
                 </Grid>
@@ -1125,7 +1126,7 @@ export default function WarrantyAMC({ project, projectId }) {
                       });
                     }}
                   />
-                  <Typography sx={{ fontSize: "0.7rem", color: COLORS.textMuted, mt: 0.5 }}>
+                  <Typography sx={{ fontSize: "0.7rem", color: "#111827", mt: 0.5 }}>
                     Expires: {formatDate(warrantyForm.installation_warranty_end)}
                   </Typography>
                 </Grid>
@@ -1140,7 +1141,7 @@ export default function WarrantyAMC({ project, projectId }) {
                 sx={{
                   fontSize: "0.75rem",
                   fontWeight: 800,
-                  color: COLORS.primary,
+                  color: "#111827",
                   textTransform: "uppercase",
                   letterSpacing: "0.04em",
                   mb: 1.5,
@@ -1158,7 +1159,7 @@ export default function WarrantyAMC({ project, projectId }) {
               </Alert>}
               <Grid container spacing={2}>
                 <Grid size={{ xs: 12, sm: 4 }}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textSecondary, mb: 0.6 }}>
+                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
                     AMC Start Date *
                   </Typography>
                   <TextField
@@ -1173,7 +1174,7 @@ export default function WarrantyAMC({ project, projectId }) {
                 </Grid>
 
                 <Grid size={{ xs: 12, sm: 4 }}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textSecondary, mb: 0.6 }}>
+                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
                     AMC End Date *
                   </Typography>
                   <TextField
@@ -1188,7 +1189,7 @@ export default function WarrantyAMC({ project, projectId }) {
                 </Grid>
 
                 <Grid size={{ xs: 12, sm: 4 }}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textSecondary, mb: 0.6 }}>
+                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
                     Next AMC Renewal Date *
                   </Typography>
                   <TextField
@@ -1265,7 +1266,7 @@ export default function WarrantyAMC({ project, projectId }) {
                 sx={{
                   fontSize: "0.75rem",
                   fontWeight: 800,
-                  color: COLORS.primary,
+                  color: "#111827",
                   textTransform: "uppercase",
                   letterSpacing: "0.04em",
                   mb: 1.5,
@@ -1382,7 +1383,7 @@ export default function WarrantyAMC({ project, projectId }) {
         <DialogContent dividers sx={{ borderColor: COLORS.border, py: 2.5 }}>
           <Stack spacing={2.5}>
             <Box>
-              <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textSecondary, mb: 0.6 }}>
+              <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
                 Visit Date *
               </Typography>
               <TextField
@@ -1404,7 +1405,7 @@ export default function WarrantyAMC({ project, projectId }) {
             />
 
             <Box>
-              <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textSecondary, mb: 0.6 }}>
+              <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
                 Issue Reported / Scope of Work *
               </Typography>
               <TextField
@@ -1425,7 +1426,7 @@ export default function WarrantyAMC({ project, projectId }) {
             </Box>
 
             <Box>
-              <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.textSecondary, mb: 0.6 }}>
+              <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
                 Action Taken / Resolution *
               </Typography>
               <TextField

@@ -29,10 +29,7 @@ const upload = multer({
 // 1. Create Loan
 const createLoanHandler = async (req, res) => {
   try {
-    const { lead_id } = req.body;
-    if (!lead_id) {
-      return res.status(400).json({ success: false, message: "lead_id is required." });
-    }
+    const customerData=await require('../services/loanCustomer').resolve(req.db,req.body,req.user);
 
     const stage = req.body.loan_stage || "Eligibility & Docs";
     const validation = validateStageTransition("Eligibility & Docs", stage, req.body);
@@ -43,7 +40,7 @@ const createLoanHandler = async (req, res) => {
     if (stage !== "Disbursed" && Number(req.body.disbursed_amount) > 0) return res.status(400).json({success:false, message:"Record disbursement against the Disbursed stage."});
 
     const newLoan = await loanModel.createLoan(
-      { ...req.body, created_by: req.user?.id },
+      { ...customerData, created_by: req.user?.id },
       req.db
     );
 
@@ -54,9 +51,9 @@ const createLoanHandler = async (req, res) => {
     });
   } catch (error) {
     console.error("createLoanHandler error:", error);
-    return res.status(500).json({
+    return res.status(error.status||500).json({
       success: false,
-      message: "Failed to create solar loan application.",
+      message: error.status?error.message:"Failed to create solar loan application.",
       error: error.message,
     });
   }
@@ -160,6 +157,7 @@ const updateLoanHandler = async (req, res) => {
 
     const existing = await loanModel.getLoanById(id, req.db);
     if (!existing) return res.status(404).json({ success:false, message:"Loan application not found." });
+    if(['customer_id','lead_id'].some(key=>req.body[key]!==undefined&&String(req.body[key]||'')!==String(existing[key]||'')))return res.status(400).json({success:false,message:'The linked customer cannot be changed on an existing loan.'});
     const candidate = { ...existing, ...req.body };
     const financialFields = ["loan_amount_applied", "sanctioned_amount", "disbursed_amount", "interest_rate", "subsidy_expected", "down_payment_amount", "total_project_cost"];
     for (const field of financialFields) {
@@ -168,18 +166,15 @@ const updateLoanHandler = async (req, res) => {
       }
     }
     if (req.body.side_status && !["Active", "Rejected", "Withdrawn"].includes(req.body.side_status)) return res.status(400).json({success:false, message:"Invalid side status."});
-    if (["Rejected", "Withdrawn"].includes(req.body.side_status) && !String(req.body.rejection_reason || "").trim()) return res.status(400).json({success:false, message:"Record the rejection or withdrawal reason."});
     // Existing project receipts require reconciliation before changing lender/payment history.
     if (existing.loan_synced_to_project && ["disbursed_amount", "bank_name", "project_id"].some(field => req.body[field] != null && String(req.body[field]) !== String(existing[field]))) {
       return res.status(409).json({success:false, message:"This payment is already posted to the project. Reconcile the project receipt before changing the amount, lender or project."});
     }
-    const reopening = req.body.clear_rejection === true && ["Rejected", "Withdrawn"].includes(existing.side_status) && candidate.loan_stage === "Eligibility & Docs" && String(req.body.bank_name || "").trim() && String(req.body.internal_notes || "").trim();
-    if (reopening && !req.body.backward_reason) req.body.backward_reason = "New lender application after " + existing.side_status;
+    const reopening = req.body.clear_rejection === true && ["Rejected", "Withdrawn"].includes(existing.side_status) && candidate.loan_stage === "Eligibility & Docs" && String(req.body.bank_name || "").trim();
     const evidenceFields = ["loan_stage", "applied_date", "portal_application_no", "sanctioned_amount", "sanction_date", "sanction_letter_url", "disbursed_amount", "disbursal_date"];
     if (evidenceFields.some(field => req.body[field] !== undefined)) {
       const validation = validateStageTransition(existing.loan_stage, candidate.loan_stage, candidate);
       if (!validation.ok) return res.status(400).json({success:false, message:validation.error});
-      if (validation.isBackward && !String(req.body.backward_reason || "").trim()) return res.status(400).json({success:false, message:"Record a reason for moving the loan backward."});
       if (validation.isBackward && Number(existing.disbursed_amount) > 0) return res.status(409).json({success:false, message:"A recorded disbursement must be reconciled before rolling back its stage."});
     }
 
@@ -235,13 +230,15 @@ const uploadLoanDocHandler = (req, res) => {
 
     try {
       const { id } = req.params;
-      const { lead_id, doc_type } = req.body;
+      const { doc_type } = req.body;
+      const loan=await loanModel.getLoanById(id,req.db);
+      if(!loan)return res.status(404).json({success:false,message:"Loan not found."});
       const file_url = `/uploads/loans/${req.file.filename}`;
 
       const savedDoc = await loanModel.uploadLoanDoc(
         {
           loan_id: id,
-          lead_id: lead_id || 0,
+          lead_id: loan.lead_id || null,
           doc_type: doc_type || "Loan Document",
           file_name: req.file.originalname,
           file_url,

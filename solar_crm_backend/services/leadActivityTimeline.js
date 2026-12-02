@@ -1,10 +1,15 @@
 const ensured = new WeakSet();
 
 async function ensure(db) {
+  // Prepare pools before beginning transactions; a connection must never run DDL here.
+  if (!db.getConnection) return;
   if (ensured.has(db)) return;
+  await db.query(`CREATE TABLE IF NOT EXISTS crm_lead_activity_audit (id BIGINT AUTO_INCREMENT PRIMARY KEY,lead_id BIGINT NOT NULL,event_type VARCHAR(80) NOT NULL,actor_id BIGINT NULL,payload JSON NULL,original_activity_id BIGINT NULL UNIQUE,created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,INDEX lead_audit (lead_id,id)) ENGINE=InnoDB`);
   // The legacy activity table is retained so existing history remains visible.
   // These additive columns make the history extensible without breaking old tenants.
   const statements = [
+    "ALTER TABLE lead_activity_logs ADD COLUMN occurred_at DATETIME NULL",
+    "ALTER TABLE lead_activity_logs ADD COLUMN sequence_id BIGINT NULL",
     "ALTER TABLE lead_activity_logs MODIFY action_type VARCHAR(80) NOT NULL",
     "ALTER TABLE lead_activity_logs ADD COLUMN visibility VARCHAR(20) NOT NULL DEFAULT 'all'",
     "ALTER TABLE lead_activity_logs ADD COLUMN related_type VARCHAR(40) NULL",
@@ -23,14 +28,18 @@ async function ensure(db) {
 }
 
 async function record(db, { leadId, eventType, text, actorId = null, oldValue = null, newValue = null,
-  visibility = 'all', relatedType = null, relatedId = null, metadata = null, editableUntil = null }) {
+  visibility = 'all', relatedType = null, relatedId = null, metadata = null, editableUntil = null, occurredAt = null }) {
+  require('./activityV2').validate({eventType,oldValue,newValue,metadata,text});
   await ensure(db);
+  if(!require('./activityV2').businessTypes.includes(eventType)){
+    await db.query('INSERT INTO crm_lead_activity_audit (lead_id,event_type,actor_id,payload) VALUES (?,?,?,?)',[leadId,eventType,actorId,JSON.stringify({text,oldValue,newValue,metadata})]);return;
+  }
   await db.query(`INSERT INTO lead_activity_logs
-    (lead_id, action_type, old_value, new_value, remark, performed_by, visibility, related_type, related_id, metadata, editable_until)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`, [
+    (lead_id, action_type, old_value, new_value, remark, performed_by, visibility, related_type, related_id, metadata, editable_until, occurred_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, COALESCE(?,NOW()))`, [
     leadId, String(eventType).slice(0, 80), oldValue, newValue, text, actorId,
     visibility === 'internal' ? 'internal' : 'all', relatedType, relatedId,
-    metadata ? JSON.stringify(metadata) : null, editableUntil,
+    metadata ? JSON.stringify(metadata) : null, null, occurredAt,
   ]);
 }
 
@@ -45,17 +54,13 @@ async function timeline(db, leadId, { roleId = 1, page = 1, limit = 20, filter =
   const safeLimit = Math.min(100, Math.max(1, Number(limit) || 20));
   const offset = (safePage - 1) * safeLimit;
   const args = [leadId];
-  const where = ['l.lead_id=?', 'l.is_deleted=0', "l.action_type <> 'Feasible Survey Converted'", "NOT (l.action_type='Status Changed' AND COALESCE(l.remark,'') LIKE 'Survey:%')"];
-  if (Number(roleId) === 4) {
-    where.push("l.visibility='all'");
-    where.push("(l.action_type LIKE '%Survey%' OR l.action_type LIKE '%Follow-up%' OR l.action_type IN ('Lead Assigned','Lead Reassigned','Status Changed','Lead Created'))");
-  }
+  const where = ['l.lead_id=?',require('./activityV2').where('l')];
   const filterMap = {
-    calls: "(l.action_type LIKE '%Call%' OR l.action_type LIKE '%WhatsApp%' OR (l.action_type='Follow-up Added' AND JSON_UNQUOTE(JSON_EXTRACT(l.metadata,'$.followup_type')) IN ('Call','Phone Call','WhatsApp','Meeting')))",
+    calls: "(l.action_type LIKE '%Call%' OR l.action_type LIKE '%WhatsApp%' OR l.action_type='Meeting' OR (l.action_type='Follow-up Added' AND JSON_UNQUOTE(JSON_EXTRACT(l.metadata,'$.followup_type')) IN ('Call','Phone Call','WhatsApp','Meeting')))",
     survey: "l.action_type LIKE '%Survey%' OR l.action_type LIKE '%Site Visit%'",
-    status: "l.action_type LIKE '%Status%' OR l.action_type IN ('Lead Closed','Lead Reopened')",
+    status: "l.action_type LIKE '%Status%' OR l.action_type IN ('Lead Closed','Lead Reopened','Lead Won','Lead Lost','On Hold','Lead Assigned','Lead Reassigned','Assigned','Reassigned')",
     quotation: "l.action_type LIKE '%Quotation%'",
-    notes: "(l.action_type='Manual Remark' OR (l.action_type='Follow-up Added' AND COALESCE(JSON_UNQUOTE(JSON_EXTRACT(l.metadata,'$.followup_type')),'Note')='Note'))",
+    notes: "(l.action_type IN ('Manual Remark','Note') OR (l.action_type='Follow-up Added' AND COALESCE(JSON_UNQUOTE(JSON_EXTRACT(l.metadata,'$.followup_type')),'Note')='Note'))",
   };
   if (filterMap[filter]) where.push(`(${filterMap[filter]})`);
   const base = `FROM lead_activity_logs l LEFT JOIN users u ON u.id=l.performed_by WHERE ${where.join(' AND ')}`;
@@ -64,35 +69,18 @@ async function timeline(db, leadId, { roleId = 1, page = 1, limit = 20, filter =
     CASE WHEN l.action_type='Follow-up Added' THEN COALESCE(JSON_UNQUOTE(JSON_EXTRACT(l.metadata,'$.followup_type')),l.action_type) ELSE l.action_type END AS event_type,
     l.old_value, l.new_value, l.remark AS text, l.performed_by AS actor_id,
     COALESCE(u.full_name,'System') AS actor_name, l.visibility, l.related_type,
-    l.related_id, l.metadata, l.editable_until, l.created_at
-    ${base} ORDER BY l.created_at DESC, CASE WHEN l.action_type IN ('Moved to Customers','Project Created') THEN 5 WHEN l.action_type='Survey Completed' THEN 4 WHEN l.action_type='Survey Scheduled' THEN 3 WHEN l.action_type='Lead Created' THEN 1 ELSE 2 END DESC, l.id DESC LIMIT ? OFFSET ?`, [...args, safeLimit, offset]);
+    l.related_id, l.metadata, NULL AS editable_until, COALESCE(l.occurred_at,l.created_at) AS occurred_at, COALESCE(l.sequence_id,l.id) AS sequence_id, l.created_at
+    ${base} ORDER BY COALESCE(l.occurred_at,l.created_at) DESC, COALESCE(l.sequence_id,l.id) DESC, l.id DESC LIMIT ? OFFSET ?`, [...args, safeLimit, offset]);
   const linkedRows = [];
   for (const row of rows) {
     let entry = await require('./leadActivityLinks').resolve(db, row);
-    entry = await require('./leadTimelinePresentation').present(db, entry);
+    entry = await require('./activityV2').present(db, {...entry,viewer_role_id:Number(roleId)});
     linkedRows.push(entry);
   }
   return { total: Number(count.total || 0), page: safePage, limit: safeLimit, data: linkedRows };
 }
 
-async function editRemark(db, leadId, entryId, actorId, text) {
-  if (typeof text !== 'string' || !text.trim() || text.trim().length > 2000) {
-    throw Object.assign(new Error('Enter a remark between 1 and 2000 characters.'), { status: 400 });
-  }
-  await ensure(db);
-  const c = await db.getConnection();
-  try {
-    await c.beginTransaction();
-    const [[entry]] = await c.query(`SELECT *, editable_until > NOW() AS can_edit FROM lead_activity_logs WHERE id=? AND lead_id=? AND is_deleted=0 FOR UPDATE`, [entryId, leadId]);
-    if (!entry) throw Object.assign(new Error('Activity not found.'), { status: 404 });
-    if (!['Manual Remark', 'Follow-up Added'].includes(entry.action_type) || Number(entry.performed_by) !== Number(actorId) || !entry.can_edit) {
-      throw Object.assign(new Error('Only your manual remark can be edited within 10 minutes. Add a new entry instead.'), { status: 403 });
-    }
-    const metadata = typeof entry.metadata === 'string' ? JSON.parse(entry.metadata) : (entry.metadata || {});
-    metadata.edit_history = [...(metadata.edit_history || []), { previous_text: entry.remark, edited_by: actorId, edited_at: new Date().toISOString() }];
-    await c.query('UPDATE lead_activity_logs SET remark=?,metadata=? WHERE id=?', [text.trim(), JSON.stringify(metadata), entryId]);
-    await c.commit();
-  } catch (error) { await c.rollback(); throw error; }
-  finally { c.release(); }
+async function editRemark() {
+  throw Object.assign(new Error('Activity history cannot be edited. Add a new entry to record a correction.'), {status:403});
 }
 module.exports = { ensure, record, timeline, editRemark };

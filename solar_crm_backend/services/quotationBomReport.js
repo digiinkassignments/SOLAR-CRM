@@ -17,7 +17,7 @@ async function report(db, user, query, portalRole) {
   const [rows] = await db.query(`SELECT q.* FROM quotations q WHERE q.id>?${scope} ORDER BY q.id LIMIT ?`, [...params, limit + 1]);
   const hasMore = rows.length > limit;
   const batch = rows.slice(0, limit);
-  const flagged = batch.map(row => ({ id: row.id, quotation_number: row.quotation_number, customer_name: row.customer_name, status: row.status, revision_number: row.revision_number || 1, created_at: row.created_at, reasons: history.issues(row), original_input_available: Boolean(row.bom_confirmation_json && row.panel_wattage_wp) })).filter(row => row.reasons.length).map(row => ({ ...row, manual_review_required: true }));
+  const flagged = batch.map(row => ({ id: row.id, quotation_number: row.quotation_number, customer_name: row.customer_name, status: row.status, revision_number: row.revision_number || 1, created_at: row.created_at, reasons: history.issues(row), original_input_available: Boolean(row.bom_lines_json && row.panel_wattage_wp) })).filter(row => row.reasons.length).map(row => ({ ...row, manual_review_required: true }));
   return { rows: flagged, scanned: batch.length, next_cursor: batch.at(-1)?.id || cursor, has_more: hasMore };
 }
 module.exports = { report };

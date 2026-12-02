@@ -70,9 +70,7 @@ const definitions = {
         'Close Lead as Lost / Not Feasible',
         'Keep Current Lead Status'
       ]),
-      field('access_notes', 'Site access constraints', 'multiline'),
-      field('gps_latitude', 'Latitude', 'number'),
-      field('gps_longitude', 'Longitude', 'number')
+      field('access_notes', 'Site access constraints', 'multiline')
     ],
     checks: []
   }
@@ -103,9 +101,7 @@ function validate(kind, data, submit = false) {
       const cStr = String(data.consumer_number).trim();
       if (cStr.length < 8 || cStr.length > 16) return 'Consumer number must be between 8 and 16 characters for DISCOM feasibility.';
     }
-    if (data.feasibility_verdict === 'Not feasible' && (!data.not_feasible_reason || !String(data.not_feasible_reason).trim())) {
-      return 'Reason is required when feasibility verdict is Not feasible.';
-    }
+
   }
   if (Number(data.progress_percent) > 100) return 'Progress cannot exceed 100%.';
   if (Number(data.hours_worked) > 24) return 'Work hours cannot exceed 24.';
