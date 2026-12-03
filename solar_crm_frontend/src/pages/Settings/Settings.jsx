@@ -662,10 +662,10 @@ const Settings = () => {
         <Box sx={{ width: '100%', minWidth: 0 }}>
           <Paper elevation={0} sx={{p:1,mb:2.5,border:'1px solid #E2E8F0',borderRadius:3}}>
             <Tabs value={filteredNavItems.some(item=>item.id===activeTab)?activeTab:false}
-              variant="standard" aria-label="Settings sections"
+              variant="scrollable" scrollButtons="auto" allowScrollButtonsMobile aria-label="Settings sections"
               onChange={(_,id)=>{setActiveTab(id);const params=new URLSearchParams(settingsLocation.search);params.set('tab',id);navigate(`${settingsLocation.pathname}?${params}`,{replace:true});}}
-              sx={{minHeight:48,'& .MuiTabs-scroller':{overflow:'visible !important'},'& .MuiTabs-list, & .MuiTabs-flexContainer':{flexWrap:'wrap',gap:1},'& .MuiTabs-indicator':{display:'none'},'& .MuiTab-root':{minHeight:64,minWidth:0,maxWidth:'none',flexBasis:{xs:'calc(50% - 4px)',md:'calc(25% - 6px)'},px:1.5,py:1.25,border:'1px solid #E2E8F0',borderRadius:2,textTransform:'none',alignItems:'center',justifyContent:'flex-start',textAlign:'left',fontWeight:650,fontSize:'.82rem'},'& .MuiTab-root.Mui-selected':{backgroundColor:'#EFF6FF',color:'#1D4ED8',borderColor:'#93C5FD'}}}>
-              {filteredNavItems.map((item,index)=>{const colors=['#2563EB','#7C3AED','#059669','#D97706','#0891B2','#DB2777','#4F46E5','#0D9488'];return <Tab key={item.id} id={`settings-tab-${item.id}`} aria-controls={`settings-panel-${item.id}`} value={item.id} icon={<Box sx={{display:'flex',p:.85,borderRadius:1.5,bgcolor:colors[index]+'12',color:colors[index]}}>{item.icon}</Box>} iconPosition="start" label={item.label}/>})}</Tabs>
+              sx={{minHeight:46,'& .MuiTabs-list, & .MuiTabs-flexContainer':{gap:.5},'& .MuiTabs-indicator':{height:3,borderRadius:2,backgroundColor:'#2563EB'},'& .MuiTab-root':{minHeight:46,minWidth:'auto',maxWidth:'none',px:1.5,py:1,borderRadius:'8px 8px 0 0',textTransform:'none',fontWeight:650,fontSize:'.8rem',whiteSpace:'nowrap'},'& .MuiTab-root.Mui-selected':{backgroundColor:'#EFF6FF',color:'#1D4ED8'}}}>
+              {filteredNavItems.map((item,index)=>{const colors=['#2563EB','#7C3AED','#059669','#D97706','#0891B2','#DB2777','#4F46E5','#0D9488'];return <Tab key={item.id} id={`settings-tab-${item.id}`} aria-controls={`settings-panel-${item.id}`} value={item.id} icon={<Box sx={{display:'flex',p:.5,borderRadius:1,bgcolor:colors[index]+'12',color:colors[index]}}>{item.icon}</Box>} iconPosition="start" label={item.label}/>})}</Tabs>
             {!filteredNavItems.length&&<Typography sx={{p:2}} color="text.secondary">No settings matched "{searchQuery}"</Typography>}
           </Paper>
           {/* MAIN CONTENT RIGHT PANEL */}
