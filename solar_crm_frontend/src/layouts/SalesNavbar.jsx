@@ -1,3 +1,4 @@
+import SolarRushLauncher from "../components/games/SolarRushLauncher";
 import { uiColors } from '../theme/tokens';
 import ReminderInbox from "../components/ReminderInbox";
 import { useState, useEffect } from "react";
@@ -202,6 +203,7 @@ const SalesNavbar = ({ handleDrawerToggle, handleToggleCollapse, collapsed, side
 
           {/* RIGHT SECTION: Profile Trigger + Fullscreen */}
           <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 1.2, sm: 2 } }}>
+            <SolarRushLauncher />
             <ReminderInbox />
             <Tooltip title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}>
               <IconButton
