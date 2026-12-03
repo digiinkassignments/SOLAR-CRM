@@ -1,3 +1,4 @@
+import Profile from "../Profile/Profile";
 import SettingsWorkspace from "./SettingsWorkspace";
 import CompanyEnquiryQR from '../../components/CompanyEnquiryQR';
 import { uiColors } from '../../theme/tokens';
@@ -93,8 +94,8 @@ const API_BASE_URL =
   "";
 
 const COLORS = {
-  primary: uiColors.primary,
-  primaryDark: uiColors.primaryDark,
+  primary: "#2563EB",
+  primaryDark: "#1D4ED8",
   accent: "#2563EB",
   bg: "#F8FAFC",
   card: "#FFFFFF",
@@ -146,7 +147,7 @@ const Settings = () => {
   const settingsLocation = useLocation();
   useEffect(() => {
     const tab = new URLSearchParams(settingsLocation.search).get('tab');
-    if (tab !== null && [0,1,5,6,7,10,11].includes(Number(tab))) setActiveTab(Number(tab));
+    if (tab !== null && [0,1,5,6,7,8,10,11].includes(Number(tab))) setActiveTab(Number(tab));
   }, [settingsLocation.search]);
   const [searchQuery, setSearchQuery] = useState("");
   const { user: authUser, token } = useAuth();
@@ -582,7 +583,7 @@ const Settings = () => {
     { id: 6, label: "Lead Sources", desc: "Configure customer acquisition sources & channels", icon: <SourceOutlinedIcon sx={{ fontSize: "1.1rem" }} /> },
     { id: 5, label: "Custom Fields", desc: "Add custom metadata fields to lead forms", icon: <TuneOutlinedIcon sx={{ fontSize: "1.1rem" }} /> },
     { id: 1, label: "SMTP & Email", desc: "Mail server, TLS ports & notification sender", icon: <EmailOutlinedIcon sx={{ fontSize: "1.1rem" }} /> },
-    { id: 8, label: "My Profile", desc: "Personal info, profile photo & security password", icon: <AccountCircleOutlinedIcon sx={{ fontSize: "1.1rem" }} />, path: "/profile" },
+    { id: 8, label: "My Profile", desc: "Personal info, profile photo & security password", icon: <AccountCircleOutlinedIcon sx={{ fontSize: "1.1rem" }} /> },
   ];
 
   const filteredNavItems = NAV_ITEMS.filter((item) => {
@@ -592,7 +593,7 @@ const Settings = () => {
   });
 
   return (
-    <SettingsWorkspace><Box sx={{ width: "100%", backgroundColor: "#F8FAFC", minHeight: "100vh", p: { xs: 1.5, md: 2.5 } }}>
+    <SettingsWorkspace><Box sx={{ width: "100%", backgroundColor: "#F8FAFC", minHeight: "auto", p: { xs: 1.5, md: 2.5 } }}>
       <Box sx={{ width: "100%", mx: "auto" }}>
 
         {/* TOP WINDOWS 11 STYLE APP BAR */}
@@ -613,8 +614,8 @@ const Settings = () => {
                 width: 34,
                 height: 34,
                 borderRadius: "8px",
-                backgroundColor: "#0F172A",
-                color: "#FFFFFF",
+                backgroundColor: "#EFF6FF",
+                color: "#2563EB",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -661,10 +662,10 @@ const Settings = () => {
         <Box sx={{ width: '100%', minWidth: 0 }}>
           <Paper elevation={0} sx={{p:1,mb:2.5,border:'1px solid #E2E8F0',borderRadius:3}}>
             <Tabs value={filteredNavItems.some(item=>item.id===activeTab)?activeTab:false}
-              variant="scrollable" scrollButtons="auto" allowScrollButtonsMobile aria-label="Settings sections"
-              onChange={(_,id)=>{const item=NAV_ITEMS.find(item=>item.id===id);if(item?.path){navigate(item.path);return;}setActiveTab(id);const params=new URLSearchParams(settingsLocation.search);params.set('tab',id);navigate(`${settingsLocation.pathname}?${params}`,{replace:true});}}
-              sx={{minHeight:48,'& .MuiTab-root':{minHeight:48,px:2,mr:0.5,borderRadius:2,textTransform:'none',fontWeight:600,fontSize:'.84rem'},'& .Mui-selected':{backgroundColor:'#EFF6FF',color:'#1D4ED8'},'& .MuiTabs-indicator':{backgroundColor:'#2563EB',height:3}}}>
-              {filteredNavItems.map(item=><Tab key={item.id} id={`settings-tab-${item.id}`} aria-controls={`settings-panel-${item.id}`} value={item.id} icon={item.icon} iconPosition="start" label={item.label}/>)}</Tabs>
+              variant="standard" aria-label="Settings sections"
+              onChange={(_,id)=>{setActiveTab(id);const params=new URLSearchParams(settingsLocation.search);params.set('tab',id);navigate(`${settingsLocation.pathname}?${params}`,{replace:true});}}
+              sx={{minHeight:48,'& .MuiTabs-scroller':{overflow:'visible !important'},'& .MuiTabs-list, & .MuiTabs-flexContainer':{flexWrap:'wrap',gap:1},'& .MuiTabs-indicator':{display:'none'},'& .MuiTab-root':{minHeight:64,minWidth:0,maxWidth:'none',flexBasis:{xs:'calc(50% - 4px)',md:'calc(25% - 6px)'},px:1.5,py:1.25,border:'1px solid #E2E8F0',borderRadius:2,textTransform:'none',alignItems:'center',justifyContent:'flex-start',textAlign:'left',fontWeight:650,fontSize:'.82rem'},'& .MuiTab-root.Mui-selected':{backgroundColor:'#EFF6FF',color:'#1D4ED8',borderColor:'#93C5FD'}}}>
+              {filteredNavItems.map((item,index)=>{const colors=['#2563EB','#7C3AED','#059669','#D97706','#0891B2','#DB2777','#4F46E5','#0D9488'];return <Tab key={item.id} id={`settings-tab-${item.id}`} aria-controls={`settings-panel-${item.id}`} value={item.id} icon={<Box sx={{display:'flex',p:.85,borderRadius:1.5,bgcolor:colors[index]+'12',color:colors[index]}}>{item.icon}</Box>} iconPosition="start" label={item.label}/>})}</Tabs>
             {!filteredNavItems.length&&<Typography sx={{p:2}} color="text.secondary">No settings matched "{searchQuery}"</Typography>}
           </Paper>
           {/* MAIN CONTENT RIGHT PANEL */}
@@ -1813,6 +1814,7 @@ const Settings = () => {
             )}
 
 
+            {activeTab === 8 && <Profile embedded />}
             {activeTab === 10 && <Integrations />}
             {activeTab === 11 && <SalesWorkflowSettings />}
           </Box>

@@ -4,10 +4,12 @@ import {ThemeProvider,createTheme,useTheme} from '@mui/material/styles';
 // Local defaults also reach settings dialogs rendered through portals.
 export default function SettingsWorkspace({children}) {
  const parent=useTheme();
- const theme=useMemo(()=>createTheme(parent,{components:{
-  MuiButton:{defaultProps:{variant:'outlined',disableElevation:true},styleOverrides:{root:{textTransform:'none',fontWeight:650,borderRadius:9,minHeight:40,padding:'8px 15px',lineHeight:1.35},outlined:{borderColor:'#CBD5E1',color:'#334155','&:hover':{borderColor:'#94A3B8',backgroundColor:'#F8FAFC'}},contained:{backgroundColor:'#0F172A',color:'#fff','&:hover':{backgroundColor:'#1E293B'}}}},
+ const theme=useMemo(()=>createTheme(parent,{palette:{primary:{main:'#2563EB',dark:'#1D4ED8'},secondary:{main:'#7C3AED'},success:{main:'#059669'},info:{main:'#0284C7'}},components:{
+  MuiButton:{defaultProps:{variant:'outlined',disableElevation:true},styleOverrides:{root:{textTransform:'none',fontWeight:650,borderRadius:9,minHeight:40,padding:'8px 15px',lineHeight:1.35},outlined:{borderColor:'#CBD5E1',color:'#334155','&:hover':{borderColor:'#94A3B8',backgroundColor:'#F8FAFC'}},contained:{backgroundColor:'#2563EB',color:'#fff','&:hover':{backgroundColor:'#1D4ED8'}}}},
   MuiIconButton:{styleOverrides:{root:{border:'1px solid #E2E8F0',borderRadius:8,padding:8}}},
-  MuiPaper:{styleOverrides:{root:{backgroundImage:'none'},rounded:{borderRadius:14}}},
+  MuiPaper:{styleOverrides:{root:{backgroundImage:'none',borderColor:'#E2E8F0'},rounded:{borderRadius:14}}},
+  MuiTypography:{styleOverrides:{h6:{fontSize:'1rem',fontWeight:750,color:'#0F172A'},body2:{fontSize:'.84rem',lineHeight:1.65},caption:{fontSize:'.75rem',lineHeight:1.5}}},
+  MuiAlert:{styleOverrides:{root:{borderRadius:10,border:'1px solid #E0EDF7'},message:{fontSize:'.82rem',lineHeight:1.6}}},
   MuiTextField:{defaultProps:{size:'small'}},
   MuiOutlinedInput:{styleOverrides:{root:{borderRadius:9,minHeight:44,fontSize:'.875rem',backgroundColor:'#fff'},notchedOutline:{borderColor:'#CBD5E1'}}},
   MuiDialog:{styleOverrides:{paper:{margin:16,maxHeight:'calc(100% - 32px)',width:'calc(100% - 32px)',borderRadius:16}}},

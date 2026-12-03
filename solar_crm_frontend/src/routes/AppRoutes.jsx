@@ -182,7 +182,7 @@ const AppRoutes = () => {
             <Route path="/field-work/*" element={<Navigate to="/projects" replace />} />
             <Route path="/reports"    element={<Reports />} />
             <Route path="/settings"   element={<Settings />} />
-            <Route path="/profile"    element={<Profile />} />
+            <Route path="/profile"    element={<Navigate to="/settings?tab=8" replace />} />
           </Route>
         </Route>
 
@@ -216,7 +216,7 @@ const AppRoutes = () => {
             <Route path="/manager/stock/transactions" element={<StockTransactions />} />
             <Route path="/manager/stock/alerts" element={<StockAlerts />} />
             <Route path="/manager/stock/:id" element={<StockDetail />} />
-            <Route path="/manager/profile"    element={<ManagerProfile />} />
+            <Route path="/manager/profile"    element={<Navigate to="/manager/settings?tab=8" replace />} />
           </Route>
         </Route>
 

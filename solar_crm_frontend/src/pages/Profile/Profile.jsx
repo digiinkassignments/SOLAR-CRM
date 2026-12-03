@@ -63,8 +63,8 @@ const API_BASE_URL =
   "";
 
 const COLORS = {
-  primary: uiColors.primary,
-  primaryDark: uiColors.primaryDark,
+  primary: "#2563EB",
+  primaryDark: "#1D4ED8",
   bg: "#F5F7FA",
   card: "#FFFFFF",
   border: "#E5E7EB",
@@ -83,13 +83,13 @@ const fieldSx = (readOnly) => ({
   "& .MuiOutlinedInput-root": {
     borderRadius: "8px",
     backgroundColor: readOnly ? "#F8FAFC" : "#FFFFFF",
-    height: "38px",
+    minHeight: "44px",
     fontSize: "0.85rem",
     "& fieldset": { borderColor: COLORS.border },
     "&:hover fieldset": { borderColor: readOnly ? COLORS.border : "#94A3B8" },
     "&.Mui-focused fieldset": { borderColor: COLORS.primary, borderWidth: "1.5px" },
   },
-  "& .MuiInputLabel-root": { fontSize: "0.8rem", top: "-2px" },
+  "& .MuiInputLabel-root": { fontSize: "0.8rem", top: "0px" },
   "& .MuiInputLabel-root.Mui-focused": { color: COLORS.primary },
 });
 
@@ -566,13 +566,13 @@ const handleUpdatePassword = async () => {
   return (
     <Box sx={{ width: "100%", backgroundColor: embedded ? "transparent" : COLORS.bg, minHeight: embedded ? "auto" : "100vh", p: embedded ? 0 : { xs: 1.5, sm: 2, md: 2.5 } }}>
       <Box sx={{ width: "100%" }}>
-        
+
         {/* TOP ROW */}
         <Grid container spacing={2.5} sx={{ mb: 2.5, alignItems: "stretch" }}>
-          
+
           {/* PROFILE CARD */}
-          <Grid item xs={12} md={6}>
-            <Fade in timeout={400}>
+          <Grid size={{xs: 12,md: 6}}>
+            <Fade in timeout={embedded ? 0 : 400}>
               <Paper elevation={0} sx={{ ...cardSx, height: "100%", textAlign: "center", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
                 <Box>
                   <Box sx={{ position: "relative", display: "inline-block", mb: 1, mt: 0.5 }}>
@@ -600,6 +600,7 @@ const handleUpdatePassword = async () => {
 
                     <IconButton
                       component="label"
+                      aria-label="Upload profile photo"
                       disabled={photoUploading}
                       sx={{
                         position: "absolute",
@@ -738,7 +739,7 @@ const handleUpdatePassword = async () => {
           </Grid>
 
           {/* TIMELINE CARD */}
-          <Grid item xs={12} md={6}>
+          <Grid size={{xs: 12,md: 6}}>
             <Fade in timeout={500}>
               <Paper elevation={0} sx={{ ...cardSx, height: "100%", display: "flex", flexDirection: "column", width: "100%" }}>
                 <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}>
@@ -826,14 +827,14 @@ const handleUpdatePassword = async () => {
 
         {/* BOTTOM ROW */}
         <Grid container spacing={2.5}>
-          
+
           {/* BASIC INFO */}
-          <Grid item xs={12} lg={7}>
-            <Fade in timeout={400}>
+          <Grid size={{xs: 12,lg: 7}}>
+            <Fade in timeout={embedded ? 0 : 400}>
               <Paper elevation={0} sx={cardSx}>
-                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1 }}>
+                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 1.5, mb: 1 }}>
                   <Box sx={{ display: "flex", alignItems: "center", gap: 0.8 }}>
-                    <PersonOutlineOutlinedIcon sx={{ color: COLORS.primaryDark, fontSize: "1.1rem" }} />
+                    <PersonOutlineOutlinedIcon sx={{ color: "#7C3AED", fontSize: "1.1rem" }} />
                     <Typography sx={sectionTitleSx}>Basic Information</Typography>
                   </Box>
 
@@ -875,7 +876,7 @@ const handleUpdatePassword = async () => {
                 <Grid container spacing={1.5}>
 
 
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{xs: 12,sm: 6}}>
                     <TextField
                       fullWidth
                       label="Full Name"
@@ -889,7 +890,7 @@ const handleUpdatePassword = async () => {
                     />
                   </Grid>
 
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{xs: 12,sm: 6}}>
                     <TextField
                       fullWidth
                       label="Username"
@@ -903,7 +904,7 @@ const handleUpdatePassword = async () => {
                     />
                   </Grid>
 
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{xs: 12,sm: 6}}>
                     <TextField
                       fullWidth
                       label="Email Address"
@@ -917,7 +918,7 @@ const handleUpdatePassword = async () => {
                     />
                   </Grid>
 
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{xs: 12,sm: 6}}>
                     <TextField
                       fullWidth
                       label="Phone Number"
@@ -931,7 +932,7 @@ const handleUpdatePassword = async () => {
                     />
                   </Grid>
 
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{xs: 12,sm: 6}}>
                     <TextField
                       fullWidth
                       label="Role"
@@ -942,7 +943,7 @@ const handleUpdatePassword = async () => {
                     />
                   </Grid>
 
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{xs: 12,sm: 6}}>
                     <TextField
                       fullWidth
                       label="Status"
@@ -958,18 +959,18 @@ const handleUpdatePassword = async () => {
           </Grid>
 
           {/* SECURITY & PASSWORD */}
-          <Grid item xs={12} lg={5}>
+          <Grid size={{xs: 12,lg: 5}}>
             <Fade in timeout={500}>
               <Paper elevation={0} sx={cardSx}>
                 <Box sx={{ display: "flex", alignItems: "center", gap: 0.8, mb: 1.5 }}>
-                  <SecurityOutlinedIcon sx={{ color: COLORS.primaryDark, fontSize: "1.1rem" }} />
+                  <SecurityOutlinedIcon sx={{ color: "#7C3AED", fontSize: "1.1rem" }} />
                   <Typography sx={sectionTitleSx}>Security & Password</Typography>
                 </Box>
 
                 <Divider sx={{ mb: 1.5, borderColor: "#F1F5F9" }} />
 
                 <Grid container spacing={1.5}>
-                  <Grid item xs={12}>
+                  <Grid size={{xs: 12}}>
                     <TextField
                       fullWidth
                       label="Current Password"
@@ -992,7 +993,7 @@ const handleUpdatePassword = async () => {
                     />
                   </Grid>
 
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{xs: 12,sm: 6}}>
                     <TextField
                       fullWidth
                       label="New Password"
@@ -1015,7 +1016,7 @@ const handleUpdatePassword = async () => {
                     />
                   </Grid>
 
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{xs: 12,sm: 6}}>
                     <TextField
                       fullWidth
                       label="Confirm Password"
