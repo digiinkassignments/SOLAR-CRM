@@ -112,6 +112,7 @@ module.exports = async (req, res, next) => {
         !rows[0] ||
         !(
           (await allowedLead(rows[0].lead_id)) ||
+          (module === 'customers' && Number(rows[0].assigned_to) === Number(user.id)) ||
           (module === 'customers' && !rows[0].lead_id && (await allowedRep(rows[0].assigned_to))) ||
           (module==='loans'&&!rows[0].lead_id&&rows[0].customer_id&&await (async()=>{try{await require('../services/customerWorkspace').accessibleCustomer(req.db,rows[0].customer_id,user);return true;}catch(e){if([403,404].includes(e.status))return false;throw e;}})())
         )
@@ -150,6 +151,7 @@ module.exports = async (req, res, next) => {
       if (
         !rows[0] ||
         !(await allowedLead(rows[0].lead_id)) ||
+          (module === 'customers' && Number(rows[0].assigned_to) === Number(user.id)) ||
         (leadId && Number(rows[0].lead_id) !== Number(leadId))
       )
         return deny();

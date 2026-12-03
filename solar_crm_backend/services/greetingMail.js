@@ -20,4 +20,4 @@ async function send({db,lead,type='birthday',message='',cardImage,subject,sendMa
  if(result?.rejected?.length||!result?.accepted?.length)throw new Error('The mail server did not accept the recipient.');
  return {messageId:result.messageId};
 }
-module.exports={send,configured,branding,defaultCard,imageBuffer,escape};
+module.exports={deliver: payload => transport().sendMail(payload),send,configured,branding,defaultCard,imageBuffer,escape};

@@ -16,6 +16,10 @@ async function todayFor(db) {
 }
 function match(row, f, today) {
   const l = row.ledger;
+  const created = date(row.created_at);
+  if (f.created_from && (!created || created < f.created_from)) return false;
+  if (f.created_to && (!created || created > f.created_to)) return false;
+  if (f.customer_status && row.status !== f.customer_status) return false;
   if (f.balance === 'outstanding' && l.balance_due <= 0) return false;
   if (f.balance === 'refund' && l.refund_due <= 0) return false;
   if (f.balance === 'settled' && (!l.has_financial_record || l.balance_due || l.refund_due))
@@ -72,6 +76,9 @@ function totals(rows) {
   const sum = (key) => rows.reduce((s, r) => s + paise(r.ledger[key]), 0) / 100;
   return {
     customers: rows.length,
+    residential_customers: rows.filter(r => r.solar_requirement === 'Residential').length,
+    commercial_customers: rows.filter(r => r.solar_requirement === 'Commercial').length,
+    industrial_customers: rows.filter(r => r.solar_requirement === 'Industrial').length,
     outstanding: sum('balance_due'),
     refund_due: sum('refund_due'),
     outstanding_customers: rows.filter((r) => r.ledger.balance_due > 0).length,
@@ -151,7 +158,7 @@ async function owners(db, user) {
   return rows;
 }
 async function list(db, user, filters) {
-  for (const key of ['from', 'to'])
+  for (const key of ['from', 'to', 'created_from', 'created_to'])
     if (filters[key] && !workspace.validDate(filters[key])) fail('Enter a valid date range.');
   for (const key of ['min', 'max'])
     if (filters[key] && (!Number.isFinite(Number(filters[key])) || Number(filters[key]) < 0))
@@ -160,6 +167,7 @@ async function list(db, user, filters) {
     fail('Start date cannot follow end date.');
   if (filters.min && filters.max && Number(filters.min) > Number(filters.max))
     fail('Minimum cannot exceed maximum.');
+  if (filters.created_from && filters.created_to && filters.created_from > filters.created_to) fail('Created from cannot follow created until.');
   const rows = await all(db, user, filters),
     today = await todayFor(db);
   const filtered = rows.filter((r) => match(r, filters, today));

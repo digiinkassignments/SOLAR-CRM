@@ -21,7 +21,7 @@ test('Admin My Customers includes own and unassigned; All has no ownership filte
 test('Sales cannot widen directory access with all scope or customer type', async () => {
   const result = await query({ role_id: 3, workspace_scope: 'all', requirement: 'Commercial' });
   assert.match(result.sql, /AND c.assigned_to = \?/);
-  assert.doesNotMatch(result.sql, /c.created_by/);
+  assert.doesNotMatch(result.sql, /OR c\.created_by\s*=/);
   assert.deepEqual(result.params, [17, 'Commercial']);
 });
 test('Manager categories retain team access while My Customers narrows to self', async () => {

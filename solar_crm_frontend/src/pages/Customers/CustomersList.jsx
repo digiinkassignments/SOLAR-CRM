@@ -1,7 +1,10 @@
+import CustomerIcon from './CustomerIcon';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   Alert,
+  Avatar,
+  Collapse,
   Box,
   Button,
   Checkbox,
@@ -13,6 +16,7 @@ import {
   DialogTitle,
   IconButton,
   MenuItem,
+  Menu,
   Pagination,
   Paper,
   Stack,
@@ -27,7 +31,15 @@ import {
   Typography,
 } from '@mui/material';
 import {
+  PeopleAltOutlined,
+  HomeOutlined,
+  StorefrontOutlined,
+  FactoryOutlined,
+  DownloadOutlined,
+  MoreVert,
   Refresh,
+  FilterListOutlined,
+  RestartAltOutlined,
   PersonAddOutlined,
   UploadFileOutlined,
   CallOutlined,
@@ -88,6 +100,9 @@ const labelFor = (key, value) =>
     owner: `Owner #${value}`,
     source: `Source: ${value}`,
     stage: value,
+    created_from: `Created from: ${value}`,
+    created_to: `Created until: ${value}`,
+    customer_status: `Status: ${value}`,
     scope: value === "mine" ? "My Customers" : "All Customers",
   })[key];
 const download = (blob) => {
@@ -117,7 +132,10 @@ export default function CustomersList() {
     [error, setError] = useState('');
   const [search, setSearch] = useState(params.get('search') || ''),
     [selected, setSelected] = useState([]);
-  const [view, setView] = useState('table');
+  const [view, setView] = useState('cards');
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [customerMenu, setCustomerMenu] = useState(null);
+  const resetFilters = () => { const next = new URLSearchParams(); ['scope', 'requirement'].forEach(k => { if (params.get(k)) next.set(k, params.get(k)); }); setParams(next); setSearch(''); };
   const [deleteCustomer, setDeleteCustomer] = useState(null);
   const [add, setAdd] = useState(false),
     [importing, setImporting] = useState(false),
@@ -199,7 +217,7 @@ export default function CustomersList() {
       return next;
     });
   const active = Object.entries(filters).filter(
-    ([k, v]) => v && !['page', 'sort', 'direction'].includes(k)
+    ([k, v]) => v && !['page', 'sort', 'direction', 'scope', 'requirement'].includes(k)
   );
   const changed = () => {
     setAction(null);
@@ -252,12 +270,13 @@ export default function CustomersList() {
       aria-pressed={filters.balance === key}
       variant="outlined"
       sx={{
-        p: 2.5,
+        p: 2,
         textAlign: 'left',
         cursor: 'pointer',
         color: 'inherit',
         bgcolor: filters.balance === key ? '#f1f5f9' : '#fff',
-        borderRadius: 3,
+        borderRadius: 2.5,
+        boxShadow: 'none',
         borderColor: filters.balance === key ? colour : '#e2e8f0',
         minWidth: 0,
         '&:hover': { borderColor: colour },
@@ -270,7 +289,7 @@ export default function CustomersList() {
         </Typography>
         <Icon sx={{ color: colour }} />
       </Stack>
-      <Typography variant="h4" fontWeight={700} sx={{ mt: 1, color: colour }}>
+      <Typography variant="h4" fontWeight={800} sx={{ mt: .5, color: colour, fontSize: 25 }}>
         {loading ? '—' : currency(amount || 0)}
       </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>
@@ -280,26 +299,25 @@ export default function CustomersList() {
   );
   return (
     <CustomerWorkspace>
-      <Box sx={{ pb: 4 }}>
-        <Stack
-          direction="row"
-          justifyContent="space-between"
-          alignItems="flex-start"
-          spacing={2}
-          sx={{ mb: 3 }}
-        >
+      <Box sx={{ pb: 4,
+        '& .MuiButton-outlined.MuiButton-colorPrimary': { color: '#475569', borderColor: '#CBD5E1', bgcolor: '#fff', '&:hover': { bgcolor: '#F8FAFC', borderColor: '#94A3B8' } },
+        '& .MuiButton-text.MuiButton-colorPrimary': { color: '#475569', '&:hover': { bgcolor: '#F1F5F9' } },
+        '& .MuiButton-root': { boxShadow: 'none', fontWeight: 600, borderRadius: '8px', minHeight: 34 },
+        '& .MuiButton-text:not(.Mui-disabled)': { border: '1px solid #CBD5E1', bgcolor: '#fff', px: 1.5, '&:hover': { bgcolor: '#F8FAFC', borderColor: '#94A3B8' } },
+      }}>
+        <Box data-testid="customer-directory-header" sx={{ display: 'grid', gridTemplateColumns: { xs: 'minmax(0,1fr)', md: 'minmax(220px,1fr) auto' }, alignItems: 'center', gap: { xs: 1.5, md: 2 }, mb: 2, p: { xs: 2, md: 2 }, bgcolor: '#fff', border: '1px solid #E2E8F0', borderRadius: 3, '& .MuiButton-root': { height: 34, minHeight: 34, alignSelf: 'center', py: .5, px: 1.5, fontSize: '.75rem', whiteSpace: 'nowrap' } }}>
           <Box>
-            <Typography variant="overline" color="text.secondary">
+            <Typography variant="overline" color="text.secondary" sx={{ fontSize: 10, lineHeight: 1.5, letterSpacing: ".06em" }}>
               CUSTOMERS & COLLECTIONS
             </Typography>
-            <Typography variant="h4" component="h1" fontWeight={700}>
+            <Typography variant="h4" component="h1" fontWeight={800} sx={{ fontSize: { xs: 22, md: 24 }, lineHeight: 1.3, mt: .5 }}>
               {filters.requirement ? `${filters.requirement} Customers` : filters.scope === "mine" || role !== 1 ? "My Customers" : "All Customers"}
             </Typography>
-            <Typography color="text.secondary" sx={{ mt: 1 }}>
+            <Typography color="text.secondary" sx={{ mt: .75, fontSize: 12, maxWidth: 460, lineHeight: 1.6 }}>
               Manage customer records, collect pending payments and follow up on refunds.
             </Typography>
           </Box>
-          <Stack direction="row" spacing={1} alignItems="center">
+          <Stack direction="row" spacing={1} alignItems="center" sx={{ justifyContent: { xs: 'flex-start', md: 'flex-end' }, alignSelf: 'center', width: 'auto', flexWrap: 'wrap' }}>
             <Button variant="outlined" startIcon={<Refresh />} disabled={loading} onClick={load}>
               Refresh
             </Button>
@@ -327,21 +345,31 @@ export default function CustomersList() {
               </>
             )}
           </Stack>
-        </Stack>
+        </Box>
         <Box
           sx={{
             display: 'grid',
-            gridTemplateColumns: { xs: '1fr', md: 'repeat(2,minmax(0,1fr))' },
-            gap: 2,
-            mb: 3,
+            gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,minmax(0,1fr))', lg: 'repeat(3,minmax(0,1fr))' },
+            gap: 1.5,
+            mb: 2,
           }}
         >
+          {[
+            ['Total customers', 'customers', '#1D4ED8', PeopleAltOutlined, ''],
+            ['Residential', 'residential_customers', '#0369A1', HomeOutlined, 'Residential'],
+            ['Commercial', 'commercial_customers', '#0F766E', StorefrontOutlined, 'Commercial'],
+            ['Industrial', 'industrial_customers', '#6D28D9', FactoryOutlined, 'Industrial'],
+          ].map(([title, key, color, Icon, type]) => <Paper key={key} component="button" type="button" variant="outlined" onClick={() => setFilter('requirement', type)} sx={{ p: 2, textAlign: 'left', cursor: 'pointer', borderRadius: 2.5, borderColor: '#E2E8F0', bgcolor: '#fff', color: '#334155', boxShadow: 'none', '&:hover': { borderColor: color }, '&:focus-visible': { outline: `2px solid ${color}`, outlineOffset: 2 } }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}><Typography fontSize={12} fontWeight={700}>{title}</Typography><Box sx={{ display: 'grid', placeItems: 'center', p: .75, borderRadius: 2, bgcolor: '#F8FAFC', color }}><Icon sx={{ fontSize: 20 }} /></Box></Box>
+            <Typography sx={{ fontSize: 25, fontWeight: 800, color, mt: .5 }}>{data.cards[key] || 0}</Typography>
+            <Typography fontSize={11} color="text.secondary">{type ? 'Customers in this category' : 'Customers in your current view'}</Typography>
+          </Paper>)}
           {card(
             'outstanding',
             'Outstanding to receive',
             data.cards.outstanding_customers,
             data.cards.outstanding,
-            '#b45309',
+            '#0369A1',
             AccountBalanceWalletOutlined
           )}
           {card(
@@ -349,11 +377,17 @@ export default function CustomersList() {
             'Refund due · payable to customers',
             data.cards.refund_customers,
             data.cards.refund_due,
-            '#7e22ce',
+            '#7C3AED',
             KeyboardReturnOutlined
           )}
         </Box>
         <Paper variant="outlined" sx={{ p: 2.5, borderRadius: 3, mb: 2 }}>
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ mb: filtersOpen ? 2.5 : 0 }} alignItems="center">
+            <TextField fullWidth size="small" label="Search customers" placeholder="Name, code, phone, email or city" value={search} onChange={e => setSearch(e.target.value)} sx={{ flex: 1 }} />
+            <Button variant="outlined" startIcon={<FilterListOutlined />} aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>Filters</Button>
+            <Button variant="outlined" color="inherit" startIcon={<RestartAltOutlined />} onClick={resetFilters}>Reset filters</Button>
+          </Stack>
+          <Collapse in={filtersOpen}>
           <Box
             sx={{
               display: 'grid',
@@ -365,14 +399,8 @@ export default function CustomersList() {
               gap: 2,
             }}
           >
-            <TextField
-              fullWidth
-              size="small"
-              label="Search customers"
-              placeholder="Name, code, phone, email or city"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-            />
+            {['created_from', 'created_to'].map(key => <TextField key={key} fullWidth size="small" type="date" label={key === 'created_from' ? 'Created from' : 'Created until'} value={filters[key] || ''} onChange={e => setFilter(key, e.target.value)} slotProps={{ inputLabel: { shrink: true } }} />)}
+            {select('customer_status', 'Customer status', [['', 'All statuses'], ['Active', 'Active'], ['Inactive', 'Inactive']])}
             {select('requirement', 'Customer type', [
               ['', 'All types'],
               ...['Residential', 'Commercial', 'Industrial'].map((v) => [v, v]),
@@ -435,6 +463,8 @@ export default function CustomersList() {
                 />
               ))}
           </Box>
+          <Stack direction="row" justifyContent="flex-end" sx={{ mt: 2 }}><Button variant="contained" size="small" onClick={() => setFiltersOpen(false)}>Apply filters</Button></Stack>
+          </Collapse>
           <Stack direction="row" spacing={1} sx={{ mt: 2 }}>
             {active.map(([key, value]) => (
               <Chip
@@ -451,8 +481,7 @@ export default function CustomersList() {
               <Button
                 size="small"
                 onClick={() => {
-                  setParams({});
-                  setSearch('');
+                  resetFilters();
                 }}
               >
                 Clear all
@@ -479,22 +508,35 @@ export default function CustomersList() {
             )}
           </Stack>
         </Paper>
-        <Stack
-          direction="row"
-          justifyContent="space-between"
-          alignItems="center"
-          spacing={1}
-          sx={{ mb: 2 }}
-        >
-          <Typography role="status" fontWeight={600}>
-            {loading
-              ? 'Loading customers…'
-              : `${data.totals.customers || 0} customers · ${currency(data.totals.outstanding || 0)} outstanding · ${currency(data.totals.refund_due || 0)} refund due`}
-          </Typography>
-          <Button variant="outlined" disabled={busy || loading} onClick={exportRows}>
-            {selected.length ? `Export ${selected.length} selected` : 'Export filtered CSV'}
+        <Paper variant="outlined" sx={{ p: 1.5, mb: 2, borderRadius: 2.5, borderColor: '#E2E8F0', boxShadow: 'none' }}>
+          <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+            <Typography role="status" fontSize={13} fontWeight={700}>{loading ? 'Loading customers...' : `${data.totals.customers || 0} customers found`}</Typography>
+            <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
+              <Button size="small" variant="outlined" color="success" startIcon={<DownloadOutlined />} disabled={busy || loading} onClick={exportRows} sx={{ bgcolor: '#F0FDF4', border: '1px solid #86EFAC' }}>{selected.length ? `Export ${selected.length} selected` : 'Export filtered CSV'}</Button>
+        <Stack direction="row" spacing={1} sx={{ gap: .75 }}>
+          <Button
+            variant="outlined" color="inherit"
+            sx={{ '&&': { bgcolor: view === 'table' ? '#E8EEF5' : '#fff', color: '#334155', borderColor: '#CBD5E1' } }}
+            onClick={() => setView('table')}
+          >
+            Table view
+          </Button>
+          <Button
+            variant="outlined" color="inherit"
+            sx={{ '&&': { bgcolor: view === 'cards' ? '#E8EEF5' : '#fff', color: '#334155', borderColor: '#CBD5E1' } }}
+            onClick={() => setView('cards')}
+          >
+            Card view
           </Button>
         </Stack>
+            </Box>
+          </Box>
+        <Stack direction="row" spacing={1.5} alignItems="center" sx={{ pt: 1.25, mt: 1.25, borderTop: '1px solid #E9EDF5' }}>
+          <Checkbox slotProps={{ input: { 'aria-label': 'Select customer page' } }} checked={data.rows.length > 0 && data.rows.every(c => selected.includes(c.id))} indeterminate={data.rows.some(c => selected.includes(c.id)) && !data.rows.every(c => selected.includes(c.id))} onChange={e => setSelected(old => e.target.checked ? [...new Set([...old,...data.rows.map(c => c.id)])] : old.filter(id => !data.rows.some(c => c.id === id)))} />
+          <Typography variant="body2">Select page ({data.rows.length})</Typography>
+          <Typography variant="body2" color="text.secondary">{selected.length} selected</Typography>
+        </Stack>
+        </Paper>
         {selected.length > 0 && (
           <Paper variant="outlined" sx={{ p: 2, mb: 2, borderRadius: 2 }}>
             <Stack direction="row" spacing={1} alignItems="center">
@@ -532,76 +574,75 @@ export default function CustomersList() {
             {error}
           </Alert>
         )}
-        <Stack direction="row" spacing={1} sx={{ mb: 2 }}>
-          <Button
-            variant={view === 'table' ? 'contained' : 'outlined'}
-            onClick={() => setView('table')}
-          >
-            Table view
-          </Button>
-          <Button
-            variant={view === 'cards' ? 'contained' : 'outlined'}
-            onClick={() => setView('cards')}
-          >
-            Card view
-          </Button>
-        </Stack>
+
         {view === 'cards' && (
           <Box
             sx={{
               display: 'grid',
-              gridTemplateColumns: { xs: '1fr', lg: 'repeat(2,minmax(0,1fr))' },
+              gridTemplateColumns: 'minmax(0,1fr)',
               gap: 2,
             }}
           >
             {data.rows.map((c) => (
-              <Paper key={c.id} variant="outlined" sx={{ p: 2.5, borderRadius: 3 }}>
-                <Button
-                  sx={{ p: 0, fontWeight: 700 }}
-                  onClick={() => navigate(`${(workspacePrefix(user) || (Number(user?.role_id) === 3 ? '/sales' : ''))}/customers/${c.id}`)}
-                >
-                  {c.customer_name}
-                </Button>
-                <Typography variant="body2" color="text.secondary">
-                  {c.customer_code} · {c.mobile_number}
-                </Typography>
-                <Stack direction="row" spacing={1} sx={{ my: 2 }}>
-                  <Chip color="warning" label={`Outstanding ${currency(c.ledger.balance_due)}`} />
-                  <Chip color="secondary" label={`Refund due ${currency(c.ledger.refund_due)}`} />
+              <Paper key={c.id} variant="outlined" sx={{ p: { xs: 2, md: 2.5 }, borderRadius: 2.5, borderColor: '#94A3B8', boxShadow: 'none' }}>
+                <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1.5}>
+                  <Stack direction="row" alignItems="center" spacing={1}>
+                    <Checkbox checked={selected.includes(c.id)} slotProps={{ input: { 'aria-label': `Select ${c.customer_name}` } }} onChange={e => setSelected(old => e.target.checked ? [...new Set([...old,c.id])] : old.filter(id => id !== c.id))} />
+                    <Avatar sx={{ bgcolor: '#EFF6FF', color: '#2563EB', width: 40, height: 40 }}>{c.customer_name?.charAt(0)}</Avatar>
+                    <Button color="inherit" sx={{ '&&': { border: 0, bgcolor: 'transparent', px: 0, '&:hover': { border: 0, bgcolor: 'transparent', textDecoration: 'underline' } }, p: 0, fontSize: '1.05rem', fontWeight: 800, color: 'text.primary' }} onClick={() => navigate(`${(workspacePrefix(user) || (role === 3 ? '/sales' : ''))}/customers/${c.id}`)}>{c.customer_name}</Button>
+                    <Chip size="small" label={c.customer_code} sx={{ bgcolor: '#EFF6FF', color: '#1D4ED8', borderRadius: 1, fontWeight: 700 }} />
+                    <Chip size="small" label={c.solar_requirement} sx={{ bgcolor: '#F1F5F9', color: '#475569', borderRadius: 1 }} />
+                    <Chip size="small" label={c.status || 'Active'} sx={{ bgcolor: c.status === 'Inactive' ? '#F1F5F9' : '#ECFDF5', color: c.status === 'Inactive' ? '#64748B' : '#047857', borderRadius: 1, fontWeight: 700 }} />
+                  </Stack>
+                  <Stack direction="row" spacing={1}>
+                    <Button size="small" variant="outlined" color="info" component="a" href={`tel:${c.mobile_number}`} sx={{ '&&': { color: '#0369A1', bgcolor: '#F0F9FF', borderColor: '#BAE6FD' } }} startIcon={<CallOutlined />}>Call</Button>
+                    <Button size="small" color="success" sx={{ bgcolor: '#F0FDF4', borderColor: '#BBF7D0' }} variant="outlined" component="a" href={whatsapp(c)} target="_blank" rel="noopener noreferrer" startIcon={<WhatsApp />}>WhatsApp</Button>
+                    <Button size="small" variant="outlined" onClick={() => navigate(`${(workspacePrefix(user) || (role === 3 ? '/sales' : ''))}/customers/${c.id}`)} startIcon={<CustomerIcon name="View" />}>View</Button>
+                    <IconButton size="small" aria-label={`Actions for ${c.customer_name}`} aria-haspopup="menu" onClick={e => setCustomerMenu({ anchor: e.currentTarget, customer: c })} sx={{ border: '1px solid #E2E8F0', borderRadius: 1.5 }}><MoreVert fontSize="small" /></IconButton>
+                  </Stack>
                 </Stack>
-                <Typography variant="body2">
-                  Next due:{' '}
-                  {c.ledger.next_due_date || (c.ledger.balance_due ? 'No due date set' : '—')} ·{' '}
-                  {c.followup_status}
-                </Typography>
-                <Typography variant="body2" color="text.secondary">
-                  Owner: {c.collection_owner_name}
-                </Typography>
-                <Stack direction="row" useFlexGap spacing={1} sx={{ mt: 2, flexWrap: 'wrap' }}>
-                  {[1, 2].includes(role) && <Button variant="outlined" color="error" startIcon={<DeleteOutlineIcon />} aria-label={`Delete ${c.customer_name}`} onClick={() => setDeleteCustomer(c)}>Delete</Button>}
-                  <Button variant="outlined" onClick={() => setDrawer(c)}>
-                    Breakdown
-                  </Button>
-                  <Button onClick={() => setAction({ type: 'note', customer: c })}>Add note</Button>
-                  <Button onClick={() => setAction({ type: 'promise', customer: c })}>
-                    Promise date
-                  </Button>
-                  <Button component="a" href={`tel:${c.mobile_number}`}>
-                    Call
-                  </Button>
-                  <Button
-                    component="a"
-                    href={whatsapp(c)}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    WhatsApp
-                  </Button>
+                <Stack direction="row" spacing={1} sx={{ mt: 1.5, pb: 2, borderBottom: '1px solid #EDF0F5' }}>
+                  <Chip size="small" sx={{ bgcolor: '#F8FAFC', color: '#64748B', borderRadius: 1 }} label={`Created by: ${c.created_by_name || 'Not recorded'}`} />
+                  <Chip size="small" sx={{ bgcolor: '#FFFBEB', color: '#92400E', borderRadius: 1 }} label={`Outstanding: ${currency(c.ledger.balance_due)}`} />
+                  {c.ledger.refund_due > 0 && <Chip size="small" sx={{ bgcolor: '#F5F3FF', color: '#6D28D9', borderRadius: 1 }} label={`Refund due: ${currency(c.ledger.refund_due)}`} />}
+                </Stack>
+                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,minmax(0,1fr))', lg: 'repeat(3,minmax(0,1fr))' }, gap: 2, py: 2 }}>
+                  {[
+                    ['Phone', c.mobile_number], ['Email', c.email], ['Location', [c.city,c.state].filter(Boolean).join(', ')],
+                    ['Assigned to', c.assigned_to_name || 'Unassigned'], ['Source', c.effective_lead_source], ['Collection owner', c.collection_owner_name],
+                    ['Contract total', currency(c.ledger.contract_total)], ['Received', currency(c.ledger.total_received)], ['Next due', c.ledger.next_due_date || 'Not scheduled'],
+                    ['Created date', c.created_at ? new Date(c.created_at).toLocaleDateString('en-IN') : null], ['Updated date', c.updated_at ? new Date(c.updated_at).toLocaleDateString('en-IN') : null], ['Lead ID', c.lead_code],
+                    ['Alternate phone', c.alternate_number], ['Address', c.address], ['Pincode', c.pincode],
+                    ['Promised date', c.promised_date], ['Last follow-up', c.last_followup_at ? new Date(c.last_followup_at).toLocaleString('en-IN') : null], ['Days overdue', c.ledger.days_overdue || '0'],
+                    ['Loan sanctioned', currency(c.ledger.loan_sanctioned || 0)], ['Loan disbursed', currency(c.ledger.loan_disbursed || 0)], ['Refund due', currency(c.ledger.refund_due)],
+                    ['Projects', `${c.total_projects || 0} projects / ${c.total_system_kw || c.plant_size_kw || 0} kW`], ['Follow-up status', c.followup_status], ['Project stage', c.project_stages?.join(', ')],
+                  ].map(([label,value]) => <Box key={label} sx={{ display: 'flex', alignItems: 'baseline', gap: .75, minWidth: 0 }}><Box sx={{ color: /Phone|phone/.test(label) ? '#0F766E' : /date|follow-up|due/.test(label) ? '#64748B' : /Email|Loan|Received/.test(label) ? '#6366F1' : '#64748B', display: 'flex', alignSelf: 'center', flexShrink: 0 }}><CustomerIcon name={label} size={17} /></Box><Typography variant="body2" sx={{ minWidth: 0, color: '#475569', overflowWrap: 'anywhere', fontSize: 12 }}><Box component="span" fontWeight={800} color="#334155">{label}: </Box>{value || 'Not recorded'}</Typography></Box>)}
+                </Box>
+                {c.last_note && <Typography variant="body2" sx={{ pb: 2, whiteSpace: 'pre-wrap' }}><CustomerIcon name="Latest follow-up note" /> <strong>Latest follow-up note: </strong>{c.last_note}</Typography>}
+                {c.notes && <Typography variant="body2" sx={{ pb: 2, whiteSpace: 'pre-wrap' }}><CustomerIcon name="Notes" /> <strong>Notes: </strong>{c.notes}</Typography>}
+                <Stack direction="row" spacing={1} sx={{ pt: 1.5, borderTop: '1px solid #EDF0F5' }}>
+                  <Button startIcon={<CustomerIcon name="Breakdown" />} size="small" variant="outlined" color="info" sx={{ '&&': { color: '#1D4ED8', borderColor: '#BFDBFE', bgcolor: '#EFF6FF' } }} onClick={() => setDrawer(c)}>Breakdown</Button>
+                  <Button startIcon={<CustomerIcon name="Add note" />} size="small" color="secondary" sx={{ '&&': { color: '#6D28D9' } }} onClick={() => setAction({ type: 'note', customer: c })}>Add note</Button>
+                  <Button startIcon={<CustomerIcon name="Promise date" />} size="small" color="info" sx={{ '&&': { color: '#0369A1' } }} onClick={() => setAction({ type: 'promise', customer: c })}>Promise date</Button>
+                  <Button startIcon={<CustomerIcon name="Done" />} size="small" color="success" onClick={() => setAction({ type: 'done', customer: c })}>Done</Button>
+                  {canRecord && <Button startIcon={<CustomerIcon name="Record payment / refund" />} size="small" color="success" onClick={() => setDrawer(c)}>Record payment / refund</Button>}
+
                 </Stack>
               </Paper>
             ))}
           </Box>
         )}
+        <Menu anchorEl={customerMenu?.anchor || null} open={Boolean(customerMenu)} onClose={() => setCustomerMenu(null)}>
+          {[
+            ['View customer', c => navigate(`${(workspacePrefix(user) || (role === 3 ? '/sales' : ''))}/customers/${c.id}`)],
+            ['Breakdown / history', c => setDrawer(c)],
+            ['Add note', c => setAction({ type: 'note', customer: c })],
+            ['Promise date', c => setAction({ type: 'promise', customer: c })],
+            ['Done', c => setAction({ type: 'done', customer: c })],
+            ...(canRecord ? [['Record payment / refund', c => setDrawer(c)]] : []),
+            ...([1,2].includes(role) ? [['Delete customer', c => setDeleteCustomer(c)]] : []),
+          ].map(([label, run]) => <MenuItem key={label} onClick={() => { const c = customerMenu.customer; setCustomerMenu(null); run(c); }} sx={{ color: label === 'Delete customer' ? 'error.main' : 'inherit' }}><Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}><CustomerIcon name={label} />{label}</Box></MenuItem>)}
+        </Menu>
         <Paper
           variant="outlined"
           sx={{ borderRadius: 3, overflow: 'hidden', display: view === 'table' ? 'block' : 'none' }}
@@ -690,7 +731,7 @@ export default function CustomersList() {
                       <TableCell padding="checkbox">
                         <Checkbox
                           checked={selected.includes(c.id)}
-                          inputProps={{ 'aria-label': `Select ${c.customer_name}` }}
+                          slotProps={{ input: { 'aria-label': `Select ${c.customer_name}` } }}
                           onChange={(e) =>
                             setSelected(
                               e.target.checked

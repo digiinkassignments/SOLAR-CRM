@@ -12,13 +12,13 @@ export default function CustomerWorkspace({ children }) {
         root: { height: "auto", minHeight: 40, padding: "8px 16px", lineHeight: 1.5, whiteSpace: "normal", boxShadow: "none", "&:hover": { transform: "none" } },
         sizeSmall: { minHeight: 36, padding: "6px 12px" },
       } },
-      MuiDialog: { styleOverrides: { paper: {
-        margin: 16, maxWidth: "calc(100% - 32px)", maxHeight: "calc(100dvh - 32px)",
+      MuiDialog: { styleOverrides: { paper: ({ ownerState }) => ({
+        margin: 16, maxWidth: `min(${({ xs: 444, sm: 600, md: 900, lg: 1200, xl: 1536 })[ownerState.maxWidth] || 900}px, calc(100% - 32px))`, maxHeight: "calc(100dvh - 32px)",
         "& .MuiButton-root": { height: "auto", minHeight: 36, whiteSpace: "normal", lineHeight: 1.5, padding: "8px 16px" },
         "& .MuiDialogTitle-root": { gap: 12, overflowWrap: "anywhere" },
         "& .MuiGrid-root, & .MuiFormControl-root": { minWidth: 0 },
         "& .MuiDialogActions-root": { flexWrap: "wrap", gap: 8 },
-      } } },
+      }) } },
       MuiAlert: { styleOverrides: { root: { flexWrap: "wrap", gap: 8 }, message: { minWidth: 0, flex: "1 1 180px" }, action: { margin: 0, maxWidth: "100%" } } },
       MuiChip: { styleOverrides: { root: { maxWidth: "100%" } } },
     },

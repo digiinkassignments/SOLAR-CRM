@@ -58,6 +58,7 @@ export function CollectionActionDialog({
   const field = (name, label, extra = {}) => (
     <TextField
       fullWidth
+      size="small"
       label={label}
       value={form[name]}
       onChange={(e) => setForm({ ...form, [name]: e.target.value })}
@@ -117,7 +118,18 @@ export function CollectionActionDialog({
     }
   };
   return (
-    <Dialog open fullWidth maxWidth="sm" onClose={() => !busy && onClose()}>
+    <Dialog open fullWidth maxWidth="sm" onClose={() => !busy && onClose()} slotProps={{ paper: { sx: {
+      width: 'calc(100% - 32px)', maxWidth: '520px !important', borderRadius: 2.5,
+      maxHeight: 'calc(100dvh - 32px)',
+      '& .MuiDialogTitle-root': { px: 2.5, py: 2, fontSize: 17, fontWeight: 800 },
+      '& .MuiDialogContent-root': { p: 2.5 },
+      '& .MuiInputBase-root': { fontSize: 13, borderRadius: '8px' },
+      '& .MuiInputBase-root:not(.MuiInputBase-multiline)': { height: 40 },
+      '& .MuiInputLabel-root': { fontSize: 12 },
+      '& .MuiTypography-root': { fontSize: 13 },
+      '& .MuiDialogActions-root': { px: 2.5, py: 1.5, borderTop: '1px solid #E2E8F0' },
+      '& .MuiButton-root': { minHeight: '34px !important', fontSize: 12, px: '16px !important', py: '6px !important', borderRadius: '8px' },
+    } } }}>
       <Box component="form" onSubmit={submit}>
         <DialogTitle>{title}</DialogTitle>
         <DialogContent dividers>
@@ -177,7 +189,8 @@ export function CollectionActionDialog({
               field('note', 'Discussion / follow-up note', {
                 required: true,
                 multiline: true,
-                minRows: 3,
+                minRows: 2,
+                maxRows: 5,
                 slotProps: { htmlInput: { maxLength: 2000 } },
               })}
             {action === 'promise' &&
@@ -211,7 +224,7 @@ export function CollectionActionDialog({
           </Stack>
         </DialogContent>
         <DialogActions>
-          <Button disabled={busy} onClick={onClose}>
+          <Button variant="outlined" color="inherit" disabled={busy} onClick={onClose} sx={{ borderColor: '#CBD5E1', color: '#475569' }}>
             Cancel
           </Button>
           <Button type="submit" variant="contained" disabled={busy}>

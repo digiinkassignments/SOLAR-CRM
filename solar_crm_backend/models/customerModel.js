@@ -373,6 +373,7 @@ const getCustomers = async (filters = {}, db = defaultDb) => {
     SELECT 
       c.*,
       u.full_name AS assigned_to_name,
+      creator.full_name AS created_by_name,
       (SELECT COUNT(*) FROM customer_payment_milestones cm WHERE cm.customer_id=c.id) AS total_milestones,
       l.lead_code,
       COALESCE(NULLIF(c.lead_source,''),l.lead_source) AS effective_lead_source,
@@ -405,6 +406,7 @@ const getCustomers = async (filters = {}, db = defaultDb) => {
       ) AS total_balance_amount
     FROM customers c
     LEFT JOIN users u ON c.assigned_to = u.id
+    LEFT JOIN users creator ON c.created_by = creator.id
     LEFT JOIN leads l ON c.lead_id = l.id
     WHERE LOWER(COALESCE(c.status,'')) NOT IN ('archived','deleted')
   `;

@@ -96,10 +96,10 @@ const sections = [
 ];
 const grid = {
   display: 'grid',
-  gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,minmax(0,1fr))' },
-  gap: 2.5,
+  gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,minmax(0,1fr))', md: 'repeat(3,minmax(0,1fr))' },
+  columnGap: 2, rowGap: 2,
 };
-const card = { p: { xs: 2, sm: 3 }, border: '1px solid #E2E8F0', borderRadius: 2, bgcolor: '#fff' };
+const card = { p: { xs: 1.75, sm: 2.25 }, border: '1px solid #E2E8F0', borderRadius: 2, bgcolor: '#fff', '& h3': { fontSize: 13, fontWeight: 800, color: '#334155' } };
 export default function AddCustomerModal({ open, onClose, onCustomerCreated, customer }) {
   const duplicateGuard = useRef(null);
   const { user } = useAuth(),
@@ -170,7 +170,7 @@ export default function AddCustomerModal({ open, onClose, onCustomerCreated, cus
       multiline={type === 'multiline'}
       minRows={type === 'multiline' ? 2 : undefined}
       slotProps={{
-        inputLabel: type === 'date' ? { shrink: true } : undefined,
+        inputLabel: { shrink: true },
         htmlInput:
           type === 'number'
             ? {
@@ -220,6 +220,7 @@ export default function AddCustomerModal({ open, onClose, onCustomerCreated, cus
       size="small"
       type="text"
       slotProps={{
+        inputLabel: { shrink: true },
         htmlInput: { inputMode: 'decimal', maxLength: 18 },
         input: { startAdornment: <InputAdornment position="start">₹</InputAdornment> },
       }}
@@ -282,22 +283,25 @@ export default function AddCustomerModal({ open, onClose, onCustomerCreated, cus
       maxWidth="md"
       fullWidth
       aria-labelledby="add-customer-title"
-      PaperProps={{
-        sx: {
-          borderRadius: 3,
-          m: { xs: 1, sm: 3 },
-          width: { xs: 'calc(100% - 16px)', sm: 'calc(100% - 48px)' },
-          maxHeight: 'calc(100dvh - 32px)',
-          overflow: 'hidden',
-        },
-      }}
+      slotProps={{ paper: { sx: {
+        borderRadius: { xs: 2, sm: 3 }, m: { xs: 1, sm: 2.5 },
+        width: 'calc(100% - 32px)', maxWidth: '960px !important',
+        maxHeight: { xs: 'calc(100dvh - 16px)', sm: 'calc(100dvh - 40px)' }, overflow: 'hidden',
+        '& .MuiInputBase-root': { fontSize: 13, borderRadius: '8px', bgcolor: '#fff' },
+        '& .MuiOutlinedInput-root:not(.MuiInputBase-multiline)': { height: 40 },
+        '& .MuiInputLabel-root': { fontSize: 12, fontWeight: 600, color: '#475569' },
+        '& .MuiOutlinedInput-notchedOutline': { borderColor: '#CBD5E1' },
+        '& .MuiFormControl-root': { minWidth: 0 },
+        '& .MuiButton-root': { minHeight: '34px !important', height: 'auto', fontSize: 12, py: '.5rem !important', px: '1rem !important', borderRadius: '8px' },
+        '& .MuiDialogContent-root > .MuiBox-root > .MuiTypography-body2': { fontSize: 12, lineHeight: 1.5 },
+      } } }}
     >
       <DialogTitle
         id="add-customer-title"
         component="div"
         sx={{
-          px: { xs: 2, sm: 3 },
-          py: 2.5,
+          px: { xs: 2, sm: 2.5 },
+          py: 1.75,
           borderBottom: '1px solid #E2E8F0',
           display: 'flex',
           alignItems: 'center',
@@ -305,15 +309,15 @@ export default function AddCustomerModal({ open, onClose, onCustomerCreated, cus
         }}
       >
         <Box
-          sx={{ display: 'flex', p: 1.2, bgcolor: '#EFF6FF', color: '#0369A1', borderRadius: 2 }}
+          sx={{ display: 'flex', p: 1, bgcolor: '#EFF6FF', color: '#0369A1', borderRadius: 2 }}
         >
           <PersonAddOutlinedIcon />
         </Box>
         <Box sx={{ flex: 1, minWidth: 0 }}>
-          <Typography component="h2" variant="h6" fontWeight={700}>
+          <Typography component="h2" variant="h6" fontWeight={800} sx={{ fontSize: 18, lineHeight: 1.4 }}>
             {customer ? 'Edit customer' : 'Add customer'}
           </Typography>
-          <Typography variant="body2" color="text.secondary">
+          <Typography variant="body2" color="text.secondary" sx={{ fontSize: 12, mt: .25 }}>
             Customer details, plant size and opening payment record.
           </Typography>
         </Box>
@@ -328,11 +332,11 @@ export default function AddCustomerModal({ open, onClose, onCustomerCreated, cus
       >
         <DialogContent
           sx={{
-            p: { xs: 1.5, sm: 3 },
+            p: { xs: 1.5, sm: 2.5 },
             bgcolor: '#F8FAFC',
             display: 'flex',
             flexDirection: 'column',
-            gap: 2.5,
+            gap: 1.75,
             overflowY: 'auto',
           }}
         >
@@ -384,7 +388,7 @@ export default function AddCustomerModal({ open, onClose, onCustomerCreated, cus
               <Typography component="h3" fontWeight={700} sx={{ mb: 0.5 }}>
                 {title}
               </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 2, fontSize: 12 }}>
                 {description}
               </Typography>
               <Box sx={grid}>{fields.map(field)}</Box>
@@ -394,11 +398,11 @@ export default function AddCustomerModal({ open, onClose, onCustomerCreated, cus
             <Typography component="h3" fontWeight={700} sx={{ mb: 0.5 }}>
               Final amount & payment record
             </Typography>
-            <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 2, fontSize: 12 }}>
               Optional opening record for an existing invoice. Create new tax invoices from
               Invoices; do not enter the same invoice twice.
             </Typography>
-            <Box sx={{ ...grid, alignItems: 'start' }}>
+            <Box sx={{ ...grid, gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,minmax(0,1fr))' }, alignItems: 'start' }}>
               {moneyField('invoice_amount', 'Final amount')}
               {moneyField('payment_amount', 'Payment received')}
               {moneyField('loan_sanctioned_amount', 'Loan sanctioned')}
@@ -406,33 +410,33 @@ export default function AddCustomerModal({ open, onClose, onCustomerCreated, cus
               <Box sx={{ gridColumn: '1 / -1' }}>{field(['invoice_reference', 'Existing invoice number / reference'])}</Box>
             </Box>
             {Number(data.payment_amount) > 0 && (
-              <Box sx={{ ...grid, gridTemplateColumns: { xs: '1fr', md: 'repeat(3,minmax(0,1fr))' }, mt: 2.5 }}>
+              <Box sx={{ ...grid, gridTemplateColumns: { xs: '1fr', md: 'repeat(3,minmax(0,1fr))' }, mt: 2 }}>
                 {field(['payment_date', 'Payment date', true, 'date'])}
                 {field(['payment_mode', 'Payment mode', true, 'select', ['Bank Transfer', 'UPI', 'Cash', 'Cheque', 'Card', 'Other']])}
                 {field(['payment_reference', 'Transaction / receipt reference'])}
               </Box>
             )}
-            <Box sx={{ mt: 3, pt: 3, borderTop: '1px solid', borderColor: 'divider' }}>
-              <Typography fontWeight={600} sx={{ mb: 2.5 }}>Refund record</Typography>
+            <Box sx={{ mt: 2, pt: 2, borderTop: '1px solid', borderColor: 'divider' }}>
+              <Typography fontWeight={600} sx={{ mb: 2, fontSize: 13 }}>Refund record</Typography>
               <Box sx={grid}>
                 {moneyField('refund_paid_amount', 'Refund paid')}
                 <Typography variant="body2" color="text.secondary" sx={{ alignSelf: 'center' }}>Record money already returned to the buyer. Subsidy is excluded.</Typography>
               </Box>
               {Number(data.refund_paid_amount) > 0 && (
-                <Box sx={{ ...grid, gridTemplateColumns: { xs: '1fr', md: 'repeat(3,minmax(0,1fr))' }, mt: 2.5 }}>
+                <Box sx={{ ...grid, gridTemplateColumns: { xs: '1fr', md: 'repeat(3,minmax(0,1fr))' }, mt: 2 }}>
                   {field(['refund_date', 'Refund date', true, 'date'])}
                   {field(['refund_mode', 'Refund mode', true, 'select', ['Bank Transfer', 'UPI', 'Cash', 'Cheque', 'Card', 'Other']])}
                   {field(['refund_reference', 'Refund reference'])}
                 </Box>
               )}
             </Box>
-            <Box sx={{ ...grid, mt: 3, alignItems: 'stretch' }}>
-              <Box sx={{ p: 2.5, bgcolor: '#F8FAFC', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
+            <Box sx={{ ...grid, gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,minmax(0,1fr))' }, mt: 2, alignItems: 'stretch' }}>
+              <Box sx={{ p: 1.5, bgcolor: '#F8FAFC', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
                 <Typography variant="body2" color="text.secondary">Total received</Typography>
                 <Typography variant="h6" fontWeight={700} sx={{ mt: 0.5 }}>{currency(opening.received)}</Typography>
                 <Typography variant="caption" color="text.secondary">Payment received + loan disbursed</Typography>
               </Box>
-              <Box role="status" aria-live="polite" sx={{ p: 2.5, bgcolor: '#F8FAFC', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
+              <Box role="status" aria-live="polite" sx={{ p: 1.5, bgcolor: '#F8FAFC', borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
                 <Typography variant="body2" color="text.secondary">Net balance</Typography>
                 <Typography variant="h6" fontWeight={700} sx={{ mt: 0.5, color: balanceColor }}>{currency(opening.net)}</Typography>
                 <Typography variant="caption" fontWeight={600} sx={{ color: balanceColor }}>{balanceLabel}</Typography>
@@ -444,7 +448,7 @@ export default function AddCustomerModal({ open, onClose, onCustomerCreated, cus
               <Typography component="h3" fontWeight={700} sx={{ mb: 0.5 }}>
                 {title}
               </Typography>
-              <Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+              <Typography variant="body2" color="text.secondary" sx={{ mb: 2, fontSize: 12 }}>
                 {description}
               </Typography>
               <Box sx={grid}>{fields.map(field)}</Box>
@@ -454,24 +458,25 @@ export default function AddCustomerModal({ open, onClose, onCustomerCreated, cus
         </DialogContent>
         <DialogActions
           sx={{
-            px: { xs: 2, sm: 3 },
-            py: 2,
+            px: { xs: 2, sm: 2.5 },
+            py: 1.5,
             borderTop: '1px solid #E2E8F0',
             gap: 1,
             flexWrap: 'wrap',
           }}
         >
-          <Button onClick={close} disabled={saving} sx={{ color: 'text.secondary' }}>
+          <Button variant="outlined" color="inherit" onClick={close} disabled={saving} sx={{ color: '#475569', borderColor: '#CBD5E1' }}>
             Cancel
           </Button>
           <Button
             type="submit"
             disabled={saving}
             variant="contained"
+            color="inherit"
             startIcon={
               saving ? <CircularProgress size={16} color="inherit" /> : <PersonAddOutlinedIcon />
             }
-            sx={{ bgcolor: '#0F172A', px: 3, '&:hover': { bgcolor: '#020617' } }}
+            sx={{ bgcolor: '#0F172A', color: '#fff', px: 2.5, '&:hover': { bgcolor: '#1E293B' } }}
           >
             {saving ? 'Saving customer…' : customer ? 'Save changes' : 'Save customer'}
           </Button>

@@ -1,8 +1,8 @@
 # Project workflow
 
-After completing and verifying requested changes, commit the relevant source,
-tests, and assets and push to the configured GitHub repository. The project
-owner has requested this as the default workflow for future changes.
+Deploy completed and verified requested changes to the VPS when authorized by
+the task. Commit or push to GitHub only when the owner explicitly requests it.
+The owner replaced the earlier automatic GitHub push preference on 2026-12-03.
 
 Keep credentials, environment files, production data, deployment backups, and
 generated local verification artifacts out of commits. Report verification
