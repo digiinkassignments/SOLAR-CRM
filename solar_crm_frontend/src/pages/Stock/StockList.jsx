@@ -389,7 +389,9 @@ const StockList = () => {
             display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1,
             width: "100%", minWidth: 0,
             "& .MuiButton-root": {
-              minHeight: 36, px: 1.5, maxWidth: "100%",
+              minHeight: 36, px: 1, maxWidth: "100%",
+              fontSize:"0.72rem",
+              "& .MuiButton-startIcon":{mr:0.75},
               flex: { xs: "1 1 140px", sm: "0 1 auto" },
               height: "auto", py: 0.75, whiteSpace: "normal", overflowWrap: "anywhere",
             },
@@ -522,7 +524,7 @@ const StockList = () => {
               },
             }}
           >
-            Scan Barcode / QR
+            Scan QR / Barcode
           </Button>
 
           <Button
