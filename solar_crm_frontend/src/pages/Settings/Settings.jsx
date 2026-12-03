@@ -94,8 +94,8 @@ const API_BASE_URL =
   "";
 
 const COLORS = {
-  primary: "#2563EB",
-  primaryDark: "#1D4ED8",
+  primary: uiColors.primary,
+  primaryDark: uiColors.primaryDark,
   accent: "#2563EB",
   bg: "#F8FAFC",
   card: "#FFFFFF",
@@ -664,7 +664,7 @@ const Settings = () => {
             <Tabs value={filteredNavItems.some(item=>item.id===activeTab)?activeTab:false}
               variant="scrollable" scrollButtons="auto" allowScrollButtonsMobile aria-label="Settings sections"
               onChange={(_,id)=>{setActiveTab(id);const params=new URLSearchParams(settingsLocation.search);params.set('tab',id);navigate(`${settingsLocation.pathname}?${params}`,{replace:true});}}
-              sx={{minHeight:46,'& .MuiTabs-list, & .MuiTabs-flexContainer':{gap:.5},'& .MuiTabs-indicator':{height:3,borderRadius:2,backgroundColor:'#2563EB'},'& .MuiTab-root':{minHeight:46,minWidth:'auto',maxWidth:'none',px:1.5,py:1,borderRadius:'8px 8px 0 0',textTransform:'none',fontWeight:650,fontSize:'.8rem',whiteSpace:'nowrap'},'& .MuiTab-root.Mui-selected':{backgroundColor:'#EFF6FF',color:'#1D4ED8'}}}>
+              sx={{minHeight:46,'& .MuiTabs-list, & .MuiTabs-flexContainer':{gap:.5},'& .MuiTabs-indicator':{height:3,borderRadius:2,backgroundColor:uiColors.primary},'& .MuiTab-root':{minHeight:46,minWidth:'auto',maxWidth:'none',px:1.5,py:1,borderRadius:'8px 8px 0 0',textTransform:'none',fontWeight:650,fontSize:'.8rem',whiteSpace:'nowrap'},'& .MuiTab-root.Mui-selected':{backgroundColor:uiColors.primarySoft,color:uiColors.primary}}}>
               {filteredNavItems.map((item,index)=>{const colors=['#2563EB','#7C3AED','#059669','#D97706','#0891B2','#DB2777','#4F46E5','#0D9488'];return <Tab key={item.id} id={`settings-tab-${item.id}`} aria-controls={`settings-panel-${item.id}`} value={item.id} icon={<Box sx={{display:'flex',p:.5,borderRadius:1,bgcolor:colors[index]+'12',color:colors[index]}}>{item.icon}</Box>} iconPosition="start" label={item.label}/>})}</Tabs>
             {!filteredNavItems.length&&<Typography sx={{p:2}} color="text.secondary">No settings matched "{searchQuery}"</Typography>}
           </Paper>

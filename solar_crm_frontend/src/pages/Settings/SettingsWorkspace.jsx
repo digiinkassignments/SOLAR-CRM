@@ -1,11 +1,12 @@
+import {uiColors} from '../../theme/tokens';
 import {useMemo} from 'react';
 import {ThemeProvider,createTheme,useTheme} from '@mui/material/styles';
 
 // Local defaults also reach settings dialogs rendered through portals.
 export default function SettingsWorkspace({children}) {
  const parent=useTheme();
- const theme=useMemo(()=>createTheme(parent,{palette:{primary:{main:'#2563EB',dark:'#1D4ED8'},secondary:{main:'#7C3AED'},success:{main:'#059669'},info:{main:'#0284C7'}},components:{
-  MuiButton:{defaultProps:{variant:'outlined',disableElevation:true},styleOverrides:{root:{textTransform:'none',fontWeight:650,borderRadius:9,minHeight:40,padding:'8px 15px',lineHeight:1.35},outlined:{borderColor:'#CBD5E1',color:'#334155','&:hover':{borderColor:'#94A3B8',backgroundColor:'#F8FAFC'}},contained:{backgroundColor:'#2563EB',color:'#fff','&:hover':{backgroundColor:'#1D4ED8'}}}},
+ const theme=useMemo(()=>createTheme(parent,{palette:{primary:{main:uiColors.primary,dark:uiColors.primaryDark},secondary:{main:'#7C3AED'},success:{main:'#059669'},info:{main:'#0284C7'}},components:{
+  MuiButton:{defaultProps:{variant:'outlined',disableElevation:true},styleOverrides:{root:{textTransform:'none',fontWeight:650,borderRadius:9,minHeight:40,padding:'8px 15px',lineHeight:1.35},outlined:{borderColor:uiColors.primary+'55',color:uiColors.primary,'&:hover':{borderColor:uiColors.primary,backgroundColor:uiColors.primarySoft}},contained:{backgroundColor:uiColors.primary,color:'#fff','&:hover':{backgroundColor:uiColors.primaryDark}}}},
   MuiIconButton:{styleOverrides:{root:{border:'1px solid #E2E8F0',borderRadius:8,padding:8}}},
   MuiPaper:{styleOverrides:{root:{backgroundImage:'none',borderColor:'#E2E8F0'},rounded:{borderRadius:14}}},
   MuiTypography:{styleOverrides:{h6:{fontSize:'1rem',fontWeight:750,color:'#0F172A'},body2:{fontSize:'.84rem',lineHeight:1.65},caption:{fontSize:'.75rem',lineHeight:1.5}}},

@@ -63,8 +63,8 @@ const API_BASE_URL =
   "";
 
 const COLORS = {
-  primary: "#2563EB",
-  primaryDark: "#1D4ED8",
+  primary: uiColors.primary,
+  primaryDark: uiColors.primaryDark,
   bg: "#F5F7FA",
   card: "#FFFFFF",
   border: "#E5E7EB",
@@ -567,495 +567,51 @@ const handleUpdatePassword = async () => {
     <Box sx={{ width: "100%", backgroundColor: embedded ? "transparent" : COLORS.bg, minHeight: embedded ? "auto" : "100vh", p: embedded ? 0 : { xs: 1.5, sm: 2, md: 2.5 } }}>
       <Box sx={{ width: "100%" }}>
 
-        {/* TOP ROW */}
-        <Grid container spacing={2.5} sx={{ mb: 2.5, alignItems: "stretch" }}>
-
-          {/* PROFILE CARD */}
-          <Grid size={{xs: 12,md: 6}}>
-            <Fade in timeout={embedded ? 0 : 400}>
-              <Paper elevation={0} sx={{ ...cardSx, height: "100%", textAlign: "center", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-                <Box>
-                  <Box sx={{ position: "relative", display: "inline-block", mb: 1, mt: 0.5 }}>
-                    <Avatar
-                      key={currentPhotoUrl || "initials"}
-                      src={currentPhotoUrl || undefined}
-                      sx={{
-                        width: 110,
-                        height: 110,
-                        fontSize: "2.4rem",
-                        fontWeight: 700,
-                        backgroundColor: COLORS.primaryDark,
-                        color: "#FFFFFF",
-                        boxShadow: "0 8px 24px rgba(15, 23, 42, 0.12)",
-                        border: "3px solid #FFFFFF",
-                        outline: `1px solid ${COLORS.border}`,
-                        mx: "auto",
-                        "& img": {
-                          objectFit: "cover",
-                        },
-                      }}
-                    >
-                      {getInitials(profileData?.full_name)}
-                    </Avatar>
-
-                    <IconButton
-                      component="label"
-                      aria-label="Upload profile photo"
-                      disabled={photoUploading}
-                      sx={{
-                        position: "absolute",
-                        bottom: 0,
-                        right: 0,
-                        backgroundColor: COLORS.primary,
-                        color: "#FFFFFF",
-                        boxShadow: "0 2px 6px rgba(0,0,0,0.2)",
-                        "&:hover": { backgroundColor: COLORS.primaryDark },
-                        width: 32,
-                        height: 32,
-                      }}
-                    >
-                      {photoUploading ? (
-                        <CircularProgress size={16} sx={{ color: "#FFFFFF" }} />
-                      ) : (
-                        <PhotoCameraOutlinedIcon sx={{ fontSize: "1rem" }} />
-                      )}
-                      <input type="file" hidden accept="image/jpeg,image/png,image/jpg,image/webp" onChange={handlePhotoSelect} />
-                    </IconButton>
-                  </Box>
-
-                  {photoUploading && (
-                    <LinearProgress
-                      sx={{
-                        mb: 1,
-                        borderRadius: 4,
-                        height: 3,
-                        backgroundColor: "#E2E8F0",
-                        "& .MuiLinearProgress-bar": { backgroundColor: COLORS.primary },
-                      }}
-                    />
-                  )}
-
-                  <Typography variant="h6" sx={{ fontWeight: 700, color: "#111827", fontSize: "1.05rem", lineHeight: 1.2 }}>
-                    {profileData?.full_name}
-                  </Typography>
-                  <Typography variant="body2" sx={{ color: "#111827", fontSize: "0.8rem", mb: 1 }}>
-                    @{profileData?.username}
-                  </Typography>
-
-                  <Box sx={{ display: "flex", justifyContent: "center", gap: 1, mb: 1.5 }}>
-                    <Chip
-                      label={profileData?.role_name?.toUpperCase() || "SUPER ADMIN"}
-                      size="small"
-                      sx={{
-                        backgroundColor: "#E6F0FA",
-                        color: COLORS.primary,
-                        fontWeight: 700,
-                        fontSize: "0.68rem",
-                        borderRadius: "5px",
-                        height: 22,
-                      }}
-                    />
-                    <Chip
-                      label={activeStatus ? "Active" : "Inactive"}
-                      size="small"
-                      sx={{
-                        backgroundColor: activeStatus ? "#DCFCE7" : "#FEE2E2",
-                        color: activeStatus ? COLORS.success : COLORS.danger,
-                        fontWeight: 700,
-                        fontSize: "0.68rem",
-                        borderRadius: "5px",
-                        height: 22,
-                      }}
-                    />
-                  </Box>
-
-                  <Box sx={{ display: "flex", justifyContent: "center", alignItems: "center", flexWrap: "wrap", gap: 1.25, mb: 1.5 }}>
-                    <Button
-                      component="label"
-                      variant="contained"
-                      startIcon={photoUploading ? <CircularProgress size={14} sx={{ color: "#FFF" }} /> : <CropIcon sx={{ fontSize: "1.05rem" }} />}
-                      disabled={photoUploading}
-                      sx={{ ...primaryButtonSx, minWidth: "125px" }}
-                    >
-                      {photoUploading ? "Uploading..." : "Upload Photo"}
-                      <input type="file" hidden accept="image/jpeg,image/png,image/jpg,image/webp" onChange={handlePhotoSelect} />
-                    </Button>
-
-                    <Button
-                      variant="outlined"
-                      startIcon={<VisibilityOutlinedIcon sx={{ fontSize: "1.05rem" }} />}
-                      onClick={() => setViewPhotoOpen(true)}
-                      disabled={!hasPhoto}
-                      sx={{
-                        ...outlinedButtonSx,
-                        minWidth: "115px",
-                        color: COLORS.primary,
-                        borderColor: COLORS.border,
-                        "&:hover": { borderColor: COLORS.primary, backgroundColor: COLORS.hover },
-                      }}
-                    >
-                      View Picture
-                    </Button>
-
-                    <Button
-                      variant="outlined"
-                      startIcon={removingPhoto ? <CircularProgress size={14} sx={{ color: COLORS.danger }} /> : <DeleteOutlineOutlinedIcon sx={{ fontSize: "1.05rem" }} />}
-                      onClick={handleRemovePhoto}
-                      disabled={!hasPhoto || removingPhoto || photoUploading}
-                      sx={{
-                        ...outlinedButtonSx,
-                        minWidth: "90px",
-                        color: COLORS.danger,
-                        borderColor: "#FCA5A5",
-                        "&:hover": { borderColor: COLORS.danger, backgroundColor: "#FEF2F2" },
-                      }}
-                    >
-                      Remove
-                    </Button>
-                  </Box>
-                </Box>
-
-                <Box>
-                  <Divider sx={{ mb: 1.5, borderColor: "#F1F5F9" }} />
-
-                  <Box sx={{ display: "flex", justifyContent: "space-around", alignItems: "center", flexWrap: "wrap", gap: 1, textAlign: "left" }}>
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 0.8 }}>
-                      <MailOutlineOutlinedIcon sx={{ fontSize: "0.95rem", color: COLORS.primary }} />
-                      <Typography variant="body2" sx={{ color: "#111827", fontWeight: 500, fontSize: "0.8rem" }}>
-                        {profileData?.email || "N/A"}
-                      </Typography>
-                    </Box>
-
-                    <Box sx={{ display: "flex", alignItems: "center", gap: 0.8 }}>
-                      <PhoneOutlinedIcon sx={{ fontSize: "0.95rem", color: COLORS.primary }} />
-                      <Typography variant="body2" sx={{ color: "#111827", fontWeight: 500, fontSize: "0.8rem" }}>
-                        {profileData?.phone || "N/A"}
-                      </Typography>
-                    </Box>
-                  </Box>
-                </Box>
-              </Paper>
-            </Fade>
-          </Grid>
-
-          {/* TIMELINE CARD */}
-          <Grid size={{xs: 12,md: 6}}>
-            <Fade in timeout={500}>
-              <Paper elevation={0} sx={{ ...cardSx, height: "100%", display: "flex", flexDirection: "column", width: "100%" }}>
-                <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}>
-                  <HistoryOutlinedIcon sx={{ color: COLORS.primaryDark, fontSize: "1.2rem" }} />
-                  <Typography sx={sectionTitleSx}>Account Activity Timeline</Typography>
-                </Box>
-
-                <Divider sx={{ mb: 1.5, borderColor: "#F1F5F9" }} />
-
-                <Box sx={{ position: "relative", pl: 0.5, flexGrow: 1, display: "flex", flexDirection: "column", justifyContent: "space-evenly", width: "100%" }}>
-                  {[
-                    {
-                      icon: <PersonAddAltOutlinedIcon sx={{ fontSize: "1.1rem" }} />,
-                      label: "Account Created",
-                      description: "Initial profile registration and role assignment.",
-                      date: formatDate(profileData?.created_at),
-                      color: COLORS.primary,
-                    },
-                    {
-                      icon: <UpdateOutlinedIcon sx={{ fontSize: "1.1rem" }} />,
-                      label: "Last Profile Update",
-                      description: "Contact details and avatar information synced.",
-                      date: formatDate(profileData?.updated_at),
-                      color: "#D97706",
-                    },
-                    {
-                      icon: <LoginOutlinedIcon sx={{ fontSize: "1.1rem" }} />,
-                      label: "Last Login Session",
-                      description: "Logged in via authenticated Solar CRM portal.",
-                      date: formatDate(profileData?.last_login),
-                      color: COLORS.success,
-                    },
-                  ].map((item, idx, arr) => (
-                    <Box key={item.label} sx={{ display: "flex", gap: 2, position: "relative", my: 0.5, width: "100%" }}>
-                      {idx !== arr.length - 1 && (
-                        <Box
-                          sx={{
-                            position: "absolute",
-                            left: 17,
-                            top: 32,
-                            bottom: -20,
-                            width: "2px",
-                            backgroundColor: "#E2E8F0",
-                          }}
-                        />
-                      )}
-                      <Box
-                        sx={{
-                          width: 36,
-                          height: 36,
-                          borderRadius: "8px",
-                          display: "flex",
-                          alignItems: "center",
-                          justifyContent: "center",
-                          backgroundColor: `${item.color}15`,
-                          color: item.color,
-                          flexShrink: 0,
-                          zIndex: 1,
-                          border: `1px solid ${item.color}30`,
-                        }}
-                      >
-                        {item.icon}
-                      </Box>
-
-                      <Box sx={{ flexGrow: 1, width: "100%" }}>
-                        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%" }}>
-                          <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827", fontSize: "0.875rem" }}>
-                            {item.label}
-                          </Typography>
-                          <Typography variant="caption" sx={{ color: "#111827", fontWeight: 600, backgroundColor: "#F1F5F9", px: 1, py: 0.3, borderRadius: "4px", fontSize: "0.75rem" }}>
-                            {item.date}
-                          </Typography>
-                        </Box>
-                        <Typography variant="caption" sx={{ color: "#111827", mt: 0.2, display: "block", fontSize: "0.775rem" }}>
-                          {item.description}
-                        </Typography>
-                      </Box>
-                    </Box>
-                  ))}
-                </Box>
-              </Paper>
-            </Fade>
-          </Grid>
-        </Grid>
-
-        {/* BOTTOM ROW */}
-        <Grid container spacing={2.5}>
-
-          {/* BASIC INFO */}
-          <Grid size={{xs: 12,lg: 7}}>
-            <Fade in timeout={embedded ? 0 : 400}>
-              <Paper elevation={0} sx={cardSx}>
-                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 1.5, mb: 1 }}>
-                  <Box sx={{ display: "flex", alignItems: "center", gap: 0.8 }}>
-                    <PersonOutlineOutlinedIcon sx={{ color: "#7C3AED", fontSize: "1.1rem" }} />
-                    <Typography sx={sectionTitleSx}>Basic Information</Typography>
-                  </Box>
-
-                  {!isEditing ? (
-                    <Button
-                      variant="outlined"
-                      startIcon={<EditOutlinedIcon sx={{ fontSize: "0.95rem" }} />}
-                      onClick={() => setIsEditing(true)}
-                      sx={{ ...outlinedButtonSx, height: 32, fontSize: "0.78rem", px: 1.8, color: COLORS.primary, borderColor: COLORS.primary, "&:hover": { backgroundColor: "#E6F0FA" } }}
-                    >
-                      Edit
-                    </Button>
-                  ) : (
-                    <Box sx={{ display: "flex", gap: 1 }}>
-                      <Button
-                        variant="outlined"
-                        startIcon={<CancelOutlinedIcon sx={{ fontSize: "0.95rem" }} />}
-                        onClick={handleCancelEdit}
-                        disabled={savingInfo}
-                        sx={{ ...outlinedButtonSx, height: 32, fontSize: "0.78rem", px: 1.5 }}
-                      >
-                        Cancel
-                      </Button>
-                      <Button
-                        variant="contained"
-                        startIcon={savingInfo ? <CircularProgress size={12} sx={{ color: "#FFF" }} /> : <SaveOutlinedIcon sx={{ fontSize: "0.95rem" }} />}
-                        onClick={handleSaveBasicInfo}
-                        disabled={savingInfo}
-                        sx={{ ...primaryButtonSx, height: 32, fontSize: "0.78rem", px: 1.8 }}
-                      >
-                        Save
-                      </Button>
-                    </Box>
-                  )}
-                </Box>
-
-                <Divider sx={{ mb: 1.5, borderColor: "#F1F5F9" }} />
-
-                <Grid container spacing={1.5}>
-
-
-                  <Grid size={{xs: 12,sm: 6}}>
-                    <TextField
-                      fullWidth
-                      label="Full Name"
-                      value={basicInfoForm.full_name}
-                      onChange={(e) => setBasicInfoForm({ ...basicInfoForm, full_name: e.target.value })}
-                      disabled={!isEditing}
-                      error={Boolean(basicInfoErrors.full_name)}
-                      helperText={basicInfoErrors.full_name}
-                      size="small"
-                      sx={fieldSx(!isEditing)}
-                    />
-                  </Grid>
-
-                  <Grid size={{xs: 12,sm: 6}}>
-                    <TextField
-                      fullWidth
-                      label="Username"
-                      value={basicInfoForm.username}
-                      onChange={(e) => setBasicInfoForm({ ...basicInfoForm, username: e.target.value })}
-                      disabled={!isEditing}
-                      error={Boolean(basicInfoErrors.username)}
-                      helperText={basicInfoErrors.username}
-                      size="small"
-                      sx={fieldSx(!isEditing)}
-                    />
-                  </Grid>
-
-                  <Grid size={{xs: 12,sm: 6}}>
-                    <TextField
-                      fullWidth
-                      label="Email Address"
-                      value={basicInfoForm.email}
-                      onChange={(e) => setBasicInfoForm({ ...basicInfoForm, email: e.target.value })}
-                      disabled={!isEditing}
-                      error={Boolean(basicInfoErrors.email)}
-                      helperText={basicInfoErrors.email}
-                      size="small"
-                      sx={fieldSx(!isEditing)}
-                    />
-                  </Grid>
-
-                  <Grid size={{xs: 12,sm: 6}}>
-                    <TextField
-                      fullWidth
-                      label="Phone Number"
-                      value={basicInfoForm.phone}
-                      onChange={(e) => setBasicInfoForm({ ...basicInfoForm, phone: e.target.value })}
-                      disabled={!isEditing}
-                      error={Boolean(basicInfoErrors.phone)}
-                      helperText={basicInfoErrors.phone}
-                      size="small"
-                      sx={fieldSx(!isEditing)}
-                    />
-                  </Grid>
-
-                  <Grid size={{xs: 12,sm: 6}}>
-                    <TextField
-                      fullWidth
-                      label="Role"
-                      value={profileData?.role_name || "Super Admin"}
-                      disabled
-                      size="small"
-                      sx={fieldSx(true)}
-                    />
-                  </Grid>
-
-                  <Grid size={{xs: 12,sm: 6}}>
-                    <TextField
-                      fullWidth
-                      label="Status"
-                      value={activeStatus ? "Active" : "Inactive"}
-                      disabled
-                      size="small"
-                      sx={fieldSx(true)}
-                    />
-                  </Grid>
-                </Grid>
-              </Paper>
-            </Fade>
-          </Grid>
-
-          {/* SECURITY & PASSWORD */}
-          <Grid size={{xs: 12,lg: 5}}>
-            <Fade in timeout={500}>
-              <Paper elevation={0} sx={cardSx}>
-                <Box sx={{ display: "flex", alignItems: "center", gap: 0.8, mb: 1.5 }}>
-                  <SecurityOutlinedIcon sx={{ color: "#7C3AED", fontSize: "1.1rem" }} />
-                  <Typography sx={sectionTitleSx}>Security & Password</Typography>
-                </Box>
-
-                <Divider sx={{ mb: 1.5, borderColor: "#F1F5F9" }} />
-
-                <Grid container spacing={1.5}>
-                  <Grid size={{xs: 12}}>
-                    <TextField
-                      fullWidth
-                      label="Current Password"
-                      type={showCurrentPassword ? "text" : "password"}
-                      value={passwordForm.current_password}
-                      onChange={(e) => setPasswordForm({ ...passwordForm, current_password: e.target.value })}
-                      error={Boolean(passwordErrors.current_password)}
-                      helperText={passwordErrors.current_password}
-                      size="small"
-                      sx={fieldSx(false)}
-                      InputProps={{
-                        endAdornment: (
-                          <InputAdornment position="end">
-                            <IconButton edge="end" onClick={() => setShowCurrentPassword((prev) => !prev)}>
-                              {showCurrentPassword ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
-                            </IconButton>
-                          </InputAdornment>
-                        ),
-                      }}
-                    />
-                  </Grid>
-
-                  <Grid size={{xs: 12,sm: 6}}>
-                    <TextField
-                      fullWidth
-                      label="New Password"
-                      type={showNewPassword ? "text" : "password"}
-                      value={passwordForm.new_password}
-                      onChange={(e) => setPasswordForm({ ...passwordForm, new_password: e.target.value })}
-                      error={Boolean(passwordErrors.new_password)}
-                      helperText={passwordErrors.new_password}
-                      size="small"
-                      sx={fieldSx(false)}
-                      InputProps={{
-                        endAdornment: (
-                          <InputAdornment position="end">
-                            <IconButton edge="end" onClick={() => setShowNewPassword((prev) => !prev)}>
-                              {showNewPassword ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
-                            </IconButton>
-                          </InputAdornment>
-                        ),
-                      }}
-                    />
-                  </Grid>
-
-                  <Grid size={{xs: 12,sm: 6}}>
-                    <TextField
-                      fullWidth
-                      label="Confirm Password"
-                      type={showConfirmPassword ? "text" : "password"}
-                      value={passwordForm.confirm_password}
-                      onChange={(e) => setPasswordForm({ ...passwordForm, confirm_password: e.target.value })}
-                      error={Boolean(passwordErrors.confirm_password)}
-                      helperText={passwordErrors.confirm_password}
-                      size="small"
-                      sx={fieldSx(false)}
-                      InputProps={{
-                        endAdornment: (
-                          <InputAdornment position="end">
-                            <IconButton edge="end" onClick={() => setShowConfirmPassword((prev) => !prev)}>
-                              {showConfirmPassword ? <VisibilityOff fontSize="small" /> : <Visibility fontSize="small" />}
-                            </IconButton>
-                          </InputAdornment>
-                        ),
-                      }}
-                    />
-                  </Grid>
-                </Grid>
-
-                <Box sx={{ mt: 1.5, display: "flex", justifyContent: "flex-end" }}>
-                  <Button
-                    variant="contained"
-                    startIcon={updatingPassword ? <CircularProgress size={12} sx={{ color: "#FFF" }} /> : <LockResetOutlinedIcon sx={{ fontSize: "0.95rem" }} />}
-                    onClick={handleUpdatePassword}
-                    disabled={updatingPassword}
-                    sx={{ ...primaryButtonSx, height: 32, fontSize: "0.78rem" }}
-                  >
-                    Update Password
-                  </Button>
-                </Box>
-              </Paper>
-            </Fade>
-          </Grid>
-        </Grid>
-
+        <Paper variant="outlined" sx={{...cardSx,p:{xs:2.5,md:3},mb:2.5,borderColor:'#CBD5E1'}}>
+          <Box sx={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:2.5,flexWrap:'wrap'}}>
+            <Box sx={{display:'flex',alignItems:'center',gap:2,minWidth:0}}>
+              <Avatar src={currentPhotoUrl||undefined} sx={{width:{xs:64,sm:80},height:{xs:64,sm:80},bgcolor:uiColors.primarySoft,color:COLORS.primary,fontSize:'1.7rem',fontWeight:800,border:'1px solid #FED7AA'}}>{getInitials(profileData?.full_name)}</Avatar>
+              <Box sx={{minWidth:0}}><Typography variant="overline" sx={{color:'#64748B',fontWeight:700,fontSize:'.68rem',letterSpacing:1}}>MY ACCOUNT</Typography>
+                <Typography component="h2" sx={{fontSize:{xs:'1.2rem',sm:'1.5rem'},fontWeight:800,lineHeight:1.4,overflowWrap:'anywhere'}}>{profileData?.full_name||'My profile'}</Typography>
+                <Box sx={{display:'flex',gap:.75,flexWrap:'wrap',mt:1}}><Chip size="small" label={profileData?.role_name||'Team member'} sx={{bgcolor:'#EFF6FF',color:'#1D4ED8',fontWeight:700}}/><Chip size="small" label={activeStatus?'Active':'Inactive'} sx={{bgcolor:activeStatus?'#ECFDF5':'#FEF2F2',color:activeStatus?'#047857':'#B91C1C',fontWeight:700}}/></Box>
+              </Box>
+            </Box>
+            <Box sx={{display:'flex',gap:1,flexWrap:'wrap'}}>
+              <Button component="label" variant="contained" startIcon={<PhotoCameraOutlinedIcon/>} disabled={photoUploading} sx={primaryButtonSx}>{photoUploading?'Uploading...':'Upload Photo'}<input aria-label="Choose profile photo" type="file" hidden accept="image/jpeg,image/png,image/jpg,image/webp" onChange={handlePhotoSelect}/></Button>
+              <Button variant="outlined" startIcon={<VisibilityOutlinedIcon/>} onClick={()=>setViewPhotoOpen(true)} disabled={!hasPhoto}>View Picture</Button>
+              <Button variant="outlined" color="error" startIcon={<DeleteOutlineOutlinedIcon/>} onClick={handleRemovePhoto} disabled={!hasPhoto||removingPhoto||photoUploading}>Remove</Button>
+            </Box>
+          </Box>
+          {photoUploading&&<LinearProgress sx={{mt:2}}/>}
+          <Typography variant="caption" sx={{display:'block',mt:2,color:'#64748B'}}>Profile photo: JPG, PNG or WEBP. Your account details stay linked to your CRM role.</Typography>
+        </Paper>
+        <Box sx={{display:'grid',gridTemplateColumns:{xs:'minmax(0,1fr)',lg:'minmax(0,1.3fr) minmax(0,1fr)'},gap:2.5,alignItems:'start'}}>
+          <Paper variant="outlined" sx={{...cardSx,borderColor:'#CBD5E1'}}>
+            <Box sx={{display:'flex',alignItems:'center',justifyContent:'space-between',gap:1.5,flexWrap:'wrap',mb:2.5}}>
+              <Box sx={{display:'flex',alignItems:'center',gap:1.25}}><Box sx={{p:1,display:'flex',bgcolor:'#EFF6FF',color:'#2563EB',borderRadius:2}}><PersonOutlineOutlinedIcon/></Box><Box><Typography sx={sectionTitleSx}>Basic Information</Typography><Typography variant="caption" color="text.secondary">Personal and contact details</Typography></Box></Box>
+              {isEditing?<Box sx={{display:'flex',gap:1}}><Button startIcon={<CancelOutlinedIcon/>} disabled={savingInfo} onClick={handleCancelEdit}>Cancel</Button><Button variant="contained" startIcon={<SaveOutlinedIcon/>} disabled={savingInfo} onClick={handleSaveBasicInfo}>{savingInfo?'Saving...':'Save'}</Button></Box>:<Button startIcon={<EditOutlinedIcon/>} onClick={()=>setIsEditing(true)}>Edit</Button>}
+            </Box>
+            <Box sx={{display:'grid',gridTemplateColumns:{xs:'1fr',sm:'repeat(2,minmax(0,1fr))'},gap:2.5}}>
+              {[['full_name','Full Name',<PersonOutlineOutlinedIcon/>],['username','Username',<PersonOutlineOutlinedIcon/>],['email','Email Address',<MailOutlineOutlinedIcon/>],['phone','Phone Number',<PhoneOutlinedIcon/>]].map(([key,label,icon],i)=>isEditing?<TextField key={key} fullWidth label={label} value={basicInfoForm[key]} onChange={e=>setBasicInfoForm({...basicInfoForm,[key]:e.target.value})} error={Boolean(basicInfoErrors[key])} helperText={basicInfoErrors[key]} sx={fieldSx(false)}/>:<Box key={key} sx={{display:'flex',gap:1.25,py:1.25,borderBottom:'1px solid #EEF2F6',minWidth:0}}><Box sx={{color:['#2563EB','#7C3AED','#0891B2','#059669'][i],display:'flex',pt:.2,'& svg':{fontSize:19}}}>{icon}</Box><Box sx={{minWidth:0}}><Typography sx={{fontSize:'.78rem',fontWeight:750,color:'#475569'}}>{label}</Typography><Typography sx={{fontSize:'.875rem',mt:.5,overflowWrap:'anywhere'}}>{profileData?.[key]||'Not recorded'}</Typography></Box></Box>)}
+            </Box>
+          </Paper>
+          <Paper variant="outlined" sx={{...cardSx,borderColor:'#CBD5E1'}}>
+            <Box sx={{display:'flex',alignItems:'center',gap:1.25,mb:2.5}}><Box sx={{p:1,bgcolor:'#F5F3FF',color:'#7C3AED',borderRadius:2,display:'flex'}}><SecurityOutlinedIcon/></Box><Box><Typography sx={sectionTitleSx}>Security & Password</Typography><Typography variant="caption" color="text.secondary">Update your account password</Typography></Box></Box>
+            <Box sx={{display:'flex',flexDirection:'column',gap:2}}>
+              {[
+                ['current_password','Current Password',showCurrentPassword,()=>setShowCurrentPassword(v=>!v)],
+                ['new_password','New Password',showNewPassword,()=>setShowNewPassword(v=>!v)],
+                ['confirm_password','Confirm Password',showConfirmPassword,()=>setShowConfirmPassword(v=>!v)]
+              ].map(([key,label,show,toggle])=><TextField key={key} fullWidth label={label} type={show?'text':'password'} autoComplete={key==='current_password'?'current-password':'new-password'} value={passwordForm[key]} onChange={e=>setPasswordForm({...passwordForm,[key]:e.target.value})} error={Boolean(passwordErrors[key])} helperText={passwordErrors[key]} sx={fieldSx(false)} slotProps={{input:{endAdornment:<InputAdornment position="end"><IconButton aria-label={`${show?'Hide':'Show'} ${label.toLowerCase()}`} onClick={toggle} edge="end">{show?<VisibilityOff fontSize="small"/>:<Visibility fontSize="small"/>}</IconButton></InputAdornment>}}}/>)}
+              <Typography variant="caption" color="text.secondary">Use at least 8 characters with uppercase, lowercase, a number and a special character.</Typography>
+              <Button variant="contained" startIcon={<LockResetOutlinedIcon/>} onClick={handleUpdatePassword} disabled={updatingPassword} sx={{alignSelf:'flex-start'}}>{updatingPassword?'Updating...':'Update Password'}</Button>
+            </Box>
+          </Paper>
+        </Box>
+        <Paper variant="outlined" sx={{...cardSx,mt:2.5,borderColor:'#CBD5E1'}}>
+          <Box sx={{display:'flex',gap:1,alignItems:'center',mb:2}}><HistoryOutlinedIcon sx={{color:'#D97706'}}/><Typography sx={sectionTitleSx}>Account Activity</Typography></Box>
+          <Box sx={{display:'grid',gridTemplateColumns:{xs:'1fr',md:'repeat(3,minmax(0,1fr))'},gap:2}}>{[['Account Created',profileData?.created_at,'#2563EB'],['Last Profile Update',profileData?.updated_at,'#D97706'],['Last Login Session',profileData?.last_login,'#059669']].map(([label,date,color])=><Box key={label} sx={{p:2,bgcolor:'#F8FAFC',border:'1px solid #E2E8F0',borderLeft:`3px solid ${color}`,borderRadius:2}}><Typography sx={{fontSize:'.78rem',fontWeight:750,color:'#475569'}}>{label}</Typography><Typography sx={{fontSize:'.84rem',mt:.75}}>{formatDate(date)}</Typography></Box>)}</Box>
+        </Paper>
         {/* CROP PICTURE DIALOG */}
         <Dialog
           open={cropDialogOpen}
