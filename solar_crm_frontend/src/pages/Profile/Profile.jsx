@@ -1,3 +1,4 @@
+import LoginSessions from "../Sessions/LoginSessions";
 import { uiColors } from '../../theme/tokens';
 import React, { useState, useEffect } from "react";
 import {
@@ -819,6 +820,8 @@ const handleUpdatePassword = async () => {
         </Dialog>
 
         {/* TOAST SYSTEM */}
+        <Box sx={{mt:3}}><LoginSessions ownOnly embedded /></Box>
+
         <Snackbar
           open={snackbar.open}
           autoHideDuration={3500}

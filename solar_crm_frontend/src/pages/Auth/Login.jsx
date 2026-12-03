@@ -1,3 +1,4 @@
+import {captureSignInLocation} from "../../utils/signInLocation";
 import {portalRole, homePath} from "../../utils/portalRoles";
 import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
@@ -108,7 +109,9 @@ const Login = () => {
     try {
       setLoading(true);
 
+      const location = await captureSignInLocation();
       const response = await loginUser({
+        location,
         login: identifier,
         password,
       });
@@ -283,6 +286,7 @@ login(userData, authToken, subscription);
           </Fade>
         )}
 
+        <Typography sx={{fontSize:'.74rem',color:'#64748B',mb:1.5}}>Sign-in may request your location. This is optional and saves one location snapshot, not live tracking. Denying permission will not prevent sign-in.</Typography>
         {/* LOGIN FORM */}
         <Box component="form" onSubmit={handleSubmit} noValidate>
           {/* USERNAME / EMAIL / PHONE */}

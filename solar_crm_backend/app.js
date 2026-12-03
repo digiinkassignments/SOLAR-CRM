@@ -3,6 +3,8 @@ const cors = require('cors');
 const path = require('path');
 
 const app = express();
+// Only explicitly trusted reverse proxies may supply the client IP.
+if (process.env.TRUST_PROXY_CIDRS) app.set('trust proxy', process.env.TRUST_PROXY_CIDRS.split(',').map(value => value.trim()).filter(Boolean));
 
 // ── Middlewares ──────────────────────────────────────────────
 app.use(cors());
@@ -38,6 +40,8 @@ app.use((req, res, next) => {
 
 // ── Route Imports (existing) ─────────────────────────────────
 app.use('/api/enquiry', require('./routes/publicEnquiryRoutes'));
+app.use(require('./middleware/sessionGuard'));
+app.use('/api/auth/sessions', require('./routes/sessionRoutes'));
 app.use(require('./middleware/portalContext'));
 app.use('/api/portals', require('./routes/portalRoutes'));
 app.use(require('./middleware/managerContext'));

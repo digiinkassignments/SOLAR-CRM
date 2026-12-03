@@ -15,4 +15,10 @@ api.interceptors.request.use((config) => {
     return config;
 });
 
+api.interceptors.response.use(response => response, error => {
+    if (error.response?.status === 401 && error.response?.data?.code === 'SESSION_ENDED' && error.config?.headers?.Authorization === `Bearer ${localStorage.getItem('token')}`) {
+        window.dispatchEvent(new Event('crm-session-ended'));
+    }
+    return Promise.reject(error);
+});
 export default api;

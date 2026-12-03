@@ -808,6 +808,7 @@ const impersonateClient = async (req, res) => {
       { 
         id: adminUser.id, 
         role_id: adminUser.role_id,
+        client_id: client.id,
         is_impersonated: true,
         impersonated_by: req.superAdmin?.id || "super_admin",
       },

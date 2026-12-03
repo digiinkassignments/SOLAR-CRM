@@ -1,3 +1,4 @@
+import DevicesOutlinedIcon from "@mui/icons-material/DevicesOutlined";
 import CustomerNavigation from '../CustomerNavigation';
 import {leadNavigation, leadNavigationActive} from '../../utils/leadNavigation';
 import { uiColors } from '../../theme/tokens';
@@ -109,6 +110,7 @@ const Sidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sidebarWid
 
     { isSection: true, title: "REPORTS & SETTINGS" },
     { title: "Reports", icon: <AssessmentOutlinedIcon />, path: "/reports", featureKey: "feature_reports", requiredPermission: "reports:view" },
+    ...(Number(user?.role_id) === 1 && !isManager && !portal ? [{ title: "Login & Sessions", icon: <DevicesOutlinedIcon />, path: "/login-sessions", featureKey: null, requiredPermission: null }] : []),
     { title: "Settings", icon: <SettingsOutlinedIcon />, path: "/settings", featureKey: null, requiredPermission: "settings:view" },
   ];
 

@@ -74,11 +74,33 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = () => {
+    const activeToken = getToken();
+    if (activeToken) void fetch(`${import.meta.env.VITE_API_BASE_URL || "/api"}/auth/sessions/logout`, {method:"POST",headers:{Authorization:`Bearer ${activeToken}`},keepalive:true}).catch(()=>{});
     clearStorage();
     localStorage.removeItem("subscription_status"); // NEW — logout par clear karo
     setTokenState(null);
     setUserState(null);
   };
+
+  useEffect(() => {
+    if (!token) return;
+    let disposed = false;
+    const clear = () => { clearStorage(); localStorage.removeItem("subscription_status"); setTokenState(null); setUserState(null); };
+    const check = async () => {
+      if (document.visibilityState === 'hidden') return;
+      try {
+        const response = await fetch(`${import.meta.env.VITE_API_BASE_URL || "/api"}/auth/sessions/current`, {headers:{Authorization:`Bearer ${token}`}});
+        if (response.status === 401 && !disposed) clear();
+      } catch { /* Offline is not a revoked session. */ }
+    };
+    const storage = event => { if (event.key === 'token' && !getToken()) clear(); };
+    void check();
+    const timer = setInterval(check, 60000);
+    window.addEventListener('focus', check);
+    window.addEventListener('storage', storage);
+    window.addEventListener('crm-session-ended', clear);
+    return () => { disposed = true; clearInterval(timer); window.removeEventListener('focus',check); window.removeEventListener('storage',storage); window.removeEventListener('crm-session-ended',clear); };
+  }, [token]);
 
   // Granular Permission Check helper
   const hasPermission = (permissionKey) => {

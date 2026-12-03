@@ -48,6 +48,7 @@ const getPageMetadata = (pathname) => {
   if (pathname.startsWith("/projects")) return { title: "Projects", breadcrumb: "Projects" };
   if (pathname.startsWith("/users")) return { title: "User Management", breadcrumb: "Users" };
   if (pathname.startsWith("/leads")) return { title: "Lead Management", breadcrumb: "Leads" };
+  if (pathname.startsWith("/login-sessions")) return { title: "Login & Sessions", breadcrumb: "Login & Sessions" };
   if (pathname.startsWith("/reports")) return { title: "Reports & Analytics", breadcrumb: "Reports" };
   if (pathname.startsWith("/settings")) return { title: "System Settings", breadcrumb: "Settings" };
   if (pathname.startsWith("/profile")) return { title: "My Profile", breadcrumb: "Profile" };

@@ -3,7 +3,7 @@ const jwt = require("jsonwebtoken");
 // ========================================
 // Verify JWT Token
 // ========================================
-const verifyToken = (req, res, next) => {
+const verifyToken = async (req, res, next) => {
 
     try {
 
@@ -28,6 +28,8 @@ const verifyToken = (req, res, next) => {
             process.env.JWT_SECRET
         );
 
+        if (!req.sessionValidated) await require("../services/loginSessions").validate(req, decoded, token);
+
         // Save User Data
         req.user = { ...decoded, ...(req.portalRole ? {portal_role:req.portalRole} : {}) };
         if (!req.user.client_id && req.clientInfo?.id) {
@@ -38,9 +40,10 @@ const verifyToken = (req, res, next) => {
 
     } catch (error) {
 
-        return res.status(401).json({
+        return res.status(error.status || (error.name === "JsonWebTokenError" || error.name === "TokenExpiredError" ? 401 : 503)).json({
             success: false,
-            message: "Invalid or expired token."
+            code: error.code || ((error.name === "JsonWebTokenError" || error.name === "TokenExpiredError") ? "SESSION_ENDED" : undefined),
+            message: error.status ? error.message : "Invalid or unavailable session."
         });
 
     }

@@ -1,3 +1,4 @@
+import LoginSessions from "../pages/Sessions/LoginSessions";
 import RoleDashboardWorkspace from "../components/RoleDashboardWorkspace";
 import LeadRecordPage from '../pages/Leads/LeadRecordPage';
 import UserDetail from '../pages/Users/UserDetail';
@@ -183,6 +184,7 @@ const AppRoutes = () => {
             <Route path="/field-work/*" element={<Navigate to="/projects" replace />} />
             <Route path="/reports"    element={<Reports />} />
             <Route path="/settings"   element={<Settings />} />
+            <Route path="/login-sessions" element={<LoginSessions />} />
             <Route path="/profile"    element={<Navigate to="/settings?tab=8" replace />} />
           </Route>
         </Route>

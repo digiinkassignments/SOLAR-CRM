@@ -69,18 +69,21 @@ const login = async (req, res) => {
     }
     user.permissions = userPermissions;
 
+    const sessionId = require('node:crypto').randomUUID();
     const token = jwt.sign(
       {
         id: user.id,
+        sid: sessionId,
         role_id: user.role_id,
         client_id: clientInfo?.id || user.client_id || null,
         permissions: userPermissions,
         portal_role: require("../services/portalRoles").portalRole(user.role_name),
       },
       process.env.JWT_SECRET,
-      { expiresIn: process.env.JWT_EXPIRES_IN }
+      { expiresIn: process.env.JWT_EXPIRES_IN || "7d" }
     );
 
+    await require("../services/loginSessions").create(req, jwt.decode(token), token);
     await updateLastLogin(user.id, db);
     delete user.password;
 
