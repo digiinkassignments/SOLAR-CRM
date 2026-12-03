@@ -41,6 +41,7 @@ const getPageMetadata = (pathname) => {
   if (pathname.startsWith("/followups")) return { title: "Team Follow-ups", breadcrumb: "Follow-ups" };
   if (pathname.startsWith("/stock")) return { title: "Stock Management", breadcrumb: "Stock" };
   if (pathname.startsWith("/quotations")) return { title: "Quotations", breadcrumb: "Quotations" };
+  if (pathname.startsWith("/calculator")) return { title: "Solar Calculator", breadcrumb: "Solar Calculator" };
   if (pathname.startsWith("/invoices")) return { title: "Invoices & Billing", breadcrumb: "Invoices" };
   if (pathname.startsWith("/customers")) return { title: pathname === "/customers" ? "Customers" : "Customer Profile", breadcrumb: "Customers" };
   if (pathname.startsWith("/subsidies") || pathname === "/loans") return { title: "Subsidy & Finance", breadcrumb: "Subsidy & Finance" };

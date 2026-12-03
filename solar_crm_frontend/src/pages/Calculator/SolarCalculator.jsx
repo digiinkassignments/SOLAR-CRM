@@ -105,11 +105,13 @@ const COLORS = {
   infoSoft: "#E0F2FE",
 };
 
+const dialogSx = {borderRadius:'14px',m:1.5,width:'calc(100% - 24px)',maxHeight:'calc(100dvh - 24px)', '& .MuiButton-root':{border:'1px solid #CBD5E1',borderRadius:'8px',minHeight:36,textTransform:'none',fontSize:'0.78rem',boxShadow:'none'},'& .MuiButton-contained':{borderColor:COLORS.primary},'& .MuiIconButton-root':{border:'1px solid #E2E8F0',borderRadius:'8px',width:32,height:32},'& .MuiDialogTitle-root':{px:2,py:1.75},'& .MuiDialogContent-root':{p:2}};
+
 const controlSx = {
   "& .MuiOutlinedInput-root": {
     borderRadius: "8px",
     backgroundColor: "#FAFBFC",
-    fontSize: "0.92rem",
+    fontSize: "0.82rem",
     color: COLORS.textPrimary,
     minHeight: 40,
     "& fieldset": { borderColor: COLORS.border, borderWidth: "1px" },
@@ -118,19 +120,19 @@ const controlSx = {
   },
   "& .MuiInputBase-input": {
     fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-    fontSize: "0.92rem",
+    fontSize: "0.82rem",
     py: 1,
   },
   "& .MuiSelect-select": {
     display: "flex",
     alignItems: "center",
-    fontSize: "0.92rem",
+    fontSize: "0.82rem",
     fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
     py: 1,
   },
   "& .MuiInputLabel-root": {
     fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-    fontSize: "0.92rem",
+    fontSize: "0.82rem",
     color: COLORS.textSecondary,
     "&.Mui-focused": { color: COLORS.primary },
   },
@@ -141,10 +143,10 @@ const FieldLabel = ({ children, required = false }) => (
     variant="caption"
     sx={{
       display: "block",
-      fontWeight: 600,
+      fontWeight: 700,
       color: "#111827",
       fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-      fontSize: "0.88rem",
+      fontSize: "0.78rem",
       mb: 0.6,
     }}
   >
@@ -718,7 +720,16 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
     : null;
 
   return (
-    <Box sx={{ maxWidth: 1280, mx: "auto", pb: 6, px: { xs: 1.5, sm: 2.5 } }}>
+    <Box data-testid="solar-calculator" sx={{ width:'100%',minWidth:0,maxWidth:1600,mx:'auto',pb:3,p:{xs:1.5,sm:2,lg:2.5},boxSizing:'border-box',
+        '& .no-print': {minWidth:0}, '& .no-print .MuiGrid-root':{minWidth:0},
+        '& .no-print .MuiButton-root':{minHeight:'36px !important',border:'1px solid #CBD5E1',borderRadius:'8px',fontSize:'0.76rem !important',fontWeight:600,textTransform:'none',px:1.5,py:'6px !important',boxShadow:'none !important'},
+        '& .no-print .MuiButton-contained':{borderColor:COLORS.primary},
+        '& .no-print .MuiTypography-root':{fontVariantNumeric:'tabular-nums'},
+        '& .no-print .MuiTypography-h6':{fontSize:'1rem',lineHeight:1.4},
+        '& .no-print .MuiTypography-h3':{fontSize:{xs:'1.85rem',sm:'2.15rem'}},
+        '& .no-print .MuiTableCell-root':{fontSize:'0.76rem',px:1.25,py:1},
+        '& .no-print .MuiCard-root':{boxShadow:'none'}, '& .no-print .MuiTabs-root':{minHeight:38}, '& .no-print .MuiTab-root':{minHeight:38,fontSize:'0.72rem',px:1.25},
+      }}>
       {/* =========================================================
           PRINT STYLES FOR STRICT 1-PAGE EXECUTIVE PDF REPORT
          ========================================================= */}
@@ -758,218 +769,51 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
         }
       `}</style>
 
-      {/* =========================================================
-          ON-SCREEN HEADER (Aligned: All Action Buttons in One Row)
-         ========================================================= */}
-      <Box
-        className="no-print"
-        sx={{
-          mb: 3,
-          display: "flex",
-          flexDirection: { xs: "column", md: "row" },
-          justifyContent: "space-between",
-          alignItems: { xs: "flex-start", md: "center" },
-          gap: 2,
-        }}
-      >
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-          <Avatar
-            sx={{
-              bgcolor: COLORS.primary,
-              color: COLORS.secondary,
-              width: 44,
-              height: 44,
-              borderRadius: "10px",
-              boxShadow: "0 2px 8px rgba(15, 23, 42, 0.15)",
-            }}
-          >
-            <SolarPowerIcon />
-          </Avatar>
-          <Box>
-            <Typography
-              variant="h5"
-              sx={{
-                fontWeight: 800,
-                color: "#111827",
-                fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-                lineHeight: 1.2,
-              }}
-            >
-              Solar EPC Sizing & Financial Calculator
-            </Typography>
-            <Typography
-              variant="caption"
-              sx={{
-                color: "#111827",
-                fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-                fontSize: "0.8rem",
-              }}
-            >
-              Precision system capacity sizing, PM Surya Ghar subsidy engine & 25-year ROI analytics
-            </Typography>
-          </Box>
-        </Box>
-
-        {/* Action Buttons: Neatly aligned in one row */}
-        <Stack direction="row" spacing={1} sx={{ flexWrap: "wrap", alignItems: "center" }}>
-          <Button
-            variant="outlined"
-            size="small"
-            startIcon={<HistoryIcon />}
-            onClick={handleOpenSavedModal}
-            sx={{
-              color: COLORS.primary,
-              borderColor: COLORS.borderStrong,
-              borderRadius: "8px",
-              fontWeight: 600,
-              fontSize: "0.8125rem",
-              textTransform: "none",
-              fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-              "&:hover": {
-                borderColor: COLORS.primary,
-                bgcolor: COLORS.primarySoft,
-              },
-            }}
-          >
-            Saved Records
-          </Button>
-
-          <Button
-            variant="outlined"
-            size="small"
-            startIcon={<SaveIcon />}
-            disabled={saving}
-            onClick={handleSaveCalculation}
-            sx={{
-              color: COLORS.primary,
-              borderColor: COLORS.borderStrong,
-              borderRadius: "8px",
-              fontWeight: 600,
-              fontSize: "0.8125rem",
-              textTransform: "none",
-              fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-              "&:hover": {
-                borderColor: COLORS.primary,
-                bgcolor: COLORS.primarySoft,
-              },
-            }}
-          >
-            {saving ? "Saving..." : "Save Calculation"}
-          </Button>
-
-          <Button
-            variant="contained"
-            size="small"
-            startIcon={<ReceiptLongIcon />}
-            style={{display:technicalOnly?"none":undefined}} onClick={handleCreateCurrentProposal}
-            sx={{
-              bgcolor: COLORS.primary,
-              color: "#FFFFFF",
-              borderRadius: "8px",
-              fontWeight: 700,
-              fontSize: "0.8125rem",
-              textTransform: "none",
-              fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-              boxShadow: "0 2px 6px rgba(15, 23, 42, 0.2)",
-              "&:hover": {
-                bgcolor: COLORS.primaryDark,
-              },
-            }}
-          >
-            Create Proposal ➔
-          </Button>
-
-          <Button
-            variant="outlined"
-            size="small"
-            startIcon={<PrintIcon />}
-            onClick={handlePrintPDFReport}
-            sx={{
-              color: COLORS.textPrimary,
-              borderColor: COLORS.borderStrong,
-              borderRadius: "8px",
-              fontWeight: 600,
-              fontSize: "0.8125rem",
-              textTransform: "none",
-              fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-              "&:hover": {
-                borderColor: COLORS.primary,
-                bgcolor: COLORS.primarySoft,
-              },
-            }}
-          >
-            Print / PDF
-          </Button>
-
-          <Button
-            variant="outlined"
-            size="small"
-            startIcon={<WhatsAppIcon />}
-            onClick={handleShareWhatsApp}
-            sx={{
-              color: COLORS.success,
-              borderColor: COLORS.success,
-              borderRadius: "8px",
-              fontWeight: 600,
-              fontSize: "0.8125rem",
-              textTransform: "none",
-              fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-              "&:hover": {
-                borderColor: COLORS.success,
-                bgcolor: COLORS.successSoft,
-              },
-            }}
-          >
-            Share
-          </Button>
-
-          <Button
-            variant="text"
-            size="small"
-            startIcon={<HelpOutlinedIcon />}
-            onClick={() => setOpenGuideModal(true)}
-            sx={{
-              color: COLORS.textSecondary,
-              fontWeight: 600,
-              fontSize: "0.8125rem",
-              textTransform: "none",
-            }}
-          >
-            Guide
-          </Button>
+      <Paper className="no-print" variant="outlined" sx={{p:{xs:1.5,sm:2},mb:2,borderRadius:'12px',borderColor:COLORS.border}}>
+        <Stack direction={{xs:'column',xl:'row'}} sx={{gap:1.75,alignItems:{xl:'center'},justifyContent:'space-between'}}>
+          <Stack direction="row" spacing={1.25} alignItems="center">
+            <Avatar variant="rounded" sx={{width:38,height:38,bgcolor:'#EFF6FF',color:'#0284C7',border:'1px solid #BAE6FD',borderRadius:'10px'}}><SolarPowerIcon fontSize="small"/></Avatar>
+            <Box><Typography component="h1" sx={{fontSize:{xs:'1.05rem',sm:'1.2rem'},fontWeight:800,color:COLORS.textPrimary,textWrap:'balance'}}>Solar Calculator</Typography><Typography sx={{fontSize:'0.76rem',color:'#64748B',mt:0.25}}>System sizing, savings and investment estimates</Typography></Box>
+          </Stack>
+          <Stack direction="row" sx={{gap:0.75,flexWrap:'wrap'}}>
+            <Button variant="outlined" startIcon={<HistoryIcon/>} onClick={handleOpenSavedModal} sx={{color:'#475569'}}>Saved records</Button>
+            <Button variant="outlined" startIcon={<SaveIcon/>} disabled={saving} onClick={handleSaveCalculation} sx={{color:'#0369A1',borderColor:'#BAE6FD !important',bgcolor:'#F0F9FF'}}>{saving?'Saving...':'Save calculation'}</Button>
+            <Button variant="outlined" startIcon={<PrintIcon/>} onClick={handlePrintPDFReport} sx={{color:'#475569'}}>Print / PDF</Button>
+            <Button variant="outlined" startIcon={<WhatsAppIcon/>} onClick={handleShareWhatsApp} sx={{color:'#15803D',borderColor:'#86EFAC !important',bgcolor:'#F0FDF4'}}>Share</Button>
+            <Button variant="outlined" startIcon={<HelpOutlinedIcon/>} onClick={()=>setOpenGuideModal(true)} sx={{color:'#475569'}}>Guide</Button>
+            {!technicalOnly&&<Button variant="contained" startIcon={<ReceiptLongIcon/>} endIcon={<ArrowForwardIcon/>} onClick={handleCreateCurrentProposal} sx={{bgcolor:COLORS.primary,color:'white','&:hover':{bgcolor:COLORS.primaryDark}}}>Create proposal</Button>}
+          </Stack>
         </Stack>
-      </Box>
+      </Paper>
 
-      {/* =========================================================
-          CLIENT / LEAD ASSOCIATION BAR (Dropdown & Linked Status)
-         ========================================================= */}
       <Paper
         className="no-print"
         elevation={0}
         sx={{
-          mb: 3,
+          mb: 2,
           p: 1.8,
           borderRadius: "10px",
           bgcolor: "#FFFFFF",
           border: `1px solid ${COLORS.border}`,
           display: "flex",
-          alignItems: "center",
+          flexDirection:{xs:"column",sm:"row"},
+          alignItems:{xs:"stretch",sm:"center"},
           justifyContent: "space-between",
           flexWrap: "wrap",
           gap: 2,
         }}
       >
-        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, flex: 1, minWidth: 280 }}>
-          <PersonIcon sx={{ color: COLORS.primary, fontSize: 24 }} />
+        <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, flex: "1 1 auto", minWidth: 0 }}>
+          <PersonIcon sx={{ color: COLORS.info, fontSize: 22 }} />
           <Box sx={{ flex: 1 }}>
-            <Typography variant="caption" sx={{ fontWeight: 700, color: "#111827", textTransform: "uppercase", display: "block" }}>
-              Select Client / Lead to Link Calculation &amp; Proposal
+            <Typography variant="caption" sx={{ fontWeight: 700, color: "#111827", display: "block" }}>
+              Link a lead (optional)
             </Typography>
             <TextField
               select
               fullWidth
               size="small"
-              value={selectedLead?.id || ""}
+              slotProps={{htmlInput:{"aria-label":"Link a lead"}}} value={selectedLead?.id || ""}
               onChange={(e) => handleSelectLead(e.target.value)}
               sx={{
                 mt: 0.5,
@@ -1016,17 +860,17 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
       {/* =========================================================
           MAIN TWO-COLUMN WORKSPACE (Top 4 KPI cards removed)
          ========================================================= */}
-      <Grid container spacing={3} className="no-print">
+      <Grid container spacing={2} className="no-print">
         {/* LEFT COLUMN: Sizing Inputs & Parameters */}
-        <Grid item xs={12} lg={5}>
+        <Grid size={{xs:12, lg:4}} >
           <Card
             elevation={0}
             sx={{
               bgcolor: COLORS.card,
               border: `1px solid ${COLORS.border}`,
-              borderRadius: "14px",
-              boxShadow: "0 2px 10px rgba(15, 23, 42, 0.04)",
-              p: { xs: 2.5, sm: 3 },
+              borderRadius: "12px",
+              boxShadow: "none",
+              p: { xs: 1.75, sm: 2 },
             }}
           >
             {/* Step 1: Calculation Mode Selector */}
@@ -1034,8 +878,8 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
               <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1.5 }}>
                 <Avatar
                   sx={{
-                    bgcolor: COLORS.primarySoft,
-                    color: COLORS.primary,
+                    bgcolor: "#EFF6FF",
+                    color: COLORS.info,
                     width: 24,
                     height: 24,
                     fontSize: "0.75rem",
@@ -1050,8 +894,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                     fontWeight: 700,
                     color: "#111827",
                     fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-                    textTransform: "uppercase",
-                    letterSpacing: 0.5,
+                    fontSize: "0.82rem",
                   }}
                 >
                   Calculation Mode
@@ -1067,24 +910,25 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                 ].map((mode) => {
                   const isSelected = calcMode === mode.id;
                   return (
-                    <Grid item xs={4} key={mode.id}>
+                    <Grid size={{xs:4}} key={mode.id}>
                       <Box
+                        component="button" type="button" aria-pressed={isSelected} aria-label={mode.label}
                         onClick={() => setCalcMode(mode.id)}
                         sx={{
-                          p: 1.5,
+                          width:"100%",height:"100%",minHeight:76,boxSizing:"border-box",fontFamily:"inherit",p: 1.25,
                           borderRadius: "10px",
-                          border: `1px solid ${isSelected ? COLORS.primary : COLORS.border}`,
-                          bgcolor: isSelected ? COLORS.primarySoft : "#FAFBFC",
+                          border: `1px solid ${isSelected ? COLORS.info : COLORS.border}`,
+                          bgcolor: isSelected ? "#F0F9FF" : "#FAFBFC",
                           cursor: "pointer",
                           textAlign: "center",
-                          transition: "all 0.18s ease-in-out",
+
                           "&:hover": {
                             borderColor: COLORS.primary,
-                            bgcolor: isSelected ? COLORS.primarySoft : "#FFFFFF",
+                            bgcolor: isSelected ? "#F0F9FF" : "#FFFFFF",
                           },
                         }}
                       >
-                        <Box sx={{ color: isSelected ? COLORS.primary : COLORS.textSecondary, mb: 0.5 }}>
+                        <Box sx={{ color: isSelected ? COLORS.info : COLORS.textSecondary, mb: 0.5 }}>
                           {mode.icon}
                         </Box>
                         <Typography
@@ -1092,7 +936,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                           sx={{
                             display: "block",
                             fontWeight: isSelected ? 700 : 500,
-                            color: isSelected ? COLORS.primary : COLORS.textPrimary,
+                            color: isSelected ? COLORS.info : COLORS.textPrimary,
                             fontSize: "0.75rem",
                             fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
                           }}
@@ -1118,6 +962,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                       onChange={(e) => handleBillChange(e.target.value)}
                       placeholder="e.g. 5000"
                       slotProps={{
+                        htmlInput:{"aria-label":"Monthly electricity bill"},
                         input: {
                           startAdornment: (
                             <InputAdornment position="start">
@@ -1171,6 +1016,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                       onChange={(e) => handleUnitsChange(e.target.value)}
                       placeholder="e.g. 625"
                       slotProps={{
+                        htmlInput:{"aria-label":"Monthly electricity units"},
                         input: {
                           startAdornment: (
                             <InputAdornment position="start">
@@ -1224,6 +1070,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                       onChange={(e) => handleRoofChange(e.target.value)}
                       placeholder="e.g. 500"
                       slotProps={{
+                        htmlInput:{"aria-label":"Rooftop area"},
                         input: {
                           startAdornment: (
                             <InputAdornment position="start">
@@ -1273,7 +1120,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                         label={`${roofUsablePercent}% Usable (${Math.round((Number(roofAreaSqft) || 500) * (roofUsablePercent / 100))} sq.ft)`}
                         size="small"
                         sx={{
-                          bgcolor: COLORS.primarySoft,
+                          bgcolor: "#F8FAFC",
                           color: COLORS.primary,
                           fontWeight: 700,
                           fontSize: "0.72rem",
@@ -1312,8 +1159,8 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
               <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1.5 }}>
                 <Avatar
                   sx={{
-                    bgcolor: COLORS.primarySoft,
-                    color: COLORS.primary,
+                    bgcolor: "#EFF6FF",
+                    color: COLORS.info,
                     width: 24,
                     height: 24,
                     fontSize: "0.75rem",
@@ -1328,8 +1175,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                     fontWeight: 700,
                     color: "#111827",
                     fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-                    textTransform: "uppercase",
-                    letterSpacing: 0.5,
+                    fontSize: "0.82rem",
                   }}
                 >
                   Location & Customer Profile
@@ -1337,13 +1183,13 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
               </Box>
 
               <Grid container spacing={2}>
-                <Grid item xs={12} sm={6}>
+                <Grid size={{xs:12, sm:6}} >
                   <FieldLabel required>State / Union Territory</FieldLabel>
                   <TextField
                     select
                     fullWidth
                     size="small"
-                    value={selectedState}
+                    slotProps={{htmlInput:{"aria-label":"State"}}} value={selectedState}
                     onChange={(e) => handleStateChange(e.target.value)}
                     sx={controlSx}
                   >
@@ -1355,30 +1201,30 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                   </TextField>
                 </Grid>
 
-                <Grid item xs={12} sm={6}>
+                <Grid size={{xs:12, sm:6}} >
                   <FieldLabel required>Customer Category</FieldLabel>
                   <TextField
                     select
                     fullWidth
                     size="small"
-                    value={propertyType}
+                    slotProps={{htmlInput:{"aria-label":"Customer category"}}} value={propertyType}
                     onChange={(e) => handlePropertyTypeChange(e.target.value)}
                     sx={controlSx}
                   >
                     <MenuItem value="Residential" sx={{ fontSize: "0.85rem" }}>
-                      Residential (Eligible for Subsidy)
+                      Residential
                     </MenuItem>
                     <MenuItem value="Commercial" sx={{ fontSize: "0.85rem" }}>
-                      Commercial (Depreciation 40%)
+                      Commercial
                     </MenuItem>
                     <MenuItem value="Industrial" sx={{ fontSize: "0.85rem" }}>
-                      Industrial (Depreciation 40%)
+                      Industrial
                     </MenuItem>
                   </TextField>
                 </Grid>
 
                 {propertyType === "Residential" && (
-                  <Grid item xs={12}>
+                  <Grid size={{xs:12}} >
                     <FieldLabel>Central Government Subsidy Scheme</FieldLabel>
                     <TextField
                       select
@@ -1389,10 +1235,10 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                       sx={controlSx}
                     >
                       <MenuItem value="With Subsidy (DCR)" sx={{ fontSize: "0.85rem" }}>
-                        PM Surya Ghar Muft Bijli Yojana (DCR Modules - Up to ₹78,000 CFA)
+                        PM Surya Ghar / DCR (up to ₹78,000)
                       </MenuItem>
                       <MenuItem value="No Subsidy (Non-DCR)" sx={{ fontSize: "0.85rem" }}>
-                        Non-DCR Panels (Ineligible for Central Subsidy)
+                        Non-DCR / no central subsidy
                       </MenuItem>
                     </TextField>
                   </Grid>
@@ -1407,8 +1253,8 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
               <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1.5 }}>
                 <Avatar
                   sx={{
-                    bgcolor: COLORS.primarySoft,
-                    color: COLORS.primary,
+                    bgcolor: "#EFF6FF",
+                    color: COLORS.info,
                     width: 24,
                     height: 24,
                     fontSize: "0.75rem",
@@ -1423,8 +1269,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                     fontWeight: 700,
                     color: "#111827",
                     fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-                    textTransform: "uppercase",
-                    letterSpacing: 0.5,
+                    fontSize: "0.82rem",
                   }}
                 >
                   Discom Electricity Tariff
@@ -1467,7 +1312,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                 }}
               />
 
-              <Box sx={{ mt: 1.5, p: 1.2, bgcolor: COLORS.primarySoft, borderRadius: "8px", display: "flex", alignItems: "center", gap: 1 }}>
+              <Box sx={{ mt: 1.5, p: 1.2, bgcolor: "#F8FAFC", borderRadius: "8px", display: "flex", alignItems: "center", gap: 1 }}>
                 <InfoOutlinedIcon sx={{ color: COLORS.info, fontSize: 18 }} />
                 <Typography variant="caption" sx={{ color: "#111827", fontSize: "0.75rem" }}>
                   Auto-populated benchmark tariff for <strong>{selectedState}</strong>. Can be manually fine-tuned.
@@ -1505,22 +1350,22 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
         </Grid>
 
         {/* RIGHT COLUMN: Engineering & Financial Analysis (Screen View) */}
-        <Grid item xs={12} lg={7} ref={resultsRef}>
+        <Grid size={{xs:12, lg:8}} ref={resultsRef}>
           <Paper
             elevation={0}
             sx={{
               bgcolor: COLORS.card,
               border: `1px solid ${COLORS.border}`,
-              borderRadius: "14px",
-              boxShadow: "0 2px 12px rgba(15, 23, 42, 0.04)",
-              p: { xs: 2.5, sm: 3.5 },
+              borderRadius: "12px",
+              boxShadow: "none",
+              p: { xs: 1.75, sm: 2 },
             }}
           >
             {/* Screen Header Title */}
             <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2.5, flexWrap: "wrap", gap: 1.5 }}>
               <Box>
                 <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
-                  Engineering Sizing & Financial Appraisal
+                  Sizing & savings summary
                 </Typography>
                 <Typography variant="caption" sx={{ color: "#111827", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
                   Configured for {propertyType} consumer in {selectedState} ({calcResult.connection_phase || "Single Phase"})
@@ -1544,15 +1389,15 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
             <Card
               elevation={0}
               sx={{
-                mb: 3,
+                mb: 2,
                 p: 2.5,
                 borderRadius: "12px",
-                bgcolor: COLORS.primarySoft,
+                bgcolor: "#F8FAFC",
                 border: `1px solid ${COLORS.borderStrong}`,
               }}
             >
               <Grid container spacing={2} sx={{ alignItems: "center" }}>
-                <Grid item xs={12} sm={6}>
+                <Grid size={{xs:12, sm:6}} >
                   <Typography variant="caption" sx={{ color: "#111827", fontWeight: 700, textTransform: "uppercase", letterSpacing: 0.5 }}>
                     Recommended Plant Capacity
                   </Typography>
@@ -1564,7 +1409,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                   </Typography>
                 </Grid>
 
-                <Grid item xs={12} sm={6}>
+                <Grid size={{xs:12, sm:6}} >
                   <Box sx={{ p: 2, bgcolor: COLORS.card, borderRadius: "10px", border: `1px solid ${COLORS.border}` }}>
                     <Box sx={{ display: "flex", justifyContent: "space-between", mb: 0.5 }}>
                       <Typography variant="caption" sx={{ color: "#111827" }}>Gross System Cost:</Typography>
@@ -1591,7 +1436,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
               variant="scrollable"
               scrollButtons="auto"
               sx={{
-                mb: 3,
+                mb: 2,
                 borderBottom: `1px solid ${COLORS.border}`,
                 "& .MuiTab-root": {
                   fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
@@ -1610,17 +1455,17 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                 },
               }}
             >
-              <Tab icon={<CurrencyRupeeIcon sx={{ fontSize: 16 }} />} iconPosition="start" label="Financial Appraisal & BOM" />
-              <Tab icon={<PrecisionManufacturingIcon sx={{ fontSize: 16 }} />} iconPosition="start" label="Technical & Roof Clearance" />
-              <Tab icon={<CalendarMonthIcon sx={{ fontSize: 16 }} />} iconPosition="start" label="Seasonal Generation" />
-              <Tab icon={<TimelineIcon sx={{ fontSize: 16 }} />} iconPosition="start" label="25-Year Cash Flow" />
+              <Tab icon={<CurrencyRupeeIcon sx={{ fontSize: 16 }} />} iconPosition="start" label="Financial & BOM" />
+              <Tab icon={<PrecisionManufacturingIcon sx={{ fontSize: 16 }} />} iconPosition="start" label="Technical & roof" />
+              <Tab icon={<CalendarMonthIcon sx={{ fontSize: 16 }} />} iconPosition="start" label="Generation" />
+              <Tab icon={<TimelineIcon sx={{ fontSize: 16 }} />} iconPosition="start" label="25-year cash flow" />
             </Tabs>
 
             {/* SECTION 1: FINANCIAL OVERVIEW & BOM BREAKDOWN */}
             {activeTab === 0 && (
               <Box>
                 <Grid container spacing={2} mb={3}>
-                  <Grid item xs={12} sm={4}>
+                  <Grid size={{xs:12, sm:4}} >
                     <Box sx={{ p: 2, bgcolor: "#FAFBFC", borderRadius: "10px", border: `1px solid ${COLORS.border}`, textAlign: "center" }}>
                       <Typography variant="caption" sx={{ color: "#111827", fontWeight: 600, textTransform: "uppercase" }}>Monthly Generation</Typography>
                       <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", my: 0.3 }}>
@@ -1630,7 +1475,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                     </Box>
                   </Grid>
 
-                  <Grid item xs={12} sm={4}>
+                  <Grid size={{xs:12, sm:4}} >
                     <Box sx={{ p: 2, bgcolor: "#FAFBFC", borderRadius: "10px", border: `1px solid ${COLORS.border}`, textAlign: "center" }}>
                       <Typography variant="caption" sx={{ color: "#111827", fontWeight: 600, textTransform: "uppercase" }}>Monthly Bill Savings</Typography>
                       <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", my: 0.3 }}>
@@ -1640,7 +1485,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                     </Box>
                   </Grid>
 
-                  <Grid item xs={12} sm={4}>
+                  <Grid size={{xs:12, sm:4}} >
                     <Box sx={{ p: 2, bgcolor: "#FAFBFC", borderRadius: "10px", border: `1px solid ${COLORS.border}`, textAlign: "center" }}>
                       <Typography variant="caption" sx={{ color: "#111827", fontWeight: 600, textTransform: "uppercase" }}>25-Year Net Benefit</Typography>
                       <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", my: 0.3 }}>
@@ -1656,8 +1501,8 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                 </Typography>
 
                 <Paper elevation={0} sx={{ border: `1px solid ${COLORS.border}`, borderRadius: "10px", overflow: "hidden", mb: 3 }}>
-                  <Table size="small">
-                    <TableHead sx={{ bgcolor: COLORS.primarySoft }}>
+                  <TableContainer><Table size="small" sx={{minWidth:400}}>
+                    <TableHead sx={{ bgcolor: "#F8FAFC" }}>
                       <TableRow>
                         <TableCell sx={{ fontWeight: 700, color: COLORS.textPrimary, fontSize: "0.8rem", py: 1 }}>Component / Service</TableCell>
                         <TableCell sx={{ fontWeight: 700, color: COLORS.textPrimary, fontSize: "0.8rem", py: 1 }}>Standard Share</TableCell>
@@ -1690,13 +1535,13 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                         <TableRow key={idx} sx={{ "&:last-child td": { border: 0 } }}>
                           <TableCell sx={{ fontSize: "0.8125rem", color: COLORS.textPrimary }}>{row.item}</TableCell>
                           <TableCell sx={{ fontSize: "0.8125rem", color: COLORS.textSecondary }}>{row.share}</TableCell>
-                          <TableCell align="right" sx={{ fontSize: "0.8125rem", fontWeight: 700, color: COLORS.primary }}>
+                          <TableCell align="right" sx={{ fontSize: "0.8125rem", fontWeight: 700, color: COLORS.textPrimary }}>
                             {formatIndianCurrency(row.cost)}
                           </TableCell>
                         </TableRow>
                       ))}
                     </TableBody>
-                  </Table>
+                  </Table></TableContainer>
                 </Paper>
 
                 <Box sx={{ p: 2, bgcolor: COLORS.successSoft, borderRadius: "10px", border: `1px solid ${COLORS.success}40`, display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 1.5, mb: 2 }}>
@@ -1739,7 +1584,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                       { label: "Module Technology", val: "Monocrystalline Half-Cut Multi-Busbar (MBB) DCR" },
                       { label: "Warranty Standard", val: "12-Year Product Warranty + 25-Year Performance Warranty" },
                     ].map((item, idx) => (
-                      <Grid item xs={12} sm={6} key={idx}>
+                      <Grid size={{xs:12, sm:6}} key={idx}>
                         <Box sx={{ p: 1.2, bgcolor: "#FAFBFC", borderRadius: "8px", border: `1px solid ${COLORS.border}` }}>
                           <Typography variant="caption" sx={{ color: "#111827", display: "block" }}>{item.label}</Typography>
                           <Typography variant="body2" sx={{ fontWeight: 700, color: "#111827" }}>{item.val}</Typography>
@@ -1755,25 +1600,25 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
 
                 <Paper elevation={0} sx={{ border: `1px solid ${COLORS.border}`, borderRadius: "10px", p: 2.5, mb: 2 }}>
                   <Grid container spacing={2} mb={2}>
-                    <Grid item xs={6} sm={3}>
+                    <Grid size={{xs:6, sm:3}} >
                       <Box sx={{ textAlign: "center" }}>
                         <Typography variant="caption" sx={{ color: "#111827" }}>Available Roof</Typography>
                         <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827" }}>{calcResult.roof_area_sqft || 500} sq.ft</Typography>
                       </Box>
                     </Grid>
-                    <Grid item xs={6} sm={3}>
+                    <Grid size={{xs:6, sm:3}} >
                       <Box sx={{ textAlign: "center" }}>
                         <Typography variant="caption" sx={{ color: "#111827" }}>Usable Space ({calcResult.roof_usable_percent}%)</Typography>
                         <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827" }}>{calcResult.usable_roof_area_sqft} sq.ft</Typography>
                       </Box>
                     </Grid>
-                    <Grid item xs={6} sm={3}>
+                    <Grid size={{xs:6, sm:3}} >
                       <Box sx={{ textAlign: "center" }}>
                         <Typography variant="caption" sx={{ color: "#111827" }}>Required Area</Typography>
                         <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827" }}>{calcResult.required_area_sqft} sq.ft</Typography>
                       </Box>
                     </Grid>
-                    <Grid item xs={6} sm={3}>
+                    <Grid size={{xs:6, sm:3}} >
                       <Box sx={{ textAlign: "center" }}>
                         <Typography variant="caption" sx={{ color: "#111827" }}>Clearance Margin</Typography>
                         <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827" }}>{calcResult.remaining_roof_area_sqft} sq.ft</Typography>
@@ -1787,7 +1632,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                     sx={{
                       height: 8,
                       borderRadius: 4,
-                      bgcolor: COLORS.primarySoft,
+                      bgcolor: "#F8FAFC",
                       "& .MuiLinearProgress-bar": {
                         bgcolor: calcResult.is_feasible ? COLORS.success : COLORS.danger,
                         borderRadius: 4,
@@ -1820,10 +1665,10 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
 
                 <Grid container spacing={1.5}>
                   {calcResult.structured?.generation?.monthly_breakdown?.map((m) => (
-                    <Grid item xs={4} sm={3} md={2} key={m.month}>
+                    <Grid size={{xs:4, sm:3, md:2}} key={m.month}>
                       <Box
                         sx={{
-                          p: 1.5,
+                          width:"100%",height:"100%",minHeight:76,boxSizing:"border-box",fontFamily:"inherit",p: 1.25,
                           borderRadius: "8px",
                           border: `1px solid ${COLORS.border}`,
                           bgcolor: "#FAFBFC",
@@ -1846,7 +1691,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                   ))}
                 </Grid>
 
-                <Box sx={{ mt: 2.5, p: 2, bgcolor: COLORS.primarySoft, borderRadius: "10px", display: "flex", alignItems: "center", gap: 1 }}>
+                <Box sx={{ mt: 2.5, p: 2, bgcolor: "#F8FAFC", borderRadius: "10px", display: "flex", alignItems: "center", gap: 1 }}>
                   <InfoOutlinedIcon sx={{ color: COLORS.info, fontSize: 18 }} />
                   <Typography variant="caption" sx={{ color: "#111827", fontSize: "0.78rem" }}>
                     Generation peaks during March–May with average <strong>~{calcResult.daily_generation_kwh ?? 0} kWh/day</strong> based on regional solar irradiance data in {selectedState}.
@@ -1867,13 +1712,13 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
 
                 <TableContainer sx={{ border: `1px solid ${COLORS.border}`, borderRadius: "10px", maxHeight: 340 }}>
                   <Table size="small" stickyHeader>
-                    <TableHead sx={{ bgcolor: COLORS.primarySoft }}>
+                    <TableHead sx={{ bgcolor: "#F8FAFC" }}>
                       <TableRow>
-                        <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem", bgcolor: COLORS.primarySoft }}>Year</TableCell>
-                        <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem", bgcolor: COLORS.primarySoft }}>Generation (kWh)</TableCell>
-                        <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem", bgcolor: COLORS.primarySoft }}>Grid Tariff</TableCell>
-                        <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem", bgcolor: COLORS.primarySoft }}>Annual Savings</TableCell>
-                        <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem", bgcolor: COLORS.primarySoft }}>Cumulative Savings</TableCell>
+                        <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem", bgcolor: "#F8FAFC" }}>Year</TableCell>
+                        <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem", bgcolor: "#F8FAFC" }}>Generation (kWh)</TableCell>
+                        <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem", bgcolor: "#F8FAFC" }}>Grid Tariff</TableCell>
+                        <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem", bgcolor: "#F8FAFC" }}>Annual Savings</TableCell>
+                        <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem", bgcolor: "#F8FAFC" }}>Cumulative Savings</TableCell>
                       </TableRow>
                     </TableHead>
                     <TableBody>
@@ -1884,7 +1729,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                             key={row.year}
                             sx={{
                               bgcolor: isPaybackYear ? COLORS.successSoft : "transparent",
-                              "&:hover": { bgcolor: COLORS.primarySoft },
+                              "&:hover": { bgcolor: "#F8FAFC" },
                             }}
                           >
                             <TableCell sx={{ fontSize: "0.78rem", fontWeight: 700 }}>
@@ -1903,64 +1748,6 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
               </Box>
             )}
 
-            {/* Bottom Action Footer Bar (Screen View) */}
-            <Box
-              sx={{
-                mt: 3.5,
-                pt: 2.5,
-                borderTop: `1px solid ${COLORS.border}`,
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center",
-                flexWrap: "wrap",
-                gap: 1.5,
-              }}
-            >
-              <Button
-                variant="outlined"
-                startIcon={<SaveIcon />}
-                onClick={handleSaveCalculation}
-                disabled={saving}
-                sx={{
-                  borderRadius: "8px",
-                  borderColor: COLORS.borderStrong,
-                  color: COLORS.textPrimary,
-                  fontWeight: 600,
-                  fontSize: "0.8125rem",
-                  textTransform: "none",
-                  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-                  "&:hover": {
-                    borderColor: COLORS.primary,
-                    bgcolor: COLORS.primarySoft,
-                  },
-                }}
-              >
-                {saving ? "Saving to Database..." : "Save Calculation to Lead"}
-              </Button>
-
-              <Button
-                variant="contained"
-                endIcon={<ArrowForwardIcon />}
-                style={{display:technicalOnly?"none":undefined}} onClick={() => setOpenQuotationModal(true)}
-                sx={{
-                  bgcolor: COLORS.primary,
-                  color: "#FFFFFF",
-                  fontWeight: 600,
-                  fontSize: "0.85rem",
-                  px: 3,
-                  py: 1.1,
-                  borderRadius: "8px",
-                  textTransform: "none",
-                  fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-                  boxShadow: "0 2px 8px rgba(15, 23, 42, 0.2)",
-                  "&:hover": {
-                    bgcolor: COLORS.primaryDark,
-                  },
-                }}
-              >
-                Create Official Web Quotation & Proposal Link
-              </Button>
-            </Box>
           </Paper>
         </Grid>
       </Grid>
@@ -2179,13 +1966,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
         onClose={() => setOpenGuideModal(false)}
         maxWidth="md"
         fullWidth
-        PaperProps={{
-          sx: {
-            borderRadius: "14px",
-            bgcolor: "#FFFFFF",
-            boxShadow: "0 10px 40px rgba(15, 23, 42, 0.16)",
-          },
-        }}
+        slotProps={{paper:{sx:dialogSx}}}
       >
         <DialogTitle
           sx={{
@@ -2198,7 +1979,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
           }}
         >
           <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-            <Avatar sx={{ bgcolor: COLORS.primary, color: COLORS.secondary, width: 36, height: 36, borderRadius: "8px" }}>
+            <Avatar sx={{ bgcolor: "#EFF6FF", color: COLORS.info, width: 36, height: 36, borderRadius: "8px" }}>
               <MenuBookIcon fontSize="small" />
             </Avatar>
             <Box>
@@ -2210,7 +1991,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
               </Typography>
             </Box>
           </Box>
-          <IconButton onClick={() => setOpenGuideModal(false)} size="small" sx={{ color: COLORS.textSecondary }}>
+          <IconButton aria-label="Close calculator guide" onClick={() => setOpenGuideModal(false)} size="small" sx={{ color: COLORS.textSecondary }}>
             <CloseIcon fontSize="small" />
           </IconButton>
         </DialogTitle>
@@ -2220,7 +2001,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
             {/* Step 1 Guide */}
             <Card elevation={0} sx={{ p: 2, borderRadius: "10px", border: `1px solid ${COLORS.border}`, bgcolor: "#FFFFFF" }}>
               <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 1 }}>
-                <Chip label="STEP 1" size="small" sx={{ bgcolor: COLORS.primary, color: "#FFFFFF", fontWeight: 800, fontSize: "0.72rem" }} />
+                <Chip label="STEP 1" size="small" sx={{ bgcolor: "#EFF6FF", color: COLORS.info, fontWeight: 800, fontSize: "0.72rem" }} />
                 <Typography variant="subtitle2" sx={{ fontWeight: 800, color: "#111827" }}>
                   Choose Your Sizing Mode
                 </Typography>
@@ -2235,7 +2016,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
             {/* Step 2 Guide */}
             <Card elevation={0} sx={{ p: 2, borderRadius: "10px", border: `1px solid ${COLORS.border}`, bgcolor: "#FFFFFF" }}>
               <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 1 }}>
-                <Chip label="STEP 2" size="small" sx={{ bgcolor: COLORS.primary, color: "#FFFFFF", fontWeight: 800, fontSize: "0.72rem" }} />
+                <Chip label="STEP 2" size="small" sx={{ bgcolor: "#EFF6FF", color: COLORS.info, fontWeight: 800, fontSize: "0.72rem" }} />
                 <Typography variant="subtitle2" sx={{ fontWeight: 800, color: "#111827" }}>
                   Location, Customer Category & Tariff Auto-Fetch
                 </Typography>
@@ -2249,7 +2030,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
             {/* Step 3 Guide */}
             <Card elevation={0} sx={{ p: 2, borderRadius: "10px", border: `1px solid ${COLORS.border}`, bgcolor: "#FFFFFF" }}>
               <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 1 }}>
-                <Chip label="STEP 3" size="small" sx={{ bgcolor: COLORS.primary, color: "#FFFFFF", fontWeight: 800, fontSize: "0.72rem" }} />
+                <Chip label="STEP 3" size="small" sx={{ bgcolor: "#EFF6FF", color: COLORS.info, fontWeight: 800, fontSize: "0.72rem" }} />
                 <Typography variant="subtitle2" sx={{ fontWeight: 800, color: "#111827" }}>
                   PM Surya Ghar: Muft Bijli Yojana Central Subsidy Rules
                 </Typography>
@@ -2266,7 +2047,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
             {/* Step 4 Guide */}
             <Card elevation={0} sx={{ p: 2, borderRadius: "10px", border: `1px solid ${COLORS.border}`, bgcolor: "#FFFFFF" }}>
               <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 1 }}>
-                <Chip label="STEP 4" size="small" sx={{ bgcolor: COLORS.primary, color: "#FFFFFF", fontWeight: 800, fontSize: "0.72rem" }} />
+                <Chip label="STEP 4" size="small" sx={{ bgcolor: "#EFF6FF", color: COLORS.info, fontWeight: 800, fontSize: "0.72rem" }} />
                 <Typography variant="subtitle2" sx={{ fontWeight: 800, color: "#111827" }}>
                   Hardware Sizing, Roof Math & Feasibility Gauge
                 </Typography>
@@ -2281,7 +2062,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
             {/* Step 5 Guide */}
             <Card elevation={0} sx={{ p: 2, borderRadius: "10px", border: `1px solid ${COLORS.border}`, bgcolor: "#FFFFFF" }}>
               <Box sx={{ display: "flex", alignItems: "center", gap: 1.5, mb: 1 }}>
-                <Chip label="STEP 5" size="small" sx={{ bgcolor: COLORS.primary, color: "#FFFFFF", fontWeight: 800, fontSize: "0.72rem" }} />
+                <Chip label="STEP 5" size="small" sx={{ bgcolor: "#EFF6FF", color: COLORS.info, fontWeight: 800, fontSize: "0.72rem" }} />
                 <Typography variant="subtitle2" sx={{ fontWeight: 800, color: "#111827" }}>
                   Financial Appraisal, Payback & Proposals
                 </Typography>
@@ -2321,16 +2102,16 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
         onClose={() => setOpenSavedModal(false)}
         maxWidth="md"
         fullWidth
-        PaperProps={{ sx: { borderRadius: "14px" } }}
+        slotProps={{paper:{sx:dialogSx}}}
       >
-        <DialogTitle sx={{ bgcolor: COLORS.primary, color: "#FFFFFF", px: 3, py: 2, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <DialogTitle sx={{ bgcolor: "#FFFFFF", color: COLORS.textPrimary, borderBottom:`1px solid ${COLORS.border}`, px: 2, py: 1.75, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
             <HistoryIcon sx={{ color: "#38BDF8" }} />
             <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
               Saved Solar Calculations &amp; Sizing Records
             </Typography>
           </Box>
-          <IconButton onClick={() => setOpenSavedModal(false)} sx={{ color: "#94A3B8", "&:hover": { color: "#FFFFFF" } }}>
+          <IconButton aria-label="Close saved calculations" onClick={() => setOpenSavedModal(false)} sx={{ color: "#94A3B8", "&:hover": { color: COLORS.textPrimary, bgcolor:"#F1F5F9" } }}>
             <CloseIcon fontSize="small" />
           </IconButton>
         </DialogTitle>
