@@ -12,6 +12,8 @@ const ROLE_SITE_ENGINEER = 4;
 
 // Middleware aliases
 const authMiddleware = verifyToken;
+const projectEditor = authorizeRoles(ROLE_SUPER_ADMIN, ROLE_MANAGER, ROLE_SITE_ENGINEER);
+const allowProjectEditor = (req,res,next) => req.portalRole === 'application-manager' ? next() : projectEditor(req,res,next);
 
 // ── PROTECTED CRM ROUTES (All project endpoints require auth & client DB injection) ──
 router.use(authMiddleware);
@@ -26,8 +28,8 @@ router.get("/:id", projectController.getProjectById);
 
 // Creation & Stage update
 router.post("/", authorizeRoles(ROLE_SUPER_ADMIN, ROLE_MANAGER), projectController.createProject);
-router.put("/:id/stage", authorizeRoles(ROLE_SUPER_ADMIN, ROLE_MANAGER, ROLE_SITE_ENGINEER), projectController.updateProjectStage);
-router.put("/:id", authorizeRoles(ROLE_SUPER_ADMIN, ROLE_MANAGER, ROLE_SITE_ENGINEER), projectController.updateProject);
+router.put("/:id/stage", allowProjectEditor, projectController.updateProjectStage);
+router.put("/:id", allowProjectEditor, projectController.updateProject);
 
 // Only Super Admin can delete a project
 router.delete("/:id", authorizeRoles(ROLE_SUPER_ADMIN, ROLE_MANAGER), projectController.deleteProject);

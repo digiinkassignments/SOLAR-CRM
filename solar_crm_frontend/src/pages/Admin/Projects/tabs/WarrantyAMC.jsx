@@ -100,7 +100,7 @@ const addDaysToDate = (baseDateStr, days) => {
   }
 };
 
-export default function WarrantyAMC({ project, projectId }) {
+export default function WarrantyAMC({ project, projectId, readOnly = false }) {
   const targetProjectId = project?.id || projectId;
 
   // Use the project's actual handover date when recorded; leave dates blank otherwise.
@@ -113,7 +113,7 @@ export default function WarrantyAMC({ project, projectId }) {
     try { const response = await api.get('/amc-plans'); setCompanyPlans(response.data.plans || []); setPlanError(''); }
     catch { setPlanError('Could not load company AMC plans. Retry before selecting a plan.'); }
   }, []);
-  useEffect(() => { loadPlans(); }, [loadPlans]);
+  useEffect(() => { if (!readOnly) loadPlans(); }, [loadPlans, readOnly]);
   const [warrantyData, setWarrantyData] = useState(null);
   const [visits, setVisits] = useState([]);
   const [scheduledVisits, setScheduledVisits] = useState([]);
@@ -500,7 +500,7 @@ export default function WarrantyAMC({ project, projectId }) {
 
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 3, alignItems: { sm: 'center' }, justifyContent: 'space-between' }}>
         <Typography variant="body2" color="text.secondary">AMC plans are defined by your company. Select a plan explicitly for each contract.</Typography>
-        <AmcPlanManager onChanged={loadPlans} />
+        {!readOnly && <AmcPlanManager onChanged={loadPlans} />}
       </Stack>
       {planError && <Alert severity="error" sx={{ mb: 2 }} action={<Button onClick={loadPlans}>Retry</Button>}>{planError}</Alert>}
       {!warrantyData && <Alert severity="info" sx={{ mb: 3 }}>No warranty or AMC record has been saved. Values below are draft setup values; confirm dates, terms and hardware details before saving.</Alert>}
@@ -1149,7 +1149,7 @@ export default function WarrantyAMC({ project, projectId }) {
               >
                 3. Paid Annual Maintenance Contract (AMC) Setup
               </Typography>
-              <Box sx={{ mb: 2 }}><AmcPlanManager onChanged={loadPlans} /></Box>
+              <Box sx={{ mb: 2 }}>{!readOnly && <AmcPlanManager onChanged={loadPlans} />}</Box>
               {!companyPlans.some(p => Number(p.is_active)) && <Alert severity="info" sx={{ mb: 2 }}>No active company plans. Create a plan before selecting a new AMC contract.</Alert>}
               <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Selecting a plan copies its fee, service frequency and term. Review the contract amount and dates before saving.</Typography>
 

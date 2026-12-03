@@ -284,7 +284,7 @@ const useSnackbar = () => {
   return { snackbar, showSnackbar, hideSnackbar };
 };
 
-export default function InstallationProgress({ project, projectId }) {
+export default function InstallationProgress({ project, projectId, readOnly = false }) {
   const targetProjectId = project?.id || projectId;
 
   const [logs, setLogs] = useState([]);
@@ -381,8 +381,8 @@ export default function InstallationProgress({ project, projectId }) {
   }, []);
 
   useEffect(() => {
-    fetchStock();
-  }, [fetchStock]);
+    if (!readOnly) fetchStock();
+  }, [fetchStock, readOnly]);
 
   const filteredStockItems = useMemo(() => {
     if (!stockSearch.trim()) return stockItems;

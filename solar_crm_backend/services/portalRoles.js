@@ -27,6 +27,7 @@ const permissions = {
   'application-manager': [
     'dashboard:view',
     'projects:view',
+    'projects:edit',
     'subsidies:view',
     'subsidies:edit',
     'loans:view',
@@ -87,6 +88,12 @@ function allowed(role, method, pathname) {
   }
   if (role === 'application-manager' && /^\/api\/(subsidy|loans)(?:\/|$)/.test(p)) return true;
   if (role === 'application-manager' && read && /^\/api\/projects(?:\/|$)/.test(p)) return true;
+  if (role === 'application-manager') {
+    // Project editors need the stock and AMC catalogues, without catalogue administration.
+    if (read && ['/api/stock/items','/api/amc-plans'].includes(p)) return true;
+    if (method === 'PUT' && /^\/api\/projects\/[\w-]+(?:\/stage)?$/.test(p)) return true;
+    if (['POST','PUT'].includes(method) && /^\/api\/projects\/[\w-]+\/(inspection|commissioning|final-inspection|handover|installation-logs(?:\/\d+(?:\/photos)?)?|warranty(?:\/visits(?:\/\d+)?)?)$/.test(p)) return true;
+  }
   return false;
 }
 module.exports = { portalRole, ensurePortalRoles, allowed, permissions };

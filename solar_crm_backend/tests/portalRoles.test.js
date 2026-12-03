@@ -8,7 +8,7 @@ test('each portal permits its own modules and denies unrelated administration',(
  assert.equal(policy.allowed('finance','GET','/api/subsidy/list'),true);
  assert.equal(policy.allowed('finance','POST','/api/subsidy/apply'),false);
  assert.equal(policy.allowed('application-manager','GET','/api/invoices'),false);
- assert.equal(policy.allowed('application-manager','GET','/api/stock/items'),false);
+ assert.equal(policy.allowed('application-manager','GET','/api/stock/items'),true);
  assert.equal(policy.allowed('finance','PUT','/api/leads/2'),false);
  assert.equal(policy.allowed('finance','GET','/api/leads/2'),true);
  assert.equal(policy.allowed('application-manager','GET','/api/leads/2/followups'),false);
@@ -32,9 +32,16 @@ test('finance privilege is resolved from current tenant role, not arbitrary JWT 
  assert.equal((await request({path:'/api/users'})).code,403);
  assert.equal((await request({path:'/api/subsidy/list'})).next,true); // Dedicated tracker guard provides masked read-only data.
 });
-test('application manager reaches projects read-only alongside subsidy and loans',async()=>{
+test('application manager edits project workflows without unrelated administration',async()=>{
  for(const path of ['/api/projects','/api/projects/stats','/api/projects/3','/api/projects/3/inspection'])assert.equal((await request({role:'Application Manager',path})).next,true,path);
- for(const method of ['POST','PUT','DELETE'])assert.equal((await request({role:'Application Manager',path:'/api/projects/3',method})).code,403);
+ assert.equal((await request({role:'Application Manager',path:'/api/projects/3',method:'PUT'})).next,true);
+ for(const method of ['POST','DELETE'])assert.equal((await request({role:'Application Manager',path:'/api/projects/3',method})).code,403);
+ for(const path of ['/api/projects/PRJ-test/inspection','/api/projects/3/installation-logs','/api/projects/3/installation-logs/5/photos','/api/projects/3/commissioning','/api/projects/3/final-inspection','/api/projects/3/handover','/api/projects/3/warranty','/api/projects/3/warranty/visits'])for(const method of ['POST','PUT'])assert.equal((await request({role:'Application Manager',path,method})).next,true,path);
+ for(const path of ['/api/stock/items','/api/amc-plans']){
+   assert.equal((await request({role:'Application Manager',path})).next,true);
+   assert.equal((await request({role:'Application Manager',path,method:'POST'})).code,403);
+ }
+ for(const path of ['/api/projects/3/unknown-action','/api/invoices','/api/stock/transactions','/api/users'])assert.equal((await request({role:'Application Manager',path,method:'POST'})).code,403,path);
  assert.equal((await request({role:'Finance',path:'/api/projects'})).code,403);
  assert.equal((await request({role:'Application Manager',path:'/api/subsidy/apply',method:'POST'})).next,true);
  assert.equal((await request({role:'Application Manager',path:'/api/loans'})).next,true);

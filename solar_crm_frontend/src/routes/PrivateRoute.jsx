@@ -1,5 +1,5 @@
 import React from "react";
-import { Navigate, Outlet } from "react-router-dom";
+import { Navigate, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import usePlanFeatures from "../hooks/usePlanFeatures";
 
@@ -13,6 +13,7 @@ import {portalRole,homePath} from "../utils/portalRoles";
 
 const PrivateRoute = ({ allowedRoles = [] }) => {
   const { user, token, loading } = useAuth();
+  const location = useLocation();
   const { can, loading: planLoading } = usePlanFeatures();
 
   // 1. Context re-hydration wait
@@ -29,7 +30,12 @@ const PrivateRoute = ({ allowedRoles = [] }) => {
   const roleId = Number(user?.role_id) || 0;
   const portal=portalRole(user);
   if(portal && Number(user.is_password_changed)===0)return <Navigate to="/change-password" replace/>;
-  if(portal && !allowedRoles.some(role=>role.toLowerCase()===userRole)) return <Navigate to={homePath(user)} replace/>;
+  if(portal && !allowedRoles.some(role=>role.toLowerCase()===userRole)) {
+    // Shared/older project links must retain the project destination in this portal.
+    const destination = portal === 'application-manager' && /^\/projects(?:\/|$)/.test(location.pathname)
+      ? `/applications${location.pathname}${location.search}${location.hash}` : homePath(user);
+    return <Navigate to={destination} replace/>;
+  }
   const isCustomRole = !portal && (roleId > 4 || user?.is_system === 0) && allowedRoles.includes("Admin");
 
   // Custom roles use AdminLayout (sidebar filters dynamically by permissions)

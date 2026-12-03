@@ -170,13 +170,21 @@ const getHandover = async (db, projectId) => {
 
 const cleanDate = (d) => require('../services/subsidyRules').dateOnly(d);
 
+// Existing nullable/blank commercial fields are not numeric values.
+const optionalMoney = (value) => {
+  if (value === null || value === undefined || String(value).trim() === '') return null;
+  const amount = Number(value);
+  if (!Number.isFinite(amount)) throw Object.assign(new Error('Enter a valid handover payment amount.'), {status:422});
+  return amount;
+};
+
 const createHandover = async (db, projectId, data, userId) => {
   await ensureHandoverTable(db);
   const reviewToken = data.review_token || `rev-${projectId}-${Date.now().toString(36)}`;
 
-  const cVal = data.contract_value !== undefined ? parseFloat(data.contract_value) : null;
-  const aPaid = data.amount_paid !== undefined ? parseFloat(data.amount_paid) : null;
-  const bDue = (cVal !== null && aPaid !== null) ? (cVal - aPaid) : (data.balance_due !== undefined ? parseFloat(data.balance_due) : null);
+  const cVal = optionalMoney(data.contract_value);
+  const aPaid = optionalMoney(data.amount_paid);
+  const bDue = (cVal !== null && aPaid !== null) ? (cVal - aPaid) : (optionalMoney(data.balance_due));
   const pStat = data.payment_status || (bDue !== null ? (bDue <= 0 ? "Paid" : aPaid > 0 ? "Partially Paid" : "Pending") : null);
 
   const cleanHoDate = cleanDate(data.handover_date);
@@ -262,9 +270,9 @@ const createHandover = async (db, projectId, data, userId) => {
 
 const updateHandover = async (db, projectId, data) => {
   await ensureHandoverTable(db);
-  const cVal = data.contract_value !== undefined ? parseFloat(data.contract_value) : null;
-  const aPaid = data.amount_paid !== undefined ? parseFloat(data.amount_paid) : null;
-  const bDue = (cVal !== null && aPaid !== null) ? (cVal - aPaid) : (data.balance_due !== undefined ? parseFloat(data.balance_due) : null);
+  const cVal = optionalMoney(data.contract_value);
+  const aPaid = optionalMoney(data.amount_paid);
+  const bDue = (cVal !== null && aPaid !== null) ? (cVal - aPaid) : (optionalMoney(data.balance_due));
   const pStat = data.payment_status || (bDue !== null ? (bDue <= 0 ? "Paid" : aPaid > 0 ? "Partially Paid" : "Pending") : null);
 
   const cleanHoDate = cleanDate(data.handover_date);

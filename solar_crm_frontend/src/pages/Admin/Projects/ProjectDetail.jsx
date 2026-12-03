@@ -1,5 +1,5 @@
 import { uiColors } from '../../../theme/tokens';
-import { workspacePrefix } from '../../../utils/portalRoles';
+import { portalRole, workspacePrefix } from '../../../utils/portalRoles';
 import { useState, useEffect, useCallback } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { useAuth } from "../../../context/AuthContext";
@@ -90,7 +90,8 @@ export default function ProjectDetail() {
   const roleName = (user?.role_name || user?.role || "").toLowerCase();
   const isManager = Number(user?.role_id) === 2 || roleName.includes("manager");
   const isEngineer = Number(user?.role_id) === 4 || roleName.includes("engineer");
-  const canEdit = [1, 2, 4].includes(Number(user?.role_id));
+  const isApplicationManager = portalRole(user) === 'application-manager';
+  const canEdit = isApplicationManager || [1, 2, 4].includes(Number(user?.role_id));
   const canDelete = [1,2].includes(Number(user?.role_id));
   const projectPrefix = isEngineer ? "/engineer" : workspacePrefix(user);
   const projectBasePath = `${projectPrefix}/projects`;
@@ -1075,7 +1076,7 @@ export default function ProjectDetail() {
         {activeTab === 3 && (
           <Box sx={{ mt: 1 }}>
             <Box component="fieldset" disabled={!canEdit} sx={{ border: 0, p: 0, m: 0, minWidth: 0 }}>
-              <InstallationProgress project={project} projectId={project?.id || id} />
+              <InstallationProgress readOnly={!canEdit} project={project} projectId={project?.id || id} />
             </Box>
           </Box>
         )}
@@ -1102,7 +1103,7 @@ export default function ProjectDetail() {
         {activeTab === 6 && (
           <Box sx={{ mt: 1 }}>
             <Box component="fieldset" disabled={!canEdit} sx={{ border: 0, p: 0, m: 0, minWidth: 0 }}>
-              <CustomerHandover project={project} projectId={project?.id || id} />
+              <CustomerHandover allowInvoiceLookup={!isApplicationManager} readOnly={!canEdit} project={project} projectId={project?.id || id} />
             </Box>
           </Box>
         )}
@@ -1111,7 +1112,7 @@ export default function ProjectDetail() {
         {activeTab === 7 && (
           <Box sx={{ mt: 1 }}>
             <Box component="fieldset" disabled={!canEdit} sx={{ border: 0, p: 0, m: 0, minWidth: 0 }}>
-              <WarrantyAMC project={project} projectId={project?.id || id} />
+              <WarrantyAMC readOnly={!canEdit} project={project} projectId={project?.id || id} />
             </Box>
           </Box>
         )}

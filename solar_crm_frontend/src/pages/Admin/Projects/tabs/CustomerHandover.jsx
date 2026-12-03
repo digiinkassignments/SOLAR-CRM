@@ -115,7 +115,7 @@ const DEFAULT_DOSSIER_CHECKLIST = [
   { id: "om_manual", label: "Customer Operation & Emergency Shutdown Safety Manual", checked: false, required: false },
 ];
 
-export default function CustomerHandover({ project, projectId }) {
+export default function CustomerHandover({ project, projectId, readOnly = false, allowInvoiceLookup = true }) {
   const targetProjectId = project?.id || projectId;
 
   // Sensible default dates: Handover 2 days after Final Inspection (12 Nov 2026)
@@ -272,7 +272,7 @@ export default function CustomerHandover({ project, projectId }) {
       }
 
       // If no direct project contract cost is set, fallback to matching invoices
-      if (gross === 0) {
+      if (gross === 0 && !readOnly && allowInvoiceLookup) {
         try {
           const invRes = await axios.get(getApiUrl(`/invoices`), { headers: getAuthHeader() });
           const invList = invRes.data?.data || invRes.data?.invoices || [];
@@ -309,7 +309,7 @@ export default function CustomerHandover({ project, projectId }) {
     } finally {
       setLoading(false);
     }
-  }, [targetProjectId, project, defaultHandoverDate]);
+  }, [targetProjectId, project, defaultHandoverDate, readOnly, allowInvoiceLookup]);
 
   useEffect(() => {
     fetchHandoverAndFinancials();

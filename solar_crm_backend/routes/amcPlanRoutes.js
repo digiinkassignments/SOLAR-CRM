@@ -2,7 +2,8 @@ const router = require('express').Router();
 const { verifyToken } = require('../middleware/authMiddleware');
 const plans = require('../services/amcPlans');
 router.use(verifyToken, (req, res, next) => {
-  if (![1, 2].includes(Number(req.user?.role_id))) return res.sendStatus(403);
+  const applicationReader = req.method === 'GET' && req.portalRole === 'application-manager';
+  if (![1, 2].includes(Number(req.user?.role_id)) && !applicationReader) return res.sendStatus(403);
   if (req.clientInfo?.id && req.user?.client_id && Number(req.user.client_id) !== Number(req.clientInfo.id)) return res.status(403).json({ message: 'Sign in to this company again.' });
   if (req.method !== 'GET' && Number(req.user.role_id) !== 1) return res.status(403).json({ message: 'Only the company administrator can edit AMC plans.' });
   next();
