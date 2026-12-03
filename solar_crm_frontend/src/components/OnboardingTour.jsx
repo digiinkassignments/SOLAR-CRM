@@ -232,6 +232,7 @@ const OnboardingTour = () => {
 
     return () => {
       clearTimeout(timer);
+      if (driverObj.isActive()) driverObj.destroy();
       styleEl.remove();
     };
   }, []);

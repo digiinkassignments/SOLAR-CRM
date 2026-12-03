@@ -1,3 +1,4 @@
+import CalendarShortcut from "../CalendarShortcut";
 import {portalRole} from "../../utils/portalRoles";
 import useWorkspaceNavigate from "../../hooks/useWorkspaceNavigate";
 import ReminderInbox from "../ReminderInbox";
@@ -37,6 +38,7 @@ const API_BASE_URL =
 
 // Dynamic Breadcrumbs and Page Title Mapping
 const getPageMetadata = (pathname) => {
+  if (pathname.includes("/calendar")) return {title:"Calendar",breadcrumb:"Calendar"};
   if (pathname.startsWith("/team")) return { title: "Sales Team", breadcrumb: "Team" };
   if (pathname.startsWith("/followups")) return { title: "Team Follow-ups", breadcrumb: "Follow-ups" };
   if (pathname.startsWith("/stock")) return { title: "Stock Management", breadcrumb: "Stock" };
@@ -250,7 +252,7 @@ const Navbar = ({ handleDrawerToggle, handleToggleCollapse, collapsed, sidebarWi
 
           {/* RIGHT SECTION: Interactive Profile Area + Fullscreen */}
           <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 1.2, sm: 2 } }}>
-            <ReminderInbox />
+            <CalendarShortcut /><ReminderInbox />
             <Tooltip title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}>
               <IconButton
                 onClick={toggleFullscreen}

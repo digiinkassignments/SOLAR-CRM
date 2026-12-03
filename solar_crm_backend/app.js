@@ -42,6 +42,7 @@ app.use((req, res, next) => {
 app.use('/api/enquiry', require('./routes/publicEnquiryRoutes'));
 app.use(require('./middleware/sessionGuard'));
 app.use('/api/auth/sessions', require('./routes/sessionRoutes'));
+app.use('/api/calendar', require('./routes/calendarRoutes'));
 app.use(require('./middleware/portalContext'));
 app.use('/api/portals', require('./routes/portalRoutes'));
 app.use(require('./middleware/managerContext'));

@@ -1,3 +1,4 @@
+import CalendarShortcut from "../components/CalendarShortcut";
 import ReminderInbox from "../components/ReminderInbox";
 import React, { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -22,6 +23,7 @@ import FullscreenExitIcon from "@mui/icons-material/FullscreenExit";
 import AccountCircleOutlinedIcon from "@mui/icons-material/AccountCircleOutlined";
 
 const getEngineerPageMetadata = (pathname) => {
+  if (pathname.includes("/calendar")) return {title:"Calendar",breadcrumb:"Calendar"};
   if (pathname.includes('/engineer/subsidies')) return { title:'Subsidy Tracker',breadcrumb:'Subsidy Tracker' };
   if (pathname.includes("/engineer/tasks")) return { title: "My Tasks & Blockers", breadcrumb: "Tasks" };
   if (pathname.includes("/engineer/service")) return { title: "Service & AMC", breadcrumb: "Service" };
@@ -126,7 +128,7 @@ export default function EngineerNavbar({
         {/* RIGHT ACTIONS */}
         <GlobalSearch />
         <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexShrink: 0 }}>
-          <ReminderInbox />
+          <CalendarShortcut /><ReminderInbox />
             <Tooltip title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}>
             <IconButton onClick={toggleFullscreen} sx={{ display:{xs:"none",sm:"inline-flex"}, color: "#64748B" }}>
               {isFullscreen ? <FullscreenExitIcon /> : <FullscreenIcon />}

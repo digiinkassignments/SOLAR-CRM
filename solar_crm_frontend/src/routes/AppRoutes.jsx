@@ -1,3 +1,5 @@
+import CalendarTaskPage from "../pages/Calendar/CalendarTaskPage";
+import CalendarWorkspace from "../pages/Calendar/CalendarWorkspace";
 import LoginSessions from "../pages/Sessions/LoginSessions";
 import RoleDashboardWorkspace from "../components/RoleDashboardWorkspace";
 import LeadRecordPage from '../pages/Leads/LeadRecordPage';
@@ -139,11 +141,14 @@ function RedirectToEngineerProject() {
   return <Navigate to={`/engineer/projects/${id}`} replace />;
 }
 
+function CalendarLayout(){const {user}=useAuth();return Number(user?.role_id)===3?<SalesLayout/>:Number(user?.role_id)===4?<EngineerLayout/>:Number(user?.role_id)===2?<ManagerLayout/>:<AdminLayout suppressTour/>;}
+
 const AppRoutes = () => {
   return (
     <BrowserRouter>
       <WorkspaceLoadingScreen />
       <Routes>
+        <Route element={<PrivateRoute />}><Route element={<SubscriptionGuard><CalendarLayout /></SubscriptionGuard>}><Route path="/calendar" element={<CalendarWorkspace />} /><Route path="/calendar/tasks/:id" element={<CalendarTaskPage />} /></Route></Route>
         <Route path="/enquire" element={<SolarEnquiry />} />
         <Route path="/"                element={<HomeOrLogin />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />

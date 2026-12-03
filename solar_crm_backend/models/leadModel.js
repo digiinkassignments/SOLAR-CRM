@@ -811,8 +811,8 @@ const addFollowup = async (leadId, data, createdBy, db = defaultDb) => {
 
   await require('../services/leadActivityEvents').prepare(db);
   const [result] = await db.query(
-    `INSERT INTO lead_followups (lead_id, note, followup_type, status_after_followup, follow_up_date, created_by)
-     VALUES (?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO lead_followups (lead_id, note, followup_type, status_after_followup, follow_up_date, created_by, next_action, next_follow_up_time)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       leadId,
       note,
@@ -820,6 +820,8 @@ const addFollowup = async (leadId, data, createdBy, db = defaultDb) => {
       status_after_followup || null,
       effectiveFollowupDate,
       createdBy,
+      data.next_action || null,
+      data.next_follow_up_time || null,
     ]
   );
 

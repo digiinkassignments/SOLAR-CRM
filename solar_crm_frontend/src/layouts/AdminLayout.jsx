@@ -16,7 +16,7 @@ const EXPANDED_SIDEBAR_WIDTH = 260;
 const COLLAPSED_SIDEBAR_WIDTH = 76;
 const NAVBAR_HEIGHT = 64;
 
-const AdminLayout = () => {
+const AdminLayout = ({suppressTour=false}) => {
   const {user}=useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -33,7 +33,7 @@ const AdminLayout = () => {
 
   return (
     <Box sx={{ display: "flex", minHeight: "100vh", backgroundColor: uiColors.background }}>
-      {!portalRole(user) && <OnboardingTour role="admin" />}
+      {!suppressTour && !portalRole(user) && <OnboardingTour role="admin" />}
       {/* Fixed Navbar */}
       <Navbar
         handleDrawerToggle={handleDrawerToggle}

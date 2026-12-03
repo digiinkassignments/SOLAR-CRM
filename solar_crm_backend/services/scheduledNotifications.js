@@ -16,5 +16,5 @@ async function processTenant(db,now=new Date()){const settings=await workflow.pr
 }
 let running=false;
 async function run(now=new Date()){if(running)return;running=true;try{const[clients]=await masterDb.query("SELECT db_name FROM clients WHERE status='Active'");for(const client of clients){try{await processTenant(getClientPool(client.db_name),now);}catch(error){console.error('Tenant reminder job failed:',error.code||'REMINDER_FAILED');}}}finally{running=false;}}
-function startScheduledNotifications(){cron.schedule('* * * * *',()=>run().catch(error=>console.error('Reminder scheduler failed:',error.code||'SCHEDULER_FAILED')),{timezone:'UTC'});console.log('Tenant-aware reminders started; timezone comes from company sales settings.');}
+function startScheduledNotifications(){require('./calendar/worker').start();cron.schedule('* * * * *',()=>run().catch(error=>console.error('Reminder scheduler failed:',error.code||'SCHEDULER_FAILED')),{timezone:'UTC'});console.log('Tenant-aware reminders started; timezone comes from company sales settings.');}
 module.exports={startScheduledNotifications,processTenant,deliver};

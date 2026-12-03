@@ -741,7 +741,7 @@ function RecordEditor({
       flexWrap: 'wrap'
     }}><Button disabled={busy} onClick={onClose}>Cancel</Button><Button disabled={busy} variant="outlined" onClick={() => save(false)}>Save draft</Button><Button disabled={busy} variant="contained" onClick={() => save(true)}>{busy ? 'Saving…' : kind === 'survey' ? 'Complete survey' : 'Submit for review'}</Button></DialogActions></Dialog>;
 }
-function ActionDialog({
+export function ActionDialog({
   dialog,
   resource,
   resourceType,
