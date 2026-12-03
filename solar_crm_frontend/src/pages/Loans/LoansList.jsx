@@ -1,3 +1,7 @@
+import FinanceSummary from '../Finance/FinanceSummary';
+import TaskAltIcon from '@mui/icons-material/TaskAlt';
+import PendingActionsIcon from '@mui/icons-material/PendingActions';
+import PaymentsOutlinedIcon from '@mui/icons-material/PaymentsOutlined';
 import { uiColors } from '../../theme/tokens';
 import { useState, useEffect, useCallback, useRef } from "react";
 import {
@@ -639,18 +643,11 @@ export default function LoansList() {
   const money = value => value == null ? "Not recorded" : new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(value) || 0);
   return (
     <Box>
-      <Alert severity="info" sx={{mb:2}}>
-        <Typography variant="body2" sx={{fontWeight:700}}>Application ? lender review ? sanction ? actual disbursement</Typography>
-        <Typography variant="body2">Confirm KYC, electricity bill, quotation, feasibility and income evidence with the selected lender. Jan Samarth is an application channel. Sanction is approval, not a receipt. Record bank queries during review.</Typography>
-        <Typography variant="body2" sx={{mt:0.5}}>Some lenders pay in tranches. This tracker records one cumulative disbursement amount; it does not reconcile individual tranches. Subsidy credit to the borrower's loan account is separate from EPC collections. Confirm moratorium, first EMI and revised repayment terms with the bank.</Typography>
-      </Alert>
-      <Box sx={{ display:"flex",flexWrap:"wrap",alignItems:"center",justifyContent:"space-between",gap:2,mb:2.5 }}>
+      <Paper variant="outlined" sx={{p:2,mb:2}}><Box sx={{ display:"flex",flexWrap:"wrap",alignItems:"center",justifyContent:"space-between",gap:2,mb:2.5 }}>
         <Box sx={{ flex:"1 1 280px",minWidth:0 }}><Typography component="h2" variant="h5" sx={{fontWeight:700}}>Solar loan applications</Typography><Typography variant="body2" color="text.secondary" sx={{mt:0.5}}>Manage lender follow-ups, sanctions, disbursements and documents.</Typography></Box>
-        <Stack direction="row" sx={{gap:1,flexWrap:"wrap"}}><Button variant="outlined" startIcon={<RefreshIcon />} disabled={loading} onClick={()=>{fetchLoans();fetchStats();}}>Refresh</Button><Button variant="contained" startIcon={<AddIcon />} onClick={()=>setCreateModalOpen(true)} sx={{ bgcolor:"#005BAC", "&:hover":{bgcolor:"#004785"} }}>New loan record</Button></Stack>
-      </Box>
-      <Box sx={{display:"grid",gridTemplateColumns:{xs:"repeat(2,minmax(0,1fr))",lg:"repeat(4,minmax(0,1fr))"},gap:2,mb:2.5}}>
-        {[["Total requests",stats.total_loans,"#0F172A","#FFFFFF"],["In process",stats.in_process_loans,"#D97706","#FFFBEB"],["Sanctioned",stats.sanctioned_loans,"#16A34A","#F0FDF4"],["Disbursed",stats.disbursed_loans,"#059669","#ECFDF5"]].map(([label,value,color,bg])=><Paper variant="outlined" key={label} sx={{p:2.5,bgcolor:bg,boxShadow:"none"}}><Typography variant="body2" sx={{color,fontWeight:600}}>{label}</Typography><Typography sx={{fontSize:30,fontWeight:700,color,mt:0.5,fontVariantNumeric:"tabular-nums"}}>{value || 0}</Typography></Paper>)}
-      </Box>
+        <Stack direction="row" sx={{gap:1,flexWrap:"wrap"}}><Button variant="outlined" startIcon={<RefreshIcon />} disabled={loading} onClick={()=>{fetchLoans();fetchStats();}}>Refresh</Button><Button variant="contained" startIcon={<AddIcon />} onClick={()=>setCreateModalOpen(true)} sx={{ bgcolor:COLORS.primary, "&:hover":{bgcolor:COLORS.primaryHover} }}>New loan record</Button></Stack>
+      </Box></Paper>
+      <FinanceSummary items={[{label:'Total requests',value:stats.total_loans,Icon:AccountBalanceIcon},{label:'In process',value:stats.in_process_loans,Icon:PendingActionsIcon,color:'#B45309',bg:'#FFFBEB'},{label:'Sanctioned',value:stats.sanctioned_loans,Icon:TaskAltIcon,color:'#15803D',bg:'#F0FDF4'},{label:'Disbursed',value:stats.disbursed_loans,Icon:PaymentsOutlinedIcon,color:'#047857',bg:'#ECFDF5'}]}/>
       <Paper variant="outlined" sx={{p:2,mb:2.5,boxShadow:"none"}}>
         <Box component="form" onSubmit={e=>{e.preventDefault();setSearch(searchInput);setPage(0);}} sx={{display:"flex",flexWrap:"wrap",alignItems:"center",gap:1.5}}>
           <TextField label="Search loans" placeholder="Customer, lender or reference" size="small" value={searchInput} onChange={e=>setSearchInput(e.target.value)} sx={{flex:"2 1 220px",minWidth:0}} />
@@ -658,21 +655,26 @@ export default function LoansList() {
           <TextField select label="Lender" size="small" value={selectedBank} onChange={e=>{setSelectedBank(e.target.value);setPage(0);}} sx={{flex:"1 1 210px",minWidth:0}}><MenuItem value="All">All lenders</MenuItem>{POPULAR_BANKS.map(bank=><MenuItem key={bank} value={bank}>{bank}</MenuItem>)}</TextField>
           <Button type="submit" variant="outlined">Search</Button>
           {(search||selectedStage!=="All"||selectedBank!=="All")&&<Button onClick={()=>{setSearch("");setSearchInput("");setSelectedStage("All");setSelectedBank("All");setPage(0);}}>Clear filters</Button>}
-          <ToggleButtonGroup value={viewMode} exclusive size="small" onChange={(_,value)=>value&&setViewMode(value)} aria-label="Loan view"><ToggleButton value="cards" aria-label="Loan card view"><ViewListOutlinedIcon fontSize="small" /></ToggleButton><ToggleButton value="table" aria-label="Loan table view"><TableChartOutlinedIcon fontSize="small" /></ToggleButton></ToggleButtonGroup>
+          <ToggleButtonGroup value={viewMode} exclusive size="small" onChange={(_,value)=>value&&setViewMode(value)} aria-label="Loan view"><ToggleButton value="cards" aria-label="Loan card view"><ViewListOutlinedIcon fontSize="small" />Box</ToggleButton><ToggleButton value="table" aria-label="Loan table view"><TableChartOutlinedIcon fontSize="small" />Table</ToggleButton></ToggleButtonGroup>
         </Box>
       </Paper>
-      <Alert severity="info" sx={{mb:2.5}}>A sanction is an approval, not a payment. Record the actual disbursed amount and date; record subsidy adjustment only after lender confirmation. Creating a CRM record does not submit a bank application.</Alert>
+      <Box component="details" sx={{mb:2,p:1.5,border:"1px solid #E2E8F0",borderRadius:"10px",bgcolor:"white"}}><Typography component="summary" sx={{cursor:"pointer",fontSize:"0.78rem",fontWeight:700}}>Loan recording guide</Typography>      <Alert severity="info" sx={{mb:2}}>
+        <Typography variant="body2" sx={{fontWeight:700}}>Application / lender review / sanction / actual disbursement</Typography>
+        <Typography variant="body2">Confirm KYC, electricity bill, quotation, feasibility and income evidence with the selected lender. Jan Samarth is an application channel. Sanction is approval, not a receipt. Record bank queries during review.</Typography>
+        <Typography variant="body2" sx={{mt:0.5}}>Some lenders pay in tranches. This tracker records one cumulative disbursement amount; it does not reconcile individual tranches. Subsidy credit to the borrower's loan account is separate from EPC collections. Confirm moratorium, first EMI and revised repayment terms with the bank.</Typography>
+      </Alert>
+<Alert severity="info" sx={{mt:1}}>A sanction is an approval, not a payment. Record the actual disbursed amount and date; record subsidy adjustment only after lender confirmation. Creating a CRM record does not submit a bank application.</Alert></Box>
       <Typography variant="body2" color="text.secondary" role="status" sx={{mb:2}}>{loading ? "Loading loan records..." : `${totalCount} loan records`}</Typography>
       {loadError ? <Alert severity="error" action={<Button color="inherit" onClick={fetchLoans}>Retry</Button>}>{loadError}</Alert>
        : loading ? <Box sx={{display:"grid",gap:2}}>{[1,2,3].map(i=><Skeleton key={i} variant="rounded" height={120} />)}</Box>
        : loans.length===0 ? <Paper variant="outlined" sx={{p:5,textAlign:"center",boxShadow:"none"}}><AccountBalanceIcon sx={{fontSize:36,color:"text.secondary",mb:1}}/><Typography variant="h6">No loan records found</Typography><Typography color="text.secondary" sx={{my:1}}>Record a financing request or adjust your filters.</Typography><Button variant="contained" onClick={()=>setCreateModalOpen(true)}>New loan record</Button></Paper>
        : viewMode==="table" ? <Paper variant="outlined" sx={{overflow:"hidden",boxShadow:"none"}}><TableContainer><Table size="small" sx={{minWidth:1000}} aria-label="Solar loan applications"><TableHead><TableRow>{["Customer / lender","Stage","Requested","Sanctioned","Disbursed","Actions"].map(label=><TableCell key={label}>{label}</TableCell>)}</TableRow></TableHead><TableBody>{loans.map(loan=>{const cfg=LOAN_STAGE_CONFIG[loan.loan_stage];const stopped=["Rejected","Withdrawn"].includes(loan.side_status);return <TableRow key={loan.id} hover><TableCell><Typography sx={{fontWeight:600}}>{loan.customer_name||loan.lead_name||"Customer"}</Typography><Typography variant="caption">{loan.bank_name}</Typography></TableCell><TableCell><Chip size="small" label={stopped?loan.side_status:loan.loan_stage} sx={{bgcolor:stopped?"#FEE2E2":cfg?.bg,color:stopped?"#DC2626":cfg?.color}}/></TableCell><TableCell>{money(loan.loan_amount_applied)}</TableCell><TableCell>{money(loan.sanctioned_amount)}</TableCell><TableCell>{money(loan.disbursed_amount)}</TableCell><TableCell><Button size="small" variant="outlined" onClick={()=>handleOpenDetail(loan)}>Open loan</Button></TableCell></TableRow>;})}</TableBody></Table></TableContainer></Paper>
-       : <Box sx={{display:"grid",gridTemplateColumns:{xs:"1fr",lg:"repeat(2,minmax(0,1fr))",xl:"repeat(3,minmax(0,1fr))"},gap:2}}>{loans.map(loan=>{
+       : <Box sx={{display:"grid",gridTemplateColumns:{xs:"1fr",lg:"minmax(0,1fr)",xl:"minmax(0,1fr)"},gap:2}}>{loans.map(loan=>{
          const cfg=LOAN_STAGE_CONFIG[loan.loan_stage]||LOAN_STAGE_CONFIG["Eligibility & Docs"];const stopped=["Rejected","Withdrawn"].includes(loan.side_status);const next=LOAN_STAGES[cfg.step];
-         return <Paper key={loan.id} variant="outlined" sx={{p:2.5,boxShadow:"none",display:"flex",flexDirection:"column",gap:2,borderColor:stopped?"#FCA5A5":COLORS.border}}>
+         return <Paper key={loan.id} variant="outlined" sx={{p:{xs:1.5,sm:2},boxShadow:"none",borderRadius:"12px",display:"flex",flexDirection:"column",gap:2,borderColor:stopped?"#FCA5A5":COLORS.border}}>
            <Box sx={{display:"flex",flexWrap:"wrap",justifyContent:"space-between",gap:1}}><Typography variant="h6" component="h3">{loan.customer_name||loan.lead_name||"Customer"}</Typography><Chip size="small" label={stopped?loan.side_status:cfg.label} sx={{bgcolor:stopped?"#FEE2E2":cfg.bg,color:stopped?"#DC2626":cfg.color}}/></Box>
            <Box><Typography sx={{fontWeight:600}}>{loan.bank_name||"Lender not recorded"}</Typography><Typography variant="caption">{loan.portal_application_no||"Application reference not recorded"}</Typography></Box>
-           <Box sx={{display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:2}}>{[["Requested",loan.loan_amount_applied],["Sanctioned",loan.sanctioned_amount],["Disbursed",loan.disbursed_amount],["Expected subsidy",loan.subsidy_expected]].map(([label,value])=><Box key={label}><Typography variant="caption">{label}</Typography><Typography sx={{fontWeight:700,fontVariantNumeric:"tabular-nums",color:label==="Disbursed"?"#059669":"inherit"}}>{money(value)}</Typography></Box>)}</Box>
+           <Box sx={{display:"grid",gridTemplateColumns:{xs:"repeat(2,minmax(0,1fr))",md:"repeat(4,minmax(0,1fr))"},gap:1.5}}>{[["Requested",loan.loan_amount_applied],["Sanctioned",loan.sanctioned_amount],["Disbursed",loan.disbursed_amount],["Expected subsidy",loan.subsidy_expected]].map(([label,value])=><Box key={label}><Typography variant="caption" fontWeight={700}>{label}</Typography><Typography sx={{fontWeight:700,fontVariantNumeric:"tabular-nums",color:label==="Disbursed"?"#059669":"inherit"}}>{money(value)}</Typography></Box>)}</Box>
            {loan.subsidy_credited_to_loan ? <Chip size="small" label="Subsidy adjustment recorded" sx={{alignSelf:"flex-start",bgcolor:"#CCFBF1",color:"#0D9488"}}/> : null}
            <Box sx={{mt:"auto"}}><Typography variant="caption">Stage {cfg.step} of {LOAN_STAGES.length}</Typography><LinearProgress variant="determinate" value={cfg.percent} aria-label="Loan workflow stage" sx={{height:6,borderRadius:3,mt:0.75,bgcolor:cfg.bg,"& .MuiLinearProgress-bar":{bgcolor:cfg.color}}}/></Box>
            <Stack direction="row" sx={{flexWrap:"wrap",gap:1,pt:1.5,borderTop:"1px solid",borderColor:"divider"}}><Button variant="outlined" size="small" onClick={()=>handleOpenDetail(loan)}>Open loan</Button>{stopped?<Button size="small" startIcon={<ReplayIcon/>} onClick={()=>handleOpenTryAnotherLender(loan)}>Change lender</Button>:next&&<Button variant="contained" size="small" onClick={()=>handleStepClick(loan,next)} sx={{bgcolor:cfg.color}}>Next: {next}</Button>}<IconButton aria-label={`Delete loan for ${loan.customer_name||"customer"}`} color="error" onClick={()=>handleDeleteLoan(loan.id,loan.customer_name)}><DeleteIcon fontSize="small"/></IconButton></Stack>
@@ -703,7 +705,7 @@ export default function LoansList() {
 
         <form onSubmit={handleCreateSubmit}>
           <DialogContent dividers sx={{ px: 3, py: 2.5, borderColor: COLORS.border }}>
-            <Stack spacing={2.5}>
+            <Stack spacing={2} sx={{"& > .MuiBox-root":{p:{xs:1.5,sm:2},bgcolor:"white",border:"1px solid #E2E8F0",borderRadius:"12px"}}}>
               {/* Select Customer / Lead */}
               <Box>
                 <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: "#111827", textTransform: "uppercase", mb: 0.8 }}>

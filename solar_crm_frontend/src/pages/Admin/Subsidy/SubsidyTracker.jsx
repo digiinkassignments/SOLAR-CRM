@@ -1,3 +1,8 @@
+import FinanceSummary from '../../Finance/FinanceSummary';
+import PendingActionsIcon from '@mui/icons-material/PendingActions';
+import TaskAltIcon from '@mui/icons-material/TaskAlt';
+import ElectricMeterIcon from '@mui/icons-material/ElectricMeter';
+import OpenInNewIconForCard from '@mui/icons-material/OpenInNew';
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import {
@@ -278,8 +283,8 @@ Current Portal Stage: ${row.portal_status}
   const openFile = row => navigate(`${base}/${row.lead_id}`);
   return (
     <Box>
-      <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 2, mb: 2.5 }}>
-        <Box sx={{ flex: "1 1 280px", minWidth: 0 }}>
+      <Paper variant="outlined" sx={{p:2,mb:2}}><Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 1.5, mb: 0 }}>
+        <Box sx={{ flex: "1 1 220px", minWidth: 0 }}>
           <Typography component="h2" variant="h5" sx={{ fontWeight: 700 }}>Subsidy applications</Typography>
           <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>Follow registration, DISCOM work, claim submission and actual subsidy credits.</Typography>
         </Box>
@@ -287,10 +292,8 @@ Current Portal Stage: ${row.portal_status}
           <Button variant="outlined" startIcon={<RefreshIcon />} disabled={loading} onClick={fetchSubsidies}>Refresh</Button>
           <Button variant="outlined" component="a" href="https://pmsuryaghar.gov.in/" target="_blank" rel="noopener noreferrer" endIcon={<OpenInNewIcon />}>National portal</Button>
         </Stack>
-      </Box>
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "repeat(2,minmax(0,1fr))", lg: "repeat(4,minmax(0,1fr))" }, gap: 2, mb: 2.5 }}>
-        {[["Tracked applications", stats.totalProjects, "#0F172A", "#FFFFFF"], ["Feasibility", stats.feasibility, "#6D28D9", "#F5F3FF"], ["Net metering", stats.netMeter, "#EA580C", "#FFF7ED"], ["Subsidy credited", stats.credited, "#047857", "#ECFDF5"]].map(([label,value,color,bg]) => <Paper key={label} variant="outlined" sx={{ p: 2.5, bgcolor: bg, boxShadow: "none" }}><Typography variant="body2" sx={{ color, fontWeight: 600 }}>{label}</Typography><Typography sx={{ fontSize: 30, fontWeight: 700, color, mt: 0.5, fontVariantNumeric: "tabular-nums" }}>{value}</Typography></Paper>)}
-      </Box>
+      </Box></Paper>
+      <FinanceSummary items={[{label:'Tracked applications',value:stats.totalProjects,Icon:AccountBalanceOutlinedIcon},{label:'Feasibility',value:stats.feasibility,Icon:TaskAltIcon,color:'#7C3AED',bg:'#F5F3FF'},{label:'Net metering',value:stats.netMeter,Icon:ElectricMeterIcon,color:'#B45309',bg:'#FFFBEB'},{label:'Subsidy credited',value:stats.credited,Icon:CheckIcon,color:'#15803D',bg:'#F0FDF4'}]}/>
       <Paper variant="outlined" sx={{ p: 2, mb: 2.5, boxShadow: "none" }}>
         <Box sx={{ display: "flex", flexWrap: "wrap", gap: 2, mb: 2 }}><Typography variant="body2">Expected subsidy: <strong>{money(stats.totalExpected)}</strong></Typography><Typography variant="body2" sx={{ color: "#047857" }}>Recorded credits: <strong>{money(stats.totalDisbursed)}</strong></Typography></Box>
         <Box component="form" onSubmit={handleSearchSubmit} sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1.5 }}>
@@ -298,20 +301,21 @@ Current Portal Stage: ${row.portal_status}
           <TextField select label="Portal milestone" size="small" value={selectedStatus} onChange={e=>{setSelectedStatus(e.target.value);setPage(0);}} sx={{ flex: "1 1 220px", minWidth: 0 }}><MenuItem value="All">All milestones</MenuItem>{Object.entries(PORTAL_STAGE_CONFIG).filter(([key])=>key!=="disbursed").map(([key,cfg])=><MenuItem key={key} value={key}>{cfg.label}</MenuItem>)}</TextField>
           <Button type="submit" variant="outlined">Search</Button>
           {(search || selectedStatus!=="All") && <Button onClick={handleClearFilters}>Clear filters</Button>}
-          <ToggleButtonGroup value={viewMode} exclusive size="small" onChange={(_,value)=>value&&setViewMode(value)} aria-label="Subsidy view"><ToggleButton value="box" aria-label="Subsidy card view"><ViewListOutlinedIcon fontSize="small" /></ToggleButton><ToggleButton value="table" aria-label="Subsidy table view"><TableChartOutlinedIcon fontSize="small" /></ToggleButton></ToggleButtonGroup>
+          <ToggleButtonGroup value={viewMode} exclusive size="small" onChange={(_,value)=>value&&setViewMode(value)} aria-label="Subsidy view"><ToggleButton value="box" aria-label="Subsidy card view"><ViewListOutlinedIcon fontSize="small" />Box</ToggleButton><ToggleButton value="table" aria-label="Subsidy table view"><TableChartOutlinedIcon fontSize="small" />Table</ToggleButton></ToggleButtonGroup>
         </Box>
       </Paper>
       {!!stats.stuckByStage?.length && <Stack direction="row" sx={{ gap:1,mb:2,flexWrap:'wrap' }}>{stats.stuckByStage.map(row=><Chip key={row.label} color="warning" variant="outlined" label={`${PORTAL_STAGE_CONFIG[row.label]?.label || row.label}: ${row.count} past target`} />)}</Stack>}
-      {canEdit && <Button variant="outlined" onClick={loadSyncReport} disabled={reportLoading} sx={{ mb: 2 }}>Sync &amp; legacy report</Button>}
+      
       {syncReport && <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
         <Stack direction="row" sx={{ justifyContent:'space-between',mb:1 }}><Typography fontWeight={700}>Subsidy synchronization review</Typography><Button onClick={()=>setSyncReport(null)}>Close</Button></Stack>
         <Typography variant="body2">Legacy manual credits to review: {syncReport.legacy_manual?.length || 0} · Ambiguous links: {syncReport.ambiguous_links?.length || 0} · Recent failed attempts: {syncReport.recent_failures?.length || 0}</Typography>
         <TableContainer sx={{ maxHeight:280,mt:1 }}><Table size="small"><TableHead><TableRow><TableCell>Project</TableCell><TableCell>Previous stage</TableCell><TableCell>Current stage</TableCell><TableCell>Tracker status</TableCell></TableRow></TableHead><TableBody>{(syncReport.legacy_manual || []).map(row=><TableRow key={row.project_id}><TableCell>{row.project_number || row.project_id}</TableCell><TableCell>{row.legacy_stage}</TableCell><TableCell>{row.current_stage}</TableCell><TableCell>{row.portal_status || 'Tracker not created'}</TableCell></TableRow>)}</TableBody></Table></TableContainer>
       </Paper>}
-      <Paper variant="outlined" sx={{ p: 2, mb: 2.5, display: 'flex', flexWrap: 'wrap', gap: 3 }}>
-        <Typography>Pending subsidy: <strong>{money(stats.pendingAmount || 0)}</strong> ? {stats.pendingProjects || 0} projects</Typography>
-        <Typography>Past follow-up target: <strong>{stats.stuck || 0}</strong></Typography>
-        <Typography>Credited this month: <strong>{money(stats.creditedMonth || 0)}</strong></Typography>
+      <Paper variant="outlined" sx={{ p: 2, mb: 2.5, display: 'flex', alignItems:'center',flexWrap: 'wrap', gap: 2 }}>
+        <Typography variant="body2">Pending subsidy: <strong>{money(stats.pendingAmount || 0)}</strong> / {stats.pendingProjects || 0} projects</Typography>
+        <Typography variant="body2">Past follow-up target: <strong>{stats.stuck || 0}</strong></Typography>
+        <Typography variant="body2">Credited this month: <strong>{money(stats.creditedMonth || 0)}</strong></Typography>
+        {canEdit && <Button variant="outlined" onClick={loadSyncReport} disabled={reportLoading} size="small" startIcon={<RefreshIcon/>}>Sync &amp; legacy report</Button>}
       </Paper>
       <Alert severity="info" sx={{ mb: 2.5 }}>Portal milestones are recorded by your team. Follow-up targets are internal reminders, not guaranteed government processing times. Loan disbursement and subsidy credit are separate receipts.</Alert>
       <Typography variant="body2" color="text.secondary" role="status" sx={{ mb: 2 }}>{loading ? "Loading applications..." : `${totalCount} applications`}</Typography>
@@ -327,12 +331,12 @@ Current Portal Stage: ${row.portal_status}
           <TableCell><Typography sx={{fontWeight:600}}>{money(row.expected_subsidy)}</Typography><Typography variant="caption" sx={{ color: "#047857" }}>Credited: {money(row.amount_received)}</Typography></TableCell>
           <TableCell><Stack direction="row" sx={{ gap: 1 }}><Button size="small" variant="contained" onClick={()=>openFile(row)}>Open file</Button><IconButton aria-label={`Copy application for ${row.customer_name}`} onClick={()=>handleCopyRowDataPack(row)}>{copiedKey===row.lead_id ? <CheckIcon fontSize="small" /> : <ContentCopyIcon fontSize="small" />}</IconButton></Stack></TableCell></TableRow>;
         })}</TableBody></Table></TableContainer></Paper>
-       : <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", lg: "repeat(2,minmax(0,1fr))" }, gap: 2 }}>{subsidies.map(row=>{const cfg=PORTAL_STAGE_CONFIG[row.portal_status];return <Paper key={row.lead_id} variant="outlined" sx={{ p: 2.5, boxShadow: "none", display: "flex", flexDirection: "column", gap: 2 }}>
+       : <Box sx={{ display: "grid", gridTemplateColumns: "minmax(0,1fr)", gap: 2 }}>{subsidies.map(row=>{const cfg=PORTAL_STAGE_CONFIG[row.portal_status];return <Paper key={row.lead_id} variant="outlined" sx={{ p: {xs:1.5,sm:2}, borderColor:"#94A3B8",borderRadius:"12px",boxShadow: "none", display: "flex", flexDirection: "column", gap: 2 }}>
           <Box sx={{ display:"flex",flexWrap:"wrap",gap:1,justifyContent:"space-between" }}><Typography variant="h6" component="h3">{row.customer_name}</Typography><Chip size="small" label={cfg?.label || row.portal_status || "Not recorded"} sx={{ bgcolor:cfg?.bg,color:cfg?.color }} /></Box>
           <Typography variant="body2" color="text.secondary">{row.quotation_number || row.application_number || "Application reference not recorded"} | {row.discom_name || "DISCOM not recorded"}</Typography>
-          {row.quotation_number && <Typography variant="body2" color="text.secondary">Project: {row.project_number || 'Awaiting project creation'} ? Capacity: {row.system_capacity_kw || '?'} kW</Typography>}
-          <Box sx={{ display:"grid",gridTemplateColumns:"repeat(2,minmax(0,1fr))",gap:2 }}><Box><Typography variant="caption">Expected subsidy</Typography><Typography sx={{fontWeight:700}}>{money(row.expected_subsidy)}</Typography></Box><Box><Typography variant="caption">Recorded credit</Typography><Typography sx={{fontWeight:700,color:"#047857"}}>{money(row.amount_received)}</Typography></Box><Box><Typography variant="caption">Current owner</Typography><Typography variant="body2">{cfg?.owner || "Not recorded"}</Typography></Box><Box><Typography variant="caption">Stage age</Typography><Typography variant="body2">{row.days_in_stage==null ? "Not recorded" : `${row.days_in_stage} days`}</Typography></Box></Box>
-          <Stack direction="row" sx={{ gap:1,flexWrap:"wrap",mt:"auto",pt:1.5,borderTop:"1px solid",borderColor:"divider" }}><Button variant="contained" size="small" onClick={()=>openFile(row)}>Open file</Button><IconButton aria-label={`Copy application for ${row.customer_name}`} onClick={()=>handleCopyRowDataPack(row)}><ContentCopyIcon fontSize="small" /></IconButton></Stack>
+          {row.quotation_number && <Typography variant="body2" color="text.secondary">Project: {row.project_number || 'Awaiting project creation'} / Capacity: {row.system_capacity_kw || 'Not recorded'} kW</Typography>}
+          <Box sx={{ display:"grid",gridTemplateColumns:{xs:"repeat(2,minmax(0,1fr))",md:"repeat(4,minmax(0,1fr))"},gap:1.5 }}><Box><Typography variant="caption" fontWeight={700}>Expected subsidy</Typography><Typography sx={{fontWeight:700}}>{money(row.expected_subsidy)}</Typography></Box><Box><Typography variant="caption" fontWeight={700}>Recorded credit</Typography><Typography sx={{fontWeight:700,color:"#047857"}}>{money(row.amount_received)}</Typography></Box><Box><Typography variant="caption" fontWeight={700}>Current owner</Typography><Typography variant="body2">{cfg?.owner || "Not recorded"}</Typography></Box><Box><Typography variant="caption" fontWeight={700}>Stage age</Typography><Typography variant="body2">{row.days_in_stage==null ? "Not recorded" : `${row.days_in_stage} days`}</Typography></Box></Box>
+          <Stack direction="row" sx={{ gap:1,flexWrap:"wrap",mt:"auto",pt:1.5,borderTop:"1px solid",borderColor:"divider" }}><Button variant="outlined" startIcon={<OpenInNewIconForCard/>} size="small" sx={{color:"#0369A1",borderColor:"#BAE6FD",bgcolor:"#F0F9FF"}} onClick={()=>openFile(row)}>Open file</Button><IconButton aria-label={`Copy application for ${row.customer_name}`} onClick={()=>handleCopyRowDataPack(row)}><ContentCopyIcon fontSize="small" /></IconButton></Stack>
         </Paper>;})}</Box>}
       {!loadError && totalCount>0 && <TablePagination component="div" count={totalCount} page={page} rowsPerPage={rowsPerPage} onPageChange={(_,value)=>setPage(value)} rowsPerPageOptions={[15,30,50]} onRowsPerPageChange={e=>{setRowsPerPage(Number(e.target.value));setPage(0);}} />}
     </Box>

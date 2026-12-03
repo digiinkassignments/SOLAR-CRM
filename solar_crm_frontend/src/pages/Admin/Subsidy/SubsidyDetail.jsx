@@ -862,7 +862,7 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
           elevation={0}
           sx={{
             p: { xs: 2, sm: 2.5 },
-            mb: 3,
+            mb: 2,
             borderRadius: "14px",
             border: `1px solid ${COLORS.border}`,
             backgroundColor: COLORS.card,
@@ -881,7 +881,7 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
                 sx={{
                   fontWeight: 800,
                   color: "#111827",
-                  fontSize: "1.25rem",
+                  fontSize: "1.1rem",
                 }}
               >
                 {lead?.customer_name || lead?.name || "Customer Subsidy Project"}
@@ -1052,7 +1052,7 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
           elevation={0}
           sx={{
             p: 2.5,
-            mb: 3,
+            mb: 2,
             borderRadius: "14px",
             border: `1px solid ${COLORS.border}`,
             backgroundColor: COLORS.card,
@@ -1305,7 +1305,7 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
           elevation={0}
           sx={{
             p: 2.5,
-            mb: 3,
+            mb: 2,
             borderRadius: "14px",
             border: `1px solid ${COLORS.border}`,
             backgroundColor: COLORS.card,
@@ -2573,7 +2573,7 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
         </DialogActions>
       </Dialog>
 
-      <Paper variant="outlined" sx={{ p: 2.5, mt: 3, mb: 3, boxShadow: "none" }}>
+      <Paper variant="outlined" sx={{ p: 2.5, mt: 3, mb: 2, boxShadow: "none" }}>
         <Typography variant="h6" sx={{ mb: 2 }}>Recent subsidy activity</Typography>
         {portalLogs.length === 0 ? <Typography variant="body2" color="text.secondary">No saved subsidy activity yet.</Typography> : <Stack spacing={1.5} sx={{ maxHeight: 320, overflowY: "auto" }}>{portalLogs.map((log, index) => <Box key={log.id || index} sx={{ p: 1.5, bgcolor: "#F8FAFC", borderRadius: 2 }}><Typography variant="body2" sx={{ fontWeight: 600 }}>{log.action_type || "Subsidy update"}{log.new_value ? `: ${log.new_value}` : ""}</Typography><Typography variant="caption">{log.created_at ? new Date(log.created_at).toLocaleString("en-IN") : "Date not recorded"}</Typography>{log.remark && <Typography variant="body2" sx={{ mt: 0.5 }}>{log.remark}</Typography>}</Box>)}</Stack>}
       </Paper>
