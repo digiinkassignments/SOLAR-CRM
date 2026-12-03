@@ -1,2 +1,0 @@
-import React from 'react';import {createRoot} from 'react-dom/client';import {ThemeProvider} from '@mui/material';import theme from '../../src/theme/theme';import {AuthContext} from '../../src/context/AuthContext';import SolarRushLauncher from '../../src/components/games/SolarRushLauncher';
-export function mount(){const el=document.createElement('div');document.body.replaceChildren(el);createRoot(el).render(<ThemeProvider theme={theme}><AuthContext.Provider value={{user:{id:101,role_id:1}}}><SolarRushLauncher/></AuthContext.Provider></ThemeProvider>)}

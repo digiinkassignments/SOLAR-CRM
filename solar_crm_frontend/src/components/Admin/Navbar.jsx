@@ -1,4 +1,3 @@
-import SolarRushLauncher from "../games/SolarRushLauncher";
 import {portalRole} from "../../utils/portalRoles";
 import useWorkspaceNavigate from "../../hooks/useWorkspaceNavigate";
 import ReminderInbox from "../ReminderInbox";
@@ -250,7 +249,6 @@ const Navbar = ({ handleDrawerToggle, handleToggleCollapse, collapsed, sidebarWi
 
           {/* RIGHT SECTION: Interactive Profile Area + Fullscreen */}
           <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 1.2, sm: 2 } }}>
-            <SolarRushLauncher />
             <ReminderInbox />
             <Tooltip title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}>
               <IconButton

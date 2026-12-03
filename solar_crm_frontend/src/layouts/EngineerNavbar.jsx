@@ -1,4 +1,3 @@
-import SolarRushLauncher from "../components/games/SolarRushLauncher";
 import ReminderInbox from "../components/ReminderInbox";
 import React, { useState, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -127,8 +126,7 @@ export default function EngineerNavbar({
         {/* RIGHT ACTIONS */}
         <GlobalSearch />
         <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexShrink: 0 }}>
-          <SolarRushLauncher />
-            <ReminderInbox />
+          <ReminderInbox />
             <Tooltip title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}>
             <IconButton onClick={toggleFullscreen} sx={{ display:{xs:"none",sm:"inline-flex"}, color: "#64748B" }}>
               {isFullscreen ? <FullscreenExitIcon /> : <FullscreenIcon />}

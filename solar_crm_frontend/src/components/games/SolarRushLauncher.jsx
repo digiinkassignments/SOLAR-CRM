@@ -1,5 +1,0 @@
-import {lazy,Suspense,useState} from 'react';
-import {IconButton,Tooltip,Dialog,CircularProgress,Box} from '@mui/material';
-import SportsEsportsOutlined from '@mui/icons-material/SportsEsportsOutlined';
-const SolarRush=lazy(()=>import('./SolarRush'));
-export default function SolarRushLauncher(){const [open,setOpen]=useState(false);return <><Tooltip title="Play Solar Rush"><IconButton aria-label="Play Solar Rush" onClick={()=>setOpen(true)} sx={{width:36,height:36,color:'#C2410C',bgcolor:'#FFF7ED',border:'1px solid #FED7AA',borderRadius:2,flexShrink:0,'&:hover':{bgcolor:'#FFEDD5'}}}><SportsEsportsOutlined fontSize="small"/></IconButton></Tooltip>{open&&<Dialog open onClose={()=>setOpen(false)} maxWidth="md" fullWidth aria-labelledby="solar-rush-title" PaperProps={{sx:{m:1.5,width:'calc(100% - 24px)',borderRadius:3,overflow:'hidden',maxHeight:'calc(100dvh - 24px)',bgcolor:'#071525'}}}><Suspense fallback={<Box sx={{p:8,textAlign:'center'}}><CircularProgress sx={{color:'#FBBF24'}}/></Box>}><SolarRush onClose={()=>setOpen(false)}/></Suspense></Dialog>}</>;}
