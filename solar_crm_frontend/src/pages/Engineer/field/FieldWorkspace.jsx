@@ -147,6 +147,7 @@ export default function FieldWorkspace({
   }}>
  <Paper elevation={0} sx={{
       ...cardSx,
+      ...(mode === "dashboard" ? {backgroundColor:"#FFFCF8",backgroundImage:"url(/images/solar-workspace-lines.svg)",backgroundSize:"cover"} : {}),
       mb: 2.5
     }}><Stack direction={{
         xs: 'column',

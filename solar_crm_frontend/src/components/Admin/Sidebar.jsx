@@ -399,67 +399,21 @@ const Sidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sidebarWid
       </Box>
 
       {/* Fixed Bottom - User Card + Logout */}
-      <Box sx={{ flexShrink: 0, p: collapsed ? 1 : 2, borderTop: "1px solid #E9EDF5", backgroundColor: "#FFFFFF" }}>
-        <Tooltip title={collapsed ? `${fullName} (${roleName})` : ""} placement="right" arrow>
-          <Box
-            onClick={() => navigate("/profile")}
-            sx={{
-              p: collapsed ? 0.8 : 1.2,
-              mb: 1.5,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: collapsed ? "center" : "flex-start",
-              gap: 1.5,
-              borderRadius: "10px",
-              backgroundColor: "rgba(255,255,255,0.05)",
-              border: "1px solid rgba(255,255,255,0.05)",
-              cursor: "pointer",
-              "&:hover": { backgroundColor: "rgba(255,255,255,0.09)" },
-              transition: "all 0.2s ease",
-            }}
-          >
-            <Badge
-              overlap="circular"
-              anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
-              variant="dot"
-              sx={{ "& .MuiBadge-badge": { backgroundColor: "#22C55E", color: "#22C55E", boxShadow: "0 0 0 2px #FFFFFF", width: 10, height: 10, borderRadius: "50%" } }}
-            >
-              <Avatar
-                src={avatarSrc || undefined}
-                slotProps={{ img: { onError: (e) => { e.target.style.display = "none"; } } }}
-                sx={{ width: 36, height: 36, background: "linear-gradient(135deg, #C2410C 0%, #9A3412 100%)", fontSize: "0.85rem", fontWeight: 700, color: "#FFFFFF" }}
-              >
-                {avatarInitials}
-              </Avatar>
-            </Badge>
-            {!collapsed && (
-              <Box sx={{ overflow: "hidden" }}>
-                <Typography variant="subtitle2" noWrap sx={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 600, fontSize: "0.85rem", color: "#111827" }}>
-                  {fullName}
-                </Typography>
-                <Typography variant="caption" sx={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", color: "#111827", fontSize: "0.72rem", display: "block", fontWeight: 600 }}>
-                  {roleName}
-                </Typography>
-              </Box>
-            )}
-          </Box>
-        </Tooltip>
-
-        <Divider sx={{ mb: 1.5, borderColor: "#E9EDF5" }} />
-
+      <Box sx={{ flexShrink: 0, p: 1, borderTop: "1px solid #E9EDF5", backgroundColor: "#FFFFFF" }}>
         <Tooltip title={collapsed ? "Logout" : ""} placement="right" arrow>
           <ListItemButton
+            aria-label="Logout"
             onClick={() => setLogoutDialogOpen(true)}
             sx={{
               minHeight: 40,
               borderRadius: "12px",
-              color: "#F87171",
+              color: "#DC2626",
               justifyContent: collapsed ? "center" : "flex-start",
               px: collapsed ? 1 : 1.8,
               "&:hover": { backgroundColor: "rgba(239,68,68,0.12)" },
             }}
           >
-            <ListItemIcon sx={{ minWidth: collapsed ? 0 : 36, justifyContent: "center", color: "#F87171" }}>
+            <ListItemIcon sx={{ minWidth: collapsed ? 0 : 36, justifyContent: "center", color: "#DC2626" }}>
               <LogoutOutlinedIcon fontSize="small" />
             </ListItemIcon>
             {!collapsed && (

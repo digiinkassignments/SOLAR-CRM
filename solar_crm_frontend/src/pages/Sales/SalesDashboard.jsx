@@ -1,3 +1,4 @@
+import RefreshOutlinedIcon from '@mui/icons-material/RefreshOutlined';
 import { uiColors } from '../../theme/tokens';
 import MyNextActions from "../../components/MyNextActions";
 import React, { useState, useEffect } from "react";
@@ -244,7 +245,7 @@ const SalesDashboard = () => {
           p: 2.5,
           mb: 2.5,
           borderRadius: "16px",
-          background: "#FFFFFF", border: "1px solid #E9EDF5",
+          backgroundColor: "#FFFCF8", backgroundImage:"url(/images/solar-workspace-lines.svg)",backgroundSize:"cover", border: "1px solid #E9EDF5",
           display: "flex",
           flexDirection: { xs: "column", sm: "row" },
           justifyContent: "space-between",
@@ -257,12 +258,13 @@ const SalesDashboard = () => {
             <SolarPowerOutlinedIcon sx={{ fontSize: 26 }} />
           </Avatar>
           <Box>
-            <Typography sx={{ fontWeight: 800, color: "#111827", fontSize: "1.15rem" }}>Sales Executive Portal</Typography>
+            <Typography sx={{ fontWeight: 800, color: "#111827", fontSize: "1.15rem" }}>Sales Control Center</Typography>
             <Typography sx={{ color: "#64748B", fontSize: "0.8rem", mt: 0.2 }}>
               Welcome back, <strong style={{ color: uiColors.ink }}>{fullName}</strong> - Track your assigned leads & daily call follow-ups
             </Typography>
           </Box>
         </Box>
+        <Button startIcon={<RefreshOutlinedIcon/>} onClick={fetchDashboard} disabled={loading}>Refresh</Button>
       </Paper>
 
       {error && !loading && (

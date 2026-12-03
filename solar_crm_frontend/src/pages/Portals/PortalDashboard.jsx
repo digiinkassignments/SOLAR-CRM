@@ -23,6 +23,7 @@ import {
   DescriptionOutlined,
   Inventory2Outlined,
   PeopleAltOutlined,
+  EngineeringOutlined,
   PaymentsOutlined,
   ReceiptLongOutlined,
   RefreshOutlined,
@@ -190,12 +191,13 @@ export default function PortalDashboard() {
         ['Solar calculator', '/calculator', CalculateOutlined],
       ]
     : [
+        ['Projects', '/projects', EngineeringOutlined],
         ['Subsidy applications', '/subsidies', AccountBalanceOutlined],
         ['Solar loans', '/subsidies/loans', PaymentsOutlined],
       ];
   return (
     <Box sx={{ maxWidth: 1600, mx: 'auto', minWidth: 0, pb: 3 }}>
-      <Paper variant="outlined" sx={{ ...card, p: { xs: 2.5, md: 3 }, mb: 3 }}>
+      <Paper variant="outlined" sx={{ ...card, p: { xs: 2.5, md: 3 }, mb: 3, backgroundColor:'#FFFCF8',backgroundImage:'url(/images/solar-workspace-lines.svg)',backgroundRepeat:'no-repeat',backgroundSize:'cover' }}>
         <Stack
           direction={{ xs: 'column', sm: 'row' }}
           sx={{ justifyContent: 'space-between', gap: 2, alignItems: { sm: 'center' } }}
@@ -239,7 +241,7 @@ export default function PortalDashboard() {
           gridTemplateColumns: {
             xs: '1fr',
             sm: 'repeat(2,minmax(0,1fr))',
-            xl: 'repeat(3,minmax(0,1fr))',
+            lg: 'repeat(3,minmax(0,1fr))',
           },
           gap: 2.5,
           mb: 3,
@@ -280,7 +282,7 @@ export default function PortalDashboard() {
               size="small"
               onClick={() => navigate(path)}
               endIcon={<ArrowForwardOutlined />}
-              sx={{ mt: 1, px: 0 }}
+              variant="outlined" sx={{ mt: 1.5, px: 1.5, color, borderColor:color+'55',bgcolor:'#FFFFFF' }}
             >
               Open workspace
             </Button>
@@ -295,6 +297,7 @@ export default function PortalDashboard() {
         sx={{
           display: 'grid',
           gridTemplateColumns: { xs: '1fr', lg: 'minmax(0,2fr) minmax(280px,1fr)' },
+          alignItems:'start',
           gap: 3,
         }}
       >
@@ -373,7 +376,7 @@ export default function PortalDashboard() {
               Quick access
             </Typography>
             <Stack sx={{ gap: 1 }}>
-              {actions.map(([label, path, Icon]) => (
+              {actions.map(([label, path, Icon],index) => (
                 <Button
                   key={path}
                   variant="outlined"
@@ -382,6 +385,8 @@ export default function PortalDashboard() {
                   onClick={() => navigate(path)}
                   sx={{
                     justifyContent: 'flex-start',
+                    color:['#2563EB','#059669','#7C3AED','#D97706','#0891B2'][index%5],
+                    borderColor:'#CBD5E1',
                     py: 1.25,
                     '& .MuiButton-endIcon': { ml: 'auto' },
                   }}

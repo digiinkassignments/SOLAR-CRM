@@ -1,3 +1,4 @@
+import RoleDashboardWorkspace from "../components/RoleDashboardWorkspace";
 import LeadRecordPage from '../pages/Leads/LeadRecordPage';
 import UserDetail from '../pages/Users/UserDetail';
 import SolarEnquiry from '../pages/Public/SolarEnquiry';
@@ -155,7 +156,7 @@ const AppRoutes = () => {
 
         <Route element={<PrivateRoute allowedRoles={["Admin", "Super Admin"]} />}>
           <Route element={<SubscriptionGuard><AdminLayout /></SubscriptionGuard>}>
-            <Route path="/dashboard"  element={<Dashboard />} />
+            <Route path="/dashboard"  element={<RoleDashboardWorkspace><Dashboard /></RoleDashboardWorkspace>} />
             <Route path="/users"      element={<Users />} />
             <Route path="/users/:id" element={<UserDetail />} />
             <Route path="/leads" element={<Leads />} />
@@ -188,7 +189,7 @@ const AppRoutes = () => {
 
         <Route element={<PrivateRoute allowedRoles={["Manager", "Team Manager"]} />}>
           <Route element={<SubscriptionGuard><ManagerLayout /></SubscriptionGuard>}>
-            <Route path="/manager/dashboard"  element={<ManagerDashboard />} />
+            <Route path="/manager/dashboard"  element={<RoleDashboardWorkspace><ManagerDashboard /></RoleDashboardWorkspace>} />
             <Route path="/manager/team"       element={<TeamMembers />} />
             <Route path="/manager/leads" element={<Leads />} />
             <Route path="/manager/leads/today-followups" element={<TodayFollowups />} />
@@ -222,7 +223,7 @@ const AppRoutes = () => {
 
         <Route element={<PrivateRoute allowedRoles={["Sales Executive", "Salesperson", "Sales"]} />}>
           <Route element={<SubscriptionGuard><SalesLayout /></SubscriptionGuard>}>
-            <Route path="/sales/dashboard"  element={<SalesDashboard />} />
+            <Route path="/sales/dashboard"  element={<RoleDashboardWorkspace><SalesDashboard /></RoleDashboardWorkspace>} />
             <Route path="/sales/leads/:leadId/activity/:entryId/:kind" element={<LeadRelatedPage />} />
             <Route path="/sales/leads"      element={<SalesLeads />} />
             <Route path="/sales/followups" element={<Navigate to="/sales/leads/today-followups" replace />} />
@@ -243,7 +244,7 @@ const AppRoutes = () => {
 
         <Route element={<PrivateRoute allowedRoles={["Site Engineer", "Engineer"]} />}>
           <Route element={<SubscriptionGuard><EngineerLayout /></SubscriptionGuard>}>
-            <Route path="/engineer/dashboard" element={<FieldWorkspace />} />
+            <Route path="/engineer/dashboard" element={<RoleDashboardWorkspace><FieldWorkspace /></RoleDashboardWorkspace>} />
             <Route path="/engineer/surveys" element={<FieldWorkspace mode="surveys" />} />
             <Route path="/engineer/surveys/:id" element={<FieldWorkspace resourceType="survey" />} />
             <Route path="/engineer/tasks" element={<FieldWorkspace mode="tasks" />} />
@@ -260,7 +261,7 @@ const AppRoutes = () => {
 
 <Route element={<PrivateRoute allowedRoles={["Finance"]} />}>
 <Route element={<SubscriptionGuard><AdminLayout /></SubscriptionGuard>}>
-<Route path="/finance/dashboard" element={<PortalDashboard/>}/>
+<Route path="/finance/dashboard" element={<RoleDashboardWorkspace><PortalDashboard/></RoleDashboardWorkspace>}/>
 <Route path="/finance/stock" element={<StockList/>}/>
 <Route path="/finance/stock/transactions" element={<StockTransactions/>}/>
 <Route path="/finance/stock/alerts" element={<StockAlerts/>}/>
@@ -276,7 +277,7 @@ const AppRoutes = () => {
 </Route></Route>
 <Route element={<PrivateRoute allowedRoles={["Application Manager"]} />}>
 <Route element={<SubscriptionGuard><AdminLayout /></SubscriptionGuard>}>
-<Route path="/applications/dashboard" element={<PortalDashboard/>}/>
+<Route path="/applications/dashboard" element={<RoleDashboardWorkspace><PortalDashboard/></RoleDashboardWorkspace>}/>
 <Route path="/applications/projects" element={<ProjectsList/>}/>
 <Route path="/applications/projects/:id" element={<ProjectDetail/>}/>
 <Route path="/applications/subsidies" element={<FinancingHub/>}/>
