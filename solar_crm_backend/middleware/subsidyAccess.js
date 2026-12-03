@@ -52,6 +52,17 @@ async function currentAccess(req, res, next) {
 }
 async function canReadKey(db, key, access) {
   if (access.can_view_all) return true;
+  if (/^tracker-\d+$/.test(String(key))) {
+    const [[row]]=await db.query(`SELECT s.lead_id,s.project_id,COALESCE(l.assigned_to,c.assigned_to,q.created_by) AS owner_id,
+      p.assigned_to AS engineer_id FROM subsidy_applications s LEFT JOIN quotations q ON q.id=s.quotation_id
+      LEFT JOIN leads l ON l.id=s.lead_id LEFT JOIN customers c ON c.id=COALESCE(s.customer_id,q.customer_id,l.customer_id)
+      LEFT JOIN projects p ON p.id=s.project_id AND p.is_deleted=0 WHERE s.id=?`,[Number(String(key).slice(8))]);
+    if (!row) return false;
+    if (access.role_id===4) return row.project_id ? canReadKey(db,'project-'+row.project_id,access) : false;
+    if (access.role_id===3) return Number(row.owner_id)===Number(access.user_id);
+    if (access.role_id===2) {const [[rep]]=await db.query('SELECT id FROM users WHERE id=? AND manager_id=? AND role_id=3 AND is_deleted=0',[row.owner_id,access.user_id]);return Boolean(rep);}
+    return false;
+  }
   const userId = Number(access.user_id);
   if (!Number.isSafeInteger(userId) || userId <= 0) return false;
   const direct = /^project-\d+$/.test(String(key));

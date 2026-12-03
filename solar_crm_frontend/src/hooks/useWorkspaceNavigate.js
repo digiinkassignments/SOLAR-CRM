@@ -12,7 +12,7 @@ export default function useWorkspaceNavigate() {
   const { user } = useAuth();
   return (path, options) => {
     let target=workspacePath(path, Number(user?.role_id)===2);
-    if(typeof target==='string')target=target.replace(/^\/(dashboard|customers|calculator|quotations|invoices|loans|subsidies|stock|profile)(?=[/?#]|$)/, match=>`${workspacePrefix(user)}${match}`);
+    if(typeof target==='string')target=target.replace(/^\/(dashboard|customers|calculator|quotations|invoices|loans|subsidies|projects|stock|profile)(?=[/?#]|$)/, match=>`${workspacePrefix(user)}${match}`);
     return navigate(target,options);
   };
 }

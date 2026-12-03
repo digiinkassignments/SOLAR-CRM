@@ -11,6 +11,7 @@ const PROJECT_STAGES = Object.freeze([
   'Warranty Period',
 ]);
 const TRACKER_STAGES = Object.freeze([
+  'registration_pending',
   'registered',
   'feasibility_approved',
   'vendor_selected',

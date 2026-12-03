@@ -492,16 +492,26 @@ const QuotationDialog = ({
       slotProps={{
         paper: {
           sx: {
-            m: { xs: 0, sm: 2 },
-            width: { xs: "100%", sm: "calc(100% - 32px)" },
-            maxWidth: 1180,
-            height: { xs: "100dvh", sm: "92dvh" },
-            maxHeight: { xs: "100dvh", sm: "calc(100dvh - 32px)" },
-            borderRadius: { xs: 0, sm: "16px" },
+            m: { xs: 1, sm: 2.5 },
+            width: "calc(100% - 32px)",
+            maxWidth: "1100px !important",
+            height: "auto",
+            maxHeight: "calc(100dvh - 32px)",
+            borderRadius: { xs: "12px", sm: "16px" },
             display: "flex",
             flexDirection: "column",
             overflow: "hidden",
             boxShadow: "0 25px 50px -12px rgba(15, 23, 42, 0.25)",
+            '& .MuiButton-root': { minHeight: '34px !important', height: 'auto', fontSize: '12px !important', lineHeight: 1.4, py: '.5rem !important', px: '1rem !important', borderRadius: '8px', boxShadow: 'none', whiteSpace: 'normal' },
+            '& .MuiIconButton-root': { width: 32, height: 32 },
+            '& .MuiFormControl-root': { minWidth: 0 },
+            '& .MuiInputBase-root:not(.MuiInputBase-multiline)': { height: 40, minHeight: '40px !important' },
+            '& .MuiInputBase-root': { fontSize: '13px !important' },
+            '& .MuiInputLabel-root': { fontSize: '12px !important', fontWeight: 600 },
+            '& .MuiFormHelperText-root': { fontSize: 11 },
+            '& .MuiTableContainer-root': { maxWidth: '100%', overflowX: 'auto' },
+            '& .MuiAlert-root': { fontSize: 12, minWidth: 0 },
+
           },
         },
       }}
@@ -510,8 +520,8 @@ const QuotationDialog = ({
       <DialogTitle
         component="div"
         sx={{
-          px: { xs: 2, sm: 3 },
-          py: 2,
+          px: { xs: 1.75, sm: 2.5 },
+          py: 1.5,
           borderBottom: "1px solid #E2E8F0",
           bgcolor: "#FFFFFF",
           display: "flex",
@@ -525,8 +535,8 @@ const QuotationDialog = ({
             sx={{
               display: "grid",
               placeItems: "center",
-              width: 44,
-              height: 44,
+              width: 36,
+              height: 36,
               flexShrink: 0,
               bgcolor: "#EFF6FF",
               color: "#005BAC",
@@ -541,7 +551,7 @@ const QuotationDialog = ({
               id="create-quotation-title"
               component="h1"
               sx={{
-                fontSize: { xs: "1.1rem", sm: "1.25rem" },
+                fontSize: { xs: "1rem", sm: "1.125rem" },
                 color: "#0F172A",
                 fontWeight: 800,
                 letterSpacing: "-0.02em",
@@ -553,7 +563,7 @@ const QuotationDialog = ({
             <Typography sx={{ color: "#64748B", fontSize: "0.78rem", mt: 0.2 }}>
               {createdQuotation
                 ? `Proposal #${createdQuotation.quotation_number} is ready to view, download and share.`
-                : "Fast 3-step proposal generator with automatic PM Surya Ghar subsidy and 70:30 GST calculation."}
+                : "Customer details, pricing and scope in three steps."}
             </Typography>
           </Box>
         </Stack>
@@ -579,7 +589,7 @@ const QuotationDialog = ({
       {!createdQuotation && (
         <Box
           sx={{
-            px: { xs: 1.5, sm: 3 },
+            px: { xs: 1, sm: 2 },
             bgcolor: "#FFFFFF",
             borderBottom: "1px solid #E2E8F0",
           }}
@@ -590,13 +600,13 @@ const QuotationDialog = ({
             variant="scrollable"
             scrollButtons="auto"
             sx={{
-              minHeight: 48,
+              minHeight: 42,
               "& .MuiTab-root": {
                 textTransform: "none",
                 fontWeight: 700,
-                fontSize: "0.85rem",
-                minHeight: 48,
-                px: { xs: 1.5, sm: 2.5 },
+                fontSize: "0.75rem",
+                minHeight: 42,
+                px: { xs: 1.25, sm: 2 },
                 color: "#64748B",
                 "&.Mui-selected": {
                   color: "#005BAC",
@@ -631,7 +641,7 @@ const QuotationDialog = ({
       {/* BODY CONTENT */}
       <DialogContent
         sx={{
-          p: { xs: 1.5, sm: 3 },
+          p: { xs: 1.25, sm: 2 },
           bgcolor: "#F8FAFC",
           overflowY: "auto",
           minHeight: 0,
@@ -692,7 +702,7 @@ const QuotationDialog = ({
                 mt: 1,
                 mb: 2.5,
                 fontWeight: 750,
-                fontSize: "0.85rem",
+                fontSize: "0.75rem",
                 bgcolor: "#EFF6FF",
                 color: "#005BAC",
                 border: "1px solid #BFDBFE",
@@ -872,8 +882,8 @@ const QuotationDialog = ({
           <Box
             sx={{
               display: "grid",
-              gridTemplateColumns: { xs: "1fr", lg: "1fr 340px" },
-              gap: { xs: 2, lg: 3 },
+              gridTemplateColumns: { xs: "minmax(0,1fr)", md: "minmax(0,1fr) 280px" },
+              gap: { xs: 1.5, md: 2 },
               alignItems: "start",
             }}
           >
@@ -884,12 +894,12 @@ const QuotationDialog = ({
                 {['Residential','Commercial','Industrial'].map(type => <MenuItem key={type} value={type}>{type}</MenuItem>)}
               </TextField>}
               {activeTab === 0 && (
-                <Stack spacing={2.5}>
+                <Stack spacing={1.75}>
                   {/* Customer Information Card */}
                   <Paper
                     elevation={0}
                     sx={{
-                      p: { xs: 2, sm: 2.75 },
+                      p: { xs: 1.5, sm: 2 },
                       borderRadius: "14px",
                       border: "1px solid #E2E8F0",
                       bgcolor: "#FFFFFF",
@@ -910,7 +920,7 @@ const QuotationDialog = ({
                         <PersonOutlinedIcon fontSize="small" />
                       </Box>
                       <Box>
-                        <Typography sx={{ fontWeight: 800, fontSize: "0.95rem", color: "#0F172A" }}>
+                        <Typography sx={{ fontWeight: 800, fontSize: "0.84rem", color: "#0F172A" }}>
                           Customer & Location Information
                         </Typography>
                         <Typography sx={{ fontSize: "0.75rem", color: "#64748B" }}>
@@ -1034,7 +1044,7 @@ const QuotationDialog = ({
                   <Paper
                     elevation={0}
                     sx={{
-                      p: { xs: 2, sm: 2.75 },
+                      p: { xs: 1.5, sm: 2 },
                       borderRadius: "14px",
                       border: "1px solid #E2E8F0",
                       bgcolor: "#FFFFFF",
@@ -1055,7 +1065,7 @@ const QuotationDialog = ({
                         <SolarPowerIcon fontSize="small" />
                       </Box>
                       <Box>
-                        <Typography sx={{ fontWeight: 800, fontSize: "0.95rem", color: "#0F172A" }}>
+                        <Typography sx={{ fontWeight: 800, fontSize: "0.84rem", color: "#0F172A" }}>
                           Solar System Specifications
                         </Typography>
                         <Typography sx={{ fontSize: "0.75rem", color: "#64748B" }}>
@@ -1201,7 +1211,7 @@ const QuotationDialog = ({
 
               {/* TAB 1: PRICING, LINE ITEMS & TAX */}
               {activeTab === 1 && (
-                <Stack spacing={2.5}>
+                <Stack spacing={1.75}>
                   <QuotationTurnkeyScope capacity={systemCapacityKw} base={itemSubtotal} discount={effectiveDiscount} total={netPayable} hasGst={gstApplicable} onApplyCode={code => {
                     if (lineItems.length !== 1) { toast.error('Apply a turnkey code to a single package line. Equipment classification is configured separately in BOM.'); return; }
                     setLineItems(items => items.map(item => ({ ...item, hsn_code: code })));
@@ -1218,7 +1228,7 @@ const QuotationDialog = ({
                   <Paper
                     elevation={0}
                     sx={{
-                      p: { xs: 2, sm: 2.75 },
+                      p: { xs: 1.5, sm: 2 },
                       borderRadius: "14px",
                       border: "1px solid #E2E8F0",
                       bgcolor: "#FFFFFF",
@@ -1231,7 +1241,7 @@ const QuotationDialog = ({
                       sx={{ mb: 2 }}
                     >
                       <Box>
-                        <Typography sx={{ fontWeight: 800, fontSize: "0.95rem", color: "#0F172A" }}>
+                        <Typography sx={{ fontWeight: 800, fontSize: "0.84rem", color: "#0F172A" }}>
                           Turnkey price calculation
                         </Typography>
                         <Typography sx={{ fontSize: "0.75rem", color: "#64748B" }}>
@@ -1493,13 +1503,13 @@ const QuotationDialog = ({
                   <Paper
                     elevation={0}
                     sx={{
-                      p: { xs: 2, sm: 2.75 },
+                      p: { xs: 1.5, sm: 2 },
                       borderRadius: "14px",
                       border: "1px solid #E2E8F0",
                       bgcolor: "#FFFFFF",
                     }}
                   >
-                    <Typography sx={{ fontWeight: 800, fontSize: "0.95rem", color: "#0F172A", mb: 0.5 }}>
+                    <Typography sx={{ fontWeight: 800, fontSize: "0.84rem", color: "#0F172A", mb: 0.5 }}>
                       Discounts & Government Subsidy
                     </Typography>
                     <Typography sx={{ fontSize: "0.75rem", color: "#64748B", mb: 2 }}>
@@ -1635,24 +1645,24 @@ const QuotationDialog = ({
               {/* TAB 2: SCOPE & TERMS */}
               {activeTab === 2 && <QuotationBomReview value={equipmentValue} rows={bom} onChange={setBom} hasGst={gstApplicable} />}
               {activeTab === 2 && (
-                <Stack spacing={2.5}>
+                <Stack spacing={1.75}>
                   <Paper
                     elevation={0}
                     sx={{
-                      p: { xs: 2, sm: 2.75 },
+                      p: { xs: 1.5, sm: 2 },
                       borderRadius: "14px",
                       border: "1px solid #E2E8F0",
                       bgcolor: "#FFFFFF",
                     }}
                   >
-                    <Typography sx={{ fontWeight: 800, fontSize: "0.95rem", color: "#0F172A", mb: 0.5 }}>
+                    <Typography sx={{ fontWeight: 800, fontSize: "0.84rem", color: "#0F172A", mb: 0.5 }}>
                       Quotation Validity & Scope of Work
                     </Typography>
                     <Typography sx={{ fontSize: "0.75rem", color: "#64748B", mb: 2 }}>
                       Commercial conditions, warranties and DISCOM liaising scope
                     </Typography>
 
-                    <Stack spacing={2.5}>
+                    <Stack spacing={1.75}>
                       <TextField
                         fullWidth
                         size="small"
@@ -1748,21 +1758,21 @@ const QuotationDialog = ({
             {/* RIGHT COLUMN: STICKY COMMERCIAL BREAKDOWN SUMMARY */}
             <Box
               sx={{
-                position: { xs: "static", lg: "sticky" },
+                position: { xs: "static", md: "sticky" },
                 top: 0,
               }}
             >
               <Paper
                 elevation={0}
                 sx={{
-                  p: 2.5,
+                  p: 1.75,
                   borderRadius: "14px",
                   border: "1px solid #CBD5E1",
                   bgcolor: "#FFFFFF",
                   boxShadow: "0 4px 6px -1px rgba(0,0,0,0.05)",
                 }}
               >
-                <Typography sx={{ fontWeight: 800, fontSize: "0.95rem", color: "#0F172A", mb: 0.5 }}>
+                <Typography sx={{ fontWeight: 800, fontSize: "0.84rem", color: "#0F172A", mb: 0.5 }}>
                   Commercial Summary
                 </Typography>
                 <Typography sx={{ fontSize: "0.74rem", color: "#64748B", mb: 2 }}>
@@ -1840,7 +1850,7 @@ const QuotationDialog = ({
                     <Typography sx={{ fontSize: "0.84rem", fontWeight: 800, color: "#0F172A" }}>
                       Gross Project Cost
                     </Typography>
-                    <Typography sx={{ fontSize: "0.95rem", fontWeight: 800, color: "#0F172A" }}>
+                    <Typography sx={{ fontSize: "0.84rem", fontWeight: 800, color: "#0F172A" }}>
                       {currency(totalAmount)}
                     </Typography>
                   </Box>
@@ -1942,7 +1952,7 @@ const QuotationDialog = ({
       {!createdQuotation && (
         <DialogActions
           sx={{
-            px: { xs: 2, sm: 3 },
+            px: { xs: 1.75, sm: 2.5 },
             py: 1.5,
             bgcolor: "#FFFFFF",
             borderTop: "1px solid #E2E8F0",
@@ -1954,6 +1964,8 @@ const QuotationDialog = ({
           <Button
             disabled={loading}
             onClick={handleCloseDialog}
+            variant="outlined"
+            color="inherit"
             sx={{
               color: "#64748B",
               fontWeight: 700,
@@ -1986,6 +1998,7 @@ const QuotationDialog = ({
             {activeTab < 2 ? (
               <Button
                 variant="contained"
+                color="info"
                 endIcon={<ArrowForwardIcon />}
                 onClick={handleNextTab}
                 sx={{
@@ -2003,6 +2016,7 @@ const QuotationDialog = ({
             ) : (
               <Button
                 variant="contained"
+                color="inherit"
                 disabled={loading}
                 startIcon={!loading && <DescriptionOutlinedIcon />}
                 onClick={handleSubmit}

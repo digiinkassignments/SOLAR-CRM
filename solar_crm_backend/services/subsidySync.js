@@ -187,10 +187,12 @@ async function saveAttempt(db, input, actor, access) {
   try {
     await connection.beginTransaction();
     const directProject = /^project-\d+$/.test(String(input.lead_id || ''));
+    const directTracker = /^tracker-\d+$/.test(String(input.lead_id || ''));
+    const [[selectedTracker]] = directTracker ? await connection.query('SELECT * FROM subsidy_applications WHERE id=? FOR UPDATE',[Number(String(input.lead_id).slice(8))]) : [[]];
+    if(directTracker && !selectedTracker)throw rules.invalid('Subsidy application not found.',404);
     const [projects] = await connection.query(
-      `SELECT * FROM projects WHERE ${directProject ? 'id' : 'lead_id'}=? AND is_deleted=0
-      ORDER BY id FOR UPDATE`,
-      [directProject ? Number(input.lead_id.slice(8)) : input.lead_id]
+      `SELECT * FROM projects WHERE ${directProject || directTracker ? 'id' : 'lead_id'}=? AND is_deleted=0 ORDER BY id FOR UPDATE`,
+      [directTracker ? selectedTracker.project_id : directProject ? Number(input.lead_id.slice(8)) : input.lead_id]
     );
     if (projects.length > 1)
       throw rules.invalid(
@@ -213,10 +215,10 @@ async function saveAttempt(db, input, actor, access) {
     )
       throw rules.invalid('Your current role cannot edit the Subsidy Tracker.', 403);
     access = { can_edit: true, is_admin: Number(currentActor.role_id) === 1 };
-    const leadId = directProject ? project?.lead_id || null : input.lead_id;
+    const leadId = directTracker ? selectedTracker.lead_id : directProject ? project?.lead_id || null : input.lead_id;
     const [applications] = await connection.query(
-      `SELECT * FROM subsidy_applications WHERE ${directProject ? 'project_id' : 'lead_id'}=? FOR UPDATE`,
-      [directProject ? projectId : leadId]
+      `SELECT * FROM subsidy_applications WHERE ${directTracker ? 'id' : directProject ? 'project_id' : 'lead_id'}=? FOR UPDATE`,
+      [directTracker ? selectedTracker.id : directProject ? projectId : leadId]
     );
     if (applications.length > 1)
       throw rules.invalid('Duplicate Subsidy Trackers require administrator review.', 409);
@@ -446,6 +448,11 @@ async function initializeProject(db, projectId) {
     }
   }
   if (!applicable) return;
+  if (project.customer_id && !project.lead_id) {
+    const [pending] = await db.query('SELECT id FROM subsidy_applications WHERE customer_id=? AND project_id IS NULL AND quotation_id IS NOT NULL',[project.customer_id]);
+    if(pending.length===1){await db.query('UPDATE subsidy_applications SET project_id=? WHERE id=? AND project_id IS NULL',[projectId,pending[0].id]);return;}
+    if(pending.length>1)return;
+  }
   await db.query(
     `INSERT INTO subsidy_applications(project_id,lead_id,consumer_number,portal_status)
     SELECT ?,?, '', 'registered' WHERE NOT EXISTS (SELECT 1 FROM subsidy_applications WHERE project_id=?)`,

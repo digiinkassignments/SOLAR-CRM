@@ -9,6 +9,9 @@ async function ensure(db) {
     const additions = {
       subsidy_applications: {
         project_id: 'INT DEFAULT NULL',
+        quotation_id: 'INT DEFAULT NULL',
+        customer_id: 'INT DEFAULT NULL',
+        quotation_subsidy_snapshot: 'DECIMAL(12,2) DEFAULT NULL',
         shortfall_remark: 'TEXT DEFAULT NULL',
         last_completed_stage: "VARCHAR(50) DEFAULT 'registered'",
         credited_by: 'INT DEFAULT NULL',
@@ -16,7 +19,7 @@ async function ensure(db) {
         reopened: 'TINYINT(1) NOT NULL DEFAULT 0',
         correction_reason: 'TEXT DEFAULT NULL',
       },
-      customer_documents: { project_id: 'INT DEFAULT NULL' },
+      customer_documents: { project_id: 'INT DEFAULT NULL', subsidy_id: 'INT DEFAULT NULL' },
       projects: {
         subsidy_applicable: 'TINYINT(1) NOT NULL DEFAULT 1',
         subsidy_pending_handover: 'TINYINT(1) NOT NULL DEFAULT 0',
@@ -60,6 +63,10 @@ async function ensure(db) {
       migration_key VARCHAR(100) PRIMARY KEY, applied_at DATETIME DEFAULT CURRENT_TIMESTAMP
     ) ENGINE=InnoDB`);
     const [indexes] = await db.query('SHOW INDEX FROM subsidy_applications');
+    if (!indexes.some(i => i.Key_name === 'uq_subsidy_quotation')) {
+      try { await db.query('CREATE UNIQUE INDEX uq_subsidy_quotation ON subsidy_applications(quotation_id)'); }
+      catch (e) { if (e.code !== 'ER_DUP_KEYNAME') throw e; }
+    }
     if (!indexes.some((index) => index.Key_name === 'uq_subsidy_project')) {
       try {
         await db.query(

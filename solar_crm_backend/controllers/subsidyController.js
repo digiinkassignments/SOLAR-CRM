@@ -5,6 +5,7 @@ const subsidyModel = require("../models/subsidyModel");
 const sync = require('../services/subsidySync');
 const { protect, canReadKey } = require('../middleware/subsidyAccess');
 async function trackerDetails(db, key) {
+  if (/^tracker-\d+$/.test(String(key))) return require('../services/quotationSubsidySync').details(db,Number(String(key).slice(8)));
   if (!/^project-\d+$/.test(String(key))) return subsidyModel.getSubsidyByLeadId(key, db);
   const projectId = Number(String(key).slice(8));
   const [[application]] = await db.query(`SELECT s.*,p.customer_name,p.customer_phone AS mobile_number,
@@ -135,7 +136,13 @@ const uploadDocHandler = async (req, res) => {
 
       const fileUrl = `/uploads/documents/${req.file.filename}`;
       let docsList;
-      if (/^project-\d+$/.test(String(lead_id))) {
+      if (/^tracker-\d+$/.test(String(lead_id))) {
+        const id=Number(String(lead_id).slice(8));
+        const [[tracker]]=await req.db.query('SELECT id,lead_id,project_id FROM subsidy_applications WHERE id=?',[id]);
+        if(!tracker)throw Object.assign(new Error('Application not found.'),{status:404});
+        await req.db.query('INSERT INTO customer_documents(lead_id,project_id,subsidy_id,document_type,file_name,file_url) VALUES (?,?,?,?,?,?)',[tracker.lead_id,tracker.project_id,id,document_type,req.file.originalname,fileUrl]);
+        docsList=(await require('../services/quotationSubsidySync').details(req.db,id)).documents;
+      } else if (/^project-\d+$/.test(String(lead_id))) {
         const projectId = Number(String(lead_id).slice(8));
         const [[project]] = await req.db.query('SELECT id,lead_id FROM projects WHERE id=? AND is_deleted=0', [projectId]);
         if (!project) throw Object.assign(new Error('Project not found.'), {status:404});
@@ -265,6 +272,7 @@ const getAllSubsidiesHandler = async (req, res) => {
   try {
     const { page, limit, search, status } = req.query;
     await sync.prepare(req.db);
+    await require('../services/quotationSubsidySync').sync(req.db);
     const data = await subsidyModel.getAllSubsidies({ page, limit, search, status,
       readerRole: req.subsidyAccess.role_id, readerId: req.subsidyAccess.user_id }, req.db);
     return res.status(200).json({

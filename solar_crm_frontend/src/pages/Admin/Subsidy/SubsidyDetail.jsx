@@ -83,6 +83,7 @@ const COLORS = {
 
 // 9 Real Portal Stages in exact order + owners and SLA
 const PORTAL_STAGES = [
+  { id: 'registration_pending', stepNumber: 0, label: 'Registration pending', shortLabel: 'Pending', owner: 'Your Team', ownerType: 'team', expectedDays: 2, chase: 'Your Team (Prepare portal registration)', requiredDocs: [] },
   {
     id: "registered",
     stepNumber: 1,
@@ -278,6 +279,7 @@ export default function SubsidyDetail() {
   // Data states
   const [lead, setLead] = useState(null);
   const [projectInfo, setProjectInfo] = useState(null);
+  const [quotationInfo, setQuotationInfo] = useState(null);
   const [portalLogs, setPortalLogs] = useState([]);
   const [rejections, setRejections] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -357,12 +359,14 @@ export default function SubsidyDetail() {
       // 1. Fetch Lead Details
       let leadObj = null;
       try {
+        if (/^(tracker|project)-/.test(String(leadId))) throw new Error("Use application identity");
         const leadRes = await api.get(`/leads/${leadId}`);
         if (leadRes.data?.success) {
           leadObj = leadRes.data.data;
         }
       } catch {
         try {
+          if (/^(tracker|project)-/.test(String(leadId))) throw new Error("Use application identity");
           const allRes = await api.get("/leads");
           const list = allRes.data?.data?.leads || allRes.data?.data || [];
           leadObj = list.find((l) => String(l.id) === String(leadId)) || null;
@@ -376,7 +380,8 @@ export default function SubsidyDetail() {
       if (subRes.success && subRes.data) {
         setCanEdit(subRes.data.can_edit === true);
         const app = subRes.data.application;
-        if (!leadObj && app && String(leadId).startsWith("project-")) setLead({ ...app, id: leadId });
+        setQuotationInfo(app?.quotation_number || null);
+        if (!leadObj && app && /^(project|tracker)-/.test(String(leadId))) setLead({ ...app, id: leadId });
         setDocuments(subRes.data.documents || []);
         setPortalLogs(subRes.data.logs || []);
         setRejections(subRes.data.rejections || []);
@@ -456,7 +461,7 @@ export default function SubsidyDetail() {
     if (!canEdit) return;
     const custName = formData.bank_account_holder || lead?.customer_name || lead?.name || "N/A";
     const fullAddr = [lead?.address, lead?.city, lead?.state, lead?.pincode].filter(Boolean).join(", ") || "N/A";
-    const cap = projectInfo?.capacity || lead?.system_capacity || "Not recorded";
+    const cap = projectInfo?.capacity || lead?.system_capacity_kw || lead?.system_capacity || "Not recorded";
 
     const text = `=== PM SURYA GHAR NATIONAL PORTAL DATA PACK ===
 Applicant Name: ${custName}
@@ -628,7 +633,7 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
       return;
     }
 
-    if (!data.consumer_number.trim()) {
+    if (data.portal_status !== 'registration_pending' && !data.consumer_number.trim()) {
       toast.error("Electricity Bill Consumer Number is required.");
       return;
     }
@@ -773,6 +778,7 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
   return (
     <FinanceWorkspace>
       <Button onClick={() => navigate(hubPath)} sx={{ mb: 1 }}>Back to Subsidy Tracker</Button>
+      {quotationInfo && <Alert severity="info" sx={{ mb: 2 }}>Tracking from accepted quotation {quotationInfo}. {projectInfo ? `Linked to project ${projectInfo.number || projectInfo.id}.` : 'Awaiting project creation; portal registration can be prepared here.'} The quoted amount is an estimate; approval and credit must be recorded separately.</Alert>}
       {formData.portal_status === "subsidy_credited" && Number(formData.amount_received) < Number(formData.expected_subsidy) && <Alert severity="warning" sx={{ mb: 2 }}>Credit shortfall: ?{(Number(formData.expected_subsidy) - Number(formData.amount_received)).toLocaleString("en-IN")}. {formData.shortfall_remark}</Alert>}
       {!canEdit && <Alert severity="info" sx={{ mb: 2 }}>Read-only Subsidy Tracker. Only Application Manager and Super Admin can update this application. Sensitive details are hidden.</Alert>}
       <Box component="fieldset" disabled={!canEdit} sx={{ border: 0, padding: 0, margin: 0, minWidth: 0, '&:disabled .MuiButton-root, &:disabled .MuiIconButton-root':{ opacity:0.45,cursor:'default' } }}>
@@ -882,7 +888,7 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
               </Typography>
 
               <Chip
-                label={lead?.lead_code || `LEAD-${leadId}`}
+                label={quotationInfo || lead?.lead_code || `Application #${leadId}`}
                 size="small"
                 sx={{
                   fontFamily: "monospace",
@@ -955,7 +961,7 @@ Expected Central DBT Subsidy: ₹${formData.expected_subsidy || "Not assessed"}
 
               <Chip
                 icon={<SolarPowerOutlinedIcon sx={{ fontSize: "14px !important", color: "#B45309 !important" }} />}
-                label={`${projectInfo?.capacity || lead?.system_capacity || "Not recorded"} kW Plant`}
+                label={`${projectInfo?.capacity || lead?.system_capacity_kw || lead?.system_capacity || "Not recorded"} kW Plant`}
                 size="small"
                 sx={{
                   fontSize: "0.72rem",

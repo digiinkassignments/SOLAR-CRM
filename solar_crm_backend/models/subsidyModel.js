@@ -350,8 +350,9 @@ const resolveRejectionFixTask = async (logId, db = defaultDb) => {
     `UPDATE subsidy_rejection_logs SET fix_status = 'resolved', resolved_at = CURRENT_TIMESTAMP WHERE id = ?`,
     [logId]
   );
-  const [rows] = await db.query(`SELECT lead_id FROM subsidy_rejection_logs WHERE id = ? LIMIT 1`, [logId]);
+  const [rows] = await db.query(`SELECT lead_id,subsidy_id FROM subsidy_rejection_logs WHERE id = ? LIMIT 1`, [logId]);
   if (rows.length > 0) {
+    if (rows[0].subsidy_id) return require('../services/quotationSubsidySync').details(db, rows[0].subsidy_id);
     return getSubsidyByLeadId(rows[0].lead_id, db);
   }
   return { success: true };
@@ -363,13 +364,11 @@ const getAllSubsidies = async (params = {}, db = defaultDb) => {
   const page = Math.max(1, parseInt(params.page, 10) || 1);
   const limit = Math.min(100, Math.max(1, parseInt(params.limit, 10) || 20));
   const readerId = Number(params.readerId);
-  // Subsidy applications are project trackers. Lead-only rows must never be
-  // counted here; the old fallback made the dashboard report total leads.
-  const where = ["p.id IS NOT NULL", "p.is_deleted=0", "COALESCE(p.subsidy_applicable,1)=1"];
+  const where = ["((p.id IS NOT NULL AND p.is_deleted=0 AND COALESCE(p.subsidy_applicable,1)=1) OR (q.status='Accepted' AND q.subsidy_amount>0 AND (s.project_id IS NULL OR (p.id IS NOT NULL AND p.is_deleted=0))))"];
   const args = [];
-  if (Number(params.readerRole) === 3) { where.push('l.assigned_to=?'); args.push(readerId); }
+  if (Number(params.readerRole) === 3) { where.push('COALESCE(l.assigned_to,c.assigned_to,q.created_by)=?'); args.push(readerId); }
   if (Number(params.readerRole) === 2) {
-    where.push('l.assigned_to IN (SELECT id FROM users WHERE manager_id=? AND role_id=3 AND is_deleted=0)');
+    where.push('COALESCE(l.assigned_to,c.assigned_to,q.created_by) IN (SELECT id FROM users WHERE manager_id=? AND role_id=3 AND is_deleted=0)');
     args.push(readerId);
   }
   if (Number(params.readerRole) === 4 && Number.isSafeInteger(readerId) && readerId > 0) {
@@ -377,28 +376,30 @@ const getAllSubsidies = async (params = {}, db = defaultDb) => {
     args.push(readerId);
   }
   if (params.search?.trim()) {
-    where.push('(COALESCE(p.customer_name,l.customer_name) LIKE ? OR l.mobile_number LIKE ? OR s.consumer_number LIKE ? OR s.application_number LIKE ?)');
-    args.push(...Array(4).fill(`%${params.search.trim()}%`));
+    where.push('(COALESCE(p.customer_name,q.customer_name,l.customer_name) LIKE ? OR COALESCE(q.customer_phone,l.mobile_number) LIKE ? OR s.consumer_number LIKE ? OR s.application_number LIKE ? OR q.quotation_number LIKE ?)');
+    args.push(...Array(5).fill(`%${params.search.trim()}%`));
   }
   if (params.status && params.status !== 'All') { where.push('s.portal_status=?'); args.push(params.status); }
   const from = `FROM subsidy_applications s LEFT JOIN leads l ON l.id=s.lead_id
-    LEFT JOIN projects p ON p.id=s.project_id WHERE ${where.join(' AND ')}`;
-  const [[count]] = await db.query(`SELECT COUNT(DISTINCT p.id) AS total ${from}`, args);
+    LEFT JOIN projects p ON p.id=s.project_id LEFT JOIN quotations q ON q.id=s.quotation_id
+    LEFT JOIN customers c ON c.id=COALESCE(s.customer_id,q.customer_id,l.customer_id) WHERE ${where.join(' AND ')}`;
+  const [[count]] = await db.query(`SELECT COUNT(DISTINCT s.id) AS total ${from}`, args);
   const [rows] = await db.query(`SELECT s.*,s.id AS subsidy_id,
-    COALESCE(CAST(s.lead_id AS CHAR),CONCAT('project-',p.id)) AS lead_id,
-    COALESCE(p.customer_name,l.customer_name) AS customer_name,
-    COALESCE(p.customer_phone,l.mobile_number) AS mobile_number,l.email,l.lead_code,
-    COALESCE(p.city,l.city) AS city,COALESCE(p.state,l.state) AS state,
-    p.project_number,p.stage AS project_stage,p.system_capacity_kw,
+    CASE WHEN s.quotation_id IS NOT NULL THEN CONCAT('tracker-',s.id) ELSE COALESCE(CAST(s.lead_id AS CHAR),CONCAT('project-',p.id)) END AS lead_id,
+    COALESCE(p.customer_name,q.customer_name,l.customer_name) AS customer_name,
+    COALESCE(p.customer_phone,q.customer_phone,l.mobile_number) AS mobile_number,COALESCE(q.customer_email,l.email) AS email,l.lead_code,q.quotation_number,
+    COALESCE(p.city,q.city,l.city) AS city,COALESCE(p.state,q.state,l.state) AS state,
+    p.project_number,p.stage AS project_stage,COALESCE(p.system_capacity_kw,q.system_capacity_kw) AS system_capacity_kw,
     TIMESTAMPDIFF(DAY,COALESCE(s.stage_started_at,s.created_at),NOW()) AS days_in_stage,
-    (SELECT COUNT(*) FROM customer_documents d WHERE d.lead_id=s.lead_id OR d.project_id=s.project_id) AS total_docs_uploaded,
+    (SELECT COUNT(*) FROM customer_documents d WHERE d.lead_id=s.lead_id OR d.project_id=s.project_id OR d.subsidy_id=s.id) AS total_docs_uploaded,
     (SELECT COUNT(*) FROM subsidy_rejection_logs r WHERE r.subsidy_id=s.id AND r.fix_status='pending') AS active_rejections_count
     ${from} ORDER BY s.id DESC LIMIT ? OFFSET ?`, [...args,limit,(page-1)*limit]);
   const localDate = require('../services/subsidyRules').today(await require('../services/subsidySync').companyTimeZone(db));
   const credited = `s.portal_status='subsidy_credited' AND s.amount_received>0 AND NULLIF(TRIM(s.utr_number),'') IS NOT NULL
     AND s.credit_date IS NOT NULL AND s.credit_date<='${localDate}'
     AND EXISTS(SELECT 1 FROM project_commissioning pc WHERE pc.project_id=s.project_id AND pc.is_deleted=0 AND pc.commission_date<s.credit_date)`;
-  const [[stats]] = await db.query(`SELECT COUNT(DISTINCT p.id) AS total_projects,
+  const [[stats]] = await db.query(`SELECT COUNT(DISTINCT s.id) AS total_projects,
+    SUM(s.portal_status='registration_pending') AS count_registration_pending,
     SUM(s.portal_status='registered') AS count_registered,
     SUM(s.portal_status='feasibility_approved') AS count_feasibility,
     SUM(s.portal_status IN ('agreement_uploaded','installed_docs_uploaded')) AS count_in_installation,
