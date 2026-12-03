@@ -7,7 +7,7 @@ import {
   Box, Typography, Button, TextField, InputAdornment, Table, TableBody,
   TableCell, TableContainer, TableHead, TableRow, TablePagination, Paper,
   Chip, IconButton, Tooltip, Stack, Divider, Checkbox, Menu, MenuItem,
-  ListItemIcon, ListItemText, Skeleton, Alert,
+  ListItemIcon, ListItemText, Skeleton, Alert, ToggleButton, ToggleButtonGroup,
 } from "@mui/material";
 import {
   Search as SearchIcon, ReceiptLong as ReceiptLongIcon,
@@ -18,6 +18,7 @@ import {
   CheckCircleOutlined as CheckCircleIcon, PendingActions as PendingIcon,
   MoreHoriz as MoreIcon, Refresh as RefreshIcon,
   FilterAltOffOutlined as ClearFiltersIcon, SolarPowerOutlined as SolarIcon,
+  ViewAgendaOutlined as BoxIcon, TableChartOutlined as TableIcon, PhoneOutlined as PhoneIcon, CalendarMonthOutlined as CalendarIcon, EmailOutlined as EmailIcon, LocationOnOutlined as LocationIcon,
 } from "@mui/icons-material";
 import api from "../../api/axios";
 import toast from "react-hot-toast";
@@ -41,7 +42,7 @@ const dateLabel = (value) => {
 };
 const primaryButton = {
   bgcolor: C.primary, color: "#FFFFFF", textTransform: "none", fontWeight: 700,
-  borderRadius: "9px", boxShadow: "none", minHeight: 42, px: 2.25,
+  borderRadius: "9px", boxShadow: "none", minHeight: 36, px: 1.75, border: `1px solid ${C.primary}`,
   "&:hover": { bgcolor: "#020617", boxShadow: "none" },
 };
 
@@ -66,6 +67,7 @@ export default function InvoiceList() {
   const [selectedInvoiceForPayment, setSelectedInvoiceForPayment] = useState(null);
   const [selectedIds, setSelectedIds] = useState([]);
   const [bulkDeleting, setBulkDeleting] = useState(false);
+  const [viewMode, setViewMode] = useState("box");
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [actionMenu, setActionMenu] = useState(null);
@@ -187,26 +189,26 @@ export default function InvoiceList() {
   ];
 
   return (
-    <Box sx={{ width: "100%", minWidth: 0, boxSizing: "border-box", p: { xs: 1.5, sm: 2.5, lg: 3 }, bgcolor: C.bg, "& .MuiButton-root": { textTransform: "none" } }}>
-      <Box sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, justifyContent: "space-between", alignItems: { xs: "stretch", sm: "center" }, gap: 2, mb: 3 }}>
+    <Box sx={{ width: "100%", minWidth: 0, boxSizing: "border-box", p: { xs: 1.5, sm: 2, lg: 2.5 }, bgcolor: C.bg, "& .MuiButton-root": { textTransform: "none", border: `1px solid ${C.border}`, borderRadius: "8px", minHeight: 34, fontSize: "0.78rem", fontWeight: 600 }, "& .MuiButton-contained": { borderColor: C.primary }, "& .MuiToggleButton-root": { minHeight: 34, px: 1.25, fontSize: "0.76rem", textTransform: "none", gap: 0.75 } }}>
+      <Box sx={{ display: "flex", flexDirection: { xs: "column", sm: "row" }, justifyContent: "space-between", alignItems: { xs: "stretch", sm: "center" }, gap: 1.5, mb: 2, bgcolor: "white", p: 2, border: `1px solid ${C.border}`, borderRadius: "12px" }}>
         <Stack direction="row" spacing={1.5} alignItems="center">
-          <Box sx={{ width: 48, height: 48, flexShrink: 0, borderRadius: "12px", display: "grid", placeItems: "center", bgcolor: "#FFFFFF", border: `1px solid ${C.border}`, color: C.blue }}><ReceiptLongIcon /></Box>
+          <Box sx={{ width: 38, height: 38, flexShrink: 0, borderRadius: "12px", display: "grid", placeItems: "center", bgcolor: "#FFFFFF", border: `1px solid ${C.border}`, color: C.blue }}><ReceiptLongIcon /></Box>
           <Box sx={{ minWidth: 0 }}>
-            <Typography component="h1" sx={{ fontWeight: 800, color: C.primary, fontSize: { xs: "1.3rem", md: "1.55rem" }, letterSpacing: "-0.035em", lineHeight: 1.3 }}>Invoices & billing</Typography>
-            <Typography sx={{ color: C.muted, fontSize: "0.84rem", mt: 0.4 }}>Track invoices, record payments and manage outstanding balances.</Typography>
+            <Typography component="h1" sx={{ fontWeight: 800, color: C.text, fontSize: { xs: "1.3rem", md: "1.55rem" }, letterSpacing: "-0.035em", lineHeight: 1.3 }}>Invoices</Typography>
+
           </Box>
         </Stack>
         {canCreateOrPay && <Button variant="contained" startIcon={<AddIcon />} onClick={() => setOpenCreateModal(true)} sx={{ ...primaryButton, flexShrink: 0 }}>Create invoice</Button>}
       </Box>
 
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))", xl: "repeat(4, minmax(0, 1fr))" }, gap: 2, mb: 2.5 }}>
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "minmax(0, 1fr)", sm: "repeat(2, minmax(0, 1fr))", lg: "repeat(4, minmax(0, 1fr))" }, gap: 1.5, mb: 2 }}>
         {metrics.map(({ label, value, detail, Icon, color, bg }) => (
-          <Paper key={label} elevation={0} sx={{ border: `1px solid ${C.border}`, borderRadius: "13px", p: { xs: 2, md: 2.25 }, minWidth: 0 }}>
-            <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1} sx={{ mb: 1.75 }}>
+          <Paper key={label} elevation={0} sx={{ border: `1px solid ${C.border}`, borderRadius: "13px", p: 1.75, minWidth: 0 }}>
+            <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1} sx={{ mb: 0.75 }}>
               <Typography sx={{ fontSize: "0.79rem", fontWeight: 600, color: C.muted }}>{label}</Typography>
-              <Box sx={{ display: "grid", placeItems: "center", width: 36, height: 36, flexShrink: 0, bgcolor: bg, color, borderRadius: "10px" }}><Icon sx={{ fontSize: 20 }} /></Box>
+              <Box sx={{ display: "grid", placeItems: "center", width: 30, height: 30, flexShrink: 0, bgcolor: bg, color, borderRadius: "10px" }}><Icon sx={{ fontSize: 20 }} /></Box>
             </Stack>
-            {loading ? <Skeleton width="75%" height={37} /> : <Typography sx={{ fontSize: { xs: "1.6rem", md: "1.75rem" }, fontWeight: 800, color: label === "Outstanding balance" ? C.red : label === "Payments received" ? C.green : C.primary, letterSpacing: "-0.035em", lineHeight: 1.25, overflowWrap: "anywhere", fontVariantNumeric: "tabular-nums" }}>{loadError ? "—" : value}</Typography>}
+            {loading ? <Skeleton width="75%" height={37} /> : <Typography sx={{ fontSize: { xs: "1.25rem", md: "1.4rem" }, fontWeight: 800, color: label === "Outstanding balance" ? C.red : label === "Payments received" ? C.green : C.primary, letterSpacing: "-0.035em", lineHeight: 1.25, overflowWrap: "anywhere", fontVariantNumeric: "tabular-nums" }}>{loadError ? "—" : value}</Typography>}
             <Typography sx={{ color: C.muted, fontSize: "0.72rem", mt: 0.9 }}>{loading ? "Loading invoice summary…" : loadError ? "Summary unavailable" : detail}</Typography>
           </Paper>
         ))}
@@ -222,7 +224,7 @@ export default function InvoiceList() {
         <Box sx={{ px: { xs: 1.75, md: 2 }, py: 1.5, display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 1.5 }}>
           <Box role="group" aria-label="Filter invoices by payment status" sx={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 0.75 }}>
             <Typography sx={{ fontSize: "0.75rem", color: C.muted, fontWeight: 700, mr: 0.75 }}>Payment status</Typography>
-            {["All", "Unpaid", "Partially Paid", "Paid"].map((status) => <Button key={status} size="small" aria-pressed={statusFilter === status} onClick={() => changeStatus(status)} sx={{ borderRadius: "7px", fontSize: "0.75rem", fontWeight: 700, px: 1.5, minHeight: 32, bgcolor: statusFilter === status ? C.primary : C.bg, color: statusFilter === status ? "#FFFFFF" : C.muted, "&:hover": { bgcolor: statusFilter === status ? "#020617" : C.border } }}>{status === "All" ? "All invoices" : status}</Button>)}
+            {["All", "Unpaid", "Partially Paid", "Paid"].map((status) => <Button key={status} size="small" aria-pressed={statusFilter === status} onClick={() => changeStatus(status)} sx={{ borderRadius: "7px", fontSize: "0.75rem", fontWeight: 700, px: 1.5, minHeight: 32, border: `1px solid ${statusFilter === status ? C.primary : C.border}`, bgcolor: statusFilter === status ? C.primary : C.bg, color: statusFilter === status ? "#FFFFFF" : C.muted, "&:hover": { bgcolor: statusFilter === status ? "#020617" : C.border } }}>{status === "All" ? "All invoices" : status}</Button>)}
           </Box>
           {isFiltered && <Button size="small" startIcon={<ClearFiltersIcon />} onClick={clearFilters} sx={{ color: C.muted, fontSize: "0.75rem", fontWeight: 600 }}>Clear filters</Button>}
         </Box>
@@ -232,8 +234,8 @@ export default function InvoiceList() {
 
       <Paper elevation={0} sx={{ borderRadius: "13px", border: `1px solid ${C.border}`, overflow: "hidden", minWidth: 0 }}>
         <Box sx={{ px: 2.25, py: 2, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 1.25 }}>
-          <Stack direction="row" spacing={1} alignItems="center"><Typography component="h2" sx={{ fontWeight: 800, fontSize: "0.98rem", color: C.primary }}>Invoice register</Typography><Chip size="small" label={loading ? "Loading" : `${invoices.length} invoices`} sx={{ height: 23, fontSize: "0.68rem", fontWeight: 700, bgcolor: "#F1F5F9", color: C.muted }} /></Stack>
-          <Typography sx={{ fontSize: "0.73rem", color: C.muted }}>{invoices.length >= 150 ? "Latest 150 results · Use search to find older invoices" : isFiltered ? "Showing filtered results" : "Recorded invoices"} · Amounts in INR</Typography>
+          <Stack direction="row" spacing={1} alignItems="center"><Typography component="h2" sx={{ fontWeight: 800, fontSize: "0.98rem", color: C.text }}>Invoice register</Typography><Chip size="small" label={loading ? "Loading" : `${invoices.length} invoices`} sx={{ height: 23, fontSize: "0.68rem", fontWeight: 700, bgcolor: "#F1F5F9", color: C.muted }} /></Stack>
+          <ToggleButtonGroup exclusive size="small" value={viewMode} onChange={(_,v)=>v&&setViewMode(v)} aria-label="Invoice view"><ToggleButton value="box" aria-label="Invoice box view"><BoxIcon fontSize="small"/>Box</ToggleButton><ToggleButton value="table" aria-label="Invoice table view"><TableIcon fontSize="small"/>Table</ToggleButton></ToggleButtonGroup><Typography sx={{ fontSize: "0.73rem", color: C.muted }}>{invoices.length >= 150 ? "Latest 150 results · Use search to find older invoices" : isFiltered ? "Showing filtered results" : "Recorded invoices"} · Amounts in INR</Typography>
         </Box>
         <Divider />
         {loadError ? <Box sx={{ p: 3 }}><Alert severity="error" action={<Button color="inherit" size="small" onClick={refreshInvoices}>Retry</Button>}>{loadError}</Alert></Box> : loading ? (
@@ -247,7 +249,28 @@ export default function InvoiceList() {
           </Stack>
         ) : (
           <>
-            <TableContainer sx={{ width: "100%", overflowX: "auto" }}>
+            {viewMode === "box" ? <Stack spacing={1.5} sx={{p:{xs:1.25,sm:2}}}>{visibleInvoices.map(invoice=>{
+              const draft=invoice.status==='Draft', credited=invoice.status==='Credited';
+              const status=draft||credited?invoice.status:invoice.payment_status||'Unpaid';
+              const tone=status==='Paid'?C.green:status==='Partially Paid'?C.amber:C.muted;
+              return <Paper key={invoice.id} variant="outlined" sx={{p:{xs:1.5,sm:2},borderColor:'#94A3B8',borderRadius:'12px'}}>
+                <Stack direction="row" alignItems="center" sx={{gap:1,flexWrap:'wrap'}}>
+                  {canDeleteInvoice&&<Checkbox size="small" disabled={!draft} checked={selectedIds.includes(invoice.id)} onChange={()=>handleToggleSelect(invoice.id)} slotProps={{input:{'aria-label':`Select invoice ${invoice.invoice_number}`}}}/>}
+                  <Box sx={{display:'grid',placeItems:'center',width:36,height:36,bgcolor:C.blueSoft,color:C.blue,borderRadius:'10px'}}><ReceiptLongIcon fontSize="small"/></Box>
+                  <Box sx={{flex:'1 1 170px',minWidth:0}}><Typography sx={{fontWeight:800,fontSize:'0.95rem',overflowWrap:'anywhere'}}>{invoice.customer_name||'Customer not recorded'}</Typography><Typography sx={{fontSize:'0.72rem',color:C.muted}}>{invoice.invoice_number} / {getInvoiceTitle(invoice)}</Typography></Box>
+                  <Chip size="small" label={status} sx={{color:tone,bgcolor:status==='Paid'?C.greenSoft:status==='Partially Paid'?C.amberSoft:'#F1F5F9',fontWeight:700,fontSize:'0.7rem',height:24}}/>
+                  <Stack direction="row" sx={{gap:0.75,flexWrap:'wrap'}}>
+                    <Button size="small" startIcon={<OpenInNewIcon/>} disabled={!invoice.public_token||draft} onClick={()=>openInvoice(invoice)} sx={{color:C.blue,borderColor:'#BAE6FD !important'}}>View</Button>
+                    <Button size="small" startIcon={<PictureAsPdfIcon/>} disabled={!invoice.public_token||draft} onClick={()=>openInvoice(invoice,true)} sx={{color:C.red,borderColor:'#FECACA !important'}}>PDF</Button>
+                    <IconButton aria-label={`Actions for invoice ${invoice.invoice_number}`} onClick={e=>setActionMenu({anchorEl:e.currentTarget,invoice})} sx={{width:34,height:34,border:`1px solid ${C.border}`,borderRadius:'8px'}}><MoreIcon fontSize="small"/></IconButton>
+                  </Stack>
+                </Stack>
+                <Box sx={{display:'grid',gridTemplateColumns:{xs:'minmax(0,1fr)',sm:'repeat(2,minmax(0,1fr))',md:'repeat(3,minmax(0,1fr))'},gap:1.5,mt:1.75,pt:1.75,borderTop:`1px solid ${C.border}`}}>
+                  {[[PhoneIcon,'Phone',invoice.customer_phone],[CalendarIcon,'Invoice date',dateLabel(invoice.invoice_date)],[SolarIcon,'System',`${invoice.system_capacity_kw||'Not set'} kW / ${invoice.system_type||'Not recorded'}`],[EmailIcon,'Email',invoice.customer_email],[LocationIcon,'Location',[invoice.city,invoice.state].filter(Boolean).join(', ')],[CalendarIcon,'Due date',invoice.due_date?dateLabel(invoice.due_date):'Not scheduled'],[ReceiptLongIcon,'Invoice value',money(invoice.net_payable_amount)],[CheckCircleIcon,'Received',money(invoice.amount_paid)],[WalletIcon,'Balance due',money(invoice.balance_due)]].map(([Icon,label,value])=><Stack key={label} direction="row" alignItems="flex-start" sx={{gap:0.75,minWidth:0}}><Icon sx={{fontSize:17,color:label==='Received'?C.green:label==='Balance due'?C.amber:C.muted,mt:0.15}}/><Typography sx={{fontSize:'0.79rem',overflowWrap:'anywhere'}}><Box component="span" sx={{fontWeight:700}}>{label}: </Box>{value||'Not recorded'}</Typography></Stack>)}
+                </Box>
+                {Number(invoice.balance_due)>0&&!draft&&!credited&&canCreateOrPay&&<Button size="small" startIcon={<PaymentIcon/>} onClick={()=>setSelectedInvoiceForPayment(invoice)} sx={{mt:1.75,color:'#15803D',bgcolor:'#F0FDF4',borderColor:'#86EFAC !important'}}>Record payment</Button>}
+              </Paper>;
+            })}</Stack> : <TableContainer sx={{ width: "100%", overflowX: "auto" }}>
               <Table aria-label="Invoice register" sx={{ minWidth: 1210, "& th": { bgcolor: C.bg, color: C.muted, fontSize: "0.68rem", fontWeight: 800, letterSpacing: "0.04em", textTransform: "uppercase", whiteSpace: "nowrap", borderBottom: `1px solid ${C.border}`, py: 1.5 }, "& td": { py: 2, fontSize: "0.81rem", borderColor: "#EEF2F6" }, "& td, & th": { px: 2 }, "& .money-cell": { fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap", fontWeight: 700 } }}>
                 <TableHead><TableRow>
                   {canDeleteInvoice && <TableCell padding="checkbox" sx={{ width: 44 }}><Checkbox size="small" slotProps={{ input: { "aria-label": "Select all invoices in current results" } }} indeterminate={selectedIds.length > 0 && selectedIds.length < invoices.length} checked={Boolean(invoices.length && selectedIds.length === invoices.length)} onChange={(event) => event.target.checked ? handleSelectAll() : handleDeselectAll()} /></TableCell>}
@@ -268,13 +291,13 @@ export default function InvoiceList() {
                     <TableCell align="right" className="money-cell" sx={{ color: balance > 0 ? C.red : C.muted }}>{money(balance)}</TableCell>
                     <TableCell><Chip size="small" label={["Draft","Credited"].includes(invoice.status) ? invoice.status : invoice.payment_status || "Unpaid"} sx={{ height: 26, borderRadius: "6px", fontWeight: 700, fontSize: "0.69rem", bgcolor: paid ? C.greenSoft : partial ? C.amberSoft : C.redSoft, color: paid ? C.green : partial ? C.amber : C.red }} /></TableCell>
                     <TableCell align="right"><Stack direction="row" spacing={0.75} alignItems="center" justifyContent="flex-end">
-                      {balance > 0 && !["Draft","Credited"].includes(invoice.status) && canCreateOrPay && <Button size="small" startIcon={<PaymentIcon sx={{ fontSize: "16px !important" }} />} onClick={() => setSelectedInvoiceForPayment(invoice)} sx={{ whiteSpace: "nowrap", borderRadius: "7px", minHeight: 33, px: 1, fontSize: "0.71rem", fontWeight: 700, bgcolor: C.greenSoft, color: "#15803D", "&:hover": { bgcolor: "#BBF7D0" } }}>Record payment</Button>}
+                      {balance > 0 && !["Draft","Credited"].includes(invoice.status) && canCreateOrPay && <Button size="small" startIcon={<PaymentIcon sx={{ fontSize: "16px !important" }} />} onClick={() => setSelectedInvoiceForPayment(invoice)} sx={{ whiteSpace: "nowrap", borderRadius: "7px", minHeight: 33, px: 1, fontSize: "0.71rem", fontWeight: 700, border: "1px solid #86EFAC", bgcolor: C.greenSoft, color: "#15803D", "&:hover": { bgcolor: "#BBF7D0" } }}>Record payment</Button>}
                       <Tooltip title="Invoice actions"><IconButton aria-label={`Actions for invoice ${invoice.invoice_number}`} aria-haspopup="menu" aria-expanded={actionMenu?.invoice.id === invoice.id ? true : undefined} onClick={(event) => setActionMenu({ anchorEl: event.currentTarget, invoice })} sx={{ width: 33, height: 33, borderRadius: "7px", border: `1px solid ${C.border}`, color: C.muted }}><MoreIcon fontSize="small" /></IconButton></Tooltip>
                     </Stack></TableCell>
                   </TableRow>;
                 })}</TableBody>
               </Table>
-            </TableContainer>
+            </TableContainer>}
             <Divider />
             <TablePagination component="div" count={invoices.length} page={currentPage} rowsPerPage={rowsPerPage} rowsPerPageOptions={[10, 25, 50, 100]} onPageChange={(_, nextPage) => setPage(nextPage)} onRowsPerPageChange={(event) => { setRowsPerPage(Number(event.target.value)); setPage(0); }} sx={{ "& .MuiTablePagination-toolbar": { flexWrap: "wrap", justifyContent: "flex-end", px: { xs: 1, sm: 2 } }, "& .MuiTablePagination-selectLabel, & .MuiTablePagination-displayedRows": { fontSize: "0.73rem", color: C.muted } }} />
           </>
