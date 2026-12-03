@@ -25,6 +25,8 @@ router.use(verifyToken, async (req, res, next) => {
   return res.status(403).json({ success:false, message:'You do not have permission to view reports.' });
 });
 
+router.use('/explorer', require('./reportExplorerRoutes'));
+
 router.get('/billing-tax', async (req, res) => {
   try { const data=await require('../services/billingTaxReports').report(req.db || defaultDb,req.user,req.query);
     if(req.query.download==='1') await reportExportAudit.record(req.db || defaultDb,{jobId:require('crypto').randomUUID(),userId:req.user.id,action:'download',exportType:'billing-tax-'+data.view,status:'completed'});

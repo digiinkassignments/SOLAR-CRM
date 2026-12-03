@@ -25,7 +25,7 @@ import Users     from "../pages/Users/Users";
 import Leads     from "../pages/Leads/Leads";
 import TodayFollowups from "../pages/Leads/TodayFollowups";
 import BirthdayEvents from "../pages/Leads/BirthdayEvents";
-import Reports   from "../pages/Reports/Reports";
+import Reports   from "../pages/Reports/ReportsCenter";
 import Settings  from "../pages/Settings/Settings";
 import Profile   from "../pages/Profile/Profile";
 import ManagerDashboard from "../pages/Manager/ManagerDashboard";
