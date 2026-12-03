@@ -1,3 +1,4 @@
+import StockWorkspace from "./StockWorkspace";
 import { uiColors } from '../../theme/tokens';
 import useWorkspaceNavigate from "../../hooks/useWorkspaceNavigate";
 import React, { useState, useEffect, useCallback } from "react";
@@ -35,7 +36,7 @@ import StockOutModal from "./components/StockOutModal";
 
 const API_BASE_URL =
   (typeof import.meta !== "undefined" && import.meta.env?.VITE_API_BASE_URL) ||
-  "http://localhost:5000";
+  (typeof window !== "undefined" ? window.location.origin : "");
 
 const COLORS = {
   primary: uiColors.primary,
@@ -154,9 +155,9 @@ const StockDetail = () => {
   const specs = item.specifications || {};
 
   return (
-    <Box sx={{ pb: 6, backgroundColor: "#F8FAFC", minHeight: "100vh" }}>
+    <Box sx={{ pb: 6, backgroundColor: "#F8FAFC", minHeight: "auto" }}>
       {/* ── Breadcrumbs & Navigation ────────────────────────── */}
-      <Box sx={{ mb: 3 }}>
+      <Box sx={{ mb: 2 }}>
         <Breadcrumbs sx={{ mb: 1.5, fontSize: "0.8125rem" }}>
           <Link
             underline="hover"
@@ -277,17 +278,17 @@ const StockDetail = () => {
         <Alert
           severity="error"
           icon={<WarningAmberIcon fontSize="small" />}
-          sx={{ mb: 3, borderRadius: "12px", fontWeight: 600, fontSize: "0.8125rem", border: `1px solid ${COLORS.danger}30` }}
+          sx={{ mb: 2, borderRadius: "12px", fontWeight: 600, fontSize: "0.8125rem", border: `1px solid ${COLORS.danger}30` }}
         >
           Low Stock Warning: Current stock ({curStock} {item.unit}) is below minimum threshold level ({minLevel} {item.unit}). Please arrange restock!
         </Alert>
       )}
 
       {/* ── Main Item Overview & Stock Cards ──────────────────── */}
-      <Grid container spacing={3} sx={{ mb: 3.5 }}>
+      <Grid container spacing={2} sx={{ mb: 2.5 }}>
         {/* Left Card — Product Overview */}
-        <Grid item xs={12} md={5}>
-          <Paper elevation={0} sx={{ p: 3, borderRadius: "14px", border: `1px solid ${COLORS.border}`, backgroundColor: "#FFFFFF", height: "100%", display: "flex", flexDirection: "column" }}>
+        <Grid size={{xs:12,md:5}}>
+          <Paper elevation={0} sx={{ p: {xs:1.5,sm:2}, borderRadius: "14px", border: `1px solid ${COLORS.border}`, backgroundColor: "#FFFFFF", height: "100%", display: "flex", flexDirection: "column" }}>
             <Box sx={{ display: "flex", gap: 2, alignItems: "center", mb: 2 }}>
               <Avatar
                 src={avatarSrc || undefined}
@@ -325,19 +326,19 @@ const StockDetail = () => {
             <Divider sx={{ my: 2 }} />
 
             <Grid container spacing={2} sx={{ mb: 2 }}>
-              <Grid item xs={6}>
+              <Grid size={{xs:6}}>
                 <Typography variant="caption" sx={{ color: "#111827", textTransform: "uppercase", fontSize: "0.68rem", fontWeight: 600 }}>Item Code (SKU)</Typography>
                 <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827" }}>{item.item_code}</Typography>
               </Grid>
-              <Grid item xs={6}>
+              <Grid size={{xs:6}}>
                 <Typography variant="caption" sx={{ color: "#111827", textTransform: "uppercase", fontSize: "0.68rem", fontWeight: 600 }}>Unit Measurement</Typography>
                 <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827" }}>{item.unit}</Typography>
               </Grid>
-              <Grid item xs={6}>
+              <Grid size={{xs:6}}>
                 <Typography variant="caption" sx={{ color: "#111827", textTransform: "uppercase", fontSize: "0.68rem", fontWeight: 600 }}>Unit Price (Excl GST)</Typography>
                 <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827" }}>₹{unitPrice.toLocaleString("en-IN")}</Typography>
               </Grid>
-              <Grid item xs={6}>
+              <Grid size={{xs:6}}>
                 <Typography variant="caption" sx={{ color: "#111827", textTransform: "uppercase", fontSize: "0.68rem", fontWeight: 600 }}>GST Rate (%)</Typography>
                 <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827" }}>{item.gst_rate}% {item.hsn_code ? `(HSN: ${item.hsn_code})` : ""}</Typography>
               </Grid>
@@ -353,16 +354,16 @@ const StockDetail = () => {
         </Grid>
 
         {/* Right Card — Stock Gauge & Specs */}
-        <Grid item xs={12} md={7}>
-          <Stack spacing={3}>
+        <Grid size={{xs:12,md:7}}>
+          <Stack spacing={2}>
             {/* Stock Level Gauges */}
-            <Paper elevation={0} sx={{ p: 3, borderRadius: "14px", border: `1px solid ${COLORS.border}`, backgroundColor: "#FFFFFF" }}>
+            <Paper elevation={0} sx={{ p: {xs:1.5,sm:2}, borderRadius: "14px", border: `1px solid ${COLORS.border}`, backgroundColor: "#FFFFFF" }}>
               <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827", mb: 2, textTransform: "uppercase", fontSize: "0.75rem", letterSpacing: "0.05em" }}>
                 Warehouse Stock Level Overview
               </Typography>
 
               <Grid container spacing={2} sx={{ mb: 2 }}>
-                <Grid item xs={4}>
+                <Grid size={{xs:4}}>
                   <Box sx={{ p: 2, bgcolor: COLORS.successSoft, borderRadius: "12px", border: `1px solid ${COLORS.success}30`, textAlign: "center" }}>
                     <Typography variant="caption" sx={{ color: "#111827", fontWeight: 700, textTransform: "uppercase", fontSize: "0.68rem" }}>CURRENT STOCK</Typography>
                     <Typography variant="h4" sx={{ fontWeight: 800, color: "#111827", my: 0.5, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>{curStock}</Typography>
@@ -370,7 +371,7 @@ const StockDetail = () => {
                   </Box>
                 </Grid>
 
-                <Grid item xs={4}>
+                <Grid size={{xs:4}}>
                   <Box sx={{ p: 2, bgcolor: "#FEF3C7", borderRadius: "12px", border: `1px solid ${COLORS.secondary}30`, textAlign: "center" }}>
                     <Typography variant="caption" sx={{ color: COLORS.secondaryDark, fontWeight: 700, textTransform: "uppercase", fontSize: "0.68rem" }}>RESERVED</Typography>
                     <Typography variant="h4" sx={{ fontWeight: 800, color: COLORS.secondaryDark, my: 0.5, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>{reservedStock}</Typography>
@@ -378,7 +379,7 @@ const StockDetail = () => {
                   </Box>
                 </Grid>
 
-                <Grid item xs={4}>
+                <Grid size={{xs:4}}>
                   <Box sx={{ p: 2, bgcolor: COLORS.infoSoft, borderRadius: "12px", border: `1px solid ${COLORS.info}30`, textAlign: "center" }}>
                     <Typography variant="caption" sx={{ color: "#111827", fontWeight: 700, textTransform: "uppercase", fontSize: "0.68rem" }}>AVAILABLE</Typography>
                     <Typography variant="h4" sx={{ fontWeight: 800, color: "#111827", my: 0.5, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>{availStock}</Typography>
@@ -406,7 +407,7 @@ const StockDetail = () => {
             </Paper>
 
             {/* Technical Specifications Breakdown */}
-            <Paper elevation={0} sx={{ p: 3, borderRadius: "14px", border: `1px solid ${COLORS.border}`, backgroundColor: "#FFFFFF" }}>
+            <Paper elevation={0} sx={{ p: {xs:1.5,sm:2}, borderRadius: "14px", border: `1px solid ${COLORS.border}`, backgroundColor: "#FFFFFF" }}>
               <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827", mb: 2, textTransform: "uppercase", fontSize: "0.75rem", letterSpacing: "0.05em" }}>
                 Technical Specifications ({item.category_name})
               </Typography>
@@ -416,7 +417,7 @@ const StockDetail = () => {
                   if (!val) return null;
                   const formattedKey = key.replace(/_/g, " ").toUpperCase();
                   return (
-                    <Grid item xs={12} sm={6} key={key}>
+                    <Grid size={{xs:12,sm:6}} key={key}>
                       <Box sx={{ p: 1.5, bgcolor: "#FAFBFC", borderRadius: "8px", border: `1px solid ${COLORS.border}` }}>
                         <Typography variant="caption" sx={{ color: "#111827", fontWeight: 700, display: "block", fontSize: "0.68rem" }}>
                           {formattedKey}
@@ -435,7 +436,7 @@ const StockDetail = () => {
       </Grid>
 
       {/* ── Transaction History Logs Table ──────────────────── */}
-      <Paper elevation={0} sx={{ p: 3, borderRadius: "14px", border: `1px solid ${COLORS.border}`, backgroundColor: "#FFFFFF" }}>
+      <Paper elevation={0} sx={{ p: {xs:1.5,sm:2}, borderRadius: "14px", border: `1px solid ${COLORS.border}`, backgroundColor: "#FFFFFF" }}>
         <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 2 }}>
           <Typography variant="h6" sx={{ fontWeight: 700, color: "#111827", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
             Stock Movement & Transaction Logs ({item.transactions?.length || 0})
@@ -517,7 +518,7 @@ const StockDetail = () => {
       </Paper>
 
       {/* ── Custom MUI Confirm Delete Dialog ──────────────────── */}
-      <Dialog
+      <Dialog role="alertdialog"
         open={deleteDialogOpen}
         onClose={() => setDeleteDialogOpen(false)}
         maxWidth="xs"
@@ -549,7 +550,7 @@ const StockDetail = () => {
           </IconButton>
         </DialogTitle>
 
-        <DialogContent sx={{ p: 3, backgroundColor: "#FAFBFC" }}>
+        <DialogContent sx={{ p: {xs:1.5,sm:2}, backgroundColor: "#FAFBFC" }}>
           <Typography variant="body2" sx={{ color: "#111827", fontSize: "0.875rem", lineHeight: 1.6 }}>
             Are you sure you want to delete <strong>{item.name}</strong> ({item.item_code})?
           </Typography>
@@ -620,4 +621,4 @@ const StockDetail = () => {
   );
 };
 
-export default StockDetail;
+export default function StockDetailPage() { return <StockWorkspace><StockDetail/></StockWorkspace>; }

@@ -1,3 +1,4 @@
+import StockWorkspace from "./StockWorkspace";
 import useWorkspaceNavigate from "../../hooks/useWorkspaceNavigate";
 import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -78,10 +79,10 @@ const StockTransactions = () => {
   return (
     <Box sx={{ pb: 6 }}>
       {/* Top Header */}
-      <Box sx={{ mb: 3, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 2 }}>
+      <Box sx={{ mb: 2, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 2 }}>
         <Box>
           <Typography variant="h4" sx={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 700, color: "#0F172A", display: "flex", alignItems: "center", gap: 1.5 }}>
-            <ReceiptLongIcon sx={{ color: "#3B82F6", fontSize: 32 }} /> Stock Transaction History
+            <ReceiptLongIcon sx={{ color: "#3B82F6", fontSize: 24 }} /> Stock Transaction History
           </Typography>
           <Typography variant="body2" color="textSecondary" sx={{ mt: 0.5 }}>
             Audit log of all inward purchases, outward dispatches, site allocations & adjustments.
@@ -98,9 +99,9 @@ const StockTransactions = () => {
       </Box>
 
       {/* Summary Stat Cards */}
-      <Grid container spacing={2.5} sx={{ mb: 3 }}>
-        <Grid item xs={12} sm={4}>
-          <Paper sx={{ p: 2.5, borderRadius: "12px", borderLeft: "4px solid #3B82F6", backgroundColor: "#FFFFFF" }}>
+      <Grid container spacing={2} sx={{ mb: 2 }}>
+        <Grid size={{xs:12,sm:4}}>
+          <Paper sx={{ p: 2, borderRadius: "12px", borderLeft: "4px solid #3B82F6", backgroundColor: "#FFFFFF" }}>
             <Typography variant="caption" sx={{ fontWeight: 700, color: "#64748B" }}>TOTAL TRANSACTIONS LOGGED</Typography>
             <Typography variant="h4" sx={{ fontWeight: 700, color: "#0F172A", my: 0.5, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
               {totalCount}
@@ -109,8 +110,8 @@ const StockTransactions = () => {
           </Paper>
         </Grid>
 
-        <Grid item xs={12} sm={4}>
-          <Paper sx={{ p: 2.5, borderRadius: "12px", borderLeft: "4px solid #16A34A", backgroundColor: "#FFFFFF" }}>
+        <Grid size={{xs:12,sm:4}}>
+          <Paper sx={{ p: 2, borderRadius: "12px", borderLeft: "4px solid #16A34A", backgroundColor: "#FFFFFF" }}>
             <Typography variant="caption" sx={{ fontWeight: 700, color: "#15803D" }}>PAGE INWARD PURCHASES (IN)</Typography>
             <Typography variant="h4" sx={{ fontWeight: 700, color: "#16A34A", my: 0.5, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
               ₹{totalInValue.toLocaleString("en-IN")}
@@ -119,8 +120,8 @@ const StockTransactions = () => {
           </Paper>
         </Grid>
 
-        <Grid item xs={12} sm={4}>
-          <Paper sx={{ p: 2.5, borderRadius: "12px", borderLeft: "4px solid #DC2626", backgroundColor: "#FFFFFF" }}>
+        <Grid size={{xs:12,sm:4}}>
+          <Paper sx={{ p: 2, borderRadius: "12px", borderLeft: "4px solid #DC2626", backgroundColor: "#FFFFFF" }}>
             <Typography variant="caption" sx={{ fontWeight: 700, color: "#B91C1C" }}>PAGE OUTWARD DISPATCHES (OUT)</Typography>
             <Typography variant="h4" sx={{ fontWeight: 700, color: "#DC2626", my: 0.5, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
               ₹{totalOutValue.toLocaleString("en-IN")}
@@ -131,9 +132,9 @@ const StockTransactions = () => {
       </Grid>
 
       {/* Filter Toolbar matching Leads.jsx style */}
-      <Paper elevation={0} sx={{ p: 2, mb: 3, borderRadius: "12px", border: "1px solid #E2E8F0", backgroundColor: "#FFFFFF" }}>
+      <Paper elevation={0} sx={{ p: 2, mb: 2, borderRadius: "12px", border: "1px solid #E2E8F0", backgroundColor: "#FFFFFF" }}>
         <Grid container spacing={1.5} alignItems="flex-end">
-          <Grid item xs={12} sm={6} md={3.5}>
+          <Grid size={{xs:12,sm:6,md:3.5}}>
             <Typography sx={{ fontSize: "0.68rem", fontWeight: 800, color: "#64748B", textTransform: "uppercase", letterSpacing: "0.04em", mb: 0.5 }}>
               Search Transactions
             </Typography>
@@ -164,7 +165,7 @@ const StockTransactions = () => {
             />
           </Grid>
 
-          <Grid item xs={12} sm={6} md={2}>
+          <Grid size={{xs:12,sm:6,md:2}}>
             <Typography sx={{ fontSize: "0.68rem", fontWeight: 800, color: "#64748B", textTransform: "uppercase", letterSpacing: "0.04em", mb: 0.5 }}>
               Transaction Type
             </Typography>
@@ -195,7 +196,7 @@ const StockTransactions = () => {
             </TextField>
           </Grid>
 
-          <Grid item xs={12} sm={6} md={2}>
+          <Grid size={{xs:12,sm:6,md:2}}>
             <Typography sx={{ fontSize: "0.68rem", fontWeight: 800, color: "#64748B", textTransform: "uppercase", letterSpacing: "0.04em", mb: 0.5 }}>
               Reference Type
             </Typography>
@@ -226,7 +227,7 @@ const StockTransactions = () => {
             </TextField>
           </Grid>
 
-          <Grid item xs={12} sm={6} md={2.25}>
+          <Grid size={{xs:12,sm:6,md:2.25}}>
             <Typography sx={{ fontSize: "0.68rem", fontWeight: 800, color: "#64748B", textTransform: "uppercase", letterSpacing: "0.04em", mb: 0.5 }}>
               From Date
             </Typography>
@@ -256,7 +257,7 @@ const StockTransactions = () => {
             />
           </Grid>
 
-          <Grid item xs={12} sm={6} md={2.25}>
+          <Grid size={{xs:12,sm:6,md:2.25}}>
             <Typography sx={{ fontSize: "0.68rem", fontWeight: 800, color: "#64748B", textTransform: "uppercase", letterSpacing: "0.04em", mb: 0.5 }}>
               To Date
             </Typography>
@@ -383,4 +384,4 @@ const StockTransactions = () => {
   );
 };
 
-export default StockTransactions;
+export default function StockTransactionsPage() { return <StockWorkspace><StockTransactions/></StockWorkspace>; }

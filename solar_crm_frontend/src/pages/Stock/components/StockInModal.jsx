@@ -241,7 +241,7 @@ const StockInModal = ({ open, onClose, onSuccess, items = [], preSelectedItem = 
             Stock IN — Purchase / Inward Entry
           </Typography>
         </Box>
-        <IconButton
+        <IconButton aria-label="Close"
           onClick={onClose}
           size="small"
           sx={{
@@ -258,7 +258,7 @@ const StockInModal = ({ open, onClose, onSuccess, items = [], preSelectedItem = 
       </DialogTitle>
 
       <form onSubmit={handleSubmit}>
-        <DialogContent sx={{ p: 3, backgroundColor: "#FAFBFC" }}>
+        <DialogContent sx={{ p: {xs:1.5,sm:2}, backgroundColor: "#FAFBFC" }}>
           {selectedItem && (
             <Alert severity="success" icon={<TrendingUpIcon fontSize="inherit" />} sx={{ mb: 2.5, borderRadius: "10px", fontWeight: 500, fontSize: "0.8125rem" }}>
               Current Stock: <strong>{selectedItem.current_stock} {selectedItem.unit}</strong> | SKU: <strong>{selectedItem.item_code}</strong>

@@ -340,7 +340,7 @@ const StockItemModal = ({ open, onClose, onSuccess, categories = [], editItem = 
             {editItem ? `Edit Item: ${editItem.name}` : "Add New Stock Item"}
           </Typography>
         </Box>
-        <IconButton
+        <IconButton aria-label="Close"
           onClick={onClose}
           size="small"
           sx={{
@@ -357,11 +357,11 @@ const StockItemModal = ({ open, onClose, onSuccess, categories = [], editItem = 
       </DialogTitle>
 
       <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", flex: 1, overflow: "hidden" }}>
-        <DialogContent sx={{ p: 3, backgroundColor: "#FAFBFC", flex: 1, overflowY: "auto" }}>
-          <Stack spacing={3}>
+        <DialogContent sx={{ p: {xs:1.5,sm:2}, backgroundColor: "#FAFBFC", flex: 1, overflowY: "auto" }}>
+          <Stack spacing={2}>
             
             {/* SECTION 1: Product Header & Photo */}
-            <Paper elevation={0} sx={{ p: 3, borderRadius: "12px", border: `1px solid ${COLORS.border}`, backgroundColor: "#FFFFFF" }}>
+            <Paper elevation={0} sx={{ p: {xs:1.5,sm:2}, borderRadius: "12px", border: `1px solid ${COLORS.border}`, backgroundColor: "#FFFFFF" }}>
               <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827", mb: 2, textTransform: "uppercase", fontSize: "0.75rem", letterSpacing: "0.05em" }}>
                 1. General Product Information
               </Typography>
@@ -372,8 +372,8 @@ const StockItemModal = ({ open, onClose, onSuccess, categories = [], editItem = 
                   <Avatar
                     src={imagePreview || undefined}
                     sx={{
-                      width: 96,
-                      height: 96,
+                      width: 72,
+                      height: 72,
                       borderRadius: "50%",
                       bgcolor: COLORS.primarySoft,
                       color: COLORS.primary,
@@ -384,7 +384,7 @@ const StockItemModal = ({ open, onClose, onSuccess, categories = [], editItem = 
                   >
                     {!imagePreview && (formData.name ? formData.name.charAt(0).toUpperCase() : <SolarPowerIcon />)}
                   </Avatar>
-                  <IconButton
+                  <IconButton aria-label="Upload product image"
                     component="label"
                     size="small"
                     sx={{

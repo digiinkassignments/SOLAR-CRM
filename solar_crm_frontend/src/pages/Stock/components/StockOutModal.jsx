@@ -196,7 +196,7 @@ const StockOutModal = ({ open, onClose, onSuccess, items = [], preSelectedItem =
             Stock OUT — Dispatch / Issue Entry
           </Typography>
         </Box>
-        <IconButton
+        <IconButton aria-label="Close"
           onClick={onClose}
           size="small"
           sx={{
@@ -213,7 +213,7 @@ const StockOutModal = ({ open, onClose, onSuccess, items = [], preSelectedItem =
       </DialogTitle>
 
       <form onSubmit={handleSubmit}>
-        <DialogContent sx={{ p: 3, backgroundColor: "#FAFBFC" }}>
+        <DialogContent sx={{ p: {xs:1.5,sm:2}, backgroundColor: "#FAFBFC" }}>
           {selectedItem && (
             <Alert
               severity={remainingStock < 0 ? "error" : "info"}

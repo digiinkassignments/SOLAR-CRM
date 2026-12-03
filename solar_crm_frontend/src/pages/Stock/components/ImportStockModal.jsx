@@ -342,7 +342,7 @@ const ImportStockModal = ({ open, onClose, onSuccess, categories = [] }) => {
             Import Stock Items from CSV / Excel
           </Typography>
         </Box>
-        <IconButton
+        <IconButton aria-label="Close"
           onClick={handleClose}
           size="small"
           sx={{
@@ -358,7 +358,7 @@ const ImportStockModal = ({ open, onClose, onSuccess, categories = [] }) => {
         </IconButton>
       </DialogTitle>
 
-      <DialogContent sx={{ p: 3, backgroundColor: "#FAFBFC", flex: 1, overflowY: "auto" }}>
+      <DialogContent sx={{ p: {xs:1.5,sm:2}, backgroundColor: "#FAFBFC", flex: 1, overflowY: "auto" }}>
         <Stack spacing={2.5}>
           
           {/* Top Instruction Banner & Sample CSV Download */}

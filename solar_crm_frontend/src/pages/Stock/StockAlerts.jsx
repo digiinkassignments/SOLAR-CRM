@@ -1,3 +1,4 @@
+import StockWorkspace from "./StockWorkspace";
 import useWorkspaceNavigate from "../../hooks/useWorkspaceNavigate";
 import React, { useState, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
@@ -78,10 +79,10 @@ const StockAlerts = () => {
   return (
     <Box sx={{ pb: 6 }}>
       {/* Header */}
-      <Box sx={{ mb: 3, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 2 }}>
+      <Box sx={{ mb: 2, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 2 }}>
         <Box>
           <Typography variant="h4" sx={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 700, color: "#0F172A", display: "flex", alignItems: "center", gap: 1.5 }}>
-            <WarningAmberIcon sx={{ color: "#EF4444", fontSize: 32 }} /> Low Stock & Inventory Alerts
+            <WarningAmberIcon sx={{ color: "#EF4444", fontSize: 24 }} /> Low Stock & Inventory Alerts
           </Typography>
           <Typography variant="body2" color="textSecondary" sx={{ mt: 0.5 }}>
             Automated alerts when items reach critical stock shortages or reorder thresholds.
@@ -98,9 +99,9 @@ const StockAlerts = () => {
       </Box>
 
       {/* Summary KPI Cards */}
-      <Grid container spacing={2.5} sx={{ mb: 3 }}>
-        <Grid item xs={12} sm={4}>
-          <Paper sx={{ p: 2.5, borderRadius: "12px", borderLeft: "4px solid #DC2626", backgroundColor: "#FFFFFF" }}>
+      <Grid container spacing={2} sx={{ mb: 2 }}>
+        <Grid size={{xs:12,sm:4}}>
+          <Paper sx={{ p: 2, borderRadius: "12px", borderLeft: "4px solid #DC2626", backgroundColor: "#FFFFFF" }}>
             <Typography variant="caption" sx={{ fontWeight: 700, color: "#DC2626" }}>OUT OF STOCK ITEMS</Typography>
             <Typography variant="h4" sx={{ fontWeight: 700, color: "#DC2626", my: 0.5, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
               {outOfStockCount}
@@ -109,8 +110,8 @@ const StockAlerts = () => {
           </Paper>
         </Grid>
 
-        <Grid item xs={12} sm={4}>
-          <Paper sx={{ p: 2.5, borderRadius: "12px", borderLeft: "4px solid #F59E0B", backgroundColor: "#FFFFFF" }}>
+        <Grid size={{xs:12,sm:4}}>
+          <Paper sx={{ p: 2, borderRadius: "12px", borderLeft: "4px solid #F59E0B", backgroundColor: "#FFFFFF" }}>
             <Typography variant="caption" sx={{ fontWeight: 700, color: "#D97706" }}>LOW STOCK THRESHOLD</Typography>
             <Typography variant="h4" sx={{ fontWeight: 700, color: "#D97706", my: 0.5, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
               {lowStockCount}
@@ -119,8 +120,8 @@ const StockAlerts = () => {
           </Paper>
         </Grid>
 
-        <Grid item xs={12} sm={4}>
-          <Paper sx={{ p: 2.5, borderRadius: "12px", borderLeft: "4px solid #3B82F6", backgroundColor: "#FFFFFF" }}>
+        <Grid size={{xs:12,sm:4}}>
+          <Paper sx={{ p: 2, borderRadius: "12px", borderLeft: "4px solid #3B82F6", backgroundColor: "#FFFFFF" }}>
             <Typography variant="caption" sx={{ fontWeight: 700, color: "#2563EB" }}>REORDER RECOMMENDED</Typography>
             <Typography variant="h4" sx={{ fontWeight: 700, color: "#2563EB", my: 0.5, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
               {reorderCount}
@@ -131,7 +132,7 @@ const StockAlerts = () => {
       </Grid>
 
       {/* Tabs */}
-      <Paper sx={{ borderRadius: "12px", mb: 3, backgroundColor: "#FFFFFF" }}>
+      <Paper sx={{ borderRadius: "12px", mb: 2, backgroundColor: "#FFFFFF" }}>
         <Tabs
           value={tabValue}
           onChange={(e, val) => setTabValue(val)}
@@ -222,13 +223,13 @@ const StockAlerts = () => {
                     </Button>
                     {tabValue === 0 && (
                       <Tooltip title="Mark as Resolved">
-                        <IconButton size="small" color="primary" onClick={() => handleResolve(alert.id)}>
+                        <IconButton aria-label="Mark as Resolved" size="small" color="primary" onClick={() => handleResolve(alert.id)}>
                           <CheckCircleIcon fontSize="small" />
                         </IconButton>
                       </Tooltip>
                     )}
                     <Tooltip title="View Item Details">
-                      <IconButton size="small" onClick={() => navigate(`/stock/${alert.item_id}`)}>
+                      <IconButton aria-label="View Item Details" size="small" onClick={() => navigate(`/stock/${alert.item_id}`)}>
                         <VisibilityIcon fontSize="small" />
                       </IconButton>
                     </Tooltip>
@@ -261,4 +262,4 @@ const StockAlerts = () => {
   );
 };
 
-export default StockAlerts;
+export default function StockAlertsPage() { return <StockWorkspace><StockAlerts/></StockWorkspace>; }

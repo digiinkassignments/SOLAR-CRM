@@ -1,3 +1,4 @@
+import StockWorkspace from "./StockWorkspace";
 import { uiColors } from '../../theme/tokens';
 import useWorkspaceNavigate from "../../hooks/useWorkspaceNavigate";
 import { useState, useEffect, useCallback } from "react";
@@ -137,11 +138,14 @@ const getCategoryIcon = (slug) => {
    KPI SUMMARY CARD COMPONENT
    ============================================================ */
 const KpiCard = ({ icon, label, value, subtext, accent, onClick, index = 0 }) => (
-  <Grow in timeout={280 + index * 100} style={{ width: "100%", height: "100%", display: "flex" }}>
+  <Box sx={{ width:"100%",height:"100%",display:"flex" }}>
     <Card
       elevation={0}
       onClick={onClick}
+      component={onClick ? "button" : "div"}
+      aria-label={onClick ? label : undefined}
       sx={{
+        textAlign:"left",padding:0,font:"inherit",
         width: "100%",
         height: "100%",
         display: "flex",
@@ -193,7 +197,7 @@ const KpiCard = ({ icon, label, value, subtext, accent, onClick, index = 0 }) =>
         </Typography>
       </CardContent>
     </Card>
-  </Grow>
+  </Box>
 );
 
 const StockList = () => {
@@ -366,9 +370,9 @@ const StockList = () => {
   const outOfStockCount = summary.out_of_stock_count ?? items.filter(i => i.current_stock <= 0).length;
 
   return (
-    <Box sx={{ pb: 4, px: { xs: 1.5, sm: 3 }, minWidth: 0, "& .MuiGrid-root": { minWidth: 0 }, "& .MuiButton-root": { whiteSpace: "nowrap" }, backgroundColor: COLORS.bg, minHeight: "100vh" }}>
+    <Box sx={{ pb: 4, px: { xs: 1.5, sm: 3 }, minWidth: 0, "& .MuiGrid-root": { minWidth: 0 }, "& .MuiButton-root": { whiteSpace: "nowrap" }, backgroundColor: COLORS.bg, minHeight: "100dvh" }}>
       {/* ── Page Header ────────────────────────────────────────── */}
-      <Box sx={{ mb: 3, mt: 2, p: { xs: 2, sm: 2.5 }, bgcolor: COLORS.card, border: `1px solid ${COLORS.border}`, borderRadius: "14px" }}>
+      <Box sx={{ mb: 2, mt: 2, p: { xs: 2, sm: 2.5 }, bgcolor: COLORS.card, border: `1px solid ${COLORS.border}`, borderRadius: "14px" }}>
         {/* Title Row */}
         <Box sx={{ mb: 2 }}>
           <Typography variant="h5" sx={{ fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif", fontWeight: 700, color: "#111827", fontSize: { xs: "1.25rem", sm: "1.4rem" } }}>
@@ -385,9 +389,9 @@ const StockList = () => {
             display: "flex", flexWrap: "wrap", alignItems: "center", gap: 1,
             width: "100%", minWidth: 0,
             "& .MuiButton-root": {
-              minHeight: 40, px: 1.75, maxWidth: "100%",
-              flex: { xs: "1 1 180px", sm: "0 1 auto" },
-              height: "auto", py: 1, whiteSpace: "normal", overflowWrap: "anywhere",
+              minHeight: 36, px: 1.5, maxWidth: "100%",
+              flex: { xs: "1 1 140px", sm: "0 1 auto" },
+              height: "auto", py: 0.75, whiteSpace: "normal", overflowWrap: "anywhere",
             },
           }}
         >
@@ -545,7 +549,7 @@ const StockList = () => {
       </Box>
 
       {/* ── KPI Summary Cards Bar ──────────────────────────────── */}
-      <Grid container spacing={2} sx={{ mb: 3 }}>
+      <Grid container spacing={2} sx={{ mb: 2 }}>
         <Grid size={{ xs: 6, sm: 6, md: 3 }} sx={{ display: "flex" }}>
           <KpiCard
             index={0}
@@ -799,192 +803,25 @@ const StockList = () => {
             const isSelected = selectedIds.includes(item.id);
 
             return (
-              <Grid size={{ xs: 12, sm: 6, lg: 4, xl: 3 }} key={item.id}>
-                <Card
-                  elevation={0}
-                  sx={{
-                    borderRadius: "12px",
-                    border: `1px solid ${isSelected ? COLORS.primary : COLORS.border}`,
-                    backgroundColor: isSelected ? "rgba(15, 23, 42, 0.02)" : COLORS.card,
-                    boxShadow: "0 1px 3px rgba(15,23,42,0.04)",
-                    transition: "transform 0.15s ease, box-shadow 0.15s ease",
-                    "&:hover": {
-                      transform: "translateY(-2px)",
-                      boxShadow: "0 4px 14px rgba(15,23,42,0.08)",
-                      borderColor: COLORS.borderStrong,
-                    },
-                    display: "flex",
-                    flexDirection: "column",
-                    height: "100%",
-                  }}
-                >
-                  <Box sx={{ p: 1.8, display: "flex", alignItems: "center", gap: 1.2, borderBottom: `1px solid ${COLORS.border}` }}>
-                    <Checkbox
-                      size="small"
-                      checked={isSelected}
-                      onChange={() => handleToggleSelect(item.id)}
-                      sx={{
-                        p: 0.5,
-                        color: COLORS.borderStrong,
-                        "&.Mui-checked": { color: COLORS.primary },
-                      }}
-                    />
-                    <Avatar
-                      src={avatarSrc || undefined}
-                      sx={{
-                        width: 44,
-                        height: 44,
-                        borderRadius: "10px",
-                        bgcolor: COLORS.primarySoft,
-                        color: COLORS.primary,
-                        fontWeight: 700,
-                        fontSize: "0.9rem",
-                        flexShrink: 0,
-                      }}
-                    >
-                      {!avatarSrc && (catIcon || item.name.charAt(0).toUpperCase())}
-                    </Avatar>
-
-                    <Box sx={{ overflow: "hidden", flex: 1 }}>
-                      <Typography variant="caption" sx={{ color: COLORS.secondaryDark, fontWeight: 700, fontSize: "0.68rem", display: "block" }}>
-                        {item.category_name}
-                      </Typography>
-                      <Typography
-                        variant="subtitle2"
-                        sx={{
-                          fontWeight: 700,
-                          color: "#111827",
-                          cursor: "pointer",
-                          fontSize: "0.85rem",
-                          display: "-webkit-box",
-                          WebkitLineClamp: 2,
-                          WebkitBoxOrient: "vertical",
-                          overflow: "hidden",
-                          lineHeight: 1.25,
-                        }}
-                        onClick={() => navigate(`/stock/${item.id}`)}
-                      >
-                        {item.name}
-                      </Typography>
-                      <Typography variant="caption" noWrap sx={{ color: "#111827", fontSize: "0.72rem", display: "block" }}>
-                        {item.brand ? `${item.brand} ${item.model ? "• " + item.model : ""}` : item.item_code}
-                      </Typography>
-                    </Box>
-                  </Box>
-
-                  <CardContent sx={{ flex: 1, py: 2, px: 2 }}>
-                    <Box sx={{ display: "flex", alignItems: "baseline", gap: 0.75, mb: 1.5 }}><Typography sx={{ fontSize: "1.65rem", fontWeight: 800, lineHeight: 1.2 }}>{Number(item.current_stock || 0).toLocaleString("en-IN")}</Typography><Typography sx={{ color: "#111827", fontSize: "0.75rem" }}>{item.unit} available</Typography></Box>
-                    <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 1, mb: 1.5 }}>
-                      <Chip label={item.item_code} size="small" variant="outlined" sx={{ fontWeight: 600, fontSize: "0.7rem", height: 20 }} />
-                      {getStockStatusChip(item)}
-                    </Box>
-
-                    <Grid container spacing={1} sx={{ bgcolor: COLORS.bg, p: 1.2, borderRadius: "8px", border: `1px solid ${COLORS.border}` }}>
-                      <Grid size={{ xs: 6 }}>
-                        <Typography variant="caption" display="block" sx={{ color: "#111827", fontSize: "0.68rem" }}>
-                          Unit Price
-                        </Typography>
-                        <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827", fontSize: "0.8125rem" }}>
-                          ₹{Number(item.unit_price).toLocaleString("en-IN")} / {item.unit}
-                        </Typography>
-                      </Grid>
-                      <Grid size={{ xs: 6 }}>
-                        <Typography variant="caption" display="block" sx={{ color: "#111827", fontSize: "0.68rem" }}>
-                          Valuation
-                        </Typography>
-                        <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827", fontSize: "0.8125rem" }}>
-                          ₹{Number(item.current_stock * item.unit_price).toLocaleString("en-IN")}
-                        </Typography>
-                      </Grid>
-                    </Grid>
-                  </CardContent>
-
-                  {/* Grid Card Footer Actions */}
-                  <Box sx={{ p: 1.2, px: 1.8, borderTop: `1px solid ${COLORS.border}`, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 1, bgcolor: "#FAFBFC", borderBottomLeftRadius: "12px", borderBottomRightRadius: "12px" }}>
-                    <Stack direction="row" spacing={0.8}>
-                      <Button
-                        size="small"
-                        variant="outlined"
-                        onClick={() => { setActiveItem(item); setStockInModalOpen(true); }}
-                        sx={{
-                          height: 32,
-                          px: 1,
-                          fontSize: "0.7rem",
-                          fontWeight: 700,
-                          borderRadius: "6px",
-                          borderColor: COLORS.success,
-                          color: COLORS.success,
-                          backgroundColor: COLORS.successSoft,
-                          textTransform: "none",
-                          "&:hover": { backgroundColor: "#C6F6D5" }
-                        }}
-                      >
-                        Stock in
-                      </Button>
-                      <Button
-                        size="small"
-                        variant="outlined"
-                        onClick={() => { setActiveItem(item); setStockOutModalOpen(true); }}
-                        sx={{
-                          height: 32,
-                          px: 1,
-                          fontSize: "0.7rem",
-                          fontWeight: 700,
-                          borderRadius: "6px",
-                          borderColor: COLORS.danger,
-                          color: COLORS.danger,
-                          backgroundColor: COLORS.dangerSoft,
-                          textTransform: "none",
-                          "&:hover": { backgroundColor: "#FCD3D3" }
-                        }}
-                      >
-                        Stock out
-                      </Button>
-                    </Stack>
-
-                    <Stack direction="row" spacing={0.5} alignItems="center">
-                      <Tooltip title="View Details & Logs" arrow>
-                        <IconButton
-                          size="small"
-                          onClick={() => navigate(`/stock/${item.id}`)}
-                          sx={{
-                            width: 32, height: 32, borderRadius: "6px",
-                            color: COLORS.info, backgroundColor: COLORS.infoSoft,
-                            "&:hover": { backgroundColor: "#BAE6FD" }
-                          }}
-                        >
-                          <VisibilityIcon sx={{ fontSize: "0.85rem" }} />
-                        </IconButton>
-                      </Tooltip>
-                      <Tooltip title="Edit Stock Item" arrow>
-                        <IconButton
-                          size="small"
-                          onClick={() => { setActiveItem(item); setItemModalOpen(true); }}
-                          sx={{
-                            width: 32, height: 32, borderRadius: "6px",
-                            color: COLORS.textPrimary, backgroundColor: "#F1F5F9",
-                            "&:hover": { backgroundColor: "#E2E8F0" }
-                          }}
-                        >
-                          <EditIcon sx={{ fontSize: "0.85rem" }} />
-                        </IconButton>
-                      </Tooltip>
-                      <Tooltip title="Delete Item" arrow>
-                        <IconButton
-                          size="small"
-                          onClick={() => promptDelete(item)}
-                          sx={{
-                            width: 32, height: 32, borderRadius: "6px",
-                            color: COLORS.danger, backgroundColor: COLORS.dangerSoft,
-                            "&:hover": { backgroundColor: "#FCD3D3" }
-                          }}
-                        >
-                          <DeleteIcon sx={{ fontSize: "0.85rem" }} />
-                        </IconButton>
-                      </Tooltip>
+              <Grid size={{xs:12}} key={item.id}>
+                <Paper variant="outlined" sx={{p:{xs:1.5,sm:2},borderColor:isSelected?COLORS.primary:'#94A3B8',borderRadius:'12px'}}>
+                  <Box sx={{display:'flex',alignItems:'center',flexWrap:'wrap',gap:1.25}}>
+                    <Checkbox size="small" inputProps={{'aria-label':`Select ${item.name}`}} checked={isSelected} onChange={()=>handleToggleSelect(item.id)}/>
+                    <Avatar src={avatarSrc||undefined} sx={{width:40,height:40,bgcolor:'#EFF6FF',color:'#2563EB',borderRadius:'10px'}}>{catIcon}</Avatar>
+                    <Box sx={{flex:'1 1 190px',minWidth:0}}><Typography component="h3" sx={{fontSize:'0.98rem',fontWeight:800}}>{item.name}</Typography><Typography variant="caption" color="text.secondary">{item.item_code} / {item.category_name}</Typography></Box>
+                    {getStockStatusChip(item)}
+                    <Stack direction="row" sx={{gap:1,flexWrap:'wrap'}}>
+                      <Button variant="outlined" startIcon={<TrendingUpIcon/>} sx={{color:'#15803D',borderColor:'#BBF7D0',bgcolor:'#F0FDF4'}} onClick={()=>{setActiveItem(item);setStockInModalOpen(true);}}>Stock in</Button>
+                      <Button variant="outlined" startIcon={<TrendingDownIcon/>} sx={{color:'#B91C1C',borderColor:'#FECACA',bgcolor:'#FEF2F2'}} onClick={()=>{setActiveItem(item);setStockOutModalOpen(true);}}>Stock out</Button>
+                      <Button variant="outlined" startIcon={<VisibilityIcon/>} onClick={()=>navigate(`/stock/${item.id}`)}>Details</Button>
+                      <IconButton aria-label={`Edit ${item.name}`} onClick={()=>{setActiveItem(item);setItemModalOpen(true);}}><EditIcon fontSize="small"/></IconButton>
+                      <IconButton aria-label={`Delete ${item.name}`} color="error" onClick={()=>promptDelete(item)}><DeleteIcon fontSize="small"/></IconButton>
                     </Stack>
                   </Box>
-                </Card>
+                  <Box sx={{display:'grid',gridTemplateColumns:{xs:'repeat(2,minmax(0,1fr))',md:'repeat(4,minmax(0,1fr))'},gap:2,mt:2,pt:2,borderTop:'1px solid #E2E8F0'}}>
+                    {[[Inventory2Icon,'Current stock',`${Number(item.current_stock||0).toLocaleString('en-IN')} ${item.unit||''}`],[AssessmentIcon,'Unit price',`\u20b9${Number(item.unit_price||0).toLocaleString('en-IN')} / ${item.unit||''}`],[ReceiptLongIcon,'Stock value',`\u20b9${Number(item.current_stock*item.unit_price||0).toLocaleString('en-IN')}`],[WarningAmberIcon,'Minimum / reorder',`${item.min_stock_level||0} / ${item.reorder_level||0} ${item.unit||''}`],[BuildIcon,'Brand',item.brand],[InsightsIcon,'Model',item.model],[QrCodeScannerIcon,'Barcode',item.barcode],[Inventory2Icon,'Available / reserved',`${item.available_stock ?? (Number(item.current_stock||0)-Number(item.reserved_stock||0))} / ${item.reserved_stock||0} ${item.unit||''}`]].map(([Icon,label,value])=><Box key={label} sx={{display:'flex',alignItems:'flex-start',gap:1,minWidth:0}}><Icon sx={{fontSize:17,color:'#64748B',mt:0.25,flexShrink:0}}/><Box sx={{minWidth:0}}><Typography variant="caption" sx={{fontWeight:700,color:'#475569'}}>{label}</Typography><Typography variant="body2">{value||'Not recorded'}</Typography></Box></Box>)}
+                  </Box>
+                </Paper>
               </Grid>
             );
           })}
@@ -1104,7 +941,7 @@ const StockList = () => {
                   <TableCell align="right" sx={{ minWidth: 150, whiteSpace: "nowrap" }}>
                     <Stack direction="row" spacing={0.5} justifyContent="flex-end" alignItems="center" flexWrap="nowrap">
                       <Tooltip title="Stock IN (Purchase)" arrow>
-                        <IconButton
+                        <IconButton aria-label="Stock IN (Purchase)"
                           size="small"
                           onClick={() => { setActiveItem(item); setStockInModalOpen(true); }}
                           sx={{
@@ -1118,7 +955,7 @@ const StockList = () => {
                       </Tooltip>
 
                       <Tooltip title="Stock OUT (Dispatch)" arrow>
-                        <IconButton
+                        <IconButton aria-label="Stock OUT (Dispatch)"
                           size="small"
                           onClick={() => { setActiveItem(item); setStockOutModalOpen(true); }}
                           sx={{
@@ -1132,7 +969,7 @@ const StockList = () => {
                       </Tooltip>
 
                       <Tooltip title="View Details" arrow>
-                        <IconButton
+                        <IconButton aria-label="View Details"
                           size="small"
                           onClick={() => navigate(`/stock/${item.id}`)}
                           sx={{
@@ -1146,7 +983,7 @@ const StockList = () => {
                       </Tooltip>
 
                       <Tooltip title="Edit Item" arrow>
-                        <IconButton
+                        <IconButton aria-label="Edit Item"
                           size="small"
                           onClick={() => { setActiveItem(item); setItemModalOpen(true); }}
                           sx={{
@@ -1160,7 +997,7 @@ const StockList = () => {
                       </Tooltip>
 
                       <Tooltip title="Delete Item" arrow>
-                        <IconButton
+                        <IconButton aria-label="Delete Item"
                           size="small"
                           onClick={() => promptDelete(item)}
                           sx={{
@@ -1225,7 +1062,7 @@ const StockList = () => {
           </Typography>
         </DialogTitle>
         <DialogContent dividers sx={{ p: 3 }}>
-          <Grid container spacing={2} sx={{ mb: 3 }}>
+          <Grid container spacing={2} sx={{ mb: 2 }}>
             <Grid size={{ xs: 6, md: 3 }}>
               <Typography variant="caption" sx={{ color: "#111827", fontWeight: 600 }}>Total Valuation (Excl GST)</Typography>
               <Typography variant="h5" sx={{ fontWeight: 700, color: "#111827", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
@@ -1286,7 +1123,7 @@ const StockList = () => {
       </Dialog>
 
       {/* Custom MUI Confirm Delete Dialog */}
-      <Dialog
+      <Dialog role="alertdialog"
         open={deleteDialogOpen}
         onClose={() => setDeleteDialogOpen(false)}
         maxWidth="xs"
@@ -1392,4 +1229,4 @@ const StockList = () => {
 };
 
 
-export default StockList;
+export default function StockListPage() { return <StockWorkspace><StockList/></StockWorkspace>; }

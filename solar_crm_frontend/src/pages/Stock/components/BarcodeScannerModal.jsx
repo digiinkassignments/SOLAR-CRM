@@ -529,7 +529,7 @@ const BarcodeScannerModal = ({
           </Box>
         </Box>
 
-        <IconButton
+        <IconButton aria-label="Close"
           onClick={onClose}
           size="small"
           sx={{
@@ -605,7 +605,7 @@ const BarcodeScannerModal = ({
       </Box>
 
       {/* ── Dialog Content ────────────────────────────────────────── */}
-      <DialogContent sx={{ p: 3, pt: 1.5, backgroundColor: COLORS.bg, overflowY: "auto", maxHeight: "72vh" }}>
+      <DialogContent sx={{ p: {xs:1.5,sm:2}, pt: 1.5, backgroundColor: COLORS.bg, overflowY: "auto", maxHeight: "72vh" }}>
         
         {/* CAMERA MODE */}
         {mode === "camera" && (
@@ -676,7 +676,7 @@ const BarcodeScannerModal = ({
 
               {/* Camera Error Alert */}
               {cameraError && (
-                <Box sx={{ p: 3, textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: 1 }}>
+                <Box sx={{ p: {xs:1.5,sm:2}, textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: 1 }}>
                   <ErrorOutlineIcon sx={{ color: COLORS.warning, fontSize: 36 }} />
                   <Typography sx={{ color: "#FFFFFF", fontSize: "0.85rem", fontWeight: 600 }}>
                     {cameraError}
