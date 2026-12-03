@@ -129,18 +129,6 @@ const cornerBox = (pos) => ({
   ...pos,
 });
 
-const scanLineStyle = {
-  position: "absolute",
-  left: "8%",
-  right: "8%",
-  height: "2px",
-  background: "linear-gradient(90deg, transparent, #F59E0B, #FBBF24, #F59E0B, transparent)",
-  borderRadius: "2px",
-  boxShadow: "0 0 12px 3px rgba(245, 158, 11, 0.75)",
-  animation: "laserScan 2.2s ease-in-out infinite",
-  zIndex: 10,
-};
-
 const BarcodeScannerModal = ({
   open,
   onClose,
@@ -184,23 +172,6 @@ const BarcodeScannerModal = ({
   // Session Logs
   const [sessionLogs, setSessionLogs] = useState([]);
   const [showSessionLogs, setShowSessionLogs] = useState(false);
-
-  // Inject keyframe style for scanner laser
-  useEffect(() => {
-    const id = "solar-crm-barcode-laser-anim";
-    if (!document.getElementById(id)) {
-      const el = document.createElement("style");
-      el.id = id;
-      el.innerHTML = `
-        @keyframes laserScan {
-          0% { top: 14%; opacity: 0.5; }
-          50% { top: 84%; opacity: 1; }
-          100% { top: 14%; opacity: 0.5; }
-        }
-      `;
-      document.head.appendChild(el);
-    }
-  }, []);
 
   // Beep Sound
   const playBeep = (isSuccess = true) => {
@@ -460,13 +431,10 @@ const BarcodeScannerModal = ({
       onClose={onClose}
       maxWidth="sm"
       fullWidth
-      disableEnforceFocus
-      disableRestoreFocus
-      TransitionComponent={Slide}
-      TransitionProps={{ direction: "up" }}
       PaperProps={{
         sx: {
-          borderRadius: "16px",
+          borderRadius: "14px",
+          maxWidth:"640px",
           overflow: "hidden",
           backgroundColor: "#FFFFFF",
           border: `1px solid ${COLORS.border}`,
@@ -506,7 +474,7 @@ const BarcodeScannerModal = ({
             <Typography
               variant="h6"
               sx={{
-                fontSize: "1.05rem",
+                fontSize: "0.95rem",
                 fontWeight: 700,
                 color: "#111827",
                 fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
@@ -524,7 +492,7 @@ const BarcodeScannerModal = ({
                 display: "block",
               }}
             >
-              Scan QR code or enter barcode number to add stock
+              Scan a product code or enter it manually.
             </Typography>
           </Box>
         </Box>
@@ -546,13 +514,13 @@ const BarcodeScannerModal = ({
       </DialogTitle>
 
       {/* ── Mode Switcher Bar (Clean Segmented Tabs, NO Emojis) ── */}
-      <Box sx={{ px: 3, pt: 2, pb: 1, backgroundColor: COLORS.bg }}>
+      <Box sx={{ px: 2, pt: 1.5, pb: 1, backgroundColor: COLORS.bg }}>
         <Box
           sx={{
             display: "flex",
             p: 0.5,
             borderRadius: "10px",
-            backgroundColor: "#E2E8F0",
+            backgroundColor: "#F1F5F9",
             gap: 0.5,
           }}
         >
@@ -560,6 +528,7 @@ const BarcodeScannerModal = ({
             size="small"
             fullWidth
             startIcon={<CameraAltIcon sx={{ fontSize: 16 }} />}
+            aria-pressed={mode === "camera"}
             onClick={() => setMode("camera")}
             sx={{
               height: 34,
@@ -568,21 +537,22 @@ const BarcodeScannerModal = ({
               fontSize: "0.8125rem",
               fontWeight: mode === "camera" ? 700 : 500,
               fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-              backgroundColor: mode === "camera" ? COLORS.primary : "transparent",
-              color: mode === "camera" ? "#FFFFFF" : COLORS.textSecondary,
+              backgroundColor: mode === "camera" ? "#FFFFFF" : "transparent",
+              color: mode === "camera" ? "#0369A1" : COLORS.textSecondary,
               boxShadow: mode === "camera" ? "0 1px 3px rgba(15,23,42,0.14)" : "none",
               "&:hover": {
-                backgroundColor: mode === "camera" ? COLORS.primaryDark : "rgba(255,255,255,0.5)",
+                backgroundColor: "#FFFFFF",
               },
             }}
           >
-            Camera Scanner
+            Camera
           </Button>
 
           <Button
             size="small"
             fullWidth
             startIcon={<KeyboardIcon sx={{ fontSize: 16 }} />}
+            aria-pressed={mode === "manual"}
             onClick={() => setMode("manual")}
             sx={{
               height: 34,
@@ -591,21 +561,21 @@ const BarcodeScannerModal = ({
               fontSize: "0.8125rem",
               fontWeight: mode === "manual" ? 700 : 500,
               fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
-              backgroundColor: mode === "manual" ? COLORS.primary : "transparent",
-              color: mode === "manual" ? "#FFFFFF" : COLORS.textSecondary,
+              backgroundColor: mode === "manual" ? "#FFFFFF" : "transparent",
+              color: mode === "manual" ? "#0369A1" : COLORS.textSecondary,
               boxShadow: mode === "manual" ? "0 1px 3px rgba(15,23,42,0.14)" : "none",
               "&:hover": {
-                backgroundColor: mode === "manual" ? COLORS.primaryDark : "rgba(255,255,255,0.5)",
+                backgroundColor: "#FFFFFF",
               },
             }}
           >
-            Manual Barcode Entry
+            Manual entry
           </Button>
         </Box>
       </Box>
 
       {/* ── Dialog Content ────────────────────────────────────────── */}
-      <DialogContent sx={{ p: {xs:1.5,sm:2}, pt: 1.5, backgroundColor: COLORS.bg, overflowY: "auto", maxHeight: "72vh" }}>
+      <DialogContent sx={{ p: {xs:1.5,sm:2}, pt: 1.5, backgroundColor: COLORS.bg, overflowY: "auto", minHeight:0 }}>
         
         {/* CAMERA MODE */}
         {mode === "camera" && (
@@ -617,7 +587,9 @@ const BarcodeScannerModal = ({
                 borderRadius: "12px",
                 overflow: "hidden",
                 backgroundColor: "#0B1120",
-                aspectRatio: "16 / 10",
+                height: {xs:200,sm:260},
+                width:"100%",
+                flexShrink:0,
                 border: `1px solid ${COLORS.border}`,
                 display: "flex",
                 alignItems: "center",
@@ -630,7 +602,7 @@ const BarcodeScannerModal = ({
                 style={{
                   width: "100%",
                   height: "100%",
-                  objectFit: "cover",
+                  objectFit: "contain",
                   display: cameraError ? "none" : "block",
                 }}
                 muted
@@ -652,7 +624,7 @@ const BarcodeScannerModal = ({
                   <Box sx={{ ...cornerBox({ top: "15%", right: "14%" }), borderTopWidth: 2.5, borderRightWidth: 2.5, borderTopRightRadius: 6 }} />
                   <Box sx={{ ...cornerBox({ bottom: "15%", left: "14%" }), borderBottomWidth: 2.5, borderLeftWidth: 2.5, borderBottomLeftRadius: 6 }} />
                   <Box sx={{ ...cornerBox({ bottom: "15%", right: "14%" }), borderBottomWidth: 2.5, borderRightWidth: 2.5, borderBottomRightRadius: 6 }} />
-                  <Box sx={scanLineStyle} />
+                  
 
                   <Typography
                     sx={{
@@ -684,7 +656,8 @@ const BarcodeScannerModal = ({
                   <Button
                     size="small"
                     variant="contained"
-                    onClick={() => setMode("manual")}
+                    aria-pressed={mode === "manual"}
+            onClick={() => setMode("manual")}
                     sx={{
                       mt: 1,
                       backgroundColor: COLORS.primary,
@@ -695,7 +668,7 @@ const BarcodeScannerModal = ({
                       textTransform: "none",
                     }}
                   >
-                    Switch to Manual Barcode Entry
+                    Switch to Manual entry
                   </Button>
                 </Box>
               )}
@@ -703,6 +676,7 @@ const BarcodeScannerModal = ({
               {/* Flip camera button */}
               {devices.length > 1 && scanning && (
                 <IconButton
+                  aria-label="Switch camera"
                   onClick={switchCamera}
                   size="small"
                   sx={{
@@ -751,6 +725,7 @@ const BarcodeScannerModal = ({
                 >
                   <IconButton
                     size="small"
+                    aria-label="Decrease quantity"
                     onClick={() => setScanQty((q) => Math.max(1, q - 1))}
                     sx={{ width: 24, height: 24, color: COLORS.textPrimary }}
                   >
@@ -761,6 +736,7 @@ const BarcodeScannerModal = ({
                   </Typography>
                   <IconButton
                     size="small"
+                    aria-label="Increase quantity"
                     onClick={() => setScanQty((q) => q + 1)}
                     sx={{ width: 24, height: 24, color: COLORS.textPrimary }}
                   >
@@ -1229,17 +1205,17 @@ const BarcodeScannerModal = ({
       {/* ── Dialog Actions (Matching StockItemModal) ── */}
       <DialogActions sx={{ p: 2, px: 3, borderTop: `1px solid ${COLORS.border}`, backgroundColor: "#FFFFFF", justifyContent: "space-between" }}>
         <Typography variant="caption" sx={{ color: "#111827", fontSize: "0.72rem" }}>
-          Solar CRM Stock Inward Engine
+          Stock is added only after a code is matched.
         </Typography>
         <Button
           onClick={onClose}
-          variant="contained"
+          variant="outlined"
           sx={{
             height: 36,
             px: 3,
             borderRadius: "8px",
-            backgroundColor: COLORS.primary,
-            color: "#FFFFFF",
+            backgroundColor: "#FFFFFF",
+            color: COLORS.textPrimary,
             fontWeight: 600,
             fontSize: "0.8125rem",
             textTransform: "none",
