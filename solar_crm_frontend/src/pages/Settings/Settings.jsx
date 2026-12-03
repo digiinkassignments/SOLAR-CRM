@@ -1,3 +1,4 @@
+import SettingsWorkspace from "./SettingsWorkspace";
 import CompanyEnquiryQR from '../../components/CompanyEnquiryQR';
 import { uiColors } from '../../theme/tokens';
 import LeadAlertSettings from './LeadAlertSettings';
@@ -10,6 +11,8 @@ import React, { useEffect, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import {
   Box,
+  Tabs,
+  Tab,
   Typography,
   Grid,
   Paper,
@@ -112,13 +115,13 @@ const fieldSx = {
   "& .MuiOutlinedInput-root": {
     borderRadius: "8px",
     backgroundColor: "#FFFFFF",
-    height: "38px",
+    minHeight: "44px",
     fontSize: "0.85rem",
     "& fieldset": { borderColor: COLORS.border },
     "&:hover fieldset": { borderColor: "#94A3B8" },
     "&.Mui-focused fieldset": { borderColor: COLORS.primary, borderWidth: "1.5px" },
   },
-  "& .MuiInputLabel-root": { fontSize: "0.8rem", top: "-2px" },
+  "& .MuiInputLabel-root": { fontSize: "0.8rem", top: "0px" },
   "& .MuiInputLabel-root.Mui-focused": { color: COLORS.primary },
 };
 
@@ -572,9 +575,9 @@ const Settings = () => {
 
   // Windows 11 Fluent Sidebar Navigation Items
   const NAV_ITEMS = [
+    { id: 0, label: "General & Company", desc: "Company branding, GST, Bank & Organization", icon: <BusinessOutlinedIcon sx={{ fontSize: "1.1rem" }} /> },
     { id: 11, label: "Sales workflow", desc: "Timezone, discount limits & approvals", icon: <TuneOutlinedIcon sx={{ fontSize: "1.1rem" }} /> },
     { id: 10, label: "Integrations", desc: "Meta Ads, Google Ads & WhatsApp Business API", icon: <HubOutlinedIcon sx={{ fontSize: "1.1rem" }} /> },
-    { id: 0, label: "General & Company", desc: "Company branding, GST, Bank & Organization", icon: <BusinessOutlinedIcon sx={{ fontSize: "1.1rem" }} /> },
     { id: 7, label: "Pipeline Stages", desc: "Customize sales pipeline stages, colors & workflow", icon: <ViewKanbanOutlinedIcon sx={{ fontSize: "1.1rem" }} /> },
     { id: 6, label: "Lead Sources", desc: "Configure customer acquisition sources & channels", icon: <SourceOutlinedIcon sx={{ fontSize: "1.1rem" }} /> },
     { id: 5, label: "Custom Fields", desc: "Add custom metadata fields to lead forms", icon: <TuneOutlinedIcon sx={{ fontSize: "1.1rem" }} /> },
@@ -589,7 +592,7 @@ const Settings = () => {
   });
 
   return (
-    <Box sx={{ width: "100%", backgroundColor: "#F8FAFC", minHeight: "100vh", p: { xs: 1.5, md: 2.5 } }}>
+    <SettingsWorkspace><Box sx={{ width: "100%", backgroundColor: "#F8FAFC", minHeight: "100vh", p: { xs: 1.5, md: 2.5 } }}>
       <Box sx={{ width: "100%", mx: "auto" }}>
 
         {/* TOP WINDOWS 11 STYLE APP BAR */}
@@ -600,6 +603,7 @@ const Settings = () => {
             justifyContent: "space-between",
             mb: 2.5,
             px: 0.5,
+            gap: 2, flexWrap: "wrap",
           }}
         >
           {/* LEFT: TITLE & BREADCRUMB */}
@@ -629,7 +633,7 @@ const Settings = () => {
           </Box>
 
           {/* RIGHT: SEARCH FILTER INPUT */}
-          <Box sx={{ width: { xs: 200, sm: 320, md: 360 } }}>
+          <Box sx={{ width: { xs: "100%", sm: 320, md: 360 } }}>
             <TextField
               fullWidth
               size="small"
@@ -654,179 +658,24 @@ const Settings = () => {
           </Box>
         </Box>
 
-        {/* MAIN LAYOUT: SIDEBAR + CONTENT AREA */}
-        <Box sx={{ display: "flex", flexDirection: { xs: "column", md: "row" }, gap: 2.5, alignItems: "flex-start", width: "100%" }}>
-          {/* SIDEBAR NAVIGATION (WINDOWS 11 STYLE) */}
-          <Box sx={{ width: { xs: "100%", md: 320 }, flexShrink: 0 }}>
-            <Paper
-              elevation={0}
-              sx={{
-                p: 1.5,
-                borderRadius: "14px",
-                border: "1px solid #E2E8F0",
-                backgroundColor: "#FFFFFF",
-                position: { md: "sticky" },
-                top: { md: 16 },
-                boxShadow: "0 1px 3px rgba(15, 23, 42, 0.03)",
-              }}
-            >
-              {/* USER PROFILE MINI CARD */}
-              <Box
-                onClick={() => navigate("/profile")}
-                sx={{
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 1.5,
-                  p: 1.25,
-                  mb: 1.5,
-                  borderRadius: "10px",
-                  backgroundColor: "#F8FAFC",
-                  border: "1px solid #F1F5F9",
-                  cursor: "pointer",
-                  transition: "all 0.15s ease",
-                  "&:hover": {
-                    backgroundColor: "#F1F5F9",
-                    borderColor: "#CBD5E1",
-                  },
-                }}
-              >
-                <Avatar
-                  src={logoUrl || undefined}
-                  sx={{
-                    width: 42,
-                    height: 42,
-                    backgroundColor: "#FFFFFF",
-                    border: "1px solid #E2E8F0",
-                    fontSize: "0.9rem",
-                    fontWeight: 700,
-                    borderRadius: "10px",
-                    "& .MuiAvatar-img": {
-                      objectFit: "contain",
-                      p: 0.3,
-                    },
-                  }}
-                >
-                  {(authUser?.name || settings.company_name || "A").substring(0, 2).toUpperCase()}
-                </Avatar>
-                <Box sx={{ minWidth: 0, flex: 1 }}>
-                  <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                    <Typography sx={{ fontWeight: 700, fontSize: "0.86rem", color: "#0F172A", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                      {authUser?.name || settings.company_name || "Client Admin"}
-                    </Typography>
-                    <Chip label="Profile" size="small" sx={{ height: 18, fontSize: "0.65rem", fontWeight: 700, backgroundColor: "#E2E8F0", color: "#475569" }} />
-                  </Box>
-                  <Typography variant="caption" sx={{ color: "#64748B", fontSize: "0.72rem", display: "block", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-                    {authUser?.email || settings.company_email || "admin@solarcrm.com"}
-                  </Typography>
-                </Box>
-              </Box>
-
-              <Divider sx={{ mb: 1.25, borderColor: "#F1F5F9" }} />
-
-              {/* NAV ITEMS LIST */}
-              <Box sx={{ display: "flex", flexDirection: "column", gap: 0.5 }}>
-                {filteredNavItems.map((item) => {
-                  const isSelected = activeTab === item.id;
-                  const isExternal = Boolean(item.path);
-
-                  const handleClick = () => {
-                    if (item.path) {
-                      navigate(item.path);
-                    } else {
-                      setActiveTab(item.id);
-                    }
-                  };
-
-                  return (
-                    <Box
-                      key={item.id}
-                      onClick={handleClick}
-                      sx={{
-                        display: "flex",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        py: 1.1,
-                        px: 1.25,
-                        borderRadius: "10px",
-                        cursor: "pointer",
-                        transition: "all 0.15s ease",
-                        backgroundColor: isSelected ? "#0F172A" : "transparent",
-                        color: isSelected ? "#FFFFFF" : "#334155",
-                        "&:hover": {
-                          backgroundColor: isSelected ? "#0F172A" : "#F1F5F9",
-                        },
-                      }}
-                    >
-                      <Box sx={{ display: "flex", alignItems: "center", gap: 1.25, minWidth: 0 }}>
-                        <Box
-                          sx={{
-                            display: "flex",
-                            alignItems: "center",
-                            justifyContent: "center",
-                            color: isSelected ? "#38BDF8" : isExternal ? "#2563EB" : "#64748B",
-                          }}
-                        >
-                          {item.icon}
-                        </Box>
-                        <Box sx={{ minWidth: 0 }}>
-                          <Typography
-                            sx={{
-                              fontWeight: isSelected ? 700 : 600,
-                              fontSize: "0.83rem",
-                              color: isSelected ? "#FFFFFF" : "#0F172A",
-                              lineHeight: 1.2,
-                              whiteSpace: "nowrap",
-                              overflow: "hidden",
-                              textOverflow: "ellipsis",
-                            }}
-                          >
-                            {item.label}
-                          </Typography>
-                          <Typography
-                            variant="caption"
-                            sx={{
-                              color: isSelected ? "#94A3B8" : "#64748B",
-                              fontSize: "0.68rem",
-                              display: "block",
-                              whiteSpace: "nowrap",
-                              overflow: "hidden",
-                              textOverflow: "ellipsis",
-                              maxWidth: 190,
-                            }}
-                          >
-                            {item.desc}
-                          </Typography>
-                        </Box>
-                      </Box>
-                      {isExternal ? (
-                        <OpenInNewOutlinedIcon sx={{ fontSize: 15, color: "#94A3B8" }} />
-                      ) : (
-                        <ChevronRightIcon sx={{ fontSize: 16, color: isSelected ? "#FFFFFF" : "#94A3B8" }} />
-                      )}
-                    </Box>
-                  );
-                })}
-
-                {filteredNavItems.length === 0 && (
-                  <Box sx={{ textAlign: "center", py: 3 }}>
-                    <Typography variant="body2" sx={{ color: "#64748B", fontSize: "0.8rem" }}>
-                      No settings matched "{searchQuery}"
-                    </Typography>
-                  </Box>
-                )}
-              </Box>
-            </Paper>
-          </Box>
-
+        <Box sx={{ width: '100%', minWidth: 0 }}>
+          <Paper elevation={0} sx={{p:1,mb:2.5,border:'1px solid #E2E8F0',borderRadius:3}}>
+            <Tabs value={filteredNavItems.some(item=>item.id===activeTab)?activeTab:false}
+              variant="scrollable" scrollButtons="auto" allowScrollButtonsMobile aria-label="Settings sections"
+              onChange={(_,id)=>{const item=NAV_ITEMS.find(item=>item.id===id);if(item?.path){navigate(item.path);return;}setActiveTab(id);const params=new URLSearchParams(settingsLocation.search);params.set('tab',id);navigate(`${settingsLocation.pathname}?${params}`,{replace:true});}}
+              sx={{minHeight:48,'& .MuiTab-root':{minHeight:48,px:2,mr:0.5,borderRadius:2,textTransform:'none',fontWeight:600,fontSize:'.84rem'},'& .Mui-selected':{backgroundColor:'#EFF6FF',color:'#1D4ED8'},'& .MuiTabs-indicator':{backgroundColor:'#2563EB',height:3}}}>
+              {filteredNavItems.map(item=><Tab key={item.id} id={`settings-tab-${item.id}`} aria-controls={`settings-panel-${item.id}`} value={item.id} icon={item.icon} iconPosition="start" label={item.label}/>)}</Tabs>
+            {!filteredNavItems.length&&<Typography sx={{p:2}} color="text.secondary">No settings matched "{searchQuery}"</Typography>}
+          </Paper>
           {/* MAIN CONTENT RIGHT PANEL */}
-          <Box sx={{ flex: 1, minWidth: 0, width: "100%" }}>
+          <Box role="tabpanel" id={`settings-panel-${activeTab}`} aria-labelledby={`settings-tab-${activeTab}`} sx={{ minWidth: 0, width: "100%" }}>
 
             {activeTab === 0 && Number(authUser?.role_id) === 1 && <><Paper sx={{p:2.5,mb:3}}><Typography variant="h6" sx={{mb:1}}>Company enquiry form</Typography><Typography sx={{mb:2}}>Share your company QR in videos or messages. Enquiries are saved in All Leads.</Typography><CompanyEnquiryQR/></Paper><CustomerTypeGstSettings /><LeadAlertSettings /></>}
 
             {/* TAB 0: GENERAL & COMPANY SETTINGS */}
             {activeTab === 0 && (
               <Paper elevation={0} sx={cardSx}>
-                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1.5 }}>
+                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 1.5, mb: 2 }}>
                   <Typography sx={sectionTitleSx}>Company Details & Branding</Typography>
                   <Button
                     variant="contained"
@@ -907,7 +756,7 @@ const Settings = () => {
                 </Box>
 
                 <Grid container spacing={2}>
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{xs: 12,sm: 6}}>
                     <TextField
                       fullWidth
                       label="Company Name"
@@ -919,7 +768,7 @@ const Settings = () => {
                     />
                   </Grid>
 
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{xs: 12,sm: 6}}>
                     <TextField
                       fullWidth
                       label="Company Email"
@@ -931,7 +780,7 @@ const Settings = () => {
                     />
                   </Grid>
 
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{xs: 12,sm: 6}}>
                     <TextField
                       fullWidth
                       label="Company Phone"
@@ -943,7 +792,7 @@ const Settings = () => {
                     />
                   </Grid>
 
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{xs: 12,sm: 6}}>
                     <TextField
                       fullWidth
                       label="Official Website"
@@ -959,7 +808,7 @@ const Settings = () => {
                 <Typography sx={{ ...sectionTitleSx, mt: 3, mb: 1 }}>Statutory & Tax Details</Typography>
                 <Divider sx={{ mb: 2, borderColor: "#F1F5F9" }} />
                 <Grid container spacing={2}>
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{xs: 12,sm: 6}}>
                     <TextField
                       fullWidth
                       label="GST Number"
@@ -971,7 +820,7 @@ const Settings = () => {
                     />
                   </Grid>
 
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{xs: 12,sm: 6}}>
                     <TextField
                       fullWidth
                       label="PAN Number"
@@ -987,7 +836,7 @@ const Settings = () => {
                 <Typography sx={{ ...sectionTitleSx, mt: 3, mb: 1 }}>Company Address</Typography>
                 <Divider sx={{ mb: 2, borderColor: "#F1F5F9" }} />
                 <Grid container spacing={2}>
-                  <Grid item xs={12}>
+                  <Grid size={{xs: 12}}>
                     <TextField
                       fullWidth
                       label="Registered Address"
@@ -999,7 +848,7 @@ const Settings = () => {
                     />
                   </Grid>
 
-                  <Grid item xs={12} sm={6} md={3}>
+                  <Grid size={{xs: 12,sm: 6,md: 3}}>
                     <TextField
                       fullWidth
                       label="City"
@@ -1011,7 +860,7 @@ const Settings = () => {
                     />
                   </Grid>
 
-                  <Grid item xs={12} sm={6} md={3}>
+                  <Grid size={{xs: 12,sm: 6,md: 3}}>
                     <TextField
                       fullWidth
                       label="State"
@@ -1023,7 +872,7 @@ const Settings = () => {
                     />
                   </Grid>
 
-                  <Grid item xs={12} sm={6} md={3}>
+                  <Grid size={{xs: 12,sm: 6,md: 3}}>
                     <TextField
                       fullWidth
                       label="Country"
@@ -1035,7 +884,7 @@ const Settings = () => {
                     />
                   </Grid>
 
-                  <Grid item xs={12} sm={6} md={3}>
+                  <Grid size={{xs: 12,sm: 6,md: 3}}>
                     <TextField
                       fullWidth
                       label="Pincode"
@@ -1051,7 +900,7 @@ const Settings = () => {
                 <Typography sx={{ ...sectionTitleSx, mt: 3, mb: 1 }}>Banking & Settlement Details</Typography>
                 <Divider sx={{ mb: 2, borderColor: "#F1F5F9" }} />
                 <Grid container spacing={2}>
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{xs: 12,sm: 6}}>
                     <TextField
                       fullWidth
                       label="Bank Name"
@@ -1063,7 +912,7 @@ const Settings = () => {
                     />
                   </Grid>
 
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{xs: 12,sm: 6}}>
                     <TextField
                       fullWidth
                       label="Account Holder Name"
@@ -1075,7 +924,7 @@ const Settings = () => {
                     />
                   </Grid>
 
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{xs: 12,sm: 6}}>
                     <TextField
                       fullWidth
                       label="Account Number"
@@ -1087,7 +936,7 @@ const Settings = () => {
                     />
                   </Grid>
 
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{xs: 12,sm: 6}}>
                     <TextField
                       fullWidth
                       label="IFSC Code"
@@ -1099,7 +948,7 @@ const Settings = () => {
                     />
                   </Grid>
 
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{xs: 12,sm: 6}}>
                     <TextField
                       fullWidth
                       label="Branch Name"
@@ -1111,7 +960,7 @@ const Settings = () => {
                     />
                   </Grid>
 
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{xs: 12,sm: 6}}>
                     <TextField
                       fullWidth
                       label="UPI ID / VPA"
@@ -1127,7 +976,7 @@ const Settings = () => {
                 <Typography sx={{ ...sectionTitleSx, mt: 3, mb: 1 }}>Localization & Quotation Layout</Typography>
                 <Divider sx={{ mb: 2, borderColor: "#F1F5F9" }} />
                 <Grid container spacing={2}>
-                  <Grid item xs={12} sm={4}>
+                  <Grid size={{xs: 12,sm: 4}}>
                     <TextField
                       select
                       fullWidth
@@ -1145,7 +994,7 @@ const Settings = () => {
                     </TextField>
                   </Grid>
 
-                  <Grid item xs={12} sm={4}>
+                  <Grid size={{xs: 12,sm: 4}}>
                     <TextField
                       select
                       fullWidth
@@ -1162,7 +1011,7 @@ const Settings = () => {
                     </TextField>
                   </Grid>
 
-                  <Grid item xs={12} sm={4}>
+                  <Grid size={{xs: 12,sm: 4}}>
                     <TextField
                       select
                       fullWidth
@@ -1185,7 +1034,7 @@ const Settings = () => {
             {/* TAB 1: SMTP & EMAIL CONFIGURATION */}
             {activeTab === 1 && (
               <Paper elevation={0} sx={cardSx}>
-                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1.5 }}>
+                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 1.5, mb: 2 }}>
                   <Typography sx={sectionTitleSx}>SMTP Email Server Configuration</Typography>
                   <Button
                     variant="contained"
@@ -1213,7 +1062,7 @@ const Settings = () => {
                 </Alert>
 
                 <Grid container spacing={2}>
-                  <Grid item xs={12} sm={8}>
+                  <Grid size={{xs: 12,sm: 8}}>
                     <TextField
                       fullWidth
                       label="SMTP Server / Host"
@@ -1226,7 +1075,7 @@ const Settings = () => {
                     />
                   </Grid>
 
-                  <Grid item xs={12} sm={4}>
+                  <Grid size={{xs: 12,sm: 4}}>
                     <TextField
                       fullWidth
                       label="SMTP Port"
@@ -1239,7 +1088,7 @@ const Settings = () => {
                     />
                   </Grid>
 
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{xs: 12,sm: 6}}>
                     <TextField
                       fullWidth
                       label="Sender Email / Username"
@@ -1251,7 +1100,7 @@ const Settings = () => {
                     />
                   </Grid>
 
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{xs: 12,sm: 6}}>
                     <TextField
                       fullWidth
                       type="password"
@@ -1264,7 +1113,7 @@ const Settings = () => {
                     />
                   </Grid>
 
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{xs: 12,sm: 6}}>
                     <TextField
                       select
                       fullWidth
@@ -1287,7 +1136,7 @@ const Settings = () => {
             {/* TAB 2: SECURITY & AUTHENTICATION */}
             {activeTab === 2 && (
               <Paper elevation={0} sx={cardSx}>
-                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1.5 }}>
+                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 1.5, mb: 2 }}>
                   <Typography sx={sectionTitleSx}>Security Policies & Authentication</Typography>
                   <Button
                     variant="contained"
@@ -1311,7 +1160,7 @@ const Settings = () => {
                 <Divider sx={{ mb: 2, borderColor: "#F1F5F9" }} />
 
                 <Grid container spacing={2}>
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{xs: 12,sm: 6}}>
                     <TextField
                       fullWidth
                       type="number"
@@ -1324,7 +1173,7 @@ const Settings = () => {
                     />
                   </Grid>
 
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{xs: 12,sm: 6}}>
                     <TextField
                       fullWidth
                       type="number"
@@ -1337,7 +1186,7 @@ const Settings = () => {
                     />
                   </Grid>
 
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{xs: 12,sm: 6}}>
                     <Box sx={{ p: 2, border: `1px solid ${COLORS.border}`, borderRadius: "10px", backgroundColor: "#F8FAFC" }}>
                       <FormControlLabel
                         control={<Switch checked={Boolean(settings.enable_2fa)} onChange={handleChange} name="enable_2fa" />}
@@ -1349,7 +1198,7 @@ const Settings = () => {
                     </Box>
                   </Grid>
 
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{xs: 12,sm: 6}}>
                     <Box sx={{ p: 2, border: `1px solid ${COLORS.border}`, borderRadius: "10px", backgroundColor: "#F8FAFC" }}>
                       <FormControlLabel
                         control={<Switch checked={Boolean(settings.strong_password)} onChange={handleChange} name="strong_password" />}
@@ -1367,7 +1216,7 @@ const Settings = () => {
             {/* TAB 3: NOTIFICATIONS */}
             {activeTab === 3 && (
               <Paper elevation={0} sx={cardSx}>
-                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1.5 }}>
+                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 1.5, mb: 2 }}>
                   <Typography sx={sectionTitleSx}>System & Lead Notifications</Typography>
                   <Button
                     variant="contained"
@@ -1391,7 +1240,7 @@ const Settings = () => {
                 <Divider sx={{ mb: 2, borderColor: "#F1F5F9" }} />
 
                 <Grid container spacing={2}>
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{xs: 12,sm: 6}}>
                     <Box sx={{ p: 2, border: `1px solid ${COLORS.border}`, borderRadius: "10px", backgroundColor: "#F8FAFC" }}>
                       <FormControlLabel
                         control={<Switch checked={Boolean(settings.lead_notifications)} onChange={handleChange} name="lead_notifications" />}
@@ -1403,7 +1252,7 @@ const Settings = () => {
                     </Box>
                   </Grid>
 
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{xs: 12,sm: 6}}>
                     <Box sx={{ p: 2, border: `1px solid ${COLORS.border}`, borderRadius: "10px", backgroundColor: "#F8FAFC" }}>
                       <FormControlLabel
                         control={<Switch checked={Boolean(settings.email_notifications)} onChange={handleChange} name="email_notifications" />}
@@ -1415,7 +1264,7 @@ const Settings = () => {
                     </Box>
                   </Grid>
 
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{xs: 12,sm: 6}}>
                     <Box sx={{ p: 2, border: `1px solid ${COLORS.border}`, borderRadius: "10px", backgroundColor: "#F8FAFC" }}>
                       <FormControlLabel
                         control={<Switch checked={Boolean(settings.weekly_reports)} onChange={handleChange} name="weekly_reports" />}
@@ -1427,7 +1276,7 @@ const Settings = () => {
                     </Box>
                   </Grid>
 
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{xs: 12,sm: 6}}>
                     <Box sx={{ p: 2, border: `1px solid ${COLORS.border}`, borderRadius: "10px", backgroundColor: "#F8FAFC" }}>
                       <FormControlLabel
                         control={<Switch checked={Boolean(settings.system_notifications)} onChange={handleChange} name="system_notifications" />}
@@ -1445,7 +1294,7 @@ const Settings = () => {
             {/* TAB 4: BACKUP & STORAGE */}
             {activeTab === 4 && (
               <Paper elevation={0} sx={cardSx}>
-                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 1.5 }}>
+                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 1.5, mb: 2 }}>
                   <Typography sx={sectionTitleSx}>Database Backup & Snapshot Schedules</Typography>
                   <Button
                     variant="contained"
@@ -1469,7 +1318,7 @@ const Settings = () => {
                 <Divider sx={{ mb: 2, borderColor: "#F1F5F9" }} />
 
                 <Grid container spacing={2}>
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{xs: 12,sm: 6}}>
                     <TextField
                       select
                       fullWidth
@@ -1486,7 +1335,7 @@ const Settings = () => {
                     </TextField>
                   </Grid>
 
-                  <Grid item xs={12} sm={6}>
+                  <Grid size={{xs: 12,sm: 6}}>
                     <TextField
                       fullWidth
                       type="number"
@@ -2210,7 +2059,7 @@ const Settings = () => {
         </Snackbar>
 
       </Box>
-    </Box>
+    </Box></SettingsWorkspace>
   );
 };
 

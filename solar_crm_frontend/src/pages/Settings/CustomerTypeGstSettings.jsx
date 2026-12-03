@@ -1,3 +1,5 @@
+import EditOutlined from '@mui/icons-material/EditOutlined';
+import HistoryOutlined from '@mui/icons-material/HistoryOutlined';
 import { useEffect, useState } from 'react';
 import { Alert, Box, Button, Checkbox, Chip, CircularProgress, Dialog, DialogActions, DialogContent, DialogTitle, FormControlLabel, MenuItem, Paper, Stack, TextField, Typography } from '@mui/material';
 import api from '../../api/axios';
@@ -58,18 +60,18 @@ export default function CustomerTypeGstSettings() {
     <Stack direction={{ xs: 'column', sm: 'row' }} justifyContent="space-between" spacing={1}>
       <Box><Typography variant="h6">GST rules by customer type</Typography>
         <Typography variant="body2" color="text.secondary">Super Admin controls the central policy. Every change is recorded; adding a reason is optional.</Typography></Box>
-      <Button onClick={() => loadHistory()} disabled={loadingHistory}>View rule history</Button>
+      <Button variant="outlined" startIcon={<HistoryOutlined/>} sx={{alignSelf: "flex-start",flexShrink:0}} onClick={() => loadHistory()} disabled={loadingHistory}>View rule history</Button>
     </Stack>
     <Alert severity="info" sx={{ my: 2 }}>Quotation drafts use these rules on calculation and issue. Issued documents retain their saved treatment. Invoice drafts use the same rules, and linked invoices inherit the quotation treatment.</Alert>
     {message && <Alert severity={message.severity} sx={{ mb: 2 }}>{message.text}</Alert>}
     {!rules ? <Button onClick={load}>Load GST rules</Button> : <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, minmax(0, 1fr))' }, gap: 2 }}>
-      {rules.map(rule => <Paper key={rule.customer_type} variant="outlined" sx={{ p: 2, borderRadius: 2, minWidth: 0 }}>
+      {rules.map(rule => <Paper key={rule.customer_type} variant="outlined" sx={{ p: 2.5, borderRadius: 3, minWidth: 0, display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 0.75 }}>
         <Typography fontWeight={800}>{rule.customer_type}</Typography>
-        <Chip sx={{ my: 1 }} size="small" color={rule.enabled ? (rule.gst_applicable ? 'primary' : 'default') : 'warning'} label={rule.gst_applicable ? 'Charged' : 'Not charged'} />
+        <Chip sx={{ my: 1, mb: 1.5, bgcolor: rule.gst_applicable ? "#EFF6FF" : "#ECFDF5", color: rule.gst_applicable ? "#1D4ED8" : "#047857", fontWeight: 700 }} size="small" color={rule.enabled ? (rule.gst_applicable ? 'primary' : 'default') : 'warning'} label={rule.gst_applicable ? 'Charged' : 'Not charged'} />
         {!rule.enabled && <Typography variant="body2" color="warning.dark">Pending CA acknowledgement. This rule is not active.</Typography>}
         {rule.customer_type === 'Industrial' && <Typography variant="body2" color="text.secondary">Default: charged. Confirm this treatment with the client.</Typography>}
         {rule.ca_acknowledged && <Typography variant="caption" display="block" sx={{ display: 'block', overflowWrap: 'anywhere' }}>CA confirmation recorded by {rule.ca_acknowledged_name} on {date(rule.ca_acknowledged_at)} IST.</Typography>}
-        <Button onClick={() => edit(rule)} sx={{ mt: 1 }}>{rule.enabled ? `Edit ${rule.customer_type} rule` : 'Review and activate Residential rule'}</Button>
+        <Button variant="outlined" startIcon={<EditOutlined/>} onClick={() => edit(rule)} sx={{ mt: "auto", alignSelf: "stretch" }}>{rule.enabled ? `Edit ${rule.customer_type} rule` : 'Review and activate Residential rule'}</Button>
       </Paper>)}
     </Box>}
     {history && <Box sx={{ mt: 3 }}><Typography fontWeight={800}>Rule change history</Typography>
