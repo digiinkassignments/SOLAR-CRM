@@ -293,8 +293,16 @@ const StockTransactions = () => {
       {loading && <LinearProgress color="warning" sx={{ mb: 2, borderRadius: "4px" }} />}
 
       {/* Transactions Table */}
-      <TableContainer component={Paper} sx={{ borderRadius: "16px", border: "1px solid #E2E8F0" }}>
-        <Table>
+      <TableContainer component={Paper} tabIndex={0} aria-label="Stock transaction history, scroll horizontally for more columns" sx={{ borderRadius: "12px", border: "1px solid #E2E8F0",overflowX:"auto",width:"100%" }}>
+        <Table size="small" sx={{minWidth:1200,tableLayout:'fixed',
+          '& th, & td':{px:1.25,py:1.5,fontSize:'0.75rem',verticalAlign:'middle',whiteSpace:'nowrap',overflowWrap:'normal'},
+          '& .MuiTypography-root':{fontSize:'0.75rem',overflowWrap:'normal'},
+          '& td:nth-of-type(2), & td:nth-of-type(8)':{whiteSpace:'normal'},
+          '& td:nth-of-type(2) .MuiTypography-root':{whiteSpace:'normal',wordBreak:'normal'},
+          '& .MuiAvatar-root':{flexShrink:0},
+          '& td:nth-of-type(8) .MuiTypography-root':{display:'block'},
+        }}>
+          <colgroup>{[130,220,65,90,135,85,100,140,100,135].map((width,index)=><col key={index} style={{width}}/>)}</colgroup>
           <TableHead sx={{ bgcolor: "#0F172A" }}>
             <TableRow>
               <TableCell sx={{ color: "#FFFFFF", fontWeight: 700 }}>Txn #</TableCell>
@@ -316,14 +324,14 @@ const StockTransactions = () => {
                   {txn.transaction_number}
                 </TableCell>
                 <TableCell>
-                  <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
+                  <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth:0 }}>
                     <Avatar
                       src={txn.item_image ? `${API_BASE_URL}${txn.item_image.startsWith("/") ? "" : "/"}${txn.item_image}` : undefined}
                       sx={{ width: 32, height: 32, bgcolor: "rgba(245,158,11,0.15)", color: "#F59E0B", fontSize: "0.85rem" }}
                     >
                       {txn.item_name?.charAt(0)}
                     </Avatar>
-                    <Box>
+                    <Box sx={{minWidth:0}}>
                       <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#0F172A", cursor: "pointer" }} onClick={() => navigate(`/stock/${txn.item_id}`)}>
                         {txn.item_name}
                       </Typography>
@@ -355,7 +363,7 @@ const StockTransactions = () => {
                   {txn.vendor_name && <Typography variant="caption" color="textSecondary">{txn.vendor_name}</Typography>}
                 </TableCell>
                 <TableCell>{txn.created_by_name || "Admin"}</TableCell>
-                <TableCell>{new Date(txn.created_at).toLocaleString()}</TableCell>
+                <TableCell><Typography>{new Date(txn.created_at).toLocaleDateString("en-IN")}</Typography><Typography color="text.secondary">{new Date(txn.created_at).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"})}</Typography></TableCell>
               </TableRow>
             ))}
             {transactions.length === 0 && !loading && (
