@@ -128,12 +128,12 @@ const customScrollbarSx = {
 };
 
 const primaryButtonSx = {
-  minHeight: 42,
+  minHeight: 34,
   borderRadius: "10px",
   textTransform: "none",
   fontWeight: 700,
-  fontSize: "0.88rem",
-  px: 2,
+  fontSize: "0.78rem",
+  px: 1.5,
   backgroundColor: COLORS.primary,
   color: "#FFFFFF",
   whiteSpace: "nowrap",
@@ -142,11 +142,11 @@ const primaryButtonSx = {
 };
 
 const outlinedButtonSx = {
-  minHeight: 42,
+  minHeight: 34,
   borderRadius: "10px",
   textTransform: "none",
   fontWeight: 700,
-  fontSize: "0.86rem",
+  fontSize: "0.78rem",
   px: 1.8,
   borderColor: COLORS.borderStrong,
   backgroundColor: COLORS.card,
@@ -210,7 +210,7 @@ const QuotationList = () => {
   const [statusFilter, setStatusFilter] = useState("");
 
   // View Mode: "box" or "table"
-  const [viewMode, setViewMode] = useState("table");
+  const [viewMode, setViewMode] = useState("box");
 
   // Pagination
   const [page, setPage] = useState(0);
@@ -513,58 +513,20 @@ const QuotationList = () => {
   }, [quotations, page, rowsPerPage]);
 
   return (
-    <Box className="quotation-page" sx={{ backgroundColor: COLORS.bg, minHeight: "100vh", px: { xs: 1.25, sm: 2.5, lg: 3.5 }, py: { xs: 1.5, sm: 2.5 }, boxSizing: "border-box", width: "100%" }}>
-      <Box sx={{ width: "100%", maxWidth: 1680, mx: "auto", "& .MuiPaper-root": { boxSizing: "border-box", borderRadius: "16px" }, "& .MuiButton-root": { minHeight: 40, borderRadius: "9px", textTransform: "none", fontWeight: 700 }, "& .MuiButton-sizeSmall": { fontSize: "0.82rem" }, "& .MuiOutlinedInput-root:not(.MuiInputBase-multiline)": { minHeight: 42, borderRadius: "10px" }, "& .MuiTableCell-root": { py: 1.15 } }}>
+    <Box className="quotation-page" sx={{ backgroundColor: COLORS.bg, minHeight: "100vh", px: { xs: 0, sm: 0 }, py: { xs: .5, sm: 1 }, boxSizing: "border-box", width: "100%" }}>
+      <Box sx={{ width: "100%", maxWidth: 1680, mx: "auto", "& .MuiPaper-root": { boxSizing: "border-box", borderRadius: "16px" }, "& .MuiButton-root": { minHeight: 34, height: "auto", py: .65, px: 1.5, border: "1px solid #CBD5E1", borderRadius: "8px", textTransform: "none", fontSize: 12, fontWeight: 600 }, "& .MuiButton-sizeSmall": { fontSize: "0.82rem" }, "& .MuiOutlinedInput-root:not(.MuiInputBase-multiline)": { minHeight: 38, borderRadius: "8px" }, "& .MuiTableCell-root": { py: 1.15 } }}>
 
-        {/* BREADCRUMBS */}
-        <Breadcrumbs separator={<NavigateNextRoundedIcon sx={{ fontSize: "0.9rem", color: COLORS.textMuted }} />} sx={{ mb: 2 }}>
-          <Stack direction="row" alignItems="center" spacing={0.5}>
-            <HomeOutlinedIcon sx={{ fontSize: "0.8rem", color: COLORS.textMuted }} />
-            <Typography sx={{ fontSize: "0.75rem", fontWeight: 600, color: "#111827" }}>
-              Dashboard
-            </Typography>
-          </Stack>
-          <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: "#111827" }}>
-            Quotations &amp; Proposals
-          </Typography>
-        </Breadcrumbs>
-
-        {/* HERO HEADER */}
-        <Paper
-          elevation={0}
-          sx={{
-            p: { xs: 2, md: 2.75 },
-            mb: 2.5,
-            borderRadius: "16px",
-            border: `1px solid ${COLORS.border}`,
-            borderLeft: `4px solid ${COLORS.secondary}`,
-            background: "linear-gradient(110deg, #FFFFFF 0%, #FFFFFF 76%, #FFFBEB 100%)",
-            display: "flex",
-            flexDirection: { xs: "column", sm: "row" },
-            justifyContent: "space-between",
-            alignItems: { xs: "flex-start", sm: "center" },
-            gap: 1.5,
-            width: "100%",
-            boxSizing: "border-box",
-          }}
-        >
-          <Box>
-            <Typography variant="h5" sx={{ fontWeight: 800, color: "#111827", fontSize: { xs: "1.2rem", sm: "1.45rem" }, letterSpacing: "-0.025em" }}>
-              Quotations &amp; Proposals
-            </Typography>
-            <Typography variant="body2" sx={{ color: "#111827", fontSize: "0.9rem", mt: 0.5, maxWidth: 680, lineHeight: 1.55 }}>
-              Prepare itemized solar quotations, review customer approvals, and download shareable PDFs.
-            </Typography>
-          </Box>
-
-            <Stack direction={{ xs: "column", sm: "row" }} alignItems={{ xs: "stretch", sm: "center" }} spacing={1.25} sx={{ flexShrink: 0, flexWrap: "wrap", width: { xs: "100%", sm: "auto" }, "& .MuiToggleButtonGroup-root": { height: 42, borderRadius: "10px" } }}>
+        <Paper elevation={0} sx={{ ...cardSx, p: 1.5, mb: 1.5, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.5, flexWrap: 'wrap' }}>
+          <Typography sx={{ fontSize: 13, fontWeight: 700, color: '#334155' }}>{totalCount} quotations</Typography>
+            <Stack direction={{ xs: "column", sm: "row" }} alignItems={{ xs: "stretch", sm: "center" }} spacing={1.25} sx={{ flexShrink: 0, flexWrap: "wrap", width: { xs: "100%", sm: "auto" }, "& .MuiToggleButtonGroup-root": { height: 34, borderRadius: "10px" } }}>
             <ToggleButtonGroup
+              aria-label="Quotation view"
               value={viewMode}
               exclusive
               onChange={(e, newView) => newView && setViewMode(newView)}
               size="small"
               sx={{
-                height: 42,
+                height: 34,
                 backgroundColor: "#F1F5F9",
                 borderRadius: "10px",
                 p: 0.25,
@@ -576,7 +538,7 @@ const QuotationList = () => {
                   color: COLORS.textSecondary,
                   "&.Mui-selected": {
                     backgroundColor: COLORS.card,
-                    color: COLORS.primary,
+                    color: "#334155",
                     fontWeight: 700,
                     boxShadow: "0 1px 2px rgba(0,0,0,0.06)",
                   },
@@ -602,7 +564,7 @@ const QuotationList = () => {
             </ToggleButtonGroup>
 
             <Tooltip title="Refresh Quotations">
-              <IconButton onClick={fetchQuotations} disabled={loading} size="small" sx={{ ...iconActionBtnSx, width: 42, height: 42, borderRadius: "10px" }}>
+              <IconButton aria-label="Refresh quotations" onClick={fetchQuotations} disabled={loading} size="small" sx={{ ...iconActionBtnSx, width: 34, height: 34, borderRadius: "10px" }}>
                 <RefreshIcon
                   sx={{
                     fontSize: 16,
@@ -625,160 +587,31 @@ const QuotationList = () => {
           </Stack>
         </Paper>
 
-        {/* 4 METRIC STAT CARDS (EXECUTIVE CORPORATE DESIGN) */}
-        <Grid container spacing={2} sx={{ mb: 2 }}>
-          {/* Card 1: Total Quotations */}
-          <Grid item xs={12} sm={6} md={3}>
-            <Paper
-              elevation={0}
-              onClick={() => setStatusFilter("")}
-              sx={{
-                p: { xs: 2, sm: 2.4 },
-                borderRadius: "16px",
-                backgroundColor: COLORS.card,
-                border: `1.5px solid ${statusFilter === "" ? COLORS.primary : COLORS.border}`,
-                cursor: "pointer",
-                transition: "all 0.15s ease-in-out",
-                boxShadow: "0 1px 2px rgba(0,0,0,0.02)",
-                "&:hover": { borderColor: COLORS.primary },
-              }}
-            >
-              <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-                <Box>
-                  <Typography sx={{ fontSize: "0.68rem", fontWeight: 700, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em" }}>
-                    Total Quotations
-                  </Typography>
-                  <Typography variant="h5" sx={{ fontWeight: 800, color: "#111827", mt: 0.5 }}>
-                    {totalCount}
-                  </Typography>
-                  <Typography variant="caption" sx={{ color: "#111827", fontWeight: 600, mt: 0.3, display: "block" }}>
-                    Pipeline: {formatCurrency(totalValue)}
-                  </Typography>
-                </Box>
-                <Box sx={{ p: 1, borderRadius: "8px", bgcolor: "#F1F5F9", color: COLORS.primary }}>
-                  <DescriptionIcon sx={{ fontSize: 20 }} />
-                </Box>
-              </Box>
-            </Paper>
-          </Grid>
-
-          {/* Card 2: Accepted / Won */}
-          <Grid item xs={12} sm={6} md={3}>
-            <Paper
-              elevation={0}
-              onClick={() => setStatusFilter("Accepted")}
-              sx={{
-                p: { xs: 2, sm: 2.4 },
-                borderRadius: "16px",
-                backgroundColor: COLORS.card,
-                border: `1.5px solid ${statusFilter === "Accepted" ? COLORS.success : COLORS.border}`,
-                cursor: "pointer",
-                transition: "all 0.15s ease-in-out",
-                boxShadow: "0 1px 2px rgba(0,0,0,0.02)",
-                "&:hover": { borderColor: COLORS.success },
-              }}
-            >
-              <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-                <Box>
-                  <Typography sx={{ fontSize: "0.68rem", fontWeight: 700, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em" }}>
-                    Accepted / Won
-                  </Typography>
-                  <Typography variant="h5" sx={{ fontWeight: 800, color: "#111827", mt: 0.5 }}>
-                    {acceptedList.length}
-                  </Typography>
-                  <Typography variant="caption" sx={{ color: "#111827", fontWeight: 700, mt: 0.3, display: "block" }}>
-                    Closed: {formatCurrency(acceptedValue)}
-                  </Typography>
-                </Box>
-                <Box sx={{ p: 1, borderRadius: "8px", bgcolor: "#DCFCE7", color: COLORS.success }}>
-                  <CheckCircleIcon sx={{ fontSize: 20 }} />
-                </Box>
-              </Box>
-            </Paper>
-          </Grid>
-
-          {/* Card 3: Active Sent */}
-          <Grid item xs={12} sm={6} md={3}>
-            <Paper
-              elevation={0}
-              onClick={() => setStatusFilter("Sent")}
-              sx={{
-                p: { xs: 2, sm: 2.4 },
-                borderRadius: "16px",
-                backgroundColor: COLORS.card,
-                border: `1.5px solid ${statusFilter === "Sent" ? "#0369A1" : COLORS.border}`,
-                cursor: "pointer",
-                transition: "all 0.15s ease-in-out",
-                boxShadow: "0 1px 2px rgba(0,0,0,0.02)",
-                "&:hover": { borderColor: "#0369A1" },
-              }}
-            >
-              <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-                <Box>
-                  <Typography sx={{ fontSize: "0.68rem", fontWeight: 700, color: "#0369A1", textTransform: "uppercase", letterSpacing: "0.04em" }}>
-                    Active Sent
-                  </Typography>
-                  <Typography variant="h5" sx={{ fontWeight: 800, color: "#111827", mt: 0.5 }}>
-                    {sentCount}
-                  </Typography>
-                  <Typography variant="caption" sx={{ color: "#111827", mt: 0.3, display: "block" }}>
-                    Awaiting Customer Approval
-                  </Typography>
-                </Box>
-                <Box sx={{ p: 1, borderRadius: "8px", bgcolor: "#E0F2FE", color: "#0369A1" }}>
-                  <SendIcon sx={{ fontSize: 20 }} />
-                </Box>
-              </Box>
-            </Paper>
-          </Grid>
-
-          {/* Card 4: Draft Proposals */}
-          <Grid item xs={12} sm={6} md={3}>
-            <Paper
-              elevation={0}
-              onClick={() => setStatusFilter("Draft")}
-              sx={{
-                p: { xs: 2, sm: 2.4 },
-                borderRadius: "16px",
-                backgroundColor: COLORS.card,
-                border: `1.5px solid ${statusFilter === "Draft" ? COLORS.textSecondary : COLORS.border}`,
-                cursor: "pointer",
-                transition: "all 0.15s ease-in-out",
-                boxShadow: "0 1px 2px rgba(0,0,0,0.02)",
-                "&:hover": { borderColor: COLORS.textSecondary },
-              }}
-            >
-              <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-                <Box>
-                  <Typography sx={{ fontSize: "0.68rem", fontWeight: 700, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em" }}>
-                    Draft Proposals
-                  </Typography>
-                  <Typography variant="h5" sx={{ fontWeight: 800, color: "#111827", mt: 0.5 }}>
-                    {draftCount}
-                  </Typography>
-                  <Typography variant="caption" sx={{ color: "#111827", mt: 0.3, display: "block" }}>
-                    Under Preparation
-                  </Typography>
-                </Box>
-                <Box sx={{ p: 1, borderRadius: "8px", bgcolor: "#F1F5F9", color: COLORS.textSecondary }}>
-                  <PendingActionsIcon sx={{ fontSize: 20 }} />
-                </Box>
-              </Box>
-            </Paper>
-          </Grid>
-        </Grid>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2,minmax(0,1fr))', lg: 'repeat(4,minmax(0,1fr))' }, gap: 1.5, mb: 1.5 }}>
+          {[
+            ['Total quotations', totalCount, `Pipeline: ${formatCurrency(totalValue)}`, '', DescriptionIcon, '#1D4ED8', '#EFF6FF'],
+            ['Accepted / Won', acceptedList.length, `Closed: ${formatCurrency(acceptedValue)}`, 'Accepted', CheckCircleIcon, '#15803D', '#F0FDF4'],
+            ['Active sent', sentCount, 'Awaiting approval', 'Sent', SendIcon, '#0369A1', '#F0F9FF'],
+            ['Draft proposals', draftCount, 'Under preparation', 'Draft', PendingActionsIcon, '#64748B', '#F1F5F9'],
+          ].map(([title,count,caption,status,Icon,color,soft]) => <Paper key={title} component="button" type="button" elevation={0} onClick={() => { setStatusFilter(status); setPage(0); }} aria-pressed={statusFilter===status} sx={{ ...cardSx, p: 1.5, textAlign: 'left', cursor: 'pointer', color: '#334155', borderColor: statusFilter===status ? color : '#E2E8F0', '&:hover': { borderColor: color }, '&:focus-visible': { outline: `2px solid ${color}`, outlineOffset: 2 } }}>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 1 }}><Typography sx={{ fontSize: 11, fontWeight: 700 }}>{title}</Typography><Box sx={{ p: .75, bgcolor: soft, color, borderRadius: 2, display: 'flex' }}><Icon sx={{ fontSize: 18 }} /></Box></Box>
+            <Typography sx={{ fontSize: 23, fontWeight: 800, color, lineHeight: 1.3, mt: .5 }}>{count}</Typography>
+            <Typography sx={{ fontSize: 11, color: '#64748B', mt: .25 }}>{caption}</Typography>
+          </Paper>)}
+        </Box>
 
         {/* SEARCH & FILTER TOOLBAR */}
         <Paper elevation={0} sx={{ ...cardSx, p: 1.5, mb: 2, width: "100%", boxSizing: "border-box" }}>
           <Box sx={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", gap: 1.5, width: "100%" }}>
-            <Box sx={{ flex: "1 1 280px", minWidth: 220 }}>
+            <Box sx={{ flex: "1 1 260px", minWidth: 0 }}>
               <Typography sx={{ fontSize: "0.68rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em", mb: 0.5 }}>
                 Search Proposals
               </Typography>
               <TextField
                 fullWidth
                 size="small"
-                placeholder="Search by Quotation #, customer name, phone, email..."
+                label="Search quotations"
+                placeholder="Quotation number, customer, phone or email"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 InputProps={{
@@ -818,8 +651,8 @@ const QuotationList = () => {
                     fontWeight: 600,
                     color: COLORS.textSecondary,
                     "&.Mui-selected": {
-                      backgroundColor: COLORS.primary,
-                      color: "#FFFFFF",
+                      backgroundColor: "#E8EEF5",
+                      color: "#334155",
                       fontWeight: 700,
                     },
                   },
@@ -917,7 +750,7 @@ const QuotationList = () => {
                   elevation={0}
                   sx={{
                     ...cardSx,
-                    p: { xs: 1.5, sm: 2.5 },
+                    p: { xs: 1.5, sm: 2 },
                     borderRadius: "16px",
                     border: `1px solid ${selectedIds.includes(q.id) ? COLORS.primary : COLORS.border}`,
                     bgcolor: selectedIds.includes(q.id) ? "#F8FAFC" : COLORS.card,
@@ -934,7 +767,7 @@ const QuotationList = () => {
                       display: "flex",
                       justifyContent: "space-between",
                       alignItems: "center",
-                      mb: 2.5,
+                      mb: 1.5,
                       flexWrap: "wrap",
                       gap: 2,
                     }}
@@ -1041,7 +874,8 @@ const QuotationList = () => {
 
                       <Button
                         size="small"
-                        variant="contained"
+                        variant="outlined"
+                        color="error"
                         startIcon={<PictureAsPdfIcon sx={{ fontSize: 15 }} />}
                         onClick={() => window.open(`/quote/${publicToken}?download=true`, "_blank")}
                         sx={{
@@ -1051,10 +885,11 @@ const QuotationList = () => {
                           textTransform: "none",
                           borderRadius: "8px",
                           px: 1.8,
-                          bgcolor: COLORS.primary,
-                          color: "#FFFFFF",
+                          bgcolor: "#FEF2F2",
+                          borderColor: "#FECACA",
+                          color: "#B91C1C",
                           boxShadow: "none",
-                          "&:hover": { bgcolor: COLORS.primaryDark, boxShadow: "none" },
+                          "&:hover": { bgcolor: "#FEE2E2", boxShadow: "none" },
                         }}
                       >
                         Quotation PDF
@@ -1063,7 +898,8 @@ const QuotationList = () => {
                       {!roleName.includes("sales") && (
                         <Button
                           size="small"
-                          variant="contained"
+                          variant="outlined"
+                          color="success"
                           startIcon={<ReceiptLongIcon sx={{ fontSize: 15 }} />}
                           onClick={() => setConvertInvoiceQuotation(q)}
                           sx={{
@@ -1073,8 +909,9 @@ const QuotationList = () => {
                             textTransform: "none",
                             borderRadius: "8px",
                             px: 1.8,
-                            bgcolor: q.status === "Accepted" ? "#16A34A" : "#0284C7",
-                            color: "#FFFFFF",
+                            bgcolor: "#F0FDF4",
+                            borderColor: "#BBF7D0",
+                            color: "#15803D",
                             boxShadow: "none",
                             "&:hover": {
                               bgcolor: q.status === "Accepted" ? "#15803D" : "#0369A1",
@@ -1130,158 +967,24 @@ const QuotationList = () => {
 
                   <Divider sx={{ mb: 2, borderColor: COLORS.border }} />
 
-                  {/* 3 Structured Columns with Proper Spacing */}
-                    <Grid container spacing={2.5}>
-                    {/* Column 1: System Specifications */}
-                    <Grid item xs={12} sm={4}>
-                      <Box
-                        sx={{
-                          p: 1.8,
-                          borderRadius: "10px",
-                          backgroundColor: "#F8FAFC",
-                          border: `1px solid ${COLORS.border}`,
-                          height: "100%",
-                          boxSizing: "border-box",
-                          display: "flex",
-                          flexDirection: "column",
-                          gap: 1,
-                        }}
-                      >
-                        <Typography sx={{ fontSize: "0.68rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em", display: "flex", alignItems: "center", gap: 0.6 }}>
-                          <SolarIcon sx={{ fontSize: 15, color: COLORS.secondary }} /> Technical System Specs
-                        </Typography>
-
-                        <Typography sx={{ fontSize: "0.8rem", color: "#111827" }}>
-                          Capacity: <Box component="span" sx={{ fontWeight: 800, color: COLORS.textPrimary }}>{q.system_capacity_kw} kW ({q.system_type || "On-Grid"})</Box>
-                        </Typography>
-
-                        <Typography sx={{ fontSize: "0.8rem", color: "#111827" }}>
-                          PV Modules: <Box component="span" sx={{ fontWeight: 600, color: COLORS.textPrimary }}>{q.panel_brand || "Waaree Mono PERC"} {q.panel_count ? `(${q.panel_count} Nos)` : ""}</Box>
-                        </Typography>
-
-                        <Typography sx={{ fontSize: "0.8rem", color: "#111827" }}>
-                          Inverter: <Box component="span" sx={{ fontWeight: 600, color: COLORS.textPrimary }}>{q.inverter_brand || "Growatt / Solis"} ({q.inverter_capacity_kw || q.system_capacity_kw} kW)</Box>
-                        </Typography>
-
-                        <Typography sx={{ fontSize: "0.74rem", color: "#111827", mt: "auto", pt: 0.8 }}>
-                          Mounting: <Box component="span" sx={{ fontWeight: 600, color: COLORS.textPrimary }}>{q.structure_type || "Elevated GI Structure"}</Box>
-                        </Typography>
-                      </Box>
-                    </Grid>
-
-                    {/* Column 2: Client & Contact */}
-                    <Grid item xs={12} sm={4}>
-                      <Box
-                        sx={{
-                          p: 1.8,
-                          borderRadius: "10px",
-                          backgroundColor: "#F8FAFC",
-                          border: `1px solid ${COLORS.border}`,
-                          height: "100%",
-                          boxSizing: "border-box",
-                          display: "flex",
-                          flexDirection: "column",
-                          gap: 1,
-                        }}
-                      >
-                        <Typography sx={{ fontSize: "0.68rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em", display: "flex", alignItems: "center", gap: 0.6 }}>
-                          <PersonIcon sx={{ fontSize: 15, color: COLORS.primary }} /> Client &amp; Location
-                        </Typography>
-
-                        <Box sx={{ display: "flex", alignItems: "center", gap: 0.8 }}>
-                          <PhoneIcon sx={{ fontSize: 15, color: COLORS.textMuted }} />
-                          <Typography sx={{ fontSize: "0.8rem", color: "#111827" }}>
-                            Phone:{" "}
-                            <Box
-                              component="a"
-                              href={`tel:${q.customer_phone}`}
-                              sx={{ fontWeight: 700, color: COLORS.primaryDark, textDecoration: "none", "&:hover": { textDecoration: "underline" } }}
-                            >
-                              {q.customer_phone || "—"}
-                            </Box>
-                          </Typography>
-                        </Box>
-
-                        <Box sx={{ display: "flex", alignItems: "center", gap: 0.8 }}>
-                          <EmailIcon sx={{ fontSize: 15, color: COLORS.textMuted }} />
-                          <Typography sx={{ fontSize: "0.8rem", color: "#111827", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                            Email: <Box component="span" sx={{ fontWeight: 600, color: COLORS.textPrimary }}>{q.customer_email || "Not provided"}</Box>
-                          </Typography>
-                        </Box>
-
-                        <Box sx={{ display: "flex", alignItems: "center", gap: 0.8 }}>
-                          <LocationIcon sx={{ fontSize: 15, color: COLORS.textMuted }} />
-                          <Typography sx={{ fontSize: "0.8rem", color: "#111827" }}>
-                            Location: <Box component="span" sx={{ fontWeight: 600, color: COLORS.textPrimary }}>{[q.city, q.state].filter(Boolean).join(", ") || "Site Address"}</Box>
-                          </Typography>
-                        </Box>
-
-                        <Box sx={{ display: "flex", alignItems: "center", gap: 0.8, mt: "auto", pt: 0.8 }}>
-                          <CalendarIcon sx={{ fontSize: 15, color: COLORS.textMuted }} />
-                          <Typography sx={{ fontSize: "0.74rem", color: "#111827" }}>
-                            Created: <Box component="span" sx={{ fontWeight: 600, color: COLORS.textPrimary }}>{formatDate(q.created_at)}</Box>
-                          </Typography>
-                        </Box>
-                      </Box>
-                    </Grid>
-
-                    {/* Column 3: Commercial Financials */}
-                    <Grid item xs={12} sm={4}>
-                      <Box
-                        sx={{
-                          p: 1.8,
-                          borderRadius: "10px",
-                          backgroundColor: "#F8FAFC",
-                          border: `1px solid ${COLORS.border}`,
-                          height: "100%",
-                          boxSizing: "border-box",
-                          display: "flex",
-                          flexDirection: "column",
-                          gap: 1,
-                        }}
-                      >
-                        <Typography sx={{ fontSize: "0.68rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em", display: "flex", alignItems: "center", gap: 0.6 }}>
-                          <TrendingUpIcon sx={{ fontSize: 15, color: COLORS.success }} /> Commercial Financials
-                        </Typography>
-
-                        <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                          <Typography sx={{ fontSize: "0.78rem", color: "#111827" }}>Gross System Cost:</Typography>
-                          <Typography sx={{ fontSize: "0.82rem", fontWeight: 700, color: "#111827" }}>
-                            {formatCurrency(q.total_amount || (Number(q.net_payable_amount) + Number(q.subsidy_amount || 0)))}
-                          </Typography>
-                        </Box>
-
-                        {Number(q.subsidy_amount) > 0 && (
-                          <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                            <Typography sx={{ fontSize: "0.78rem", color: "#111827", fontWeight: 700 }}>PM Surya Ghar Subsidy:</Typography>
-                            <Typography sx={{ fontSize: "0.82rem", fontWeight: 800, color: "#111827" }}>
-                              - {formatCurrency(q.subsidy_amount)}
-                            </Typography>
-                          </Box>
-                        )}
-
-                        <Box sx={{ p: 1.4, bgcolor: "#FFFFFF", borderRadius: "8px", border: `1px solid ${COLORS.border}`, display: "flex", justifyContent: "space-between", alignItems: "center", mt: "auto" }}>
-                          <Box>
-                            <Typography sx={{ fontSize: "0.66rem", fontWeight: 700, color: "#111827", textTransform: "uppercase" }}>
-                              Net Investment Payable
-                            </Typography>
-                            <Typography sx={{ fontSize: "1.1rem", fontWeight: 900, color: "#111827", mt: 0.2 }}>
-                              {formatCurrency(q.net_payable_amount)}
-                            </Typography>
-                          </Box>
-                          <Button
-                            size="small"
-                            variant="outlined"
-                            startIcon={<PictureAsPdfIcon sx={{ fontSize: 14 }} />}
-                            onClick={() => window.open(`/quote/${publicToken}?download=true`, "_blank")}
-                            sx={{ ...outlinedButtonSx, height: 30, fontSize: "0.74rem", px: 1.4, borderRadius: "6px" }}
-                          >
-                            PDF
-                          </Button>
-                        </Box>
-                      </Box>
-                    </Grid>
-                  </Grid>
+                  <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2,minmax(0,1fr))', lg: 'repeat(3,minmax(0,1fr))' }, columnGap: 2.5, rowGap: 1.5 }}>
+                    {[
+                      ['Phone', q.customer_phone, PhoneIcon, '#0F766E'],
+                      ['Email', q.customer_email, EmailIcon, '#6366F1'],
+                      ['Location', [q.city,q.state].filter(Boolean).join(', '), LocationIcon, '#64748B'],
+                      ['Capacity', `${q.system_capacity_kw || 0} kW (${q.system_type || 'On-Grid'})`, SolarIcon, '#0369A1'],
+                      ['PV modules', `${q.panel_brand || 'Not recorded'}${q.panel_count ? ` (${q.panel_count} Nos)` : ''}`, SolarIcon, '#0F766E'],
+                      ['Inverter', `${q.inverter_brand || 'Not recorded'}${q.inverter_capacity_kw ? ` (${q.inverter_capacity_kw} kW)` : ''}`, SolarIcon, '#6366F1'],
+                      ['Mounting', q.structure_type, HomeOutlinedIcon, '#64748B'],
+                      ['Created', formatDate(q.created_at), CalendarIcon, '#64748B'],
+                      ['Gross system cost', formatCurrency(q.total_amount || (Number(q.net_payable_amount) + Number(q.subsidy_amount || 0))), ReceiptLongIcon, '#0369A1'],
+                      ['Subsidy', formatCurrency(q.subsidy_amount || 0), TrendingUpIcon, '#15803D'],
+                    ].map(([label,value,Icon,color]) => <Box key={label} sx={{ display: 'flex', alignItems: 'baseline', gap: .75, minWidth: 0 }}><Icon sx={{ fontSize: 16, color, alignSelf: 'center', flexShrink: 0 }} /><Typography sx={{ fontSize: 12, color: '#475569', overflowWrap: 'anywhere', minWidth: 0 }}><Box component="span" sx={{ fontWeight: 800, color: '#334155' }}>{label}: </Box>{value || 'Not recorded'}</Typography></Box>)}
+                  </Box>
+                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1.5, mt: 2, pt: 1.5, borderTop: '1px solid #EDF0F5', flexWrap: 'wrap' }}>
+                    <Typography sx={{ fontSize: 12, color: '#64748B', display: 'flex', alignItems: 'center', gap: .75 }}><ReceiptLongIcon sx={{ fontSize: 17, color: '#15803D' }} />Net investment payable</Typography>
+                    <Typography sx={{ fontSize: 20, fontWeight: 800, color: '#111827' }}>{formatCurrency(q.net_payable_amount)}</Typography>
+                  </Box>
                 </Paper>
               );
             })}
