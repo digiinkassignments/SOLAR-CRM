@@ -31,3 +31,7 @@ On transient primary-model overload or timeout, the assistant makes one attempt 
 New-lead requests collect missing name, valid Indian mobile, next action and future IST date/time. Managers choose an allowed salesperson; Sales are assigned to themselves. The **Add lead** button saves directly without a separate preview/confirm screen, retaining duplicate checks, current permissions and atomic request-ID idempotency. Success says ?Lead added. You can edit the remaining details.? Existing-lead mutations still use preview/confirmation. No missing contact details or follow-up time are invented.
 
 The launcher loads the assistant and charts only after it is opened. Until then, normal CRM navigation downloads no assistant bundle and makes no assistant requests. Once opened, chat remains mounted across routes. A failure loading the optional assistant stays inside its own error boundary.
+
+
+## Current conversational flow
+The current chat uses the common operation catalog and collects missing details in messages. Separate action forms/previews are no longer returned by chat. Legacy preview endpoints remain for compatibility; current capabilities, permissions, limits and single-lead Undo behavior are documented in [undo-and-conversational-ai.md](undo-and-conversational-ai.md).

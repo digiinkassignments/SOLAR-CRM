@@ -51,6 +51,10 @@ const requireLeadAccess = async (req, res, next) => {
 };
 
 const lifecycle = require('../services/leadLifecycle');
+const undoDelete=require('../services/leadDeleteUndo');
+router.get('/pending-deletes',verifyToken,undoDelete.handler(undoDelete.pending));
+router.post('/delete-undo/:actionId',verifyToken,undoDelete.handler(undoDelete.undo));
+router.post('/:id/delete-request',verifyToken,undoDelete.handler(undoDelete.request));
 router.get('/archived', verifyToken, lifecycle.list);
 router.get('/lifecycle-audit', verifyToken, lifecycle.action('audit'));
 router.post('/bulk-actions', verifyToken, lifecycle.bulk);

@@ -5851,7 +5851,7 @@ export default function Leads({followupView = false}) {
 
 
 
-      <LeadDeleteDialog open={deleteDialogOpen} lead={activeLead} onClose={()=>setDeleteDialogOpen(false)} onDeleted={id=>{setSelectedIds(prev=>prev.filter(value=>value!==id));setDeleteDialogOpen(false);showSnackbar('Lead deleted successfully.');fetchLeadsList();}}/>
+      <LeadDeleteDialog open={deleteDialogOpen} lead={activeLead} onClose={()=>setDeleteDialogOpen(false)} onDeleted={id=>{setSelectedIds(prev=>prev.filter(value=>value!==id));setDeleteDialogOpen(false);fetchLeadsList();}}/>
 
       {/* ================= ALL REMARKS & FOLLOW-UP HISTORY MODAL (LIFO) ================= */}
 

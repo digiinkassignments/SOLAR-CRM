@@ -1,3 +1,4 @@
+import LeadUndoNotice from '../components/LeadUndoNotice';
 import WorkspaceRouteBoundary, {lazy} from '../components/WorkspaceRouteBoundary';
 const CalendarTaskPage = lazy(() => import("../pages/Calendar/CalendarTaskPage"));
 const CalendarWorkspace = lazy(() => import("../pages/Calendar/CalendarWorkspace"));
@@ -151,6 +152,7 @@ const AppRoutes = () => {
     <BrowserRouter>
       <WorkspaceLoadingScreen />
       <CrmAssistant />
+      <LeadUndoNotice />
       <WorkspaceRouteBoundary fullscreen>
       <Routes>
         <Route element={<PrivateRoute />}><Route element={<SubscriptionGuard><CalendarLayout /></SubscriptionGuard>}><Route path="/sessions" element={<LoginSessions />} /><Route path="/calendar" element={<CalendarWorkspace />} /><Route path="/calendar/tasks/:id" element={<CalendarTaskPage />} /></Route></Route>

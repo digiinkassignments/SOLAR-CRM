@@ -32,7 +32,7 @@ async function plan(db,lead) {
   const [columns]=await db.query("SELECT TABLE_NAME AS name FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND COLUMN_NAME='lead_id' ORDER BY TABLE_NAME");
   const counts={leads:1}, blockers=[];
   for (const column of columns) {
-    if (column.name==='crm_lead_lifecycle_audit') continue;
+    if (['crm_lead_lifecycle_audit','crm_lead_delete_undo'].includes(column.name)) continue;
     const [[row]]=await db.query(`SELECT COUNT(*) AS n FROM ${ident(column.name)} WHERE lead_id=?`,[lead.id]);
     if (!Number(row.n)) continue;
     counts[column.name]=Number(row.n);
@@ -45,6 +45,15 @@ async function plan(db,lead) {
   }
   if (lead.customer_id) blockers.push({table:'linked_customer',count:1});
   return {counts,blockers,can_delete:blockers.length===0,confirmation:lead.lead_code || String(lead.id)};
+}
+async function removeOwned(c,lead,user,deletion){
+        for (const table of owned) {
+          if (deletion.counts[table]) await c.query(`DELETE FROM ${ident(table)} WHERE lead_id=?`,[lead.id]);
+        }
+        const [tables]=await c.query("SELECT TABLE_NAME AS name FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='crm_duplicate_links'");
+        if (tables.length) await c.query("DELETE FROM crm_duplicate_links WHERE (record_type='lead' AND record_id=?) OR (original_type='lead' AND original_id=?)",[lead.id,lead.id]);
+        await audit(c,lead.id,'permanently_deleted',user,deletion.counts);
+        await c.query('DELETE FROM leads WHERE id=?',[lead.id]);
 }
 async function list(req,res) {
   try {
@@ -98,13 +107,7 @@ function action(kind) {
       } else {
         const deletion=await plan(c,lead);
         if (!deletion.can_delete) fail('This lead has linked business, survey or document records. Keep it archived and resolve those records through their own workspace before permanent deletion.',409);
-        for (const table of owned) {
-          if (deletion.counts[table]) await c.query(`DELETE FROM ${ident(table)} WHERE lead_id=?`,[lead.id]);
-        }
-        const [tables]=await c.query("SELECT TABLE_NAME AS name FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='crm_duplicate_links'");
-        if (tables.length) await c.query("DELETE FROM crm_duplicate_links WHERE (record_type='lead' AND record_id=?) OR (original_type='lead' AND original_id=?)",[lead.id,lead.id]);
-        await audit(c,lead.id,'permanently_deleted',req.user,deletion.counts);
-        await c.query('DELETE FROM leads WHERE id=?',[lead.id]);
+        await removeOwned(c,lead,req.user,deletion);
       }
       await c.commit();c.release();c=null;
       return res.json({success:true,message:kind==='archive'?'Lead archived. It can be restored from Archived leads.':kind==='restore'?'Lead restored.':'Lead deleted.'});
@@ -145,4 +148,4 @@ async function bulk(req,res) {
     res.json({success:true,message:`${results.filter(row=>row.success).length} succeeded, ${results.filter(row=>!row.success).length} failed.`,data:results,succeeded:results.filter(row=>row.success).length,failed:results.filter(row=>!row.success).length});
   } catch(error) { respond(res,error); }
 }
-module.exports={list,action,bulk};
+module.exports={list,action,bulk,ensure,accessible,plan,audit,removeOwned};
