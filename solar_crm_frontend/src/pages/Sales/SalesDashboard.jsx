@@ -1,3 +1,4 @@
+import DashboardCalendar from '../../components/DashboardCalendar';
 import RefreshOutlinedIcon from '@mui/icons-material/RefreshOutlined';
 import { uiColors } from '../../theme/tokens';
 import MyNextActions from "../../components/MyNextActions";
@@ -288,6 +289,8 @@ const SalesDashboard = () => {
         <StatCard label="CONVERTED DEALS" value={converted} caption={`${conversionRate}% conversion rate`} icon={<CheckCircleOutlinedIcon sx={{ fontSize: 18 }} />} color={COLORS.success} softColor={COLORS.successSoft} loading={loading} onClick={() => navigate("/sales/leads?status=Won")} index={4} />
         <StatCard label="UPCOMING SITE VISITS" value={upcoming_site_visits} caption="Scheduled surveys" icon={<LocationOnOutlinedIcon sx={{ fontSize: 18 }} />} color={COLORS.purple} softColor={COLORS.purpleSoft} loading={loading} onClick={() => navigate("/sales/leads?visit_filter=upcoming")} index={5} />
       </Box>
+
+      <DashboardCalendar />
 
       <Fade in={!loading} timeout={500}>
         <Box sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}>

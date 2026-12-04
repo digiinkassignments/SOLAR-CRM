@@ -1,3 +1,4 @@
+import DashboardCalendar from '../../components/DashboardCalendar';
 import AdminCharts from '../../components/AdminCharts';
 import CompanyEnquiryQR from '../../components/CompanyEnquiryQR';
 import { uiColors } from '../../theme/tokens';
@@ -477,6 +478,8 @@ const Dashboard = ({ managerMode = false }) => {
           <StatCard key={s.label} {...s} loading={loading} index={idx} />
         ))}
       </Box>
+
+      <DashboardCalendar />
 
       <Fade in={!loading} timeout={500}>
         <Box>

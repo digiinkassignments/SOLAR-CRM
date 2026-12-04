@@ -1,5 +1,6 @@
 import { ThemeProvider, CssBaseline } from "@mui/material";
 import { Toaster } from "react-hot-toast";
+import PwaExperience from "./components/PwaExperience";
 import theme from "./theme/theme";
 import AppRoutes from "./routes/AppRoutes";
 import { AuthProvider } from "./context/AuthContext";
@@ -42,9 +43,11 @@ function App() {
           },
         }}
       />
-      <AuthProvider>
-        <AppRoutes />
-      </AuthProvider>
+      <PwaExperience>
+        <AuthProvider>
+          <AppRoutes />
+        </AuthProvider>
+      </PwaExperience>
     </ThemeProvider>
   );
 }

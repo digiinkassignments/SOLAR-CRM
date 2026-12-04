@@ -20,7 +20,7 @@ const PrivateRoute = ({ allowedRoles = [] }) => {
   if (loading) return null;
 
   // 2. Unauthenticated → Login
-  if (!token || !user) return <Navigate to="/" replace />;
+  if (!token || !user) return <Navigate to="/" state={{returnTo:location.pathname==='/sessions'?'/sessions':undefined}} replace />;
 
   // 3. Open access routes
   if (!allowedRoles || allowedRoles.length === 0) return <Outlet />;

@@ -1,7 +1,8 @@
+import { PwaInstallButton } from "../../components/PwaExperience";
 import {captureSignInLocation} from "../../utils/signInLocation";
 import {portalRole, homePath} from "../../utils/portalRoles";
-import React, { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import React, { useState, useEffect, useRef } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 import { loginUser, getTenantInfo } from "../../services/authService";
 import { useAuth } from "../../context/AuthContext";
 
@@ -35,11 +36,13 @@ import loginBanner from "../../assets/images/login-banner.jpg";
 
 const Login = () => {
   const navigate = useNavigate();
+  const routeLocation=useLocation();
   const { login, user, token } = useAuth();
 
   useEffect(() => {
     if (token && user) {
       if(Number(user.is_password_changed)===0){navigate("/change-password",{replace:true});return;}
+      if(routeLocation.state?.returnTo==='/sessions'){navigate('/sessions',{replace:true});return;}
       const userRole = (user?.role_name || user?.role || "").toLowerCase();
 
       if (portalRole(user)) {
@@ -54,7 +57,7 @@ const Login = () => {
         navigate("/dashboard", { replace: true });
       }
     }
-  }, [token, user, navigate]);
+  }, [token, user, navigate, routeLocation.state]);
 
   const [tenantStatus, setTenantStatus] = useState({ checking: true, exists: true, data: null });
 
@@ -84,10 +87,13 @@ const Login = () => {
   const [identifier, setIdentifier] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
+  const locationRequest=useRef(null);
+  const [locationState,setLocationState]=useState({status:'pending'});
+  const retryLocation=()=>{setLocationState({status:'pending'});locationRequest.current=captureSignInLocation();locationRequest.current.then(setLocationState);};
+  useEffect(()=>{if(!locationRequest.current)retryLocation();},[]);
   const handleTogglePassword = () => {
     setShowPassword((prev) => !prev);
   };
@@ -109,7 +115,9 @@ const Login = () => {
     try {
       setLoading(true);
 
-      const location = await captureSignInLocation();
+      let location=locationState;
+      if(location.status==='pending') location=await Promise.race([locationRequest.current,new Promise(r=>setTimeout(()=>r({status:'pending'}),1500))]);
+      if(location?.status==='recorded' && Date.now()-Number(location.captured_at)>300000)location={status:'not_requested'};
       const response = await loginUser({
         location,
         login: identifier,
@@ -142,7 +150,7 @@ login(userData, authToken, subscription);
     return (
       <Box
         sx={{
-          height: "100vh",
+          minHeight: "100dvh",
           width: "100vw",
           display: "flex",
           alignItems: "center",
@@ -219,8 +227,8 @@ login(userData, authToken, subscription);
   return (
     <Box
       sx={{
-        height: "100vh",
-        maxHeight: "100vh",
+        minHeight: "100dvh",
+
         width: "100vw",
         display: "flex",
         alignItems: "center",
@@ -231,7 +239,9 @@ login(userData, authToken, subscription);
         backgroundRepeat: "no-repeat",
         fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif",
         p: 2,
-        overflow: "hidden",
+        overflowX: "clip",
+        paddingTop: "max(16px, env(safe-area-inset-top))",
+        paddingBottom: "max(16px, env(safe-area-inset-bottom))",
       }}
     >
       <Paper
@@ -287,6 +297,10 @@ login(userData, authToken, subscription);
         )}
 
         <Typography sx={{fontSize:'.74rem',color:'#64748B',mb:1.5}}>Sign-in may request your location. This is optional and saves one location snapshot, not live tracking. Denying permission will not prevent sign-in.</Typography>
+        <Typography sx={{fontSize:'.74rem',color:'#64748B',mb:1}}>Location: {locationState.status==='recorded'?'Captured (optional sign-in snapshot)':locationState.status==='pending'?'Waiting for browser location (sign-in can continue)':`Not recorded (${locationState.status})`}</Typography>
+        {locationState.status!=='recorded' && locationState.status!=='pending' && <Button size="small" variant="outlined" onClick={retryLocation} sx={{mb:1.5}}>Retry location</Button>}
+        <Link component="button" type="button" onClick={()=>navigate('/forgot-password')} sx={{display:'block',fontSize:'.78rem',mb:1.5}}>New employee? Set up your password</Link>
+
         {/* LOGIN FORM */}
         <Box component="form" onSubmit={handleSubmit} noValidate>
           {/* USERNAME / EMAIL / PHONE */}
@@ -306,6 +320,8 @@ login(userData, authToken, subscription);
             </Typography>
             <OutlinedInput
               id="identifier-input"
+              autoComplete="username"
+              slotProps={{ input: { autoCapitalize: "none", spellCheck: false } }}
               fullWidth
               placeholder="name@company.com or username"
               value={identifier}
@@ -349,6 +365,7 @@ login(userData, authToken, subscription);
 
             <OutlinedInput
               id="password-input"
+              autoComplete="current-password"
               fullWidth
               type={showPassword ? "text" : "password"}
               placeholder="••••••••••••"
@@ -411,28 +428,6 @@ login(userData, authToken, subscription);
             </Box>
           </Box>
 
-          <Box sx={{ display: "flex", alignItems: "center", mb: 1.8 }}>
-            <FormControlLabel
-              control={
-                <Checkbox
-                  checked={rememberMe}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  size="small"
-                  sx={{
-                    p: 0.5,
-                    color: "#CBD5E1",
-                    "&.Mui-checked": { color: "#F59E0B" },
-                  }}
-                />
-              }
-              label={
-                <Typography sx={{ fontSize: "0.8rem", color: "#475569", fontWeight: 500 }}>
-                  Keep me signed in
-                </Typography>
-              }
-            />
-          </Box>
-
           <Button
             type="submit"
             fullWidth
@@ -452,16 +447,16 @@ login(userData, authToken, subscription);
               },
             }}
           >
-            {loading ? <CircularProgress size={20} sx={{ color: "#FFFFFF" }} /> : "Authenticate Account"}
+            {loading ? <CircularProgress size={20} sx={{ color: "#FFFFFF" }} /> : "Sign in"}
           </Button>
         </Box>
 
-        {/* ANDROID APP DOWNLOAD CARD */}
+        <PwaInstallButton />
         {/* SECURITY SSO FOOTER */}
         <Box sx={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 0.8, color: "#64748B" }}>
           <ShieldOutlinedIcon sx={{ fontSize: 14, flexShrink: 0 }} />
           <Typography variant="caption" sx={{ fontSize: "0.725rem", fontWeight: 500 }}>
-            Protected by Enterprise SSO Policy
+            Secure sign-in - location is optional
           </Typography>
         </Box>
       </Paper>

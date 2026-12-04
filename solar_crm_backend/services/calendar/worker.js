@@ -35,11 +35,35 @@ async function mailer(db) {
     socketTimeout: 20000,
   });
   return {
-    send: (payload) =>
-      transport.sendMail({
-        from: { name: settings.company_name || 'Solar CRM', address: user },
-        ...payload,
-      }),
+    send: async (payload) => {
+      const ledger = require('../auditLedger');
+      const details = {
+        recipient: payload.to,
+        subject: payload.subject,
+        message_id: payload.messageId,
+      };
+      try {
+        const result = await transport.sendMail({
+          from: { name: settings.company_name || 'Solar CRM', address: user },
+          ...payload,
+        });
+        await ledger.recordSystem(db, {
+          module: 'email-delivery',
+          action: 'Background email delivery attempt',
+          outcome: result.rejected?.length ? 'Failed' : 'Success',
+          details: { ...details, accepted: result.accepted || [], rejected: result.rejected || [] },
+        });
+        return result;
+      } catch (e) {
+        await ledger.recordSystem(db, {
+          module: 'email-delivery',
+          action: 'Background email delivery attempt',
+          outcome: 'Failed',
+          details: { ...details, error_code: e.code || 'SMTP_FAILED' },
+        });
+        throw e;
+      }
+    },
     company: settings.company_name || 'Solar CRM',
   };
 }
@@ -57,8 +81,18 @@ function message(job, company = 'Solar CRM') {
     .slice(0, 220);
   const link = job.user_id && job.kind !== 'removed' ? `${p.origin}/calendar?event=${p.id}` : null;
   const text = `${subject}\n${when(p.start_ms)} – ${when(p.end_ms)}\nLocation / link: ${p.location || 'Not specified'}\n${p.description || ''}\n${link ? 'Open meeting in CRM: ' + link : 'Please contact the organizer for changes. This email does not create CRM access.'}`;
-  const html = `<div style="background:#F8FAFC;padding:24px;font-family:Arial,sans-serif"><div style="max-width:620px;margin:auto;border:1px solid #E2E8F0;border-radius:16px;overflow:hidden;background:white"><div style="background:#9A3412;color:white;padding:22px"><div style="font-size:12px">${escape(company)}</div><h2 style="margin:8px 0">${escape(labels[job.kind])}</h2></div><div style="padding:24px"><h3>${escape(p.title)}</h3><p><b>Starts:</b> ${escape(when(p.start_ms))}<br/><b>Ends:</b> ${escape(when(p.end_ms))}</p><p><b>Location / link:</b> ${escape(p.location || 'Not specified')}</p><p style="white-space:pre-wrap;line-height:1.6">${escape(p.description)}</p>${link ? `<a href="${escape(link)}" style="display:inline-block;background:#C2410C;color:white;padding:12px 18px;border-radius:8px;text-decoration:none">Open meeting in CRM</a>` : '<p>Contact the organizer for changes. This invitation does not provide CRM access.</p>'}<p style="font-size:12px;color:#64748B">All times are IST. This message is not an RSVP confirmation.</p></div></div></div>`;
-  return { to: job.email, subject, text, html, messageId: `<calendar-${job.id}@solops.cloud>` };
+  const branded = require('./emailTemplate').template(
+    company,
+    labels[job.kind] || 'Calendar update',
+    `<h2 style="font-size:20px">${escape(p.title)}</h2><p><b>Starts:</b> ${escape(when(p.start_ms))}<br/><b>Ends:</b> ${escape(when(p.end_ms))}</p><p><b>Location / link:</b> ${escape(p.location || 'Not specified')}</p><p style="white-space:pre-wrap">${escape(p.description)}</p>${link ? `<a href="${escape(link)}" style="display:inline-block;background:#C2410C;border:1px solid #9A3412;color:white;padding:12px 20px;border-radius:8px;text-decoration:none;font-weight:bold">Open meeting in CRM</a>` : '<p>Contact the organizer for changes. This email does not provide CRM access.</p>'}`
+  );
+  return {
+    to: job.email,
+    subject,
+    text,
+    html: branded,
+    messageId: `<calendar-${job.id}@solops.cloud>`,
+  };
 }
 async function processTenant(db, options = {}) {
   await core.ensure(db);
@@ -187,4 +221,4 @@ function start() {
     { timezone: 'UTC' }
   );
 }
-module.exports = { processTenant, start, message };
+module.exports = { processTenant, start, message, mailer };

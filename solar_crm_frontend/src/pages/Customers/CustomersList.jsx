@@ -1,3 +1,4 @@
+import CreateProjectFromCustomerModal from "./CreateProjectFromCustomerModal";
 import CustomerIcon from './CustomerIcon';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -103,7 +104,7 @@ const labelFor = (key, value) =>
     created_from: `Created from: ${value}`,
     created_to: `Created until: ${value}`,
     customer_status: `Status: ${value}`,
-    scope: value === "mine" ? "My Customers" : "All Customers",
+    scope: value === "mine" ? "My Customers" : value === "team" ? "Team Customers" : "All Customers",
   })[key];
 const download = (blob) => {
   const url = URL.createObjectURL(blob),
@@ -149,6 +150,9 @@ export default function CustomersList() {
   const role = Number(user?.role_id),
     canRecord = role === 1 || portalRole(user) === 'finance';
   const canEdit = [1, 2].includes(role) || portalRole(user) === 'finance';
+  const canConvert = [1, 2].includes(role);
+  const [conversion, setConversion] = useState(null);
+  const converted = response => { toast.success(response.message || 'Project created.'); if (response.data?.created) { const done = [...response.data.created, ...response.data.skipped].map(r => Number(r.customer_id)); setSelected(ids => ids.filter(id => !done.includes(Number(id)))); } load(); };
   const setFilter = (key, value) =>
     setParams((old) => {
       const next = new URLSearchParams(old);
@@ -171,7 +175,7 @@ export default function CustomersList() {
     setError('');
     try {
       const r = await api.get('/customers/directory', {
-        params: { ...Object.fromEntries(new URLSearchParams(query)), scope: filters.scope || (role === 1 ? 'all' : filters.requirement ? 'authorized' : 'mine') },
+        params: { ...Object.fromEntries(new URLSearchParams(query)), scope: filters.scope || (role === 1 ? 'all' : role === 2 ? 'team' : filters.requirement ? 'authorized' : 'mine') },
       });
       if (seq === sequence.current) setData(r.data.data);
     } catch (e) {
@@ -233,7 +237,7 @@ export default function CustomersList() {
             { responseType: 'blob' }
           )
         : await api.get('/customers/directory', {
-            params: { ...filters, scope: filters.scope || (role === 1 ? 'all' : filters.requirement ? 'authorized' : 'mine'), export: 'csv' },
+            params: { ...filters, scope: filters.scope || (role === 1 ? 'all' : role === 2 ? 'team' : filters.requirement ? 'authorized' : 'mine'), export: 'csv' },
             responseType: 'blob',
           });
       download(r.data);
@@ -311,7 +315,7 @@ export default function CustomersList() {
               CUSTOMERS & COLLECTIONS
             </Typography>
             <Typography variant="h4" component="h1" fontWeight={800} sx={{ fontSize: { xs: 22, md: 24 }, lineHeight: 1.3, mt: .5 }}>
-              {filters.requirement ? `${filters.requirement} Customers` : filters.scope === "mine" || role !== 1 ? "My Customers" : "All Customers"}
+              {filters.requirement ? `${filters.requirement} Customers` : filters.scope === "mine" ? "My Customers" : role === 2 ? "Team Customers" : role === 1 ? "All Customers" : "My Customers"}
             </Typography>
             <Typography color="text.secondary" sx={{ mt: .75, fontSize: 12, maxWidth: 460, lineHeight: 1.6 }}>
               Manage customer records, collect pending payments and follow up on refunds.
@@ -565,6 +569,7 @@ export default function CustomersList() {
                   </Button>
                 </>
               )}
+              {canConvert && <Button variant="outlined" disabled={selected.length > 100} onClick={() => setConversion({ ids: [...selected] })}>Convert to projects</Button>}
               <Button onClick={() => setSelected([])}>Clear selection</Button>
             </Stack>
           </Paper>
@@ -585,8 +590,8 @@ export default function CustomersList() {
           >
             {data.rows.map((c) => (
               <Paper key={c.id} variant="outlined" sx={{ p: { xs: 2, md: 2.5 }, borderRadius: 2.5, borderColor: '#94A3B8', boxShadow: 'none' }}>
-                <Stack direction="row" justifyContent="space-between" alignItems="center" spacing={1.5}>
-                  <Stack direction="row" alignItems="center" spacing={1}>
+                <Stack direction={{ xs: 'column', lg: 'row' }} justifyContent="space-between" alignItems={{ xs: 'stretch', lg: 'center' }} spacing={1.5}>
+                  <Stack direction="row" alignItems="center" sx={{ flexWrap: 'wrap', gap: 1, minWidth: 0 }}>
                     <Checkbox checked={selected.includes(c.id)} slotProps={{ input: { 'aria-label': `Select ${c.customer_name}` } }} onChange={e => setSelected(old => e.target.checked ? [...new Set([...old,c.id])] : old.filter(id => id !== c.id))} />
                     <Avatar sx={{ bgcolor: '#EFF6FF', color: '#2563EB', width: 40, height: 40 }}>{c.customer_name?.charAt(0)}</Avatar>
                     <Button color="inherit" sx={{ '&&': { border: 0, bgcolor: 'transparent', px: 0, '&:hover': { border: 0, bgcolor: 'transparent', textDecoration: 'underline' } }, p: 0, fontSize: '1.05rem', fontWeight: 800, color: 'text.primary' }} onClick={() => navigate(`${(workspacePrefix(user) || (role === 3 ? '/sales' : ''))}/customers/${c.id}`)}>{c.customer_name}</Button>
@@ -594,10 +599,11 @@ export default function CustomersList() {
                     <Chip size="small" label={c.solar_requirement} sx={{ bgcolor: '#F1F5F9', color: '#475569', borderRadius: 1 }} />
                     <Chip size="small" label={c.status || 'Active'} sx={{ bgcolor: c.status === 'Inactive' ? '#F1F5F9' : '#ECFDF5', color: c.status === 'Inactive' ? '#64748B' : '#047857', borderRadius: 1, fontWeight: 700 }} />
                   </Stack>
-                  <Stack direction="row" spacing={1}>
+                  <Stack direction="row" sx={{ flexWrap: 'wrap', gap: 1 }}>
                     <Button size="small" variant="outlined" color="info" component="a" href={`tel:${c.mobile_number}`} sx={{ '&&': { color: '#0369A1', bgcolor: '#F0F9FF', borderColor: '#BAE6FD' } }} startIcon={<CallOutlined />}>Call</Button>
                     <Button size="small" color="success" sx={{ bgcolor: '#F0FDF4', borderColor: '#BBF7D0' }} variant="outlined" component="a" href={whatsapp(c)} target="_blank" rel="noopener noreferrer" startIcon={<WhatsApp />}>WhatsApp</Button>
                     <Button size="small" variant="outlined" onClick={() => navigate(`${(workspacePrefix(user) || (role === 3 ? '/sales' : ''))}/customers/${c.id}`)} startIcon={<CustomerIcon name="View" />}>View</Button>
+                    {canConvert && !Number(c.total_projects) && <Button size="small" variant="outlined" onClick={() => setConversion({ customer: c })}>Convert to project</Button>}
                     <IconButton size="small" aria-label={`Actions for ${c.customer_name}`} aria-haspopup="menu" onClick={e => setCustomerMenu({ anchor: e.currentTarget, customer: c })} sx={{ border: '1px solid #E2E8F0', borderRadius: 1.5 }}><MoreVert fontSize="small" /></IconButton>
                   </Stack>
                 </Stack>
@@ -634,6 +640,7 @@ export default function CustomersList() {
         )}
         <Menu anchorEl={customerMenu?.anchor || null} open={Boolean(customerMenu)} onClose={() => setCustomerMenu(null)}>
           {[
+            ...(canConvert ? [['Convert to project', c => setConversion({ customer: c })]] : []),
             ['View customer', c => navigate(`${(workspacePrefix(user) || (role === 3 ? '/sales' : ''))}/customers/${c.id}`)],
             ['Breakdown / history', c => setDrawer(c)],
             ['Add note', c => setAction({ type: 'note', customer: c })],
@@ -880,6 +887,7 @@ export default function CustomersList() {
                             Done
                           </Button>
                         </Stack>
+                        {canConvert && !Number(c.total_projects) && <Button size="small" variant="outlined" onClick={() => setConversion({ customer: c })}>Convert to project</Button>}
                         {[1, 2].includes(role) && <Button size="small" variant="outlined" color="error" startIcon={<DeleteOutlineIcon />} aria-label={`Delete ${c.customer_name}`} onClick={() => setDeleteCustomer(c)}>Delete</Button>}
                         {canRecord && (c.ledger.balance_due > 0 || c.ledger.refund_due > 0) && (
                           <Button size="small" variant="outlined" onClick={() => setDrawer(c)}>
@@ -910,6 +918,7 @@ export default function CustomersList() {
             }
           />
         </Stack>
+        {conversion && <CreateProjectFromCustomerModal open customer={conversion.customer} bulkIds={conversion.ids || []} onClose={() => setConversion(null)} onSuccess={converted} />}
         {add && <AddCustomerModal open onClose={() => setAdd(false)} onCustomerCreated={load} />}
         {importing && (
           <ImportCustomersDialog

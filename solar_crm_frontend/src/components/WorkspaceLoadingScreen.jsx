@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useState, useRef } from 'react';
 import { Box, Typography } from '@mui/material';
 import { useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
@@ -16,6 +16,7 @@ export default function WorkspaceLoadingScreen() {
   const [brand, setBrand] = useState(() => cached(key));
   const [visible, setVisible] = useState(false);
   const [failedLogo, setFailedLogo] = useState('');
+  const booted = useRef(false);
   const publicPage = pathname === '/' || /^\/(enquire|login|forgot-password|reset-password)(\/|$)/.test(pathname) || /^\/(quote|invoice)\//.test(pathname);
   useLayoutEffect(() => {
     if (visible || publicPage || !token) document.getElementById('workspace-boot')?.remove();
@@ -46,7 +47,9 @@ export default function WorkspaceLoadingScreen() {
   }, [token, key, publicPage]);
 
   useLayoutEffect(() => {
-    if (!token || publicPage) { setVisible(false); return; }
+    if (!token) { booted.current = false; setVisible(false); return; }
+    if (publicPage || booted.current) { setVisible(false); return; }
+    booted.current = true;
     let active = true, collecting = true, idle;
     const pending = new Set();
     setVisible(true);

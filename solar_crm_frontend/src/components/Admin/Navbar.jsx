@@ -1,3 +1,4 @@
+import { PwaBackButton } from "../PwaExperience";
 import CalendarShortcut from "../CalendarShortcut";
 import {portalRole} from "../../utils/portalRoles";
 import useWorkspaceNavigate from "../../hooks/useWorkspaceNavigate";
@@ -38,6 +39,7 @@ const API_BASE_URL =
 
 // Dynamic Breadcrumbs and Page Title Mapping
 const getPageMetadata = (pathname) => {
+  if (pathname === "/sessions") return {title:"Login & Sessions",breadcrumb:"Login & Sessions"};
   if (pathname.includes("/calendar")) return {title:"Calendar",breadcrumb:"Calendar"};
   if (pathname.startsWith("/team")) return { title: "Sales Team", breadcrumb: "Team" };
   if (pathname.startsWith("/followups")) return { title: "Team Follow-ups", breadcrumb: "Follow-ups" };
@@ -51,6 +53,7 @@ const getPageMetadata = (pathname) => {
   if (pathname.startsWith("/users")) return { title: "User Management", breadcrumb: "Users" };
   if (pathname.startsWith("/leads")) return { title: "Lead Management", breadcrumb: "Leads" };
   if (pathname.startsWith("/login-sessions")) return { title: "Login & Sessions", breadcrumb: "Login & Sessions" };
+  if (pathname.startsWith("/audit")) return { title: "Audit activity", breadcrumb: "Audit activity" };
   if (pathname.startsWith("/reports")) return { title: "Reports & Analytics", breadcrumb: "Reports" };
   if (pathname.startsWith("/settings")) return { title: "System Settings", breadcrumb: "Settings" };
   if (pathname.startsWith("/profile")) return { title: "My Profile", breadcrumb: "Profile" };
@@ -174,6 +177,7 @@ const Navbar = ({ handleDrawerToggle, handleToggleCollapse, collapsed, sidebarWi
   return (
     <>
       <AppBar
+        className="crm-navbar"
         position="fixed"
         elevation={0}
         sx={{
@@ -191,7 +195,7 @@ const Navbar = ({ handleDrawerToggle, handleToggleCollapse, collapsed, sidebarWi
       >
         <Toolbar sx={{ justifyContent: "space-between", px: { xs: 2, sm: 3 } }}>
           {/* LEFT SECTION: Hamburger (Mobile + Desktop Collapse), Breadcrumbs & Dynamic Title */}
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+          <Box sx={{ display: "flex", alignItems: "center", gap: { xs: .5, sm: 1.5 }, flex: { xs: 1, lg: "0 1 auto" }, minWidth: 0 }}>
             <Tooltip title={collapsed ? "Expand Sidebar" : "Collapse Sidebar"}>
               <IconButton
                 color="inherit"
@@ -216,8 +220,9 @@ const Navbar = ({ handleDrawerToggle, handleToggleCollapse, collapsed, sidebarWi
                 <MenuIcon sx={{ fontSize: 20 }} />
               </IconButton>
             </Tooltip>
+            <PwaBackButton />
 
-            <Box>
+            <Box sx={{ minWidth: 0 }}>
               <Breadcrumbs
                 separator="›"
                 sx={{
@@ -236,6 +241,8 @@ const Navbar = ({ handleDrawerToggle, handleToggleCollapse, collapsed, sidebarWi
               </Breadcrumbs>
               <Typography
                 variant="h6"
+                noWrap
+                title={pageMeta.title}
                 sx={{
                   fontWeight: 700,
                   fontSize: { xs: "1rem", sm: "1.1rem" },
@@ -251,13 +258,13 @@ const Navbar = ({ handleDrawerToggle, handleToggleCollapse, collapsed, sidebarWi
           <GlobalSearch />
 
           {/* RIGHT SECTION: Interactive Profile Area + Fullscreen */}
-          <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 1.2, sm: 2 } }}>
+          <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 0, sm: 1 }, flexShrink: 0 }}>
             <CalendarShortcut /><ReminderInbox />
             <Tooltip title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}>
               <IconButton
                 onClick={toggleFullscreen}
                 sx={{
-                  display: { xs: 'none', sm: 'inline-flex' },
+                  display: { xs: 'none', sm: document.documentElement.requestFullscreen ? 'inline-flex' : 'none' },
                   color: "#475569",
                   backgroundColor: "#F8FAFC",
                   border: "1px solid #E2E8F0",
@@ -326,7 +333,7 @@ const Navbar = ({ handleDrawerToggle, handleToggleCollapse, collapsed, sidebarWi
                 </Typography>
               </Box>
 
-              <KeyboardArrowRightIcon sx={{ color: "#64748B", fontSize: 20 }} />
+              <KeyboardArrowRightIcon className="crm-profile-chevron" sx={{ color: "#64748B", fontSize: 20 }} />
             </Box>
           </Box>
         </Toolbar>

@@ -19,7 +19,7 @@ router.get("/tenant-info", (req, res) => {
   if (!req.clientInfo) return res.status(404).json({ success: false, message: "Workspace not found." });
   return res.json({ success: true, data: { business_name: req.clientInfo.business_name, subdomain: req.clientInfo.subdomain, status: req.clientInfo.status } });
 });
-router.post("/login", login);
+router.post("/login", require('../services/sessionSecurity').originGuard, require('../services/sessionSecurity').limit, login);
 
 // Forgot Password (Send OTP)
 router.post("/forgot-password", forgotPassword);
@@ -38,7 +38,7 @@ router.post("/change-password", verifyToken, async (req, res) => {
       return res.status(400).json({ success: false, message: "Passwords do not match." });
     }
     const bcrypt = require("bcrypt");
-    const hashed = await bcrypt.hash(password, 10);
+    const hashed = await require('../services/passwords').hash(password);
 
     const db = req.db || require("../config/db").db;
 
@@ -80,7 +80,7 @@ router.get("/me", verifyToken, async (req, res) => {
   try {
     const db = req.db || require("../config/db").db;
     const [rows] = await db.query(
-      `SELECT u.id, u.role_id, u.full_name, u.username, u.email, u.phone, 
+      `SELECT u.id, u.role_id, u.full_name, u.username, u.email, u.phone,
               u.profile_image, u.status, u.is_password_changed, r.role_name
        FROM users u
        LEFT JOIN roles r ON u.role_id = r.id

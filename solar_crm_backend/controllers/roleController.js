@@ -64,6 +64,10 @@ const AVAILABLE_PERMISSIONS = [
   { id: "stock:edit", label: "Adjust Stock Levels", group: "Inventory" },
   { id: "stock:delete", label: "Delete Stock Records", group: "Inventory" },
 
+  { id: "sessions.view_employees", label: "View Employee Sessions", group: "Login & Sessions" },
+  { id: "sessions.view_precise", label: "View Employee Coordinates & Maps", group: "Login & Sessions" },
+  { id: "sessions.revoke_employees", label: "Revoke Employee Sessions", group: "Login & Sessions" },
+  { id: "sessions.branch_scoped", label: "Restrict Session Access to Assigned Branch (requires branch mapping)", group: "Login & Sessions" },
   // Reports, Settings & AI
   { id: "reports:view", label: "View Analytics & Reports", group: "Reports & Insights" },
   { id: "reports:export", label: "Export Reports", group: "Reports & Insights" },

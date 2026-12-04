@@ -1,4 +1,3 @@
-import CalendarWorkspace from "../pages/Calendar/CalendarWorkspace";
 import {useMemo} from 'react';
 import {Box} from '@mui/material';
 import {ThemeProvider,createTheme,useTheme} from '@mui/material/styles';
@@ -14,5 +13,5 @@ export default function RoleDashboardWorkspace({children}) {
   MuiTableCell:{styleOverrides:{head:{fontWeight:750,fontSize:'.72rem',backgroundColor:'#F8FAFC',color:'#475569'},body:{fontSize:'.8rem',borderColor:'#EEF2F6'}}},
   MuiAlert:{styleOverrides:{root:{borderRadius:10},message:{minWidth:0,overflowWrap:'anywhere'}}},
  }}),[parent]);
- return <ThemeProvider theme={theme}><Box className="role-dashboard" sx={{width:'100%',minWidth:0,maxWidth:1600,mx:'auto','& .MuiPaper-root,& .MuiCard-root,& .MuiGrid-root':{minWidth:0},'& .MuiTypography-root':{overflowWrap:'anywhere',fontVariantNumeric:'tabular-nums'},'& .MuiStack-root':{minWidth:0},'& .MuiTableContainer-root':{maxWidth:'100%',overflowX:'auto'},'& .MuiTablePagination-toolbar':{flexWrap:'wrap'},'& .MuiTypography-h6':{fontSize:'1rem',fontWeight:750},'& .MuiButton-root':{maxWidth:'100%'},'@media(max-width:600px)':{'& .MuiStack-root':{flexWrap:'wrap'}},'@media(prefers-reduced-motion:reduce)':{'& *':{animation:'none !important',transition:'none !important'}}}}>{children}<Box sx={{px:{xs:2,md:3},pb:3,mt:3}}><CalendarWorkspace compact /></Box></Box></ThemeProvider>;
+ return <ThemeProvider theme={theme}><Box className="role-dashboard" sx={{width:'100%',minWidth:0,maxWidth:1600,mx:'auto','& .MuiPaper-root,& .MuiCard-root,& .MuiGrid-root':{minWidth:0},'& .MuiTypography-root':{overflowWrap:'anywhere',fontVariantNumeric:'tabular-nums'},'& .MuiStack-root':{minWidth:0},'& .MuiTableContainer-root':{maxWidth:'100%',overflowX:'auto'},'& .MuiTablePagination-toolbar':{flexWrap:'wrap'},'& .MuiTypography-h6':{fontSize:'1rem',fontWeight:750},'& .MuiButton-root':{maxWidth:'100%'},'@media(max-width:600px)':{'& .MuiStack-root':{flexWrap:'wrap'}},'@media(prefers-reduced-motion:reduce)':{'& *':{animation:'none !important',transition:'none !important'}}}}>{children}</Box></ThemeProvider>;
 }

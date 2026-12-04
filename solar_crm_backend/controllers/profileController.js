@@ -155,7 +155,7 @@ const changePasswordController = async (req, res) => {
             });
         }
 
-        const isMatch = await bcrypt.compare(
+        const isMatch = await require('../services/passwords').verify(
             current_password,
             profile[0].password
         );
@@ -167,7 +167,7 @@ const changePasswordController = async (req, res) => {
             });
         }
 
-        const hashedPassword = await bcrypt.hash(new_password, 10);
+        const hashedPassword = await require('../services/passwords').hash(new_password);
 
         await changePassword(
             req.user.id,

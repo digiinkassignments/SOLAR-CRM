@@ -1,3 +1,4 @@
+import DashboardCalendar from '../../components/DashboardCalendar';
 ﻿import { useCallback, useEffect, useState } from 'react';
 import {
   Alert,
@@ -289,6 +290,7 @@ export default function PortalDashboard() {
           </Paper>
         ))}
       </Box>
+      <DashboardCalendar />
       {!finance && !!data?.stuck_by_stage?.length && <Paper variant="outlined" sx={{ ...card,p:2,mb:3 }}>
         <Typography fontWeight={700} sx={{ mb:1 }}>Applications past follow-up target by stage</Typography>
         <Stack direction="row" sx={{ gap:1,flexWrap:'wrap' }}>{data.stuck_by_stage.map(row=><Box key={row.label} sx={{ p:1,bgcolor:'#FFFBEB',borderRadius:1 }}><Typography variant="body2">{row.label.replaceAll('_',' ')}: <strong>{count(row.count)}</strong></Typography></Box>)}</Stack>

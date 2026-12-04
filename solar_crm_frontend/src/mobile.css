@@ -1,0 +1,33 @@
+/* Shared mobile shell; document/PDF print layouts keep their own sizing. */
+html { -webkit-text-size-adjust: 100%; }
+body { min-width: 0; }
+#root { min-height: 100dvh; }
+.crm-route-loading { min-height: 60dvh; display: grid; place-items: center; padding: 24px; color: #64748b; font: 500 14px system-ui, sans-serif; }
+@media screen {
+  .crm-shell { min-height: 100dvh !important; }
+  .crm-shell > main { min-height: 100dvh !important; padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+  .crm-navbar { height: calc(64px + env(safe-area-inset-top, 0px)) !important; padding-top: env(safe-area-inset-top, 0px); padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+  .crm-navbar-spacer { min-height: calc(64px + env(safe-area-inset-top, 0px)) !important; }
+  .crm-shell .MuiDrawer-paper { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); height: 100dvh; }
+  .MuiTableContainer-root { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}
+@media screen and (hover: none) and (pointer: coarse) {
+  input.MuiInputBase-input, textarea.MuiInputBase-input, .MuiSelect-select.MuiInputBase-input { font-size: 16px !important; }
+}
+@media screen and (max-width: 599px) {
+  /* 16px avoids Safari zooming the whole page when a form field receives focus. */
+  input.MuiInputBase-input, textarea.MuiInputBase-input, .MuiSelect-select.MuiInputBase-input { font-size: 16px !important; }
+  .MuiButton-root { min-height: 44px !important; }
+  .MuiIconButton-root { min-width: 44px; min-height: 44px; }
+  .crm-navbar .MuiToolbar-root { gap: 4px; padding-left: 12px; padding-right: 8px; }
+  .crm-navbar .MuiBreadcrumbs-root { display: none; }
+  .crm-navbar .MuiAvatar-root { width: 30px; height: 30px; }
+  .crm-navbar .crm-profile-chevron { display: none; }
+  .MuiDialog-root .MuiDialog-paper { margin: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); min-width: 0 !important; width: calc(100% - 24px); max-width: calc(100% - 24px); max-height: calc(100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom))); border-radius: 18px; }
+  .MuiDialog-root .MuiDialog-paperFullScreen { margin: 0; width: 100%; max-width: 100%; max-height: 100dvh; height: 100dvh; border-radius: 0; padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom); }
+  .MuiDialogTitle-root { padding: 16px !important; }
+  .MuiDialogContent-root.MuiDialogContent-root { padding: 16px; }
+  .MuiDialogActions-root { padding: 12px 16px !important; gap: 8px !important; }
+  .MuiDialogActions-root > .MuiButton-root { margin-left: 0; }
+  .MuiTablePagination-toolbar { flex-wrap: wrap; padding-left: 8px; }
+}

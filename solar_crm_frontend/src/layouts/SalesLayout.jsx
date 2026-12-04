@@ -25,7 +25,7 @@ const SalesLayout = () => {
   const currentSidebarWidth = collapsed ? COLLAPSED_SIDEBAR_WIDTH : EXPANDED_SIDEBAR_WIDTH;
 
   return (
-    <Box sx={{ display: "flex", backgroundColor: uiColors.background, minHeight: "100vh" }}>
+    <Box className="crm-shell" sx={{ display: "flex", backgroundColor: uiColors.background, minHeight: "100vh" }}>
       <SalesNavbar
         handleDrawerToggle={handleDrawerToggle}
         handleToggleCollapse={handleToggleCollapse}
@@ -53,7 +53,7 @@ const SalesLayout = () => {
           transition: "width 0.25s cubic-bezier(0.4, 0, 0.2, 1), margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1)",
         }}
       >
-        <Toolbar sx={{ minHeight: `${NAVBAR_HEIGHT}px !important` }} />
+        <Toolbar className="crm-navbar-spacer" sx={{ minHeight: `${NAVBAR_HEIGHT}px !important` }} />
         <SubscriptionBanner />
         <Box
           sx={{

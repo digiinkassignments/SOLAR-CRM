@@ -1,3 +1,4 @@
+import api, {refreshAuthentication} from "../api/axios";
 import React, { createContext, useContext, useState, useEffect } from "react";
 import {
   getToken,
@@ -75,6 +76,7 @@ export const AuthProvider = ({ children }) => {
 
   const logout = () => {
     const activeToken = getToken();
+    void fetch(`${import.meta.env.VITE_API_BASE_URL || "/api"}/auth/refresh/logout`,{method:"POST",credentials:"include",keepalive:true}).catch(()=>{});
     if (activeToken) void fetch(`${import.meta.env.VITE_API_BASE_URL || "/api"}/auth/sessions/logout`, {method:"POST",headers:{Authorization:`Bearer ${activeToken}`},keepalive:true}).catch(()=>{});
     clearStorage();
     localStorage.removeItem("subscription_status"); // NEW — logout par clear karo
@@ -89,17 +91,20 @@ export const AuthProvider = ({ children }) => {
     const check = async () => {
       if (document.visibilityState === 'hidden') return;
       try {
-        const response = await fetch(`${import.meta.env.VITE_API_BASE_URL || "/api"}/auth/sessions/current`, {headers:{Authorization:`Bearer ${token}`}});
-        if (response.status === 401 && !disposed) clear();
+        let claims;try{claims=JSON.parse(atob(getToken().split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));}catch{}
+        if(claims?.sv===2 && claims.exp*1000-Date.now()<120000)await refreshAuthentication();
+        await api.get('/auth/sessions/current');
       } catch { /* Offline is not a revoked session. */ }
     };
-    const storage = event => { if (event.key === 'token' && !getToken()) clear(); };
+    const refreshed=()=>{if(!disposed){setTokenState(getToken());setUserState(getCurrentUser());}};
+    const storage = event => { if (event.key === 'token') {if (!getToken()) clear();else refreshed();} };
+    window.addEventListener('crm-token-refreshed',refreshed);
     void check();
     const timer = setInterval(check, 60000);
     window.addEventListener('focus', check);
     window.addEventListener('storage', storage);
     window.addEventListener('crm-session-ended', clear);
-    return () => { disposed = true; clearInterval(timer); window.removeEventListener('focus',check); window.removeEventListener('storage',storage); window.removeEventListener('crm-session-ended',clear); };
+    return () => { disposed = true; clearInterval(timer); window.removeEventListener('focus',check); window.removeEventListener('storage',storage); window.removeEventListener('crm-session-ended',clear);window.removeEventListener('crm-token-refreshed',refreshed); };
   }, [token]);
 
   // Granular Permission Check helper

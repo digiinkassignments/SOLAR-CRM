@@ -1,3 +1,4 @@
+import { PwaInstallButton } from "../components/PwaExperience";
 import CustomerNavigation from '../components/CustomerNavigation';
 import {leadNavigation, leadNavigationActive} from '../utils/leadNavigation';
 import { uiColors } from '../theme/tokens';
@@ -129,7 +130,7 @@ const SalesSidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sideb
   const drawerContent = (
     <Box
       sx={{
-        height: "100vh",
+        height: "100%",
         display: "flex",
         flexDirection: "column",
         justifyContent: "space-between",
@@ -314,6 +315,7 @@ const SalesSidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sideb
 
       {/* FOOTER: PROFILE & LOGOUT */}
       <Box sx={{ p: 1, borderTop: "1px solid #E9EDF5", flexShrink: 0, backgroundColor: "#FFFFFF" }}>
+        <PwaInstallButton compact={collapsed} />
         <Tooltip title={collapsed ? "Logout" : ""} placement="right" arrow>
           <ListItemButton
             aria-label="Logout"

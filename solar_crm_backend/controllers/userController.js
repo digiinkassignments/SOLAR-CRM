@@ -136,7 +136,7 @@ const createUserController = async (req, res) => {
             }
         }
 
-        const hashedPassword = await bcrypt.hash(password, 10);
+        const hashedPassword = await require('../services/passwords').hash(password);
 
         const created = await createUser({
             role_id: Number(role_id),

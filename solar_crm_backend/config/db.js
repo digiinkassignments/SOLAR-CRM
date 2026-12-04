@@ -10,6 +10,7 @@ const db = mysql.createPool({
     connectionLimit: 10,
     queueLimit: 0
 }).promise();
+require('../services/auditDatabase').instrument(db);
 
 async function connectDB() {
     try {

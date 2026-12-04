@@ -22,17 +22,17 @@ const login = async (req, res) => {
   try {
     const { login, password } = req.body;
 
-    if (!login || !password) {
+    if (typeof login!=="string" || typeof password!=="string" || !login.trim() || !password || login.length>180 || password.length>1000) {
       return res.status(400).json({ success: false, message: "Login ID and Password are required." });
     }
 
     // Deleted client — block
     const clientInfo = req.clientInfo;
-    if (clientInfo && clientInfo.status === "Deleted") {
+    if (clientInfo && ["Deleted","Suspended","Inactive"].includes(clientInfo.status)) {
       return res.status(410).json({
         success: false,
         subscription_status: "Deleted",
-        message: "This account has been permanently deleted.",
+        message: "This company account is not active. Please contact the administrator.",
       });
     }
 
@@ -53,11 +53,13 @@ const login = async (req, res) => {
       });
     }
 
-    const isMatch = await bcrypt.compare(password, user.password);
+    const isMatch = await require('../services/passwords').verify(password, user.password);
     if (!isMatch) {
       return res.status(401).json({ success: false, message: "Invalid login credentials." });
     }
 
+    if (!String(user.password).startsWith('$argon2id$')) {const upgraded=await require('../services/passwords').hash(password);await db.query('UPDATE users SET password=? WHERE id=? AND password=?',[upgraded,user.id,user.password]);}
+    await require('../services/sessionSecurity').branchAccess(db,user.id);
     // Parse permissions safely
     let userPermissions = [];
     if (user.permissions) {
@@ -70,20 +72,15 @@ const login = async (req, res) => {
     user.permissions = userPermissions;
 
     const sessionId = require('node:crypto').randomUUID();
-    const token = jwt.sign(
-      {
-        id: user.id,
-        sid: sessionId,
-        role_id: user.role_id,
-        client_id: clientInfo?.id || user.client_id || null,
-        permissions: userPermissions,
-        portal_role: require("../services/portalRoles").portalRole(user.role_name),
-      },
-      process.env.JWT_SECRET,
-      { expiresIn: process.env.JWT_EXPIRES_IN || "7d" }
-    );
+    // Existing released Dart clients do not persist refresh cookies yet.
+    // Keep their previous bearer lifetime until a cookie-aware native build ships.
+    const legacyNative = /^Dart\/\d/i.test(req.get('user-agent') || '');
+    const browserToken = require('../services/sessionSecurity').tokenFor(user,clientInfo?.id || user.client_id || null,sessionId);
+    const {iat,exp,sv,...nativeClaims}=jwt.decode(browserToken);
+    const token = legacyNative ? jwt.sign(nativeClaims,process.env.JWT_SECRET,{expiresIn:'7d'}) : browserToken;
 
     await require("../services/loginSessions").create(req, jwt.decode(token), token);
+    if (!legacyNative) await require('../services/sessionSecurity').enroll(req,res,user,sessionId);
     await updateLastLogin(user.id, db);
     delete user.password;
 
@@ -105,8 +102,8 @@ const login = async (req, res) => {
     });
 
   } catch (error) {
-    console.error(error);
-    return res.status(500).json({ success: false, message: "Internal Server Error." });
+    console.error("Authentication failed:",error.code||error.name);
+    return res.status(error.status || 500).json({ success: false, message: error.status ? error.message : "Internal Server Error." });
   }
 };
 
@@ -189,7 +186,7 @@ const resetPassword = async (req, res) => {
       return res.status(400).json({ success: false, message: "Invalid OTP." });
     }
 
-    const hashed = await bcrypt.hash(password, 10);
+    const hashed = await require('../services/passwords').hash(password);
     await updatePassword(user.id, hashed, db);
     await verifyOTP(otpData.id, db);
 

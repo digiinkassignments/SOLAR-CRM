@@ -21,13 +21,17 @@ async function schedule(db, actor, selected, from, to) {
     `SELECT e.*,u.full_name AS organizer_name FROM crm_calendar_events e JOIN crm_calendar_guests g ON g.event_id=e.id LEFT JOIN users u ON u.id=e.organizer_id WHERE g.user_id=? AND e.status='scheduled' AND e.start_ms<? AND e.end_ms>? ORDER BY e.start_ms LIMIT 2001`,
     [selected, end, start]
   );
+  // Admin's own calendar includes company follow-ups; employee selection remains specific.
+  const companyView = Number(actor.role_id) === 1 && Number(selected) === Number(actor.id);
+  const ownerScope = companyView ? '1=1' : 'l.assigned_to=?';
+  const ownerParams = companyView ? [] : [selected];
   const [pending] = await db.query(
-    `SELECT l.id,l.customer_name,l.next_action,l.remark,f.note AS followup_note,DATE_FORMAT(l.next_follow_up_date,'%Y-%m-%d') AS due_date,TIME_FORMAT(l.next_follow_up_time,'%H:%i:%s') AS due_time,COALESCE(f.created_by,l.created_by) AS created_by,u.full_name AS created_by_name FROM leads l LEFT JOIN lead_followups f ON f.id=(SELECT MAX(cf.id) FROM lead_followups cf WHERE cf.lead_id=l.id AND cf.follow_up_date=l.next_follow_up_date AND (cf.next_follow_up_time=l.next_follow_up_time OR cf.next_follow_up_time IS NULL)) LEFT JOIN users u ON u.id=COALESCE(f.created_by,l.created_by) WHERE l.is_deleted=0 AND l.assigned_to=? AND l.status NOT IN ('Won','Lost','Invalid','Not Interested') AND l.next_follow_up_date>=? AND l.next_follow_up_date<? ORDER BY l.next_follow_up_date,l.next_follow_up_time LIMIT 2001`,
-    [selected, from, to]
+    `SELECT l.id,l.customer_name,l.next_action,l.remark,f.note AS followup_note,DATE_FORMAT(l.next_follow_up_date,'%Y-%m-%d') AS due_date,TIME_FORMAT(l.next_follow_up_time,'%H:%i:%s') AS due_time,COALESCE(f.created_by,l.created_by) AS created_by,u.full_name AS created_by_name FROM leads l LEFT JOIN lead_followups f ON f.id=(SELECT MAX(cf.id) FROM lead_followups cf WHERE cf.lead_id=l.id AND cf.follow_up_date=l.next_follow_up_date AND (cf.next_follow_up_time=l.next_follow_up_time OR cf.next_follow_up_time IS NULL)) LEFT JOIN users u ON u.id=COALESCE(f.created_by,l.created_by) WHERE l.is_deleted=0 AND ${ownerScope} AND l.status NOT IN ('Won','Lost','Invalid','Not Interested') AND l.next_follow_up_date>=? AND l.next_follow_up_date<? ORDER BY l.next_follow_up_date,l.next_follow_up_time LIMIT 2001`,
+    [...ownerParams, from, to]
   );
   const [completed] = await db.query(
-    `SELECT f.id,f.lead_id,l.customer_name,f.note,DATE_FORMAT(f.follow_up_date,'%Y-%m-%d') AS due_date,TIME_FORMAT(f.next_follow_up_time,'%H:%i:%s') AS due_time,f.created_by,u.full_name AS created_by_name,f.calendar_completed_ms FROM lead_followups f JOIN leads l ON l.id=f.lead_id AND l.is_deleted=0 LEFT JOIN users u ON u.id=f.created_by WHERE l.assigned_to=? AND f.calendar_status='Completed' AND f.follow_up_date>=? AND f.follow_up_date<? ORDER BY f.follow_up_date LIMIT 2001`,
-    [selected, from, to]
+    `SELECT f.id,f.lead_id,l.customer_name,f.note,DATE_FORMAT(f.follow_up_date,'%Y-%m-%d') AS due_date,TIME_FORMAT(f.next_follow_up_time,'%H:%i:%s') AS due_time,f.created_by,u.full_name AS created_by_name,f.calendar_completed_ms FROM lead_followups f JOIN leads l ON l.id=f.lead_id AND l.is_deleted=0 LEFT JOIN users u ON u.id=f.created_by WHERE ${ownerScope} AND f.calendar_status='Completed' AND f.follow_up_date>=? AND f.follow_up_date<? ORDER BY f.follow_up_date LIMIT 2001`,
+    [...ownerParams, from, to]
   );
   const tasks = [1, 2, 4].includes(Number(actor.role_id))
     ? await optional(

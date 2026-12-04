@@ -1,3 +1,4 @@
+import CreateProjectFromCustomerModal from "./CreateProjectFromCustomerModal";
 import AccountBalanceOutlined from '@mui/icons-material/AccountBalanceOutlined';
 import LeadActivityPanel from '../Leads/LeadActivityPanel';
 import DuplicateLinks from '../../components/DuplicateLinks';
@@ -64,6 +65,7 @@ export default function CustomerDetail() {
   const [view, setView] = useState('cards');
   const [invoiceFilter, setInvoiceFilter] = useState('all');
   const [editing, setEditing] = useState(false);
+  const [converting, setConverting] = useState(false);
   const [deleting, setDeleting] = useState(false),
     [refunding, setRefunding] = useState(false);
   const sequence = useRef(0);
@@ -202,6 +204,7 @@ export default function CustomerDetail() {
     ) : null;
   return (
     <CustomerWorkspace>
+      {converting && customer && <CreateProjectFromCustomerModal open customer={customer} onClose={() => setConverting(false)} onSuccess={() => fetchProfile()} />}
       <Box sx={{ pb: 4 }}>
         {deleting && customer && (
           <CustomerDeleteDialog
@@ -315,6 +318,7 @@ export default function CustomerDetail() {
                     </Box>
                   </Stack>
                   <Stack direction="row" sx={{ gap: 1, alignItems: 'flex-start' }}>
+                    {[1, 2].includes(Number(user?.role_id)) && !projects.length && <Button variant="outlined" startIcon={<EngineeringOutlinedIcon />} onClick={() => setConverting(true)}>Convert to project</Button>}
                     <Button variant="outlined" startIcon={<RefreshIcon />} onClick={fetchProfile}>
                       Refresh
                     </Button>

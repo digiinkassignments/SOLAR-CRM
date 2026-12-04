@@ -21,12 +21,13 @@ export function captureSignInLocation(env = window, deadline = 6500) {
             latitude: position.coords.latitude,
             longitude: position.coords.longitude,
             accuracy: position.coords.accuracy,
+            captured_at: position.timestamp || Date.now(),
           }),
         (error) =>
           finish({
             status: { 1: 'denied', 2: 'unavailable', 3: 'timeout' }[error.code] || 'unavailable',
           }),
-        { enableHighAccuracy: true, maximumAge: 0, timeout: 5000 }
+        { enableHighAccuracy: true, maximumAge: 0, timeout: 6000 }
       );
     } catch {
       finish({ status: 'unavailable' });

@@ -16,6 +16,7 @@ function getClientPool(dbName) {
     connectionLimit: 5,
     queueLimit: 0,
   }).promise();
+  require('../services/auditDatabase').instrument(pool);
   poolCache[dbName] = pool;
   return pool;
 }

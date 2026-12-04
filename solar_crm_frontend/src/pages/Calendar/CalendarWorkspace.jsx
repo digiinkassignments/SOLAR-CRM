@@ -104,10 +104,12 @@ export default function CalendarWorkspace({ compact = false }) {
       }, 30000);
     window.addEventListener('focus', onFocus);
     window.addEventListener('crm-calendar-updated', onFocus);
+    window.addEventListener('lead-activity-updated', onFocus);
     return () => {
       clearInterval(timer);
       window.removeEventListener('focus', onFocus);
       window.removeEventListener('crm-calendar-updated', onFocus);
+      window.removeEventListener('lead-activity-updated', onFocus);
     };
   }, [reload]);
   useEffect(() => {
@@ -463,6 +465,12 @@ export default function CalendarWorkspace({ compact = false }) {
             )}
           </Box>
           <Typography sx={{ fontWeight: 800, fontSize: '.9rem', mt: 1.5 }}>{label}</Typography>
+          {admin && employee === String(user.id) && (
+            <Typography sx={{ fontSize: '.72rem', color: '#64748B', mt: 0.5 }}>
+              Your meetings and tasks, with all company lead follow-ups. Select an employee to
+              filter their schedule.
+            </Typography>
+          )}
           <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', mt: 1 }}>
             {[
               ['Meetings', '#2563EB'],

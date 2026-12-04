@@ -123,6 +123,7 @@ const createLeadController = async (req, res) => {
         req.user.id,
         req.db
       );
+    if (payload.next_follow_up_date) await require('../services/followupMail').safeEnqueue(req.db,newLead.id);
     // Admin ko notify karo
     try {
       const [creatorRows] = await req.db.query('SELECT full_name FROM users WHERE id = ?', [
@@ -336,6 +337,7 @@ const updateLeadController = async (req, res) => {
     const priorAt=require('../services/leadStateSummary').localAt(existingRows[0].next_follow_up_date,existingRows[0].next_follow_up_time);
     const nextAt=require('../services/leadStateSummary').localAt(payload.next_follow_up_date,payload.next_follow_up_time);
     if (nextAt && nextAt!==priorAt) await require('../services/leadActivityEvents').safe(req.db,{key:`followup:scheduled:${id}:${nextAt}`,leadId:Number(id),type:priorAt?'Follow-up Rescheduled':'Follow-up Scheduled',metadata:{previous_follow_up_at:priorAt,next_follow_up_at:nextAt,next_action:payload.next_action,reason:req.body.reason || null},actorId:userId,text:`Next follow-up scheduled for ${nextAt} (IST).`,oldValue:priorAt,newValue:nextAt,notify:false});
+    if (nextAt && nextAt!==priorAt) await require('../services/followupMail').safeEnqueue(req.db,id);
     return res.status(200).json({ success: true, message: 'Lead updated successfully.' });
   } catch (error) {
     if (!error.status) console.error('Lead operation failed:', error.code || error.name);
@@ -630,6 +632,7 @@ const addFollowupController = async (req, res) => {
           });
     }
     await addFollowup(id, req.body, userId, req.db);
+    if (req.body.follow_up_date || req.body.next_follow_up_date) await require('../services/followupMail').safeEnqueue(req.db,id);
 
     // Manager ko notify karo
     try {

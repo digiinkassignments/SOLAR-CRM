@@ -1,8 +1,9 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 export default function SessionMap({ location }) {
   const container = useRef(null);
+  const [tileError, setTileError] = useState(false);
   useEffect(() => {
     const { latitude, longitude, accuracy } = location;
     if (typeof latitude !== 'number' || typeof longitude !== 'number') return;
@@ -16,7 +17,9 @@ export default function SessionMap({ location }) {
       maxZoom: 19,
       attribution:
         '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
-    }).addTo(map);
+    })
+      .on('tileerror', () => setTileError(true))
+      .addTo(map);
     const pin = L.divIcon({
       className: 'session-location-pin',
       html: '<span style="display:block;width:20px;height:20px;background:#C2410C;border:3px solid white;border-radius:50%;box-shadow:0 1px 7px #334155"></span>',
@@ -42,10 +45,18 @@ export default function SessionMap({ location }) {
     };
   }, [location]);
   return (
-    <div
-      ref={container}
-      aria-label="Saved sign-in location map"
-      style={{ height: 320, width: '100%', borderRadius: 12, overflow: 'hidden' }}
-    />
+    <div>
+      {tileError && (
+        <p role="status" style={{ fontSize: 12, color: '#64748B' }}>
+          Map background is unavailable. The saved coordinate pin and accuracy circle remain
+          available.
+        </p>
+      )}
+      <div
+        ref={container}
+        aria-label="Saved sign-in location map"
+        style={{ height: 320, width: '100%', borderRadius: 12, overflow: 'hidden' }}
+      />
+    </div>
   );
 }

@@ -1,67 +1,69 @@
-import CalendarTaskPage from "../pages/Calendar/CalendarTaskPage";
-import CalendarWorkspace from "../pages/Calendar/CalendarWorkspace";
-import LoginSessions from "../pages/Sessions/LoginSessions";
+const CalendarTaskPage = lazy(() => import("../pages/Calendar/CalendarTaskPage"));
+const CalendarWorkspace = lazy(() => import("../pages/Calendar/CalendarWorkspace"));
+const LoginSessions = lazy(() => import("../pages/Sessions/LoginSessions"));
+const AuditActivity = lazy(() => import("../pages/Audit/AuditActivity"));
 import RoleDashboardWorkspace from "../components/RoleDashboardWorkspace";
-import LeadRecordPage from '../pages/Leads/LeadRecordPage';
-import UserDetail from '../pages/Users/UserDetail';
-import SolarEnquiry from '../pages/Public/SolarEnquiry';
-import LeadRelatedPage from '../pages/Leads/LeadRelatedPage';
-import PortalDashboard from "../pages/Portals/PortalDashboard";
+const LeadRecordPage = lazy(() => import("../pages/Leads/LeadRecordPage"));
+const UserDetail = lazy(() => import("../pages/Users/UserDetail"));
+const SolarEnquiry = lazy(() => import("../pages/Public/SolarEnquiry"));
+const LeadRelatedPage = lazy(() => import("../pages/Leads/LeadRelatedPage"));
+const PortalDashboard = lazy(() => import("../pages/Portals/PortalDashboard"));
 import {portalRole, homePath} from "../utils/portalRoles";
-import FieldWorkspace from "../pages/Engineer/field/FieldWorkspace";
-import React, { useEffect, useState } from "react";
+const FieldWorkspace = lazy(() => import("../pages/Engineer/field/FieldWorkspace"));
+import React, { lazy, Suspense, useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, useNavigate, Navigate, useParams } from "react-router-dom";
 import WorkspaceLoadingScreen from '../components/WorkspaceLoadingScreen';
+import CrmAssistant from '../components/CrmAssistantLauncher';
 import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
 
-import Login          from "../pages/Auth/Login";
-import ForgotPassword from "../pages/Auth/ForgotPassword";
-import ResetPassword  from "../pages/Auth/ResetPassword";
-import PaymentPage from "../pages/Subscription/PaymentPage";
-import ChangePassword from "../pages/Auth/ChangePassword";
+const Login = lazy(() => import("../pages/Auth/Login"));
+const ForgotPassword = lazy(() => import("../pages/Auth/ForgotPassword"));
+const ResetPassword = lazy(() => import("../pages/Auth/ResetPassword"));
+const PaymentPage = lazy(() => import("../pages/Subscription/PaymentPage"));
+const ChangePassword = lazy(() => import("../pages/Auth/ChangePassword"));
 import PrivateRoute from "./PrivateRoute";
 import AdminLayout   from "../layouts/AdminLayout";
 import ManagerLayout from "../layouts/ManagerLayout";
 import SalesLayout   from "../layouts/SalesLayout";
-import Dashboard from "../pages/Dashboard/Dashboard";
-import Users     from "../pages/Users/Users";
-import Leads     from "../pages/Leads/Leads";
-import TodayFollowups from "../pages/Leads/TodayFollowups";
-import BirthdayEvents from "../pages/Leads/BirthdayEvents";
-import Reports   from "../pages/Reports/ReportsCenter";
-import Settings  from "../pages/Settings/Settings";
-import Profile   from "../pages/Profile/Profile";
-import ManagerDashboard from "../pages/Manager/ManagerDashboard";
-import TeamMembers      from "../pages/Manager/TeamMembers";
-import ManagerLeads     from "../pages/Manager/ManagerLeads";
-import ManagerProfile   from "../pages/Manager/ManagerProfile";
-import TeamFollowups    from "../pages/Manager/TeamFollowups";
-import ManagerReports   from "../pages/Manager/ManagerReports";
-import SalesDashboard from "../pages/Sales/SalesDashboard";
-import SalesLeads     from "../pages/Sales/SalesLeads";
-import SalesProfile   from "../pages/Sales/SalesProfile";
+const Dashboard = lazy(() => import("../pages/Dashboard/Dashboard"));
+const Users = lazy(() => import("../pages/Users/Users"));
+const Leads = lazy(() => import("../pages/Leads/Leads"));
+const TodayFollowups = lazy(() => import("../pages/Leads/TodayFollowups"));
+const BirthdayEvents = lazy(() => import("../pages/Leads/BirthdayEvents"));
+const Reports = lazy(() => import("../pages/Reports/ReportsCenter"));
+const Settings = lazy(() => import("../pages/Settings/Settings"));
+const Profile = lazy(() => import("../pages/Profile/Profile"));
+const ManagerDashboard = lazy(() => import("../pages/Manager/ManagerDashboard"));
+const TeamMembers = lazy(() => import("../pages/Manager/TeamMembers"));
+const ManagerLeads = lazy(() => import("../pages/Manager/ManagerLeads"));
+const ManagerProfile = lazy(() => import("../pages/Manager/ManagerProfile"));
+const TeamFollowups = lazy(() => import("../pages/Manager/TeamFollowups"));
+const ManagerReports = lazy(() => import("../pages/Manager/ManagerReports"));
+const SalesDashboard = lazy(() => import("../pages/Sales/SalesDashboard"));
+const SalesLeads = lazy(() => import("../pages/Sales/SalesLeads"));
+const SalesProfile = lazy(() => import("../pages/Sales/SalesProfile"));
 
 import EngineerLayout    from "../layouts/EngineerLayout";
 
-import SolarCalculator from "../pages/Calculator/SolarCalculator";
-import QuotationList   from "../pages/Quotations/QuotationList";
-import DynamicWebQuotationView from "../pages/Quotations/DynamicWebQuotationView";
-import InvoiceList from "../pages/Invoices/InvoiceList";
-import DynamicInvoiceView from "../pages/Invoices/DynamicInvoiceView";
-import CustomerReviewPage from "../pages/Public/CustomerReviewPage";
+const SolarCalculator = lazy(() => import("../pages/Calculator/SolarCalculator"));
+const QuotationList = lazy(() => import("../pages/Quotations/QuotationList"));
+const DynamicWebQuotationView = lazy(() => import("../pages/Quotations/DynamicWebQuotationView"));
+const InvoiceList = lazy(() => import("../pages/Invoices/InvoiceList"));
+const DynamicInvoiceView = lazy(() => import("../pages/Invoices/DynamicInvoiceView"));
+const CustomerReviewPage = lazy(() => import("../pages/Public/CustomerReviewPage"));
 
-import StockList from "../pages/Stock/StockList";
-import StockDetail from "../pages/Stock/StockDetail";
-import StockTransactions from "../pages/Stock/StockTransactions";
-import StockAlerts from "../pages/Stock/StockAlerts";
-import ProjectsList from "../pages/Admin/Projects/ProjectsList";
-import ProjectDetail from "../pages/Admin/Projects/ProjectDetail";
-import SubsidyDetail from "../pages/Admin/Subsidy/SubsidyDetail";
-import SubsidyTracker from "../pages/Admin/Subsidy/SubsidyTracker";
-import CustomersList from "../pages/Customers/CustomersList";
-import CustomerDetail from "../pages/Customers/CustomerDetail";
-import FinancingHub from "../pages/Finance/FinancingHub";
+const StockList = lazy(() => import("../pages/Stock/StockList"));
+const StockDetail = lazy(() => import("../pages/Stock/StockDetail"));
+const StockTransactions = lazy(() => import("../pages/Stock/StockTransactions"));
+const StockAlerts = lazy(() => import("../pages/Stock/StockAlerts"));
+const ProjectsList = lazy(() => import("../pages/Admin/Projects/ProjectsList"));
+const ProjectDetail = lazy(() => import("../pages/Admin/Projects/ProjectDetail"));
+const SubsidyDetail = lazy(() => import("../pages/Admin/Subsidy/SubsidyDetail"));
+const SubsidyTracker = lazy(() => import("../pages/Admin/Subsidy/SubsidyTracker"));
+const CustomersList = lazy(() => import("../pages/Customers/CustomersList"));
+const CustomerDetail = lazy(() => import("../pages/Customers/CustomerDetail"));
+const FinancingHub = lazy(() => import("../pages/Finance/FinancingHub"));
 
 const SubscriptionGuard = ({ children }) => {
   const { user, token } = useAuth();
@@ -147,8 +149,10 @@ const AppRoutes = () => {
   return (
     <BrowserRouter>
       <WorkspaceLoadingScreen />
+      <CrmAssistant />
+      <Suspense fallback={<div className="crm-route-loading" role="status">Opening workspace?</div>}>
       <Routes>
-        <Route element={<PrivateRoute />}><Route element={<SubscriptionGuard><CalendarLayout /></SubscriptionGuard>}><Route path="/calendar" element={<CalendarWorkspace />} /><Route path="/calendar/tasks/:id" element={<CalendarTaskPage />} /></Route></Route>
+        <Route element={<PrivateRoute />}><Route element={<SubscriptionGuard><CalendarLayout /></SubscriptionGuard>}><Route path="/sessions" element={<LoginSessions />} /><Route path="/calendar" element={<CalendarWorkspace />} /><Route path="/calendar/tasks/:id" element={<CalendarTaskPage />} /></Route></Route>
         <Route path="/enquire" element={<SolarEnquiry />} />
         <Route path="/"                element={<HomeOrLogin />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -190,6 +194,7 @@ const AppRoutes = () => {
             <Route path="/reports"    element={<Reports />} />
             <Route path="/settings"   element={<Settings />} />
             <Route path="/login-sessions" element={<LoginSessions />} />
+            <Route path="/audit" element={<AuditActivity />} />
             <Route path="/profile"    element={<Navigate to="/settings?tab=8" replace />} />
           </Route>
         </Route>
@@ -295,6 +300,7 @@ const AppRoutes = () => {
 
         <Route path="*" element={<HomeOrLogin />} />
       </Routes>
+      </Suspense>
     </BrowserRouter>
   );
 };

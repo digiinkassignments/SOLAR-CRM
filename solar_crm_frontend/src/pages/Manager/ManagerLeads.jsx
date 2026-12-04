@@ -62,7 +62,7 @@ import {
   Warning as WarningIcon,
 } from "@mui/icons-material";
 
-import { State, City } from "country-state-city";
+import { State, City } from "../../utils/indiaLocations";
 
 import {
   getLeads,

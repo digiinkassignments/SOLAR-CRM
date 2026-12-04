@@ -4,6 +4,11 @@ import ReactDOM from "react-dom/client";
 
 import App from "./App";
 import "./App.css";
+import "./mobile.css";
+import { registerPwa } from "./pwa";
+
+if (document.readyState === "complete") void registerPwa();
+else window.addEventListener("load", () => void registerPwa(), { once: true });
 
 const removeSelectReleaseGuard = installSelectReleaseGuard();
 if (import.meta.hot) import.meta.hot.dispose(removeSelectReleaseGuard);

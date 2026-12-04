@@ -39,6 +39,11 @@ module.exports = async (req, res, next) => {
   };
   const deny = () =>
     res.status(404).json({ success: false, message: 'Record not found in your sales team.' });
+  const allowedCustomer = async (customerId) => {
+    if (!customerId) return false;
+    try { await require('../services/customerWorkspace').accessibleCustomer(req.db, customerId, user); return true; }
+    catch (error) { if ([403, 404].includes(error.status)) return false; throw error; }
+  };
   try {
     if (module === 'leads' && /^\d+$/.test(key || '') && !(await allowedLead(key))) return deny();
     if (module === 'surveys' && key === 'lead' && !(await allowedLead(parts[3]))) return deny();
@@ -92,7 +97,7 @@ module.exports = async (req, res, next) => {
       ['projects', 'customers', 'quotations', 'invoices', 'loans'].includes(module) &&
       key &&
       !(['quotations','invoices'].includes(module) && key === 'gst-preview') &&
-      !(module === 'customers' && ['bulk-import', 'recycle-bin', 'directory'].includes(key)) &&
+      !(module === 'customers' && ['bulk-import', 'bulk-convert-to-project', 'recycle-bin', 'directory'].includes(key)) &&
       !['public', 'stats', 'bulk-delete', 'lead', 'project'].includes(key)
     ) {
       const table = {
@@ -105,7 +110,7 @@ module.exports = async (req, res, next) => {
       const where = module === 'projects' ? '(id=? OR project_uuid=? OR project_number=?)' : 'id=?';
       const values = module === 'projects' ? [Number(key) || 0, key, key] : [key];
       const [rows] = await req.db.query(
-        `SELECT lead_id${module === 'customers' ? ',assigned_to' : module==='loans'?',customer_id':''} FROM ${table} WHERE ${where} LIMIT 1`,
+        `SELECT lead_id${module === 'customers' ? ',assigned_to' : ['loans','projects'].includes(module)?',customer_id':''} FROM ${table} WHERE ${where} LIMIT 1`,
         values
       );
       if (
@@ -114,6 +119,7 @@ module.exports = async (req, res, next) => {
           (await allowedLead(rows[0].lead_id)) ||
           (module === 'customers' && Number(rows[0].assigned_to) === Number(user.id)) ||
           (module === 'customers' && !rows[0].lead_id && (await allowedRep(rows[0].assigned_to))) ||
+          (module === 'projects' && await allowedCustomer(rows[0].customer_id)) ||
           (module==='loans'&&!rows[0].lead_id&&rows[0].customer_id&&await (async()=>{try{await require('../services/customerWorkspace').accessibleCustomer(req.db,rows[0].customer_id,user);return true;}catch(e){if([403,404].includes(e.status))return false;throw e;}})())
         )
       )
@@ -147,11 +153,10 @@ module.exports = async (req, res, next) => {
       ['project_id', 'projects'],
     ]) {
       if (!body[field]) continue;
-      const [rows] = await req.db.query(`SELECT lead_id FROM ${table} WHERE id=?`, [body[field]]);
+      const [rows] = await req.db.query(`SELECT lead_id,customer_id FROM ${table} WHERE id=?`, [body[field]]);
       if (
         !rows[0] ||
-        !(await allowedLead(rows[0].lead_id)) ||
-          (module === 'customers' && Number(rows[0].assigned_to) === Number(user.id)) ||
+        !((await allowedLead(rows[0].lead_id)) || (table === 'projects' && await allowedCustomer(rows[0].customer_id))) ||
         (leadId && Number(rows[0].lead_id) !== Number(leadId))
       )
         return deny();

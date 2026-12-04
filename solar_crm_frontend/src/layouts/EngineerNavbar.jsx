@@ -1,3 +1,4 @@
+import { PwaBackButton } from "../components/PwaExperience";
 import CalendarShortcut from "../components/CalendarShortcut";
 import ReminderInbox from "../components/ReminderInbox";
 import React, { useState, useEffect } from "react";
@@ -23,6 +24,7 @@ import FullscreenExitIcon from "@mui/icons-material/FullscreenExit";
 import AccountCircleOutlinedIcon from "@mui/icons-material/AccountCircleOutlined";
 
 const getEngineerPageMetadata = (pathname) => {
+  if (pathname === "/sessions") return {title:"Login & Sessions",breadcrumb:"Login & Sessions"};
   if (pathname.includes("/calendar")) return {title:"Calendar",breadcrumb:"Calendar"};
   if (pathname.includes('/engineer/subsidies')) return { title:'Subsidy Tracker',breadcrumb:'Subsidy Tracker' };
   if (pathname.includes("/engineer/tasks")) return { title: "My Tasks & Blockers", breadcrumb: "Tasks" };
@@ -66,6 +68,7 @@ export default function EngineerNavbar({
 
   return (
     <AppBar
+        className="crm-navbar"
       position="fixed"
       elevation={0}
       sx={{
@@ -100,6 +103,7 @@ export default function EngineerNavbar({
               <MenuIcon />
             </IconButton>
           </Tooltip>
+            <PwaBackButton />
 
         {/* PAGE TITLE & BREADCRUMBS */}
         <Box sx={{ flexGrow: 1, minWidth: 0 }}>
@@ -130,7 +134,7 @@ export default function EngineerNavbar({
         <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexShrink: 0 }}>
           <CalendarShortcut /><ReminderInbox />
             <Tooltip title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}>
-            <IconButton onClick={toggleFullscreen} sx={{ display:{xs:"none",sm:"inline-flex"}, color: "#64748B" }}>
+            <IconButton onClick={toggleFullscreen} sx={{ display:{xs:"none",sm:document.documentElement.requestFullscreen?"inline-flex":"none"}, color: "#64748B" }}>
               {isFullscreen ? <FullscreenExitIcon /> : <FullscreenIcon />}
             </IconButton>
           </Tooltip>

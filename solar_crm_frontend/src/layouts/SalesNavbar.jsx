@@ -1,3 +1,4 @@
+import { PwaBackButton } from "../components/PwaExperience";
 import CalendarShortcut from "../components/CalendarShortcut";
 import { uiColors } from '../theme/tokens';
 import ReminderInbox from "../components/ReminderInbox";
@@ -37,6 +38,7 @@ const API_BASE_URL =
 
 // Sales Dynamic Breadcrumbs and Page Title Mapping
 const getSalesPageMetadata = (pathname) => {
+  if (pathname === "/sessions") return {title:"Login & Sessions",breadcrumb:"Login & Sessions"};
   if (pathname.includes("/calendar")) return {title:"Calendar",breadcrumb:"Calendar"};
   if (pathname.includes('/sales/subsidies')) return { title:'Subsidy Tracker',breadcrumb:'Subsidy Tracker' };
   if (pathname.includes("/sales/leads/today-followups")) return { title: "Today's Follow-up", breadcrumb: "Follow-ups" };
@@ -121,6 +123,7 @@ const SalesNavbar = ({ handleDrawerToggle, handleToggleCollapse, collapsed, side
   return (
     <>
       <AppBar
+        className="crm-navbar"
         position="fixed"
         elevation={0}
         sx={{
@@ -138,7 +141,7 @@ const SalesNavbar = ({ handleDrawerToggle, handleToggleCollapse, collapsed, side
       >
         <Toolbar sx={{ justifyContent: "space-between", px: { xs: 2, sm: 3 } }}>
           {/* LEFT SECTION: Hamburger (Mobile + Desktop Collapse), Breadcrumbs & Dynamic Title */}
-          <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+          <Box sx={{ display: "flex", alignItems: "center", gap: { xs: .5, sm: 1.5 }, flex: { xs: 1, lg: "0 1 auto" }, minWidth: 0 }}>
             <Tooltip title={collapsed ? "Expand Sidebar" : "Collapse Sidebar"}>
               <IconButton
                 color="inherit"
@@ -163,8 +166,9 @@ const SalesNavbar = ({ handleDrawerToggle, handleToggleCollapse, collapsed, side
                 <MenuIcon sx={{ fontSize: 20 }} />
               </IconButton>
             </Tooltip>
+            <PwaBackButton />
 
-            <Box>
+            <Box sx={{ minWidth: 0 }}>
               <Breadcrumbs
                 separator="›"
                 sx={{
@@ -188,6 +192,8 @@ const SalesNavbar = ({ handleDrawerToggle, handleToggleCollapse, collapsed, side
               </Breadcrumbs>
               <Typography
                 variant="h6"
+                noWrap
+                title={pageMeta.title}
                 sx={{
                   fontWeight: 700,
                   fontSize: { xs: "0.95rem", sm: "1.05rem" },
@@ -203,13 +209,13 @@ const SalesNavbar = ({ handleDrawerToggle, handleToggleCollapse, collapsed, side
           <GlobalSearch />
 
           {/* RIGHT SECTION: Profile Trigger + Fullscreen */}
-          <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 1.2, sm: 2 } }}>
+          <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 0, sm: 1 }, flexShrink: 0 }}>
             <CalendarShortcut /><ReminderInbox />
             <Tooltip title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}>
               <IconButton
                 onClick={toggleFullscreen}
                 sx={{
-                  display: { xs: 'none', sm: 'inline-flex' },
+                  display: { xs: 'none', sm: document.documentElement.requestFullscreen ? 'inline-flex' : 'none' },
                   color: "#475569",
                   backgroundColor: uiColors.background,
                   border: "1px solid #E2E8F0",

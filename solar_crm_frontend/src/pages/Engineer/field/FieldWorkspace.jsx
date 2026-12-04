@@ -1,3 +1,4 @@
+import DashboardCalendar from '../../../components/DashboardCalendar';
 import SurveyDocuments from "../../../components/SurveyDocuments";
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -197,7 +198,7 @@ export default function FieldWorkspace({
             }}><Typography variant="body2" color="text.secondary">{label}</Typography><Typography variant="h4" fontWeight={800} sx={{
                 color,
                 mt: 1
-              }}>{value}</Typography></Card>)}</Box><Alert severity="info" sx={{
+              }}>{value}</Typography></Card>)}</Box><DashboardCalendar /><Alert severity="info" sx={{
             mb: 2
           }}>Work submission, coordinator approval and DISCOM permission are separate. Scheduling timezone: {data.timezone}.</Alert></>}
  <Paper elevation={0} sx={{

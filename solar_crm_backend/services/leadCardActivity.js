@@ -1,6 +1,7 @@
 async function decorate(db, rows, roleId) {
   if (!rows.length || ![1, 2, 3].includes(Number(roleId))) return;
-  await require('./leadActivityEvents').drain(db,rows.map(row=>row.id));
+  // A deferred notification/outbox write must not hide readable lead records.
+  await require('./leadActivityEvents').drain(db,rows.map(row=>row.id)).catch(error => console.error('Lead card notification deferred:', error.code || error.name));
   await require('./leadActivityTimeline').ensure(db);
   const ids = rows.map(row => row.id);
   const placeholders = ids.map(() => '?').join(',');

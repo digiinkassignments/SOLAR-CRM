@@ -105,7 +105,7 @@ const getAllProjects = async (db = defaultDb, { stage, assigned_to, engineer_id,
   const limitNum = Math.max(1, parseInt(limit, 10) || 15);
   const offset = (pageNum - 1) * limitNum;
 
-  const whereConditions = ["p.is_deleted = 0" + managerScope.linked(db,"p.lead_id")];
+  const whereConditions = ["p.is_deleted = 0" + managerScope.customerLinked(db,"p.lead_id","p.customer_id")];
   const params = [];
 
   if (stage && stage !== "All") {
@@ -493,7 +493,7 @@ const getProjectStats = async (db = defaultDb) => {
       SUM(EXISTS(SELECT 1 FROM project_handover h WHERE h.project_id=projects.id AND h.is_deleted=0 AND h.handover_status='Completed')) AS handover_count,
       SUM(EXISTS(SELECT 1 FROM subsidy_applications s WHERE s.project_id=projects.id AND s.portal_status='subsidy_credited')) AS tracker_credited_count
      FROM projects
-     WHERE is_deleted = 0${managerScope.linked(db,"projects.lead_id")}
+     WHERE is_deleted = 0${managerScope.customerLinked(db,"projects.lead_id","projects.customer_id")}
      GROUP BY stage`
   );
   return rows;

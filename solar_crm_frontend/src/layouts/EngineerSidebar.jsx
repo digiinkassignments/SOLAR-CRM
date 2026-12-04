@@ -1,3 +1,4 @@
+import { PwaInstallButton } from "../components/PwaExperience";
 import { uiColors } from '../theme/tokens';
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -184,6 +185,7 @@ export default function EngineerSidebar({
 
       {/* Fixed Bottom - User Card + Logout */}
       <Box sx={{ flexShrink: 0, p: 1, borderTop: "1px solid #E9EDF5", backgroundColor: "#FFFFFF" }}>
+        <PwaInstallButton compact={compact} />
         <Tooltip title={compact ? "Logout" : ""} placement="right" arrow>
           <ListItemButton
             aria-label="Logout"

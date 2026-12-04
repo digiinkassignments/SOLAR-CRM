@@ -17,6 +17,35 @@ async function guardQuote(db, id, user) {
   const reason = quoteReason(lead);
   if (reason) fail(reason,409);
 }
+async function applyStatus(c,lead,summary,body,reason='',dryRun=false) {
+  let eventType,oldValue,newValue;
+        const target = state.canonical(body.status);
+        if (target===summary.status) fail('Choose a different status.');
+        if (summary.status==='Won') fail('A won lead must be managed through its customer and project workspace.',409);
+        if (summary.next_survey?.status==='scheduled' && ['On Hold','Lost','Invalid'].includes(target)) fail('Cancel the scheduled survey before closing or holding this lead.',409);
+        await state.validateChange(c,lead,target,reason);
+        const [notes] = await c.query("SELECT id,remark FROM lead_activity_logs WHERE lead_id=? AND is_deleted=0 AND remark IS NOT NULL AND action_type IN ('Manual Remark','Follow-up Added','Lead Closed') ORDER BY created_at DESC,id DESC LIMIT 1",[lead.id]);
+        const note = notes[0];
+        const conflict = !['On Hold','Lost','Invalid'].includes(target) && /another vendor|other vendor|already signed|not interested|wrong number|duplicate|fake lead|dusre vendor|doosre vendor/i.test(note?.remark || lead.lost_reason || '');
+        if (conflict && !(body.confirm_contradiction===true && Number(body.conflict_activity_id)===Number(note?.id || 0))) {
+          fail('The latest discussion conflicts with this status. Confirm the change to continue; a reason is optional.',409,{code:'STATUS_CONTRADICTION',conflict_activity_id:note?.id || 0});
+        }
+        if (target==='Quotation Sent' && !summary.linked_quotation) fail('Send a quotation before using Quotation Sent.',409);
+        let revisit = null;
+        if (target==='On Hold') {
+          const date=String(body.revisit_date || '');
+          const time=String(body.revisit_time || '');
+          if (!require('./field/definitions').validDate(date) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) fail('On Hold requires a revisit date and exact time.');
+          revisit = state.localAt(date,time);
+          if (new Date(revisit).getTime()<=Date.now()) fail('Choose a future revisit date and time.');
+          if(!dryRun) await c.query("UPDATE leads SET next_follow_up_date=?,next_follow_up_time=?,next_action='Revisit lead' WHERE id=?",[date,time,lead.id]);
+        }
+        const closed = ['Won','Lost','Invalid'].includes(target);
+        if(!dryRun) await c.query('UPDATE leads SET status=?,closed_at=?,updated_at=CURRENT_TIMESTAMP WHERE id=?',[target,closed?new Date():null,lead.id]);
+        eventType=['Lost','On Hold','Invalid'].includes(summary.status) && !['Lost','On Hold','Invalid'].includes(target) ? 'Lead Reopened' : target==='Won' ? 'Lead Won' : target==='Lost' ? 'Lead Lost' : target==='On Hold' ? 'On Hold' : 'Status Changed';
+        oldValue=summary.status;newValue=target;
+  return {eventType,oldValue,newValue};
+}
 function handler(action) {
   return async (req,res) => {
     let c;
@@ -67,31 +96,7 @@ function handler(action) {
         eventType=lead.assigned_to?'Lead Reassigned':'Lead Assigned';oldValue=lead.assigned_to?String(lead.assigned_to):null;newValue=String(assigned);
         notify.add(assigned);
       } else {
-        const target = state.canonical(req.body.status);
-        if (target===summary.status) fail('Choose a different status.');
-        if (summary.status==='Won') fail('A won lead must be managed through its customer and project workspace.',409);
-        if (summary.next_survey?.status==='scheduled' && ['On Hold','Lost','Invalid'].includes(target)) fail('Cancel the scheduled survey before closing or holding this lead.',409);
-        await state.validateChange(c,lead,target,reason);
-        const [notes] = await c.query("SELECT id,remark FROM lead_activity_logs WHERE lead_id=? AND is_deleted=0 AND remark IS NOT NULL AND action_type IN ('Manual Remark','Follow-up Added','Lead Closed') ORDER BY created_at DESC,id DESC LIMIT 1",[lead.id]);
-        const note = notes[0];
-        const conflict = !['On Hold','Lost','Invalid'].includes(target) && /another vendor|other vendor|already signed|not interested|wrong number|duplicate|fake lead|dusre vendor|doosre vendor/i.test(note?.remark || lead.lost_reason || '');
-        if (conflict && !(req.body.confirm_contradiction===true && Number(req.body.conflict_activity_id)===Number(note?.id || 0))) {
-          fail('The latest discussion conflicts with this status. Confirm the change to continue; a reason is optional.',409,{code:'STATUS_CONTRADICTION',conflict_activity_id:note?.id || 0});
-        }
-        if (target==='Quotation Sent' && !summary.linked_quotation) fail('Send a quotation before using Quotation Sent.',409);
-        let revisit = null;
-        if (target==='On Hold') {
-          const date=String(req.body.revisit_date || '');
-          const time=String(req.body.revisit_time || '');
-          if (!require('./field/definitions').validDate(date) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) fail('On Hold requires a revisit date and exact time.');
-          revisit = state.localAt(date,time);
-          if (new Date(revisit).getTime()<=Date.now()) fail('Choose a future revisit date and time.');
-          await c.query("UPDATE leads SET next_follow_up_date=?,next_follow_up_time=?,next_action='Revisit lead' WHERE id=?",[date,time,lead.id]);
-        }
-        const closed = ['Won','Lost','Invalid'].includes(target);
-        await c.query('UPDATE leads SET status=?,closed_at=?,updated_at=CURRENT_TIMESTAMP WHERE id=?',[target,closed?new Date():null,lead.id]);
-        eventType=['Lost','On Hold','Invalid'].includes(summary.status) && !['Lost','On Hold','Invalid'].includes(target) ? 'Lead Reopened' : target==='Won' ? 'Lead Won' : target==='Lost' ? 'Lead Lost' : target==='On Hold' ? 'On Hold' : 'Status Changed';
-        oldValue=summary.status;newValue=target;
+        ({eventType,oldValue,newValue}=await applyStatus(c,lead,summary,req.body,reason));
       }
       // Schema is ensured before the transaction; retain the event atomically with the action.
       await c.query(`INSERT INTO lead_activity_logs (lead_id,action_type,old_value,new_value,remark,performed_by,related_type,related_id,metadata)
@@ -101,6 +106,7 @@ function handler(action) {
       if (owners[0]?.manager_id) notify.add(owners[0].manager_id);
       await require('./leadActivityEvents').enqueue(c,{key:'notice:'+require('crypto').randomUUID(),leadId:lead.id,type:eventType,actorId:req.user.id,skipTimeline:true,relatedType,relatedId,text:`${lead.lead_code}: ${reason}`,engineerIds:[...notify]});
       await c.commit();c.release();c=null;
+      if(req.body.revisit_date) await require('./followupMail').safeEnqueue(req.db,lead.id);
       await require('./leadActivityEvents').drain(req.db,[lead.id]).catch(error=>console.error('Lead notification deferred:',error.code || error.name));
       return res.json({success:true,message:eventType+' successfully.'});
     } catch (error) {
@@ -110,4 +116,4 @@ function handler(action) {
     }
   };
 }
-module.exports={handler,guardQuote,quoteReason};
+module.exports={handler,guardQuote,quoteReason,applyStatus};

@@ -1,3 +1,5 @@
+import SessionFilters from './SessionFilters';
+import SessionTable from './SessionTable';
 import React, { useEffect, useState, lazy, Suspense } from 'react';
 import {
   Box,
@@ -29,6 +31,9 @@ import { useAuth } from '../../context/AuthContext';
 const SessionMap = lazy(() => import('./SessionMap'));
 const orange = '#C2410C';
 const reason = {
+  pending: 'Location request pending at sign-in',
+  prompt: 'Location permission pending',
+  error: 'Location capture error',
   denied: 'Location permission denied',
   unavailable: 'Location unavailable',
   timeout: 'Location request timed out',
@@ -54,7 +59,7 @@ const hasLocation = (s) =>
   Number.isFinite(s.location.latitude) &&
   Number.isFinite(s.location.longitude);
 const coordinates = (s) =>
-  hasLocation(s)
+  s.location?.restricted ? 'Restricted' : hasLocation(s)
     ? `${s.location.latitude.toFixed(6)}, ${s.location.longitude.toFixed(6)}`
     : 'Not recorded';
 function Detail({ label, children }) {
@@ -71,7 +76,10 @@ function Detail({ label, children }) {
 }
 export default function LoginSessions({ ownOnly = false, embedded = false }) {
   const { user, logout } = useAuth(),
-    admin = Number(user?.role_id) === 1 && !ownOnly;
+    admin =
+      !ownOnly &&
+      (Number(user?.role_id) === 1 || user?.permissions?.includes('sessions.view_employees'));
+  const [filters, setFilters] = useState({});
   const [scope, setScope] = useState('mine'),
     [search, setSearch] = useState(''),
     [status, setStatus] = useState(''),
@@ -90,11 +98,11 @@ export default function LoginSessions({ ownOnly = false, embedded = false }) {
     const timer = setTimeout(() => {
       api
         .get('/auth/sessions', {
-          params: { scope: admin ? scope : 'mine', search, status, page },
+          params: { ...filters, scope: admin ? scope : 'mine', search, status, page },
           signal: controller.signal,
         })
         .then((r) => {
-          if (!Array.isArray(r.data?.data)) throw new Error("Invalid session response");
+          if (!Array.isArray(r.data?.data)) throw new Error('Invalid session response');
           if (alive) {
             setResult(r.data);
             setError('');
@@ -113,7 +121,7 @@ export default function LoginSessions({ ownOnly = false, embedded = false }) {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [scope, search, status, page, refresh, admin]);
+  }, [scope, search, status, page, refresh, admin, filters]);
   const revoke = async () => {
     setBusy(true);
     try {
@@ -158,7 +166,10 @@ export default function LoginSessions({ ownOnly = false, embedded = false }) {
       }}
     >
       <Paper sx={{ ...card, mb: 2 }}>
-        <Stack direction={{ xs: 'column', md: 'row' }} sx={{ gap: 2, justifyContent: "space-between" }}>
+        <Stack
+          direction={{ xs: 'column', md: 'row' }}
+          sx={{ gap: 2, justifyContent: 'space-between' }}
+        >
           <Box>
             <Stack direction="row" spacing={1} alignItems="center">
               <DevicesOutlined sx={{ color: orange }} />
@@ -242,6 +253,7 @@ export default function LoginSessions({ ownOnly = false, embedded = false }) {
           <Button
             sx={button}
             onClick={() => {
+              setFilters({});
               setSearch('');
               setStatus('');
               setPage(1);
@@ -250,10 +262,43 @@ export default function LoginSessions({ ownOnly = false, embedded = false }) {
             Reset
           </Button>
         </Stack>
+        <SessionFilters
+          value={filters}
+          onChange={(v) => {
+            setFilters(v);
+            setPage(1);
+          }}
+          options={result.options}
+          employees={admin && scope === 'employees'}
+        />
       </Paper>
+      <Box
+        sx={{
+          display: 'grid',
+          gridTemplateColumns: { xs: 'repeat(2,minmax(0,1fr))', md: 'repeat(4,minmax(0,1fr))' },
+          gap: 2,
+          mb: 2,
+        }}
+      >
+        {[
+          ['Recorded sign-ins', 'total', '#0284C7'],
+          ['Active sessions', 'active', '#059669'],
+          ['Revoked sessions', 'revoked', '#C2410C'],
+          ['Expired sessions', 'expired', '#7C3AED'],
+        ].map(([title, key, color]) => (
+          <Paper key={key} sx={{ ...card, p: 2, borderTop: `3px solid ${color}` }}>
+            <Typography fontSize=".78rem" fontWeight={700}>
+              {title}
+            </Typography>
+            <Typography fontWeight={800} sx={{ fontSize: 26, color, mt: 1 }}>
+              {result.summary?.[key] ?? (key === 'total' ? result.total : 0)}
+            </Typography>
+          </Paper>
+        ))}
+      </Box>
       <Alert severity="info" sx={{ mb: 2, fontSize: '.8rem' }}>
         Locations are snapshots saved at sign-in, not live tracking. Browser accuracy can vary; a
-        pin does not identify an exact building.
+        pin does not identify an exact building. Approximate locality data: GeoNames (CC BY 4.0).
       </Alert>
       {error && (
         <Alert severity="error" sx={{ mb: 2 }}>
@@ -276,101 +321,113 @@ export default function LoginSessions({ ownOnly = false, embedded = false }) {
           </Typography>
         </Paper>
       ) : (
-        <Stack sx={{ gap: 1.5 }}>
-          {result.data.map((s) => (
-            <Paper key={s.id} sx={card}>
-              <Stack direction={{ xs: 'column', md: 'row' }} sx={{ gap: 2, justifyContent: "space-between" }}>
-                <Box>
-                  <Stack direction="row" sx={{ gap: 1, alignItems: "center", flexWrap: "wrap" }}>
-                    <Box
-                      sx={{
-                        p: 1,
-                        bgcolor: '#FFF7ED',
-                        color: orange,
-                        borderRadius: 2,
-                        display: 'flex',
-                      }}
-                    >
-                      <DevicesOutlined />
-                    </Box>
-                    <Typography sx={{ fontWeight: 800, fontSize: '.95rem' }}>
-                      {scope === 'employees'
-                        ? s.full_name || 'Former employee'
-                        : s.device || 'Older sign-in'}
-                    </Typography>
-                    <Chip
-                      size="small"
-                      label={s.status}
-                      sx={{
-                        bgcolor: s.status === 'Active' ? '#ECFDF5' : '#F1F5F9',
-                        color: s.status === 'Active' ? '#047857' : '#475569',
-                        fontWeight: 700,
-                      }}
-                    />
-                    {s.current && (
+        <>
+          <SessionTable
+            rows={result.data}
+            time={sessionTime}
+            onDetails={setSelected}
+            onRevoke={setConfirm}
+          />
+          <Stack sx={{ gap: 1.5, display: { xs: 'flex', md: 'none' } }}>
+            {result.data.map((s) => (
+              <Paper key={s.id} sx={card}>
+                <Stack
+                  direction={{ xs: 'column', md: 'row' }}
+                  sx={{ gap: 2, justifyContent: 'space-between' }}
+                >
+                  <Box>
+                    <Stack direction="row" sx={{ gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
+                      <Box
+                        sx={{
+                          p: 1,
+                          bgcolor: '#FFF7ED',
+                          color: orange,
+                          borderRadius: 2,
+                          display: 'flex',
+                        }}
+                      >
+                        <DevicesOutlined />
+                      </Box>
+                      <Typography sx={{ fontWeight: 800, fontSize: '.95rem' }}>
+                        {scope === 'employees'
+                          ? s.full_name || 'Former employee'
+                          : s.device || 'Older sign-in'}
+                      </Typography>
                       <Chip
                         size="small"
-                        label="This session"
-                        sx={{ bgcolor: '#EFF6FF', color: '#1D4ED8' }}
+                        label={s.status}
+                        sx={{
+                          bgcolor: s.status === 'Active' ? '#ECFDF5' : '#F1F5F9',
+                          color: s.status === 'Active' ? '#047857' : '#475569',
+                          fontWeight: 700,
+                        }}
                       />
+                      {s.current && (
+                        <Chip
+                          size="small"
+                          label="This session"
+                          sx={{ bgcolor: '#EFF6FF', color: '#1D4ED8' }}
+                        />
+                      )}
+                    </Stack>
+                    <Typography sx={{ fontSize: '.78rem', color: '#64748B', mt: 1 }}>
+                      {s.browser || 'Browser not recorded'}
+                      {scope === 'employees'
+                        ? ` · ${s.device || 'Device not recorded'} · ${s.role_name || 'Role unavailable'}`
+                        : ''}
+                    </Typography>
+                  </Box>
+                  <Stack direction="row" sx={{ gap: 1, alignItems: 'center' }}>
+                    <Button sx={button} startIcon={<MapOutlined />} onClick={() => setSelected(s)}>
+                      Details{hasLocation(s) ? ' & map' : ''}
+                    </Button>
+                    {s.status === 'Active' && s.can_revoke !== false && (
+                      <Button
+                        sx={{ ...button, color: orange, borderColor: '#FED7AA' }}
+                        startIcon={<LogoutOutlined />}
+                        onClick={() => setConfirm(s)}
+                      >
+                        Revoke
+                      </Button>
                     )}
                   </Stack>
-                  <Typography sx={{ fontSize: '.78rem', color: '#64748B', mt: 1 }}>
-                    {s.browser || 'Browser not recorded'}
-                    {scope === 'employees'
-                      ? ` · ${s.device || 'Device not recorded'} · ${s.role_name || 'Role unavailable'}`
-                      : ''}
-                  </Typography>
-                </Box>
-                <Stack direction="row" sx={{ gap: 1, alignItems: "center" }}>
-                  <Button sx={button} startIcon={<MapOutlined />} onClick={() => setSelected(s)}>
-                    Details{hasLocation(s) ? ' & map' : ''}
-                  </Button>
-                  {s.status === 'Active' && (
-                    <Button
-                      sx={{ ...button, color: orange, borderColor: '#FED7AA' }}
-                      startIcon={<LogoutOutlined />}
-                      onClick={() => setConfirm(s)}
-                    >
-                      Revoke
-                    </Button>
-                  )}
                 </Stack>
-              </Stack>
-              <Box
-                sx={{
-                  display: 'grid',
-                  gridTemplateColumns: {
-                    xs: '1fr',
-                    sm: 'repeat(2,minmax(0,1fr))',
-                    lg: 'repeat(4,minmax(0,1fr))',
-                  },
-                  gap: 2,
-                  mt: 2,
-                  pt: 2,
-                  borderTop: '1px solid #EDF2F7',
-                }}
-              >
-                <Detail label="Signed in">{sessionTime(s.signed_in_at)}</Detail>
-                <Detail label="Last active">{sessionTime(s.last_active_at)}</Detail>
-                <Detail label="IP address">{s.ip}</Detail>
-                <Detail label="Saved location">
-                  {coordinates(s)}
-                  {!hasLocation(s) && (
-                    <Typography sx={{ fontSize: '.74rem', mt: 0.5, color: '#64748B' }}>
-                      {reason[s.location?.status] || 'Location unavailable'}
-                    </Typography>
-                  )}
-                </Detail>
-              </Box>
-            </Paper>
-          ))}
-        </Stack>
+                <Box
+                  sx={{
+                    display: 'grid',
+                    gridTemplateColumns: {
+                      xs: '1fr',
+                      sm: 'repeat(2,minmax(0,1fr))',
+                      lg: 'repeat(4,minmax(0,1fr))',
+                    },
+                    gap: 2,
+                    mt: 2,
+                    pt: 2,
+                    borderTop: '1px solid #EDF2F7',
+                  }}
+                >
+                  <Detail label="Signed in">{sessionTime(s.signed_in_at)}</Detail>
+                  <Detail label="Last active">{sessionTime(s.last_active_at)}</Detail>
+                  <Detail label="IP address">{s.ip}</Detail>
+                  <Detail label="Saved location">
+                    {s.locality && <Box sx={{ mb: 0.5 }}>{s.locality}</Box>}
+                    {coordinates(s)}
+                    {!hasLocation(s) && (
+                      <Typography sx={{ fontSize: '.74rem', mt: 0.5, color: '#64748B' }}>
+                        {reason[s.location?.status] || 'Location unavailable'}
+                      </Typography>
+                    )}
+                  </Detail>
+                </Box>
+              </Paper>
+            ))}
+          </Stack>
+        </>
       )}
-      {result.total > 20 && (
+      {result.total > Number(result.limit || 20) && (
         <Pagination
           sx={{ mt: 2, display: 'flex', justifyContent: 'center' }}
-          count={Math.ceil(result.total / 20)}
+          count={Math.ceil(result.total / Number(result.limit || 20))}
           page={page}
           onChange={(_, v) => setPage(v)}
         />
@@ -412,8 +469,26 @@ export default function LoginSessions({ ownOnly = false, embedded = false }) {
                 <Detail label="Last active">{sessionTime(selected.last_active_at)}</Detail>
                 <Detail label="Expiry">{sessionTime(selected.expires_at)}</Detail>
                 <Detail label="Status">{selected.status}</Detail>
-                {selected.ended_at && <Detail label="Signed out / revoked">{sessionTime(selected.ended_at)}</Detail>}
-                <Detail label="IP address">{selected.ip}</Detail>
+                {selected.ended_at && (
+                  <Detail label="Signed out / revoked">{sessionTime(selected.ended_at)}</Detail>
+                )}
+                <Detail label="IP address">
+                  {selected.ip}
+                  {/^(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|::1$|fc|fd)/.test(
+                    selected.ip || ''
+                  ) && (
+                    <Typography fontSize=".72rem" color="text.secondary">
+                      Local/private network address; does not identify a city.
+                    </Typography>
+                  )}
+                </Detail>
+                <Detail label="Approximate locality">{selected.locality}</Detail>
+                <Detail label="Revocation reason">{selected.revocation_reason}</Detail>
+                <Detail label="Branch">
+                  {selected.branch_label ||
+                    (selected.branch_id ? `Branch ${selected.branch_id}` : 'Not configured')}
+                </Detail>
+                <Detail label="Reported User-Agent">{selected.user_agent}</Detail>
                 <Detail label="Coordinates">{coordinates(selected)}</Detail>
                 {hasLocation(selected) && (
                   <>
@@ -445,8 +520,11 @@ export default function LoginSessions({ ownOnly = false, embedded = false }) {
                 </>
               ) : (
                 <Alert severity="info">
-                  Not recorded — {reason[selected.location?.status] || 'No coordinates saved'}. No
-                  map is available for this sign-in.
+                  Not recorded —{' '}
+                  {selected.location?.restricted
+                    ? 'Precise location access restricted'
+                    : reason[selected.location?.status] || 'No coordinates saved'}
+                  . No map is available for this sign-in.
                 </Alert>
               )}
             </>

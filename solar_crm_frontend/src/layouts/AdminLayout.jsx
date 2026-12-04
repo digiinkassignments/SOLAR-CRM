@@ -32,7 +32,7 @@ const AdminLayout = ({suppressTour=false}) => {
   const currentSidebarWidth = collapsed ? COLLAPSED_SIDEBAR_WIDTH : EXPANDED_SIDEBAR_WIDTH;
 
   return (
-    <Box sx={{ display: "flex", minHeight: "100vh", backgroundColor: uiColors.background }}>
+    <Box className="crm-shell" sx={{ display: "flex", minHeight: "100vh", backgroundColor: uiColors.background }}>
       {!suppressTour && !portalRole(user) && <OnboardingTour role="admin" />}
       {/* Fixed Navbar */}
       <Navbar
@@ -66,7 +66,7 @@ const AdminLayout = ({suppressTour=false}) => {
           transition: "width 0.25s cubic-bezier(0.4, 0, 0.2, 1), margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1)",
         }}
       >
-        <Toolbar sx={{ minHeight: `${NAVBAR_HEIGHT}px !important` }} />
+        <Toolbar className="crm-navbar-spacer" sx={{ minHeight: `${NAVBAR_HEIGHT}px !important` }} />
         <ImpersonationBanner />
         <SubscriptionBanner />
         <Box

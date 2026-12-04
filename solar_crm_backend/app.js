@@ -39,8 +39,14 @@ app.use((req, res, next) => {
 });
 
 // ── Route Imports (existing) ─────────────────────────────────
+app.use(require('./services/auditDatabase').contextMiddleware);
+app.use(require('./services/auditLedger').middleware);
 app.use('/api/enquiry', require('./routes/publicEnquiryRoutes'));
+app.post('/api/auth/refresh/logout', require('./services/sessionSecurity').originGuard, async(req,res,next)=>{try{const service=require('./services/sessionSecurity');await service.ensure(req.db);const raw=service.cookie(req,'crm_refresh');if(raw)await req.db.query("UPDATE login_sessions SET ended_ms=?,end_reason='logout',ended_by=user_id WHERE refresh_hash=? AND ended_ms IS NULL AND tenant_key=?",[Date.now(),service.hash(raw),String(req.clientInfo?.id||'local')]);service.setCookie(req,res,'crm_refresh','',0,'/api/auth/refresh');res.json({success:true});}catch(e){next(e);}});
+app.post('/api/auth/refresh', require('./services/sessionSecurity').originGuard, (req,res,next)=>require('./services/sessionSecurity').refresh(req,res).catch(next));
 app.use(require('./middleware/sessionGuard'));
+app.use(async(req,res,next)=>{try{if(req.captureAuditBefore)await req.captureAuditBefore();next();}catch(e){next(e);}});
+app.use('/api/audit', require('./routes/auditRoutes'));
 app.use('/api/auth/sessions', require('./routes/sessionRoutes'));
 app.use('/api/calendar', require('./routes/calendarRoutes'));
 app.use(require('./middleware/portalContext'));
@@ -81,6 +87,7 @@ app.use('/api/users', userRoutes);
 app.use('/api/profile', profileRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/integrations', require('./routes/integrationRoutes'));
+app.use('/api/assistant', require('./routes/assistantRoutes'));
 app.use('/api/leads', leadRoutes);
 app.use('/api/duplicates', require('./routes/duplicateRoutes'));
 app.use('/api/amc-plans', require('./routes/amcPlanRoutes'));

@@ -221,10 +221,11 @@ const bulkConvertCustomersToProjects = async (req, res) => {
   try {
     const db = req.db || defaultDb;
     const { createProjectFromCustomer } = require('../services/createProjectFromCustomer');
-    const ids = Array.isArray(req.body?.customer_ids) ? req.body.customer_ids : [];
-    if (!ids.length) {
-      return res.status(400).json({ success: false, message: 'Select at least one customer.' });
+    const rawIds = req.body?.customer_ids;
+    if (!Array.isArray(rawIds) || !rawIds.length || rawIds.length > 100 || rawIds.some(id => !Number.isSafeInteger(Number(id)) || Number(id) <= 0)) {
+      return res.status(400).json({ success: false, message: 'Select between 1 and 100 valid customers.' });
     }
+    const ids = [...new Set(rawIds.map(Number))];
     const created = [];
     const skipped = [];
     const errors = [];

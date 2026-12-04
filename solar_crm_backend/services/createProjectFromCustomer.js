@@ -26,6 +26,17 @@ async function createProjectFromCustomer(db, customerId, payload = {}, actor = n
     throw err;
   }
 
+  if (['archived', 'deleted'].includes(String(customer.status).toLowerCase())) {
+    throw Object.assign(new Error('Restore this customer before creating a project.'), { status: 400 });
+  }
+
+  // Repeated clicks/retries reuse the existing link, even if no capacity was supplied.
+  const [[existing]] = await db.query(
+    'SELECT id, project_number FROM projects WHERE is_deleted=0 AND ((lead_id IS NOT NULL AND lead_id=?) OR (customer_id IS NOT NULL AND customer_id=?)) ORDER BY id LIMIT 1',
+    [customer.lead_id || 0, id]
+  );
+  if (existing) return { existing: true, data: existing, message: 'Customer is already linked to a project.' };
+
   const [opening = {}] = await customerOpening.records(db, [id]);
   const capacity = Number(
     payload.system_capacity_kw ?? payload.capacity_kw ?? opening.plant_size_kw ?? customer.plant_size_kw ?? 0
@@ -36,28 +47,15 @@ async function createProjectFromCustomer(db, customerId, payload = {}, actor = n
     throw err;
   }
 
-  const orderDate = payload.order_date || new Date().toISOString().slice(0, 10);
-  if (new Date(orderDate) > new Date()) {
+  const orderDate = payload.order_date || new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date());
+  if (!customerWorkspace.validDate(orderDate) || new Date(orderDate) > new Date()) {
     const err = new Error('Order date cannot be in the future.');
     err.status = 400;
     throw err;
   }
 
-  if (!payload.allow_duplicate) {
-    const [[existing]] = await db.query(
-      'SELECT id, project_number FROM projects WHERE is_deleted=0 AND ((lead_id IS NOT NULL AND lead_id=?) OR (customer_id IS NOT NULL AND customer_id=?)) ORDER BY id LIMIT 1',
-      [customer.lead_id || 0, id]
-    );
-    if (existing) {
-      return {
-        existing: true,
-        data: existing,
-        message: 'Customer is already linked to a project.',
-      };
-    }
-  }
-
   const stage = payload.current_stage || payload.stage || 'Order Closed';
+  require('./subsidyRules').assertManualStage(stage);
   const assignedTo = payload.assigned_to || customer.assigned_to || null;
 
   const projectId = await projectModel.createProject(
@@ -88,13 +86,6 @@ async function createProjectFromCustomer(db, customerId, payload = {}, actor = n
   await db.query('UPDATE projects SET customer_id=? WHERE id=?', [id, projectId]);
 
   const [[project]] = await db.query('SELECT id, project_number FROM projects WHERE id=?', [projectId]);
-
-  if (customer.lead_id && project?.project_number) {
-    await db.query(
-      "INSERT INTO lead_activity_logs (lead_id, user_id, activity_type, description) VALUES (?, ?, 'Project Created', ?)",
-      [customer.lead_id, actor?.id || null, `Project ${project.project_number} created from customer`]
-    ).catch(() => {});
-  }
 
   return {
     existing: false,

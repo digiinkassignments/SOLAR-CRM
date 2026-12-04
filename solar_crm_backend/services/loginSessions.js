@@ -27,9 +27,10 @@ async function ensure(db) {
 }
 const hash = (token) => createHash('sha256').update(token).digest('hex');
 function location(input) {
-  const reasons = ['denied', 'unavailable', 'timeout', 'unsupported', 'insecure', 'not_requested'];
+  const reasons = ['denied', 'unavailable', 'timeout', 'unsupported', 'insecure', 'not_requested', 'pending', 'prompt', 'error'];
   if (
     input?.status === 'recorded' &&
+    (!input.captured_at || (Number.isFinite(Number(input.captured_at)) && Math.abs(Date.now()-Number(input.captured_at))<=300000)) &&
     typeof input.latitude === 'number' &&
     Number.isFinite(input.latitude) &&
     Math.abs(input.latitude) <= 90 &&
@@ -38,7 +39,7 @@ function location(input) {
     Math.abs(input.longitude) <= 180 &&
     typeof input.accuracy === 'number' &&
     Number.isFinite(input.accuracy) &&
-    input.accuracy >= 0
+    input.accuracy >= 0 && input.accuracy <= 40075000
   ) {
     return {
       latitude: input.latitude,
@@ -103,7 +104,7 @@ async function create(req, claims, token, legacy = false) {
       loc.longitude,
       loc.accuracy,
       legacy ? 'legacy' : loc.reason,
-      loc.reason === 'recorded' ? now : null,
+      loc.reason === 'recorded' ? Number(req.body?.location?.captured_at || now) : null,
       legacy ? 1 : 0,
     ]
   );
@@ -125,9 +126,7 @@ async function validate(req, claims, token) {
         code: 'SESSION_ENDED',
       });
   }
-  let [rows] = await req.db.query('SELECT * FROM login_sessions WHERE token_hash=? LIMIT 1', [
-    hash(token),
-  ]);
+  let [rows] = await req.db.query(claims.sv===2 ? 'SELECT * FROM login_sessions WHERE id=? LIMIT 1' : 'SELECT * FROM login_sessions WHERE token_hash=? LIMIT 1', [claims.sv===2 ? claims.sid : hash(token)]);
   if (!rows.length && !claims.sid) {
     await create(req, claims, token, true);
     [rows] = await req.db.query('SELECT * FROM login_sessions WHERE token_hash=? LIMIT 1', [
@@ -148,7 +147,7 @@ async function validate(req, claims, token) {
       code: 'SESSION_ENDED',
     });
   const [users] = await req.db.query(
-    'SELECT id,role_id,status FROM users WHERE id=? AND is_deleted=0 LIMIT 1',
+    'SELECT * FROM users WHERE id=? AND is_deleted=0 LIMIT 1',
     [claims.id]
   );
   if (!users[0] || users[0].status !== 'Active')
@@ -156,6 +155,8 @@ async function validate(req, claims, token) {
       status: 401,
       code: 'SESSION_ENDED',
     });
+  if (Number(users[0].role_id)!==Number(claims.role_id)) throw Object.assign(Error('Account permissions changed. Refresh your sign-in.'),{status:401,code:'TOKEN_REFRESH_REQUIRED'});
+  if(s.branch_id){if(Number(s.branch_id)!==Number(users[0].branch_id))throw Object.assign(Error('Branch access changed.'),{status:401,code:'SESSION_ENDED'});await require('./sessionSecurity').branchAccess(req.db,claims.id);}
   req.sessionUser = users[0];
   req.loginSession = s;
   if (Date.now() - Number(s.last_active_ms) > 60000)
@@ -187,6 +188,10 @@ function present(s, currentId) {
     browser: s.browser,
     device: s.device,
     legacy: Boolean(s.legacy),
+    user_agent: s.user_agent,
+    revocation_reason: s.end_reason,
+    branch_id:s.branch_id,branch_label:s.branch_label,
+    locality:s.locality || require('./locality')(s.latitude,s.longitude)?.label || null,
     location: {
       latitude: s.latitude,
       longitude: s.longitude,

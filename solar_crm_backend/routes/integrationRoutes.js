@@ -85,9 +85,9 @@ async function graph(row, resource, params = {}) {
   });
   const data = await response.json();
   if (!response.ok || data.error)
-    throw new Error(
-      'Provider rejected the connection. Check IDs, token permissions and app access.'
-    );
+    throw Object.assign(new Error('Provider rejected the connection. Check IDs, token permissions and app access.'), {
+      code: 'GRAPH_REQUEST_FAILED', providerCode: data.error?.code, providerSubcode: data.error?.error_subcode,
+    });
   return data;
 }
 const receiveLead = require('../services/automaticLeadIntake').receive;
@@ -146,11 +146,10 @@ router.post('/webhooks/:provider', async (req, res) => {
             const id = String(change.value?.leadgen_id || '');
             if (!/^\d+$/.test(id)) continue;
             const lead = await graph(row, id, { fields: 'field_data' });
-            await receiveLead(
+            await require('../services/metaLeadIntake').receive(
               req,
-              provider,
               id,
-              leadFields(lead.field_data),
+              lead,
               `Meta Ads form: ${String(change.value.form_id || '').slice(0, 100)}`
             );
           }
@@ -209,7 +208,8 @@ router.post('/webhooks/:provider', async (req, res) => {
     ]);
     res.json({ success: true });
   } catch (error) {
-    console.error('Integration webhook failed:', error.code || 'PROCESSING_FAILED');
+    console.error('Integration webhook failed:', error.code || 'PROCESSING_FAILED',
+      JSON.stringify({ providerCode: error.providerCode, providerSubcode: error.providerSubcode }));
     res
       .status(502)
       .json({ success: false, message: 'Webhook processing failed; delivery may be retried.' });

@@ -211,7 +211,7 @@ import {
 
 
 
-import { State, City } from 'country-state-city';
+import { State, City } from '../../utils/indiaLocations';
 
 
 
@@ -1460,6 +1460,7 @@ export default function Leads({followupView = false}) {
   const [leads, setLeads] = useState([]);
 
   const latestLeadRequest = useRef(0);
+  const [leadLoadError, setLeadLoadError] = useState('');
 
   const [totalCount, setTotalCount] = useState(0);
 
@@ -1892,6 +1893,7 @@ export default function Leads({followupView = false}) {
   const fetchLeadsList = useCallback(async () => {
 
     const requestId = ++latestLeadRequest.current;
+      setLeadLoadError('');
 
     setLoading(true);
 
@@ -1915,7 +1917,7 @@ export default function Leads({followupView = false}) {
 
       if (requestId === latestLeadRequest.current)
 
-        showSnackbar('Unable to load leads. Please try again.', 'error');
+        { setLeadLoadError(err.response?.data?.message || 'Leads could not be loaded. Please retry.'); showSnackbar('Unable to load leads. Please try again.', 'error'); }
 
     } finally {
 
@@ -2229,6 +2231,8 @@ export default function Leads({followupView = false}) {
     fetchLeadsList();
 
   }, [fetchLeadsList]);
+  useEffect(()=>{const refresh=()=>fetchLeadsList();window.addEventListener('crm-assistant-action',refresh);return()=>window.removeEventListener('crm-assistant-action',refresh);},[fetchLeadsList]);
+
 
 
 
@@ -3290,6 +3294,8 @@ export default function Leads({followupView = false}) {
           users={usersList} sources={dynamicSources} statuses={dynamicStatuses} viewMode={viewMode} onView={setViewMode} onCreate={openCreateDialog} onImport={()=>setImportDialogOpen(true)} onExport={()=>setExportModalOpen(true)} onRefresh={handleRefresh}
           isAdmin={canExportData && can('has_csv_import_export')} allowImport={!isSales && can('has_csv_import_export')} isSales={isSales} loading={loading} total={totalCount} followupView={followupView} calendarFilter={calendarFilter} calendarDate={calendarDate} onCalendar={(filter,date)=>{const q=new URLSearchParams(location.search);q.set('filter',filter);if(date)q.set('date',date);navigate(`${location.pathname}?${q}`);setPage(0);}} />
 
+        {leadLoadError && <MuiAlert severity="error" sx={{ mb: 2 }} action={<Button color="inherit" onClick={fetchLeadsList}>Retry</Button>}>{leadLoadError}</MuiAlert>}
+        {Number(user?.role_id) === 2 && !followupView && (workspaceParams.get('scope') === 'mine' || workspaceParams.get('assigned_to') === String(user?.id)) && <MuiAlert severity="info" sx={{ mb: 2 }} action={<Button color="inherit" onClick={() => { handleResetFilters(); navigate('/manager/leads'); }}>View team leads</Button>}>Your Leads shows records assigned directly to you. Open Team Leads to see your sales team's records.</MuiAlert>}
         {/* BULK ACTIONS AND ARCHIVE WORKSPACE */}
 
         <LeadLifecycleTools selectedIds={selectedIds} leads={processedLeads} users={usersList}
@@ -4645,9 +4651,10 @@ export default function Leads({followupView = false}) {
 
             py: 2,
 
-            backgroundColor: COLORS.primary,
+            backgroundColor: '#FFF1E8',
+            borderBottom: '1px solid #FED7AA',
 
-            color: '#FFFFFF',
+            color: '#9A3412',
 
           }}
 
@@ -4669,11 +4676,11 @@ export default function Leads({followupView = false}) {
 
             sx={{
 
-              color: '#FFFFFF',
+              color: '#9A3412',
 
               opacity: 0.8,
 
-              '&:hover': { opacity: 1, backgroundColor: 'rgba(255,255,255,0.1)' },
+              '&:hover': { opacity: 1, backgroundColor: '#FFEDD5' },
 
             }}
 
