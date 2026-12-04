@@ -1,3 +1,4 @@
+import WorkspaceRouteBoundary from '../components/WorkspaceRouteBoundary';
 import { uiColors } from '../theme/tokens';
 import React, { useState } from "react";
 import { Outlet } from "react-router-dom";
@@ -65,7 +66,7 @@ export default function EngineerLayout() {
             overflowY: "auto",
           }}
         >
-          <Outlet />
+          <WorkspaceRouteBoundary><Outlet /></WorkspaceRouteBoundary>
         </Box>
       </Box>
     </Box>

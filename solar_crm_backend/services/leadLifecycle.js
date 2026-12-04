@@ -1,7 +1,7 @@
 const model = require('../models/leadModel');
 const timeline = require('./leadActivityTimeline');
 const ready = new WeakMap();
-const owned = new Set(['lead_activity_logs','lead_followups','lead_assignments','lead_custom_values','crm_lead_event_outbox']);
+const owned = new Set(['lead_activity_logs','lead_followups','lead_assignments','lead_custom_values','crm_lead_event_outbox','crm_followup_mail_jobs']);
 const fail = (message,status=400) => { throw Object.assign(new Error(message),{status}); };
 const ident = name => { if (!/^[a-zA-Z0-9_]+$/.test(name)) fail('Unsupported relationship table.',409); return '`'+name+'`'; };
 async function ensure(db) {
@@ -77,8 +77,8 @@ function action(kind) {
         const [rows]=await req.db.query('SELECT id,lead_id,action,actor_id,counts,created_at FROM crm_lead_lifecycle_audit ORDER BY id DESC LIMIT 100');
         return res.json({success:true,data:rows});
       }
-      if (kind==='preview') {
-        const lead=await accessible(req.db,req.params.id,req.user,true);
+      if (kind==='preview' || kind==='deleteCheck') {
+        const lead=await accessible(req.db,req.params.id,req.user,kind==='preview');
         return res.json({success:true,data:await plan(req.db,lead)});
       }
       c=await req.db.getConnection();await c.beginTransaction();

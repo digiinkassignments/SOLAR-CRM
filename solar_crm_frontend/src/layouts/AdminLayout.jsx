@@ -1,3 +1,4 @@
+import WorkspaceRouteBoundary from '../components/WorkspaceRouteBoundary';
 import { uiColors } from '../theme/tokens';
 import React, { useState } from "react";
 import { Outlet } from "react-router-dom";
@@ -77,7 +78,7 @@ const AdminLayout = ({suppressTour=false}) => {
             overflowY: "auto",
           }}
         >
-          <Outlet />
+          <WorkspaceRouteBoundary><Outlet /></WorkspaceRouteBoundary>
         </Box>
       </Box>
     </Box>

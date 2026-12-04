@@ -1,3 +1,4 @@
+import WorkspaceRouteBoundary, {lazy} from '../components/WorkspaceRouteBoundary';
 const CalendarTaskPage = lazy(() => import("../pages/Calendar/CalendarTaskPage"));
 const CalendarWorkspace = lazy(() => import("../pages/Calendar/CalendarWorkspace"));
 const LoginSessions = lazy(() => import("../pages/Sessions/LoginSessions"));
@@ -10,7 +11,7 @@ const LeadRelatedPage = lazy(() => import("../pages/Leads/LeadRelatedPage"));
 const PortalDashboard = lazy(() => import("../pages/Portals/PortalDashboard"));
 import {portalRole, homePath} from "../utils/portalRoles";
 const FieldWorkspace = lazy(() => import("../pages/Engineer/field/FieldWorkspace"));
-import React, { lazy, Suspense, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, useNavigate, Navigate, useParams } from "react-router-dom";
 import WorkspaceLoadingScreen from '../components/WorkspaceLoadingScreen';
 import CrmAssistant from '../components/CrmAssistantLauncher';
@@ -150,7 +151,7 @@ const AppRoutes = () => {
     <BrowserRouter>
       <WorkspaceLoadingScreen />
       <CrmAssistant />
-      <Suspense fallback={<div className="crm-route-loading" role="status">Opening workspace?</div>}>
+      <WorkspaceRouteBoundary fullscreen>
       <Routes>
         <Route element={<PrivateRoute />}><Route element={<SubscriptionGuard><CalendarLayout /></SubscriptionGuard>}><Route path="/sessions" element={<LoginSessions />} /><Route path="/calendar" element={<CalendarWorkspace />} /><Route path="/calendar/tasks/:id" element={<CalendarTaskPage />} /></Route></Route>
         <Route path="/enquire" element={<SolarEnquiry />} />
@@ -300,7 +301,7 @@ const AppRoutes = () => {
 
         <Route path="*" element={<HomeOrLogin />} />
       </Routes>
-      </Suspense>
+      </WorkspaceRouteBoundary>
     </BrowserRouter>
   );
 };

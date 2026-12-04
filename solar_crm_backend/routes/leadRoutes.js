@@ -54,6 +54,7 @@ const lifecycle = require('../services/leadLifecycle');
 router.get('/archived', verifyToken, lifecycle.list);
 router.get('/lifecycle-audit', verifyToken, lifecycle.action('audit'));
 router.post('/bulk-actions', verifyToken, lifecycle.bulk);
+router.get('/:id/delete-check', verifyToken, lifecycle.action('deleteCheck'));
 router.get('/:id/delete-preview', verifyToken, lifecycle.action('preview'));
 router.post('/:id/restore', verifyToken, lifecycle.action('restore'));
 router.delete('/:id/permanent', verifyToken, lifecycle.action('purge'));

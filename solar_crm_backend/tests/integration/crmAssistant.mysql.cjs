@@ -95,5 +95,15 @@ assert.equal(direct[0].lead_id,direct[1].lead_id);assert.equal(direct[0].kind,'d
 const retry=await directService.create(req,directFields);assert.equal(retry.lead_id,direct[0].lead_id);checks++;
 await assert.rejects(directService.create(req,{...directFields,request_id:require('crypto').randomUUID()}),{status:409});checks++;
 await assert.rejects(directService.create(req,{...directFields,request_id:'invalid'}),{status:400});checks++;
+const lifecycle=require(path.join(root,'services/leadLifecycle'));
+async function life(kind,id,user=req.user){let status=200,payload;await lifecycle.action(kind)({...req,user,params:{id}},{status(n){status=n;return this},json(v){payload=v;return this}});return {status,...payload}}
+await require(path.join(root,'services/followupMail')).ensure(db);
+await db.query("INSERT INTO crm_followup_mail_jobs(id,dedupe_key,lead_id,user_id,email,payload,available_ms) VALUES (UUID(),?, ?,3,'qa@example.invalid','{}',0)",['qa-delete-mail',direct[0].lead_id]);
+let deletion=await life('deleteCheck',direct[0].lead_id);assert.equal(deletion.status,200);assert.equal(deletion.data.can_delete,true);assert.equal(deletion.data.counts.crm_followup_mail_jobs,1);checks++;
+const removed=await life('delete',direct[0].lead_id);assert.equal(removed.status,200);const [[deletedLead]]=await db.query('SELECT COUNT(*) n FROM leads WHERE id=?',[direct[0].lead_id]);assert.equal(Number(deletedLead.n),0);const [[deletedJobs]]=await db.query('SELECT COUNT(*) n FROM crm_followup_mail_jobs WHERE lead_id=?',[direct[0].lead_id]);assert.equal(Number(deletedJobs.n),0);checks++;
+await db.query('CREATE TABLE qa_linked_business(id INT PRIMARY KEY AUTO_INCREMENT,lead_id INT NOT NULL)');await db.query('INSERT INTO qa_linked_business(lead_id) VALUES (?)',[saleCreated.lead_id]);
+deletion=await life('deleteCheck',saleCreated.lead_id,{id:1,role_id:1});assert.equal(deletion.data.can_delete,false);assert(deletion.data.blockers.some(b=>b.table==='qa_linked_business'));checks++;
+assert.equal((await life('delete',saleCreated.lead_id,{id:1,role_id:1})).status,409);const [[keptLead]]=await db.query('SELECT COUNT(*) n FROM leads WHERE id=?',[saleCreated.lead_id]);assert.equal(Number(keptLead.n),1);checks++;
+assert.equal((await life('deleteCheck',102)).status,404);assert.equal((await life('deleteCheck',101,{id:3,role_id:3})).status,403);checks++;
 console.log(JSON.stringify({passed:checks,isolated:true,live_business_writes:0,external_messages_sent:0}));
 })().catch(e=>{console.error(e.stack);process.exitCode=1}).finally(async()=>{if(server)await new Promise(r=>server.close(r));if(db)await db.end();if(admin){await admin.query(`DROP DATABASE IF EXISTS \`${scratch}\``);await admin.end()}process.exit(process.exitCode||0)});

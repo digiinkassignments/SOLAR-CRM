@@ -1,3 +1,4 @@
+import LeadDeleteDialog from './LeadDeleteDialog';
 import LeadWorkspaceToolbar from './LeadWorkspaceToolbar';
 import LeadFollowupDialog from './LeadFollowupDialog';
 import {brandPrintHtml,loadCompanyBranding,companyLogoData} from '../../utils/companyDocumentBranding';
@@ -1698,7 +1699,7 @@ export default function Leads({followupView = false}) {
 
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
 
-  const [deleting, setDeleting] = useState(false);
+
 
   const [importDialogOpen, setImportDialogOpen] = useState(false);
 
@@ -2925,40 +2926,6 @@ export default function Leads({followupView = false}) {
     [activeLead]
 
   );
-
-
-
-  const handleDeleteConfirm = useCallback(async () => {
-
-    if (!activeLead) return;
-
-    setDeleting(true);
-
-    try {
-
-      await deleteLead(activeLead.id);
-
-      showSnackbar('Lead deleted successfully.');
-
-      setSelectedIds((prev) => prev.filter((id) => id !== activeLead.id));
-
-      setDeleteDialogOpen(false);
-
-      fetchLeadsList();
-
-    } catch (err) {
-
-      console.error(err);
-
-      showSnackbar(err.response?.data?.message || 'Unable to delete lead.', 'error');
-
-    } finally {
-
-      setDeleting(false);
-
-    }
-
-  }, [activeLead, fetchLeadsList, showSnackbar]);
 
 
 
@@ -5884,71 +5851,7 @@ export default function Leads({followupView = false}) {
 
 
 
-      {/* DELETE CONFIRMATION DIALOG */}
-
-      <Dialog
-
-        open={deleteDialogOpen}
-
-        onClose={() => setDeleteDialogOpen(false)}
-
-        PaperProps={{ sx: { borderRadius: '12px', p: 1, maxWidth: 360 } }}
-
-      >
-
-        <Box sx={{ p: 2, textAlign: 'center' }}>
-
-          <Typography sx={{ fontWeight: 800, fontSize: '1rem', color: "#111827", mb: 1 }}>
-
-            Delete lead?
-
-          </Typography>
-
-          <Typography sx={{ fontSize: '0.8rem', color: "#111827", mb: 2 }}>
-
-            Permanently delete this lead and its history: <strong>{activeLead?.customer_name}</strong>?
-
-          </Typography>
-
-          <Stack direction="row" spacing={1} justifyContent="center">
-
-            <Button
-
-              variant="outlined"
-
-              onClick={() => setDeleteDialogOpen(false)}
-
-              sx={outlinedButtonSx}
-
-            >
-
-              Cancel
-
-            </Button>
-
-            <Button
-
-              variant="contained"
-
-              onClick={handleDeleteConfirm}
-
-              disabled={deleting}
-
-              sx={{ ...primaryButtonSx, bgcolor: COLORS.danger, '&:hover': { bgcolor: '#B91C1C' } }}
-
-            >
-
-              {deleting ? 'Deleting...' : 'Yes, Delete'}
-
-            </Button>
-
-          </Stack>
-
-        </Box>
-
-      </Dialog>
-
-
+      <LeadDeleteDialog open={deleteDialogOpen} lead={activeLead} onClose={()=>setDeleteDialogOpen(false)} onDeleted={id=>{setSelectedIds(prev=>prev.filter(value=>value!==id));setDeleteDialogOpen(false);showSnackbar('Lead deleted successfully.');fetchLeadsList();}}/>
 
       {/* ================= ALL REMARKS & FOLLOW-UP HISTORY MODAL (LIFO) ================= */}
 
