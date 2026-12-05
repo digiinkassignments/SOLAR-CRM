@@ -1,0 +1,19 @@
+const router=require('express').Router(), service=require('../services/aisensy'),crypto=require('crypto');
+router.use((req,res,next)=>Number(req.user.role_id)===1?next():res.status(403).json({success:false,message:'Only a company Admin can configure AiSensy.'}));
+const wrap=fn=>async(req,res)=>{try{await service.ensure(req.db);await fn(req,res);}catch(e){if(!e.status)console.error('AiSensy settings:',e.code||e.name);res.status(e.status||503).json({success:false,message:e.status?e.message:'AiSensy settings unavailable. Please retry.'});}};
+router.get('/',wrap(async(req,res)=>{const row=await service.load(req.db);const [jobs]=await req.db.query('SELECT id,kind,lead_id,status,detail,created_at,attempted_at FROM crm_aisensy_jobs ORDER BY created_at DESC LIMIT 30');res.json({success:true,data:{...service.publicSettings(row),jobs}});}));
+router.put('/',wrap(async(req,res)=>res.json({success:true,message:'AiSensy settings saved. Only future events use these settings; old queued messages are cancelled.',data:await service.save(req)})));
+router.post('/test',wrap(async(req,res)=>{
+ const row=await service.load(req.db);if(!row?.enabled || !row.config.consent_confirmed)throw Object.assign(new Error('Save and enable the AiSensy connection first.'),{status:400});
+ if(req.body.consent!==true)throw Object.assign(new Error('Confirm this test recipient has opted in.'),{status:400});
+ const requestId=req.body.request_id,kind=req.body.kind;if(!/^[0-9a-f-]{36}$/i.test(requestId||'')||!service.kinds.includes(kind))throw Object.assign(new Error('Invalid test request.'),{status:400});
+ const m=row.config.mappings[kind];if(!m?.campaign)throw Object.assign(new Error('Save a campaign mapping first.'),{status:400});
+ const values=req.body.values||{};if(Object.values(values).some(v=>typeof v!=='string'||v.length>1000))throw Object.assign(new Error('Invalid sample values.'),{status:400});
+ const body=service.payload(m,{...values,mobile_number:req.body.to});if(row.config.suppressed.includes(body.destination))throw Object.assign(new Error('This phone number is excluded from WhatsApp messages.'),{status:400});
+ const id=crypto.createHash('sha256').update('test:'+req.user.id+':'+requestId).digest('hex');
+ const [insert]=await req.db.query("INSERT IGNORE INTO crm_aisensy_jobs(id,kind,payload_json,version,status,attempted_at) VALUES(?, 'test',?,?,'sending',NOW())",[id,JSON.stringify(body),row.version]);
+ if(!insert.affectedRows){const [[old]]=await req.db.query('SELECT status,detail FROM crm_aisensy_jobs WHERE id=?',[id]);return res.json({success:true,message:old.detail||'This test has already been submitted.',data:old});}
+ let result;try{const {decrypt}=require('../utils/integrationSecurity');const key=decrypt(row.secret_encrypted,`${req.clientInfo.id}:aisensy`).api_key;result=await service.send(key,body);}catch{result={status:'failed',detail:'Key unavailable. Save the key again.'};}
+ await req.db.query('UPDATE crm_aisensy_jobs SET status=?,detail=? WHERE id=?',[result.status,result.detail,id]);res.json({success:result.status==='accepted',message:result.detail,data:result});
+}));
+module.exports=router;

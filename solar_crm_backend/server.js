@@ -39,6 +39,7 @@ const startServer = async () => {
   // 5. Existing cron jobs
   startScheduledNotifications();
   require('./services/leadDeleteUndo').start();
+  require('./services/aisensy').start();
   require('./services/greetingCron').start();
   require('./services/customerWelcomeCron').start();
   require('./services/quotationSubsidySync').start();

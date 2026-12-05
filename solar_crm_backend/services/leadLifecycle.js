@@ -32,7 +32,7 @@ async function plan(db,lead) {
   const [columns]=await db.query("SELECT TABLE_NAME AS name FROM INFORMATION_SCHEMA.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND COLUMN_NAME='lead_id' ORDER BY TABLE_NAME");
   const counts={leads:1}, blockers=[];
   for (const column of columns) {
-    if (['crm_lead_lifecycle_audit','crm_lead_delete_undo'].includes(column.name)) continue;
+    if (['crm_lead_lifecycle_audit','crm_lead_delete_undo','crm_aisensy_jobs'].includes(column.name)) continue;
     const [[row]]=await db.query(`SELECT COUNT(*) AS n FROM ${ident(column.name)} WHERE lead_id=?`,[lead.id]);
     if (!Number(row.n)) continue;
     counts[column.name]=Number(row.n);

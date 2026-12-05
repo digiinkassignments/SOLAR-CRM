@@ -244,6 +244,7 @@ router.get('/', async (req, res) => {
     res.status(503).json({ success: false, message: 'Could not read integrations.' });
   }
 });
+router.use('/aisensy', require('./aisensyRoutes'));
 router.put('/:provider', async (req, res) => {
   try {
     const provider = req.params.provider;
