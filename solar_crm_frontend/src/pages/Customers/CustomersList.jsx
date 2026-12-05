@@ -175,7 +175,7 @@ export default function CustomersList() {
     setError('');
     try {
       const r = await api.get('/customers/directory', {
-        params: { ...Object.fromEntries(new URLSearchParams(query)), scope: filters.scope || (role === 1 ? 'all' : role === 2 ? 'team' : filters.requirement ? 'authorized' : 'mine') },
+        params: { ...Object.fromEntries(new URLSearchParams(query)), scope: filters.scope || (role === 1 ? 'all' : role === 2 ? 'all' : filters.requirement ? 'authorized' : 'mine') },
       });
       if (seq === sequence.current) setData(r.data.data);
     } catch (e) {
@@ -237,7 +237,7 @@ export default function CustomersList() {
             { responseType: 'blob' }
           )
         : await api.get('/customers/directory', {
-            params: { ...filters, scope: filters.scope || (role === 1 ? 'all' : role === 2 ? 'team' : filters.requirement ? 'authorized' : 'mine'), export: 'csv' },
+            params: { ...filters, scope: filters.scope || (role === 1 ? 'all' : role === 2 ? 'all' : filters.requirement ? 'authorized' : 'mine'), export: 'csv' },
             responseType: 'blob',
           });
       download(r.data);
@@ -315,7 +315,7 @@ export default function CustomersList() {
               CUSTOMERS & COLLECTIONS
             </Typography>
             <Typography variant="h4" component="h1" fontWeight={800} sx={{ fontSize: { xs: 22, md: 24 }, lineHeight: 1.3, mt: .5 }}>
-              {filters.requirement ? `${filters.requirement} Customers` : filters.scope === "mine" ? "My Customers" : role === 2 ? "Team Customers" : role === 1 ? "All Customers" : "My Customers"}
+              {filters.requirement ? `${filters.requirement} Customers` : filters.scope === "mine" ? "My Customers" : role === 2 ? "All Customers" : role === 1 ? "All Customers" : "My Customers"}
             </Typography>
             <Typography color="text.secondary" sx={{ mt: .75, fontSize: 12, maxWidth: 460, lineHeight: 1.6 }}>
               Manage customer records, collect pending payments and follow up on refunds.

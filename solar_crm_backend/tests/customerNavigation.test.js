@@ -24,9 +24,24 @@ test('Sales cannot widen directory access with all scope or customer type', asyn
   assert.doesNotMatch(result.sql, /OR c\.created_by\s*=/);
   assert.deepEqual(result.params, [17, 'Commercial']);
 });
-test('Manager categories retain team access while My Customers narrows to self', async () => {
+test('Manager sees company customers across categories; My Customers remains explicit', async () => {
   const category = await query({ role_id: 2, requirement: 'Industrial' });
-  assert.match(category.sql, /manager_id=\?/);
-  assert.deepEqual(category.params, [17, 17, 17, 'Industrial']);
-  assert.deepEqual((await query({ role_id: 2, workspace_scope: 'mine' })).params, [17,17,17,17]);
+  assert.doesNotMatch(category.sql, /manager_id|AND c.assigned_to/);
+  assert.deepEqual(category.params, ['Industrial']);
+  assert.deepEqual((await query({ role_id: 2, workspace_scope: 'all' })).params, []);
+  assert.deepEqual((await query({ role_id: 2, workspace_scope: 'team' })).params, []);
+  assert.deepEqual((await query({ role_id: 2, workspace_scope: 'mine' })).params, [17]);
+});
+
+test('Manager can read unassigned and other-team profiles without widening mutation access', async () => {
+  const workspace = require('../services/customerWorkspace');
+  const queries = [];
+  const db = {query: async (sql, params) => {queries.push({sql, params}); return [[{id: 9, lead_id: null}]];}};
+  await workspace.accessibleCustomer(db, 9, {id: 17, role_id: 2}, {readOnly: true});
+  assert.doesNotMatch(queries.at(-1).sql, /manager_id|assigned_to/);
+  await workspace.accessibleCustomer(db, 9, {id: 17, role_id: 2});
+  assert.match(queries.at(-1).sql, /manager_id=17/);
+  await workspace.accessibleCustomer(db, 9, {id: 18, role_id: 3}, {readOnly: true});
+  assert.match(queries.at(-1).sql, /c.assigned_to=\?/);
+  assert.deepEqual(queries.at(-1).params, [9, 18, 18]);
 });

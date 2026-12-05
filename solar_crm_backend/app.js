@@ -87,7 +87,8 @@ app.use('/api/users', userRoutes);
 app.use('/api/profile', profileRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/integrations', require('./routes/integrationRoutes'));
-app.use('/api/assistant', require('./routes/assistantRoutes'));
+// Assistant is disabled globally; do not load provider routes or make AI calls.
+app.use('/api/assistant', (_req, res) => res.status(410).json({ message: 'CRM AI assistant is disabled.' }));
 app.use('/api/leads', leadRoutes);
 app.use('/api/duplicates', require('./routes/duplicateRoutes'));
 app.use('/api/amc-plans', require('./routes/amcPlanRoutes'));

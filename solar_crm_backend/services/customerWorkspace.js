@@ -118,16 +118,16 @@ function validateImportFinancials(row) {
   }
   return null;
 }
-async function accessibleCustomer(db, id, user) {
+async function accessibleCustomer(db, id, user, { readOnly = false } = {}) {
   const role = Number(user.role_id),
     params = [id];
   let scope = '';
-  if (role === 2) {
+  if (role === 2 && !readOnly) {
     scope = ` AND ${require('../utils/managerScope').customerFor(user.id, 'c')}`;
   } else if (role === 3) {
     scope = ' AND (c.assigned_to=? OR c.created_by=?)';
     params.push(user.id, user.id);
-  } else if (role !== 1 && user.portal_role !== 'finance') fail('Access denied.', 403);
+  } else if (![1, 2].includes(role) && user.portal_role !== 'finance') fail('Access denied.', 403);
   const [[customer]] = await db.query(
     'SELECT c.id,c.lead_id FROM customers c LEFT JOIN leads l ON c.lead_id=l.id WHERE c.id=?' +
       scope,

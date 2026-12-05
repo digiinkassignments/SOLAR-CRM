@@ -96,6 +96,7 @@ module.exports = async (req, res, next) => {
     if (
       ['projects', 'customers', 'quotations', 'invoices', 'loans'].includes(module) &&
       key &&
+      !(module === 'customers' && ['GET', 'HEAD'].includes(req.method)) &&
       !(['quotations','invoices'].includes(module) && key === 'gst-preview') &&
       !(module === 'customers' && ['bulk-import', 'bulk-convert-to-project', 'recycle-bin', 'directory'].includes(key)) &&
       !['public', 'stats', 'bulk-delete', 'lead', 'project'].includes(key)

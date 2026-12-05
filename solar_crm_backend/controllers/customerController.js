@@ -49,7 +49,7 @@ const getCustomerById = async (req, res) => {
     const db = req.db || defaultDb;
     const { id } = req.params;
 
-    await require('../services/customerWorkspace').accessibleCustomer(db, id, req.user);
+    await require('../services/customerWorkspace').accessibleCustomer(db, id, req.user, { readOnly: true });
     const customer = await customerModel.getCustomerById(id, db);
     if (!customer) {
       return res.status(404).json({

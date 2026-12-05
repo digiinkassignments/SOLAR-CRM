@@ -66,7 +66,7 @@ router.get(
   '/:id/payment-plans',
   wrap(async (req, res) => {
     await workspace.ensure(req.db);
-    const customer = await workspace.accessibleCustomer(req.db, req.params.id, req.user);
+    const customer = await workspace.accessibleCustomer(req.db, req.params.id, req.user, { readOnly: true });
     const [invoices] = await req.db.query(
       'SELECT id,invoice_number,customer_name,gross_total,net_payable_amount,amount_paid,balance_due FROM invoices WHERE customer_id=? OR (lead_id=? AND ? IS NOT NULL) ORDER BY id DESC',
       [customer.id, customer.lead_id, customer.lead_id]

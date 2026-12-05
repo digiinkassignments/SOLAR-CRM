@@ -417,9 +417,6 @@ const getCustomers = async (filters = {}, db = defaultDb) => {
     // Sales sees assigned
     sql += filters.directory ? ` AND c.assigned_to = ?` : ` AND (c.assigned_to = ? OR c.created_by = ?)`;
     params.push(...(filters.directory ? [user_id] : [user_id, user_id]));
-  } else if (roleIdNum === 2) {
-    // Manager sees team
-    sql += ` AND ${managerScope.customerFor(user_id, 'c')}`;
   }
 
   if (filters.workspace_scope === 'mine') {

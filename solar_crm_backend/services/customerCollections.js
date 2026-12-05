@@ -93,7 +93,7 @@ async function all(db, user, filters = {}) {
   const rows = await require('../models/customerModel').getCustomers(
     {
       directory: true,
-      workspace_scope: filters.scope || (Number(user.role_id) === 1 ? "all" : Number(user.role_id) === 2 ? "team" : filters.requirement ? "authorized" : "mine"),
+      workspace_scope: filters.scope || ([1, 2].includes(Number(user.role_id)) ? "all" : filters.requirement ? "authorized" : "mine"),
       search: filters.search,
       requirement: filters.requirement,
       role_id: user.role_id,
@@ -216,7 +216,7 @@ async function list(db, user, filters) {
 }
 async function detail(db, id, user) {
   authorize(user);
-  const customer = await workspace.accessibleCustomer(db, id, user);
+  const customer = await workspace.accessibleCustomer(db, id, user, { readOnly: true });
   const opening = (await require('./customerOpening').records(db, [customer.id]))[0];
   const ledger = await ledgerService.get(db, customer, opening);
   const [activity] = await db.query(

@@ -15,7 +15,6 @@ const FieldWorkspace = lazy(() => import("../pages/Engineer/field/FieldWorkspace
 import React, { useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, useNavigate, Navigate, useParams } from "react-router-dom";
 import WorkspaceLoadingScreen from '../components/WorkspaceLoadingScreen';
-import CrmAssistant from '../components/CrmAssistantLauncher';
 import api from "../api/axios";
 import { useAuth } from "../context/AuthContext";
 
@@ -151,7 +150,6 @@ const AppRoutes = () => {
   return (
     <BrowserRouter>
       <WorkspaceLoadingScreen />
-      <CrmAssistant />
       <LeadUndoNotice />
       <WorkspaceRouteBoundary fullscreen>
       <Routes>

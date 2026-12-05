@@ -158,7 +158,7 @@ async function getMany(db, customers, openings = [], options = {}) {
   const [invoices] = await db.query(
     `SELECT c.id AS ledger_customer_id,i.* FROM customers c JOIN invoices i
      ON i.customer_id=c.id OR i.lead_id IN (SELECT id FROM leads WHERE customer_id=c.id OR id=c.lead_id)
-     WHERE c.id IN (?) AND LOWER(COALESCE(i.status,'')) NOT IN ('cancelled','canceled','void','draft')${require('../utils/managerScope').managerId(db) ? ` AND (i.lead_id IS NULL OR i.lead_id IN (SELECT ml.id FROM leads ml WHERE ${require('../utils/managerScope').leadFor(db.managerScopeId, 'ml')}))` : ''}`,
+     WHERE c.id IN (?) AND LOWER(COALESCE(i.status,'')) NOT IN ('cancelled','canceled','void','draft')`,
     [ids]
   );
   const loans=await require('./customerLoanRecords').list(db,customers);
