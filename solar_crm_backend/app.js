@@ -87,6 +87,7 @@ app.use('/api/users', userRoutes);
 app.use('/api/profile', profileRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/integrations', require('./routes/integrationRoutes'));
+app.use('/api/solar-chatbot', require('./routes/solarChatbotRoutes'));
 // Assistant is disabled globally; do not load provider routes or make AI calls.
 app.use('/api/assistant', (_req, res) => res.status(410).json({ message: 'CRM AI assistant is disabled.' }));
 app.use('/api/leads', leadRoutes);

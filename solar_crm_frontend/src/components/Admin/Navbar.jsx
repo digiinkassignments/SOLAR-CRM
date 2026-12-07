@@ -39,6 +39,7 @@ const API_BASE_URL =
 
 // Dynamic Breadcrumbs and Page Title Mapping
 const getPageMetadata = (pathname) => {
+  if (pathname.includes("/ai-chatbot")) return {title:"AI Chatbot",breadcrumb:"AI Chatbot"};
   if (pathname === "/sessions") return {title:"Login & Sessions",breadcrumb:"Login & Sessions"};
   if (pathname.includes("/calendar")) return {title:"Calendar",breadcrumb:"Calendar"};
   if (pathname.startsWith("/team")) return { title: "Sales Team", breadcrumb: "Team" };

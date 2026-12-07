@@ -33,6 +33,7 @@ const Leads = lazy(() => import("../pages/Leads/Leads"));
 const TodayFollowups = lazy(() => import("../pages/Leads/TodayFollowups"));
 const BirthdayEvents = lazy(() => import("../pages/Leads/BirthdayEvents"));
 const Reports = lazy(() => import("../pages/Reports/ReportsCenter"));
+const SolarChatbot = lazy(() => import("../pages/Chatbot/SolarChatbot"));
 const Settings = lazy(() => import("../pages/Settings/Settings"));
 const Profile = lazy(() => import("../pages/Profile/Profile"));
 const ManagerDashboard = lazy(() => import("../pages/Manager/ManagerDashboard"));
@@ -193,6 +194,7 @@ const AppRoutes = () => {
             <Route path="/stock/:id"          element={<StockDetail />} />
             <Route path="/field-work/*" element={<Navigate to="/projects" replace />} />
             <Route path="/reports"    element={<Reports />} />
+            <Route path="/ai-chatbot" element={<SolarChatbot />} />
             <Route path="/settings"   element={<Settings />} />
             <Route path="/login-sessions" element={<LoginSessions />} />
             <Route path="/audit" element={<AuditActivity />} />
@@ -225,6 +227,7 @@ const AppRoutes = () => {
             <Route path="/manager/field-work/*" element={<Navigate to="/manager/projects" replace />} />
             <Route path="/manager/reports" element={<Reports />} />
             <Route path="/manager/reports/team" element={<ManagerReports />} />
+            <Route path="/manager/ai-chatbot" element={<SolarChatbot />} />
             <Route path="/manager/settings" element={<Settings />} />
             <Route path="/manager/stock" element={<StockList />} />
             <Route path="/manager/stock/transactions" element={<StockTransactions />} />
