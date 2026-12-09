@@ -1,0 +1,53 @@
+const crypto=require('crypto');
+const triggers=['welcome','survey_scheduled','survey_rescheduled','survey_confirmation','survey_day_before','survey_reminder','followup','conversion','payment'];
+const labels={welcome:'New lead',survey_scheduled:'Survey booked',survey_rescheduled:'Survey rescheduled',survey_confirmation:'Survey booked or rescheduled (legacy)',survey_day_before:'Day before survey',survey_reminder:'Survey day reminder',followup:'Lead follow-up due',conversion:'Customer conversion',payment:'Payment received'};
+function availableFields(trigger){const common=['name','contact_note'];if(trigger==='welcome')return [...common,'engineer_name','engineer_phone'];if(trigger.startsWith('survey_'))return [...common,'survey_date','survey_time','site_address','engineer_name','engineer_phone'];if(trigger==='followup')return [...common,'followup_date','followup_time','next_action','assignee_name','assignee_phone','site_address'];return [...common,'customer_code',...(trigger==='payment'?['amount']:[])];}
+function legacy(config){return Object.entries(config.mappings||{}).filter(([,m])=>m.campaign||m.enabled).map(([id,m])=>({...m,id,name:labels[id]||'Thank you',trigger:id==='thank_you'?(config.thank_you_trigger||'conversion'):id,hour:config.reminder_hour??8}));}
+const rules=config=>config.automations||legacy(config);
+const signature=r=>crypto.createHash('sha256').update(JSON.stringify([r.trigger,r.campaign,r.params,r.media_url||'',r.hour??8])).digest('hex');
+function matching(r,trigger){return r.trigger===trigger||r.trigger==='survey_confirmation'&&['survey_scheduled','survey_rescheduled'].includes(trigger);}
+const stamp=(date,time)=>new Date(date+'T'+String(time).slice(0,5)+':00+05:30').getTime();
+const tomorrow=date=>new Date(new Date(date+'T00:00:00Z').getTime()+86400000).toISOString().slice(0,10);
+async function survey(db,id){const [[s]]=await db.query("SELECT s.*,l.customer_name AS name,l.mobile_number,l.address AS site_address,l.is_deleted,u.full_name AS engineer_name,u.phone AS engineer_phone,DATE_FORMAT(s.scheduled_date,'%Y-%m-%d') AS survey_date,s.scheduled_time AS survey_time FROM site_surveys s JOIN leads l ON l.id=s.lead_id LEFT JOIN users u ON u.id=s.assigned_engineer_id AND u.role_id=4 AND u.is_deleted=0 AND LOWER(u.status)='active' WHERE s.id=?",[id]);return s;}
+async function followup(db,id){const [[l]]=await db.query("SELECT l.*,l.id AS lead_id,l.customer_name AS name,l.address AS site_address,DATE_FORMAT(l.next_follow_up_date,'%Y-%m-%d') AS followup_date,l.next_follow_up_time AS followup_time,u.full_name AS assignee_name,u.phone AS assignee_phone FROM leads l LEFT JOIN users u ON u.id=l.assigned_to AND u.is_deleted=0 AND LOWER(u.status)='active' WHERE l.id=?",[id]);return l;}
+async function queue(db,row,r,key,data,source,meta,api){
+ let body={},status='queued',detail=null;
+ try{if(r.trigger==='welcome'&&api.needsEngineer(r)&&!api.engineerReady(data)){status='waiting_assignment';detail='Waiting for an active assigned engineer with a valid phone.';}else{body=api.payload(r,data);if(row.config.suppressed.includes(body.destination)){status='skipped';detail='Recipient excluded.';}}}catch{status='skipped';detail='Missing or invalid contact/template fields.';}
+ body={...body,_automation:r.id,_automation_name:r.name,_signature:signature(r),_source:meta};
+ const id=crypto.createHash('sha256').update(r.id+':'+key).digest('hex');
+ await db.query('INSERT IGNORE INTO crm_aisensy_jobs(id,kind,source_id,lead_id,payload_json,version,status,detail) VALUES(?,?,?,?,?,?,?,?)',[id,r.id,source,data.lead_id||null,JSON.stringify(body),row.version,status,detail]);
+}
+async function collect(db,row,api,now=new Date()){
+ const active=rules(row.config).filter(r=>r.enabled),cursor=row.cursor,clock=api.localClock(now);
+ const [leads]=await db.query('SELECT id AS lead_id,id,customer_name AS name,mobile_number,is_deleted FROM leads WHERE id>? ORDER BY id LIMIT 100',[cursor.lead]);
+ for(const l of leads){for(const r of active.filter(r=>r.trigger==='welcome'))if(!l.is_deleted&&l.id>(r.start?.lead||0))await queue(db,row,r,String(l.id),api.needsEngineer(r)?await api.leadContact(db,l.id):l,l.id,{type:'lead'},api);cursor.lead=Number(l.id);}
+ const [customers]=await db.query('SELECT id,lead_id,customer_name AS name,mobile_number,customer_code,status FROM customers WHERE id>? ORDER BY id LIMIT 100',[cursor.customer]);
+ for(const x of customers){for(const r of active.filter(r=>r.trigger==='conversion'))if(x.id>(r.start?.customer||0)&&x.lead_id&&String(x.status).toLowerCase()==='active')await queue(db,row,r,'conversion:'+x.id,x,x.id,{type:'conversion'},api);cursor.customer=Number(x.id);}
+ const [payments]=await db.query('SELECT p.id,p.amount,COALESCE(c.customer_name,l.customer_name) AS name,COALESCE(c.mobile_number,l.mobile_number) AS mobile_number,c.customer_code,i.lead_id FROM invoice_payments p JOIN invoices i ON i.id=p.invoice_id LEFT JOIN customers c ON c.id=i.customer_id LEFT JOIN leads l ON l.id=i.lead_id WHERE p.id>? ORDER BY p.id LIMIT 100',[cursor.payment]);
+ for(const x of payments){for(const r of active.filter(r=>r.trigger==='payment'))if(x.id>(r.start?.payment||0))await queue(db,row,r,'payment:'+x.id,x,x.id,{type:'payment'},api);cursor.payment=Number(x.id);}
+ const latestSurveyEvent=new Map();
+ const [events]=await db.query('SELECT sequence_id,lead_id,payload FROM crm_lead_event_outbox WHERE sequence_id>? ORDER BY sequence_id LIMIT 200',[cursor.event]);
+ for(const event of events){const e=typeof event.payload==='string'?JSON.parse(event.payload):event.payload,t={'Site Survey Scheduled':'survey_scheduled','Survey Rescheduled':'survey_rescheduled'}[e.type];if(t){if(!latestSurveyEvent.has(e.relatedId)){const [[latest]]=await db.query("SELECT MAX(sequence_id) AS n FROM crm_lead_event_outbox WHERE lead_id=? AND JSON_UNQUOTE(JSON_EXTRACT(payload,'$.relatedId'))=? AND JSON_UNQUOTE(JSON_EXTRACT(payload,'$.type')) IN ('Site Survey Scheduled','Survey Rescheduled')",[e.leadId||e.lead_id||event.lead_id||0,String(e.relatedId)]);latestSurveyEvent.set(e.relatedId,Number(latest?.n)||Number(event.sequence_id));}if(Number(event.sequence_id)!==latestSurveyEvent.get(e.relatedId)){cursor.event=Number(event.sequence_id);continue;}const x=await survey(db,e.relatedId);if(x&&!x.is_deleted&&x.status==='scheduled')for(const r of active.filter(r=>matching(r,t)))if(event.sequence_id>(r.start?.event||0))await queue(db,row,r,x.id+':'+x.survey_date+':'+x.survey_time,x,x.id,{type:'survey',date:x.survey_date,time:String(x.survey_time),engineer:x.assigned_engineer_id},api);}cursor.event=Number(event.sequence_id);}
+ for(const r of active.filter(r=>['survey_day_before','survey_reminder'].includes(r.trigger)&&clock.hour>=r.hour)){
+ const date=r.trigger==='survey_day_before'?tomorrow(clock.date):clock.date;
+ const [ids]=await db.query("SELECT id FROM site_surveys WHERE status='scheduled' AND scheduled_date=?",[date]);for(const {id}of ids){const x=await survey(db,id);if(x&&!x.is_deleted&&stamp(x.survey_date,x.survey_time)>now.getTime())await queue(db,row,r,x.id+':'+x.survey_date+':'+x.survey_time,x,x.id,{type:'survey',date:x.survey_date,time:String(x.survey_time),engineer:x.assigned_engineer_id,reminder_date:clock.date},api);}
+ }
+ for(const r of active.filter(r=>r.trigger==='followup')){
+ const [ids]=await db.query("SELECT id FROM leads WHERE is_deleted=0 AND status NOT IN ('Won','Lost','Invalid','Not Interested') AND next_follow_up_date=? AND next_follow_up_time<=? ORDER BY id",[clock.date,clock.time]);
+ for(const {id}of ids){const x=await followup(db,id);if(stamp(x.followup_date,x.followup_time)>=(r.start?.at||0))await queue(db,row,r,'followup:'+id+':'+x.followup_date+':'+x.followup_time,x,id,{type:'followup',date:x.followup_date,time:String(x.followup_time)},api);}
+ }
+ await db.query('UPDATE crm_aisensy_settings SET cursor_json=? WHERE id=1',[JSON.stringify(cursor)]);
+ const [waiting]=await db.query("SELECT * FROM crm_aisensy_jobs WHERE status='waiting_assignment' ORDER BY COALESCE(attempted_at,created_at),id LIMIT 100");
+ for(const job of waiting){const r=active.find(r=>r.id===job.kind);if(!r)continue;const data=await api.leadContact(db,job.lead_id);if(!data||data.is_deleted){await db.query("UPDATE crm_aisensy_jobs SET status='skipped',detail='Lead no longer active.' WHERE id=?",[job.id]);continue;}await db.query('UPDATE crm_aisensy_jobs SET attempted_at=NOW() WHERE id=?',[job.id]);if(api.engineerReady(data))await db.query("UPDATE crm_aisensy_jobs SET status='queued' WHERE id=?",[job.id]);}
+}
+async function prepare(db,row,job,api,now=new Date()){
+ const r=rules(row.config).find(r=>r.id===job.kind),old=JSON.parse(job.payload_json);
+ if(!r?.enabled||old._signature&&old._signature!==signature(r))return {status:'cancelled',detail:'Automation changed or disabled.'};
+ let data,meta=old._source;
+ if(r.trigger==='welcome'){data=await api.leadContact(db,job.lead_id);if(!data||data.is_deleted)return {status:'skipped',detail:'Lead is no longer active.'};if(api.needsEngineer(r)&&!api.engineerReady(data))return {status:'waiting_assignment',detail:'Waiting for an active assigned engineer with a valid phone.'};}
+ else if(r.trigger.startsWith('survey_')){data=await survey(db,job.source_id);meta=meta||{date:old._survey?.date,time:old._survey?.time};const clock=api.localClock(now);if(!data||data.is_deleted||data.status!=='scheduled'||meta.date&&data.survey_date!==meta.date||meta.time&&String(data.survey_time)!==meta.time||meta.engineer&&data.assigned_engineer_id!==meta.engineer||['survey_reminder','survey_day_before'].includes(r.trigger)&&(meta.reminder_date!==clock.date||stamp(data.survey_date,data.survey_time)<=now.getTime()))return {status:'skipped',detail:'Survey cancelled, rescheduled or no longer due.'};}
+ else if(r.trigger==='followup'){data=await followup(db,job.lead_id);const clock=api.localClock(now);if(!data||data.is_deleted||['Won','Lost','Invalid','Not Interested'].includes(data.status)||data.followup_date!==meta.date||String(data.followup_time)!==meta.time||clock.date!==meta.date)return {status:'skipped',detail:'Follow-up changed or no longer due.'};}
+ if(data){try{const body=api.payload(r,data);if(row.config.suppressed.includes(body.destination))return {status:'skipped',detail:'Recipient excluded.'};return {body:{...body,_automation:r.id,_automation_name:r.name,_signature:signature(r),_source:meta}};}catch{return {status:'skipped',detail:'Missing or invalid contact/template fields.'};}}
+ if(row.config.suppressed.includes(old.destination))return {status:'skipped',detail:'Recipient excluded.'};return {body:old};
+}
+module.exports={triggers,labels,availableFields,legacy,rules,signature,matching,stamp,tomorrow,collect,prepare};
