@@ -315,7 +315,7 @@ export default function CustomersList() {
               CUSTOMERS & COLLECTIONS
             </Typography>
             <Typography variant="h4" component="h1" fontWeight={800} sx={{ fontSize: { xs: 22, md: 24 }, lineHeight: 1.3, mt: .5 }}>
-              {filters.requirement ? `${filters.requirement} Customers` : filters.scope === "mine" ? "My Customers" : role === 2 ? "All Customers" : role === 1 ? "All Customers" : "My Customers"}
+              {filters.requirement ? `${filters.requirement} Customers` : filters.scope === "mine" ? "My Customers" : role === 2 || role === 1 || portalRole(user) ? "All Customers" : "My Customers"}
             </Typography>
             <Typography color="text.secondary" sx={{ mt: .75, fontSize: 12, maxWidth: 460, lineHeight: 1.6 }}>
               Manage customer records, collect pending payments and follow up on refunds.
@@ -325,7 +325,7 @@ export default function CustomersList() {
             <Button variant="outlined" startIcon={<Refresh />} disabled={loading} onClick={load}>
               Refresh
             </Button>
-            {[1, 2].includes(role) && (
+            {role === 1 && (
               <Button variant="outlined" onClick={() => setRecycle(true)}>
                 Recycle bin
               </Button>
@@ -647,7 +647,7 @@ export default function CustomersList() {
             ['Promise date', c => setAction({ type: 'promise', customer: c })],
             ['Done', c => setAction({ type: 'done', customer: c })],
             ...(canRecord ? [['Record payment / refund', c => setDrawer(c)]] : []),
-            ...([1,2].includes(role) ? [['Delete customer', c => setDeleteCustomer(c)]] : []),
+            ['Delete customer', c => setDeleteCustomer(c)],
           ].map(([label, run]) => <MenuItem key={label} onClick={() => { const c = customerMenu.customer; setCustomerMenu(null); run(c); }} sx={{ color: label === 'Delete customer' ? 'error.main' : 'inherit' }}><Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}><CustomerIcon name={label} />{label}</Box></MenuItem>)}
         </Menu>
         <Paper
@@ -888,7 +888,7 @@ export default function CustomersList() {
                           </Button>
                         </Stack>
                         {canConvert && !Number(c.total_projects) && <Button size="small" variant="outlined" onClick={() => setConversion({ customer: c })}>Convert to project</Button>}
-                        {[1, 2].includes(role) && <Button size="small" variant="outlined" color="error" startIcon={<DeleteOutlineIcon />} aria-label={`Delete ${c.customer_name}`} onClick={() => setDeleteCustomer(c)}>Delete</Button>}
+                        {<Button size="small" variant="outlined" color="error" startIcon={<DeleteOutlineIcon />} aria-label={`Delete ${c.customer_name}`} onClick={() => setDeleteCustomer(c)}>Delete customer</Button>}
                         {canRecord && (c.ledger.balance_due > 0 || c.ledger.refund_due > 0) && (
                           <Button size="small" variant="outlined" onClick={() => setDrawer(c)}>
                             Record payment / refund

@@ -19,6 +19,7 @@ const tenant = (req) => {
   return id;
 };
 module.exports = {
+  permanent:wrap(async(req,res)=>res.json({success:true,data:await deletion.permanentlyDelete(req.db,req.params.id,req.user)})),
   preview: wrap(async (req, res) =>
     res.json({
       success: true,

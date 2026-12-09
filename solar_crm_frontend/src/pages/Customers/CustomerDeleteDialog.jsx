@@ -1,22 +1,12 @@
 import { useEffect, useState } from 'react';
-import {
-  Alert,
-  Box,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Stack,
-  TextField,
-  Typography,
-} from '@mui/material';
+import { Alert, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, Stack, TextField, Typography } from '@mui/material';
 import api from '../../api/axios';
-
 export async function downloadCustomerExport(id, format) {
   const response = await api.get(`/customers/${id}/export`, {
-    params: { format },
-    responseType: 'blob',
+    params: {
+      format
+    },
+    responseType: 'blob'
   });
   const url = URL.createObjectURL(response.data);
   const link = document.createElement('a');
@@ -25,143 +15,60 @@ export async function downloadCustomerExport(id, format) {
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-
-export default function CustomerDeleteDialog({ customer, onClose, onDeleted }) {
-  const [preview, setPreview] = useState(null);
-  const [name, setName] = useState('');
-  const [reason, setReason] = useState('');
-  const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
-  const load = async () => {
-    setError('');
-    setPreview(null);
-    try {
-      const r = await api.get(`/customers/${customer.id}/delete-preview`);
-      setPreview(r.data.data);
-    } catch (e) {
-      setError(e.response?.data?.message || 'Deletion preview could not load.');
-    }
-  };
+export default function CustomerDeleteDialog({
+  customer,
+  onClose,
+  onDeleted
+}) {
+  const [preview, setPreview] = useState(null),
+    [error, setError] = useState(''),
+    [busy, setBusy] = useState(false);
   useEffect(() => {
-    load();
-  }, [customer.id]); // eslint-disable-line react-hooks/exhaustive-deps
+    let active = true;
+    api.get(`/customers/${customer.id}/delete-preview`).then(r => {
+      if (active) setPreview(r.data.data);
+    }).catch(e => {
+      if (active) setError(e.response?.data?.message || 'Could not load customer. Please reopen and retry.');
+    });
+    return () => {
+      active = false;
+    };
+  }, [customer.id]);
   const remove = async () => {
     setBusy(true);
     setError('');
     try {
-      await api.delete(`/customers/${customer.id}`, {
-        data: { confirm_name: name, reason, preview_token: preview.preview_token },
-      });
+      await api.delete(`/customers/${customer.id}`);
       onDeleted();
     } catch (e) {
-      setError(
-        e.response?.data?.message ||
-          'Deletion was not confirmed. Refresh the preview before retrying.'
-      );
-      if (e.response?.status === 409) setPreview(null);
+      setError(e.response?.data?.message || 'Could not delete customer. Please retry.');
     } finally {
       setBusy(false);
     }
   };
-  return (
-    <Dialog open onClose={() => !busy && onClose()} fullWidth maxWidth="sm">
-      <DialogTitle>Delete customer</DialogTitle>
-      <DialogContent dividers>
-        <Alert severity="warning" sx={{ mb: 2 }}>
-          The customer and linked records will leave all active workspaces. Restore is available for
-          30 days. After that, records and uploaded files are permanently purged.
-        </Alert>
-        {error && (
-          <Alert severity="error" sx={{ mb: 2 }}>
-            {error}
-          </Alert>
-        )}
-        {!preview ? (
-          <Button disabled={busy} onClick={load}>
-            Load / refresh preview
-          </Button>
-        ) : (
-          <>
-            <Typography fontWeight={700} sx={{ mb: 1 }}>
-              {preview.customer_name}
-            </Typography>
-            <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 1, mb: 2 }}>
-              {Object.entries(preview.counts)
-                .filter(([k]) => k !== 'other_records')
-                .map(([label, value]) => (
-                  <Box key={label} sx={{ p: 1, bgcolor: '#F8FAFC', borderRadius: 1 }}>
-                    <Typography variant="caption" sx={{ textTransform: 'capitalize' }}>
-                      {label.replaceAll('_', ' ')}
-                    </Typography>
-                    <Typography fontWeight={700}>{value}</Typography>
-                  </Box>
-                ))}
-            </Box>
-            {preview.financial_warning && (
-              <Alert severity="error" sx={{ mb: 2 }}>
-                Financial records will be deleted. Export your records before continuing.
-              </Alert>
-            )}
-            <Stack direction="row" useFlexGap sx={{ gap: 1, flexWrap: 'wrap', mb: 2 }}>
-              {['csv', 'zip'].map((format) => (
-                <Button
-                  key={format}
-                  variant="outlined"
-                  disabled={busy}
-                  onClick={async () => {
-                    setBusy(true);
-                    try {
-                      await downloadCustomerExport(customer.id, format);
-                    } catch {
-                      setError('Export failed. Retry before deleting.');
-                    } finally {
-                      setBusy(false);
-                    }
-                  }}
-                >
-                  Export {format.toUpperCase()}
-                </Button>
-              ))}
-            </Stack>
-            <Alert severity="info" sx={{ mb: 2 }}>
-              Stock quantities will stay unchanged. Existing stock transactions remain without
-              customer links or personal details.
-            </Alert>
-            <TextField
-              fullWidth
-              required
-              label={`Type customer name exactly: ${preview.customer_name}`}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              sx={{ mb: 2 }}
-            />
-            <TextField
-              fullWidth
-              
-              multiline
-              minRows={2}
-              label="Reason (optional)"
-              helperText="Do not include personal information. The reason is removed at permanent purge."
-              value={reason}
-              onChange={(e) => setReason(e.target.value)}
-              slotProps={{ htmlInput: { maxLength: 1000 } }}
-            />
-          </>
-        )}
-      </DialogContent>
-      <DialogActions sx={{ p: 2 }}>
-        <Button disabled={busy} onClick={onClose}>
-          Cancel
-        </Button>
-        <Button
-          color="error"
-          variant="contained"
-          disabled={busy || !preview || name !== preview.customer_name}
-          onClick={remove}
-        >
-          {busy ? 'Processing…' : 'Move to recycle bin'}
-        </Button>
-      </DialogActions>
-    </Dialog>
-  );
+  return <Dialog open fullWidth maxWidth="xs" onClose={() => !busy && onClose()} slotProps={{
+    paper: {
+      sx: {
+        borderRadius: 3,
+        backgroundColor: "#FFFFFF",
+        backgroundImage: "none"
+      }
+    }
+  }}>
+ <DialogTitle sx={{
+      fontWeight: 800
+    }}>Delete customer</DialogTitle><DialogContent>
+ <Typography fontWeight={700} sx={{
+        mb: 1
+      }}>{customer.customer_name}</Typography>
+ <Typography>This customer will move to the recycle bin for 30 days.</Typography>
+ {preview && <Alert severity={preview.open_projects || preview.balance_due > 0 ? 'warning' : 'info'} sx={{
+        mt: 2
+      }}>{preview.open_projects ? 'Open project. ' : ''}{preview.balance_due > 0 ? `Rs. ${Number(preview.balance_due).toLocaleString('en-IN')} due. ` : ''}All records are kept.</Alert>}
+ {error && <Alert severity="error" sx={{
+        mt: 2
+      }}>{error}</Alert>}
+ </DialogContent><DialogActions sx={{
+      p: 2
+    }}><Button disabled={busy} onClick={onClose}>Cancel</Button><Button variant="contained" color="error" disabled={busy || !preview} onClick={remove}>{busy ? 'Deleting...' : 'Delete'}</Button></DialogActions></Dialog>;
 }

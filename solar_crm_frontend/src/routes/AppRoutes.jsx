@@ -293,6 +293,8 @@ const AppRoutes = () => {
 </Route></Route>
 <Route element={<PrivateRoute allowedRoles={["Application Manager"]} />}>
 <Route element={<SubscriptionGuard><AdminLayout /></SubscriptionGuard>}>
+<Route path="/applications/customers" element={<CustomersList/>}/>
+<Route path="/applications/customers/:id" element={<CustomerDetail/>}/>
 <Route path="/applications/dashboard" element={<RoleDashboardWorkspace><PortalDashboard/></RoleDashboardWorkspace>}/>
 <Route path="/applications/projects" element={<ProjectsList/>}/>
 <Route path="/applications/projects/:id" element={<ProjectDetail/>}/>

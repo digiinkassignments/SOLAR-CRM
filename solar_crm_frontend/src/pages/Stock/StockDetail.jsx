@@ -1,3 +1,6 @@
+import StockTransactionDialog from './components/StockTransactionDialog';
+import {useAuth} from '../../context/AuthContext';
+import {portalRole} from '../../utils/portalRoles';
 import StockWorkspace from "./StockWorkspace";
 import { uiColors } from '../../theme/tokens';
 import useWorkspaceNavigate from "../../hooks/useWorkspaceNavigate";
@@ -58,6 +61,8 @@ const COLORS = {
 };
 
 const StockDetail = () => {
+ const {user}=useAuth();const canEditTransaction=Number(user?.role_id)===1||portalRole(user)==='finance';
+ const [selectedTransaction,setSelectedTransaction]=useState(null);
   const { id } = useParams();
   const navigate = useWorkspaceNavigate();
 
@@ -471,13 +476,13 @@ const StockDetail = () => {
                 <TableCell sx={{ color: "#FFFFFF", fontWeight: 700, fontSize: "0.8125rem" }}>Total Value</TableCell>
                 <TableCell sx={{ color: "#FFFFFF", fontWeight: 700, fontSize: "0.8125rem" }}>Reference / Vendor</TableCell>
                 <TableCell sx={{ color: "#FFFFFF", fontWeight: 700, fontSize: "0.8125rem" }}>Performed By</TableCell>
-                <TableCell sx={{ color: "#FFFFFF", fontWeight: 700, fontSize: "0.8125rem" }}>Date</TableCell>
+                <TableCell sx={{ color: "#FFFFFF", fontWeight: 700, fontSize: "0.8125rem" }}>Date</TableCell><TableCell>Actions</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
               {(item.transactions || []).map((txn) => (
                 <TableRow key={txn.id} hover sx={{ "&:hover": { bgcolor: COLORS.primarySoft } }}>
-                  <TableCell sx={{ fontWeight: 700, color: COLORS.info, fontSize: "0.8125rem" }}>{txn.transaction_number}</TableCell>
+                  <TableCell sx={{ fontWeight: 700, color: COLORS.info, fontSize: "0.8125rem" }}>{txn.transaction_number}{Number(txn.edit_version)>0&&<Chip label="Edited" size="small" sx={{ml:1}}/>}</TableCell>
                   <TableCell>
                     <Chip
                       label={txn.transaction_type}
@@ -499,15 +504,15 @@ const StockDetail = () => {
                     <Typography variant="caption" display="block" sx={{ fontWeight: 600, color: "#111827" }}>
                       {txn.reference_type} {txn.reference_number ? `(${txn.reference_number})` : ""}
                     </Typography>
-                    {txn.vendor_name && <Typography variant="caption" sx={{ color: "#111827", fontSize: "0.72rem" }}>{txn.vendor_name}</Typography>}
+                    {txn.customer_name&&<Typography variant="body2">{txn.customer_name}</Typography>}{txn.vendor_name && <Typography variant="caption" sx={{ color: "#111827", fontSize: "0.72rem" }}>{txn.vendor_name}</Typography>}
                   </TableCell>
                   <TableCell sx={{ fontSize: "0.8125rem" }}>{txn.user_name || "Admin"}</TableCell>
-                  <TableCell sx={{ fontSize: "0.78rem", color: COLORS.textSecondary }}>{new Date(txn.created_at).toLocaleString()}</TableCell>
+                  <TableCell sx={{ fontSize: "0.78rem", color: COLORS.textSecondary }}>{new Date(txn.created_at).toLocaleString()}</TableCell><TableCell><Button size="small" onClick={()=>setSelectedTransaction({...txn,item_name:item.name,item_code:item.item_code,item_unit:item.unit,created_by_name:txn.user_name})}>Details</Button>{canEditTransaction&&<Button size="small" variant="outlined" onClick={()=>setSelectedTransaction({...txn,item_name:item.name,item_code:item.item_code,item_unit:item.unit,created_by_name:txn.user_name,startEditing:true})}>Edit</Button>}</TableCell>
                 </TableRow>
               ))}
               {(!item.transactions || item.transactions.length === 0) && (
                 <TableRow>
-                  <TableCell colSpan={9} align="center" sx={{ py: 3, color: COLORS.textMuted }}>
+                  <TableCell colSpan={10} align="center" sx={{ py: 3, color: COLORS.textMuted }}>
                     No stock transactions recorded for this item yet.
                   </TableCell>
                 </TableRow>
@@ -596,9 +601,10 @@ const StockDetail = () => {
         />
       )}
 
+{selectedTransaction&&<StockTransactionDialog transaction={selectedTransaction} canEdit={canEditTransaction} onClose={()=>setSelectedTransaction(null)} onSaved={()=>{setSelectedTransaction(null);fetchItemDetail();toast.success('Stock transaction updated');}}/>}
       {/* Stock IN Modal */}
       {stockInModalOpen && (
-        <StockInModal
+      <StockInModal
           open={stockInModalOpen}
           onClose={() => setStockInModalOpen(false)}
           onSuccess={fetchItemDetail}

@@ -11,6 +11,7 @@ const getCustomers = async (req, res) => {
       city: req.query.city,
       requirement: req.query.requirement,
       role_id: req.user?.role_id,
+      portal_role: req.user?.portal_role,
       user_id: req.user?.id,
     };
 

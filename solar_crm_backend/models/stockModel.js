@@ -216,7 +216,7 @@ const generateItemCode = async (db, categoryId) => {
   const [rows] = await db.query("SELECT COUNT(*) AS total FROM stock_items");
   const nextNum = (rows[0]?.total || 0) + 1001;
   let code = `${prefix}-${nextNum}`;
-  
+
   // Check uniqueness
   const [existing] = await db.query("SELECT id FROM stock_items WHERE item_code = ?", [code]);
   if (existing.length > 0) {
@@ -379,7 +379,7 @@ const getItems = async (db = defaultDb, filters = {}) => {
   queryParams.push(parseInt(limit), offset);
 
   const sql = `
-    SELECT 
+    SELECT
       i.*,
       IFNULL(c.name, 'General') AS category_name,
       LOWER(REPLACE(IFNULL(c.name, 'general'), ' ', '-')) AS category_slug,
@@ -421,8 +421,9 @@ const getItems = async (db = defaultDb, filters = {}) => {
 
 const getItemById = async (db = defaultDb, id) => {
   await ensureStockTables(db);
+  await require('../services/stockCorrections').ensure(db);
   const sql = `
-    SELECT 
+    SELECT
       i.*,
       IFNULL(c.name, 'General') AS category_name,
       LOWER(REPLACE(IFNULL(c.name, 'general'), ' ', '-')) AS category_slug,
@@ -445,8 +446,9 @@ const getItemById = async (db = defaultDb, id) => {
 
   // Fetch recent transactions for this item
   const [transactions] = await db.query(
-    `SELECT t.*, u.full_name AS user_name 
+    `SELECT t.*,CASE WHEN LOWER(cust.status) IN ('archived','deleted') THEN 'Customer deleted' ELSE cust.customer_name END AS customer_name, u.full_name AS user_name
      FROM stock_transactions t
+     LEFT JOIN customers cust ON cust.id=t.customer_id
      LEFT JOIN users u ON t.created_by = u.id
      WHERE t.item_id = ?
      ORDER BY t.created_at DESC
@@ -476,7 +478,7 @@ const getItemByCodeOrBarcode = async (db = defaultDb, rawCode) => {
 
   // 1. Exact match on item_code or barcode (case-insensitive)
   const exactSql = `
-    SELECT 
+    SELECT
       i.*,
       IFNULL(c.name, 'General') AS category_name,
       LOWER(REPLACE(IFNULL(c.name, 'general'), ' ', '-')) AS category_slug,
@@ -501,7 +503,7 @@ const getItemByCodeOrBarcode = async (db = defaultDb, rawCode) => {
 
   // 2. Partial match if barcode/code is embedded inside QR text or SKU
   const likeSql = `
-    SELECT 
+    SELECT
       i.*,
       c.name AS category_name,
       c.slug AS category_slug,
@@ -728,8 +730,7 @@ const bulkDeleteItems = async (db = defaultDb, ids) => {
   return { total: ids.length, softDeleted, hardDeleted };
 };
 
-const createTransaction = async (db = defaultDb, txnData, userId) => {
-  await ensureStockTables(db);
+const legacyCreateTransaction = async (db = defaultDb, txnData, userId) => {
 
   const {
     item_id,
@@ -758,8 +759,8 @@ const createTransaction = async (db = defaultDb, txnData, userId) => {
   const item = itemRows[0];
   const curStock = Number(item.current_stock);
   const curReserved = Number(item.reserved_stock);
-  const curPrice = unit_price !== undefined && unit_price !== null && unit_price !== "" 
-    ? Number(unit_price) 
+  const curPrice = unit_price !== undefined && unit_price !== null && unit_price !== ""
+    ? Number(unit_price)
     : Number(item.unit_price);
 
   let qtyBefore = curStock;
@@ -844,6 +845,11 @@ const createTransaction = async (db = defaultDb, txnData, userId) => {
   };
 };
 
+const createTransaction = async (db = defaultDb, data, userId) => {
+ await ensureStockTables(db);
+ return require('../services/stockCorrections').create(db,data,userId,legacyCreateTransaction);
+};
+
 // Quick Stock IN via Barcode / QR Code
 const quickScanStockIn = async (db = defaultDb, payload, userId) => {
   await ensureStockTables(db);
@@ -896,6 +902,7 @@ const quickScanStockIn = async (db = defaultDb, payload, userId) => {
 
 const getTransactions = async (db = defaultDb, filters = {}) => {
   await ensureStockTables(db);
+  await require('../services/stockCorrections').ensure(db);
   const {
     item_id,
     transaction_type,
@@ -937,8 +944,8 @@ const getTransactions = async (db = defaultDb, filters = {}) => {
 
   if (search && search.trim()) {
     const s = `%${search.trim()}%`;
-    whereClauses.push("(i.name LIKE ? OR i.item_code LIKE ? OR t.transaction_number LIKE ? OR t.reference_number LIKE ? OR t.vendor_name LIKE ?)");
-    queryParams.push(s, s, s, s, s);
+    whereClauses.push("(i.name LIKE ? OR i.item_code LIKE ? OR t.transaction_number LIKE ? OR t.reference_number LIKE ? OR t.vendor_name LIKE ? OR cust.customer_name LIKE ?)");
+    queryParams.push(s, s, s, s, s, s);
   }
 
   const whereSql = whereClauses.join(" AND ");
@@ -946,8 +953,9 @@ const getTransactions = async (db = defaultDb, filters = {}) => {
   queryParams.push(parseInt(limit), offset);
 
   const sql = `
-    SELECT 
+    SELECT
       t.*,
+      CASE WHEN LOWER(cust.status) IN ('archived','deleted') THEN 'Customer deleted' ELSE cust.customer_name END AS customer_name,
       i.name AS item_name,
       i.item_code,
       i.brand AS item_brand,
@@ -958,6 +966,7 @@ const getTransactions = async (db = defaultDb, filters = {}) => {
       c.icon AS category_icon,
       u.full_name AS created_by_name
     FROM stock_transactions t
+    LEFT JOIN customers cust ON cust.id=t.customer_id
     JOIN stock_items i ON t.item_id = i.id
     LEFT JOIN stock_categories c ON i.category_id = c.id
     LEFT JOIN users u ON t.created_by = u.id
@@ -971,6 +980,7 @@ const getTransactions = async (db = defaultDb, filters = {}) => {
   const countSql = `
     SELECT COUNT(*) AS total
     FROM stock_transactions t
+    LEFT JOIN customers cust ON cust.id=t.customer_id
     JOIN stock_items i ON t.item_id = i.id
     WHERE ${whereSql}
   `;
@@ -1009,7 +1019,7 @@ const getAlerts = async (db = defaultDb, filters = {}) => {
   const whereSql = whereClauses.join(" AND ");
 
   const sql = `
-    SELECT 
+    SELECT
       a.*,
       i.name AS item_name,
       i.item_code,
@@ -1049,7 +1059,7 @@ const getStockReport = async (db = defaultDb) => {
 
   // Total items, stock value, stock with GST
   const [overall] = await db.query(`
-    SELECT 
+    SELECT
       COUNT(*) AS total_items,
       SUM(current_stock) AS total_quantity,
       SUM(current_stock * unit_price) AS total_valuation,
@@ -1066,7 +1076,7 @@ const getStockReport = async (db = defaultDb) => {
   let categories = [];
   try {
     const [catRows] = await db.query(`
-      SELECT 
+      SELECT
         c.id AS category_id,
         c.name AS category_name,
         LOWER(REPLACE(c.name, ' ', '-')) AS category_slug,
@@ -1087,7 +1097,7 @@ const getStockReport = async (db = defaultDb) => {
   let topItems = [];
   try {
     const [topRows] = await db.query(`
-      SELECT 
+      SELECT
         i.id, i.item_code, i.name, i.brand, i.current_stock, i.unit_price, i.unit,
         (i.current_stock * i.unit_price) AS valuation,
         IFNULL(c.name, 'General') AS category_name
@@ -1209,23 +1219,21 @@ const bulkImportItems = async (db = defaultDb, items = [], userId) => {
 
         if (existingItemRows.length > 0) {
           const existing = existingItemRows[0];
-          const updatedStock = (Number(existing.current_stock) || 0) + currentStock;
+          if(currentStock<0) throw new Error('Import stock quantity cannot be negative.');
           const updatedPrice = unitPrice > 0 ? unitPrice : existing.unit_price;
 
           await db.query(
-            `UPDATE stock_items SET 
-              is_active = 1, 
-              current_stock = ?, 
-              unit_price = ?, 
+            `UPDATE stock_items SET
+              is_active = 1,
+              unit_price = ?,
               name = COALESCE(NULLIF(?, ''), name),
               category_id = COALESCE(?, category_id),
               brand = COALESCE(NULLIF(?, ''), brand),
               model = COALESCE(NULLIF(?, ''), model),
               unit = COALESCE(NULLIF(?, ''), unit),
-              updated_at = NOW() 
+              updated_at = NOW()
              WHERE id = ?`,
             [
-              updatedStock,
               updatedPrice,
               String(raw.name || "").trim(),
               categoryId,
@@ -1237,17 +1245,10 @@ const bulkImportItems = async (db = defaultDb, items = [], userId) => {
           );
 
           if (currentStock > 0) {
-            const txnNum = await generateTransactionNumber(db);
-            const totalVal = currentStock * updatedPrice;
-            await db.query(
-              `INSERT INTO stock_transactions (
-                transaction_number, item_id, transaction_type, quantity,
-                quantity_before, quantity_after, unit_price, total_value,
-                reference_type, notes, created_by
-              ) VALUES (?, ?, 'IN', ?, ?, ?, ?, ?, 'PURCHASE', 'Bulk Import Stock Addition', ?)`,
-              [txnNum, existing.id, currentStock, existing.current_stock, updatedStock, updatedPrice, totalVal, userId || null]
-            );
+            await createTransaction(db,{item_id:existing.id,transaction_type:'IN',quantity:currentStock,unit_price:updatedPrice,reference_type:'PURCHASE',notes:'Bulk Import Stock Addition'},userId);
           }
+          const [[latest]]=await db.query('SELECT current_stock FROM stock_items WHERE id=?',[existing.id]);
+          const updatedStock=Number(latest.current_stock);
 
           createdItems.push({ id: existing.id, item_code: itemCode, updated: true, current_stock: updatedStock });
           successCount++;

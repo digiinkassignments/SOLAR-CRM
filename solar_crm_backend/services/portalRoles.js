@@ -1,4 +1,4 @@
-﻿const PORTAL_NAMES = Object.freeze({
+const PORTAL_NAMES = Object.freeze({
   Finance: 'finance',
   'Application Manager': 'application-manager',
 });
@@ -25,6 +25,7 @@ const permissions = {
     'customers:edit',
   ],
   'application-manager': [
+    'customers:view',
     'dashboard:view',
     'projects:view',
     'projects:edit',
@@ -86,6 +87,7 @@ function allowed(role, method, pathname) {
     if (/^\/api\/(stock|quotations|invoices|customers|calculator)(?:\/|$)/.test(p)) return true;
     if (read && /^\/api\/quotation-governance\/(pending|\d+\/revisions)$/.test(p)) return true;
   }
+  if(role==='application-manager' && ((read && /^\/api\/customers(?:\/\d+(?:\/(?:delete-preview|collections))?|\/directory)?$/.test(p)) || (method==='DELETE' && /^\/api\/customers\/\d+$/.test(p)))) return true;
   if (role === 'application-manager' && /^\/api\/(subsidy|loans)(?:\/|$)/.test(p)) return true;
   if (role === 'application-manager' && read && /^\/api\/projects(?:\/|$)/.test(p)) return true;
   if (role === 'application-manager') {

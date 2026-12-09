@@ -1,3 +1,6 @@
+import StockTransactionDialog from './components/StockTransactionDialog';
+import {useAuth} from '../../context/AuthContext';
+import {portalRole} from '../../utils/portalRoles';
 import StockWorkspace from "./StockWorkspace";
 import useWorkspaceNavigate from "../../hooks/useWorkspaceNavigate";
 import React, { useState, useEffect, useCallback } from "react";
@@ -23,11 +26,16 @@ const API_BASE_URL =
   "http://localhost:5000";
 
 const StockTransactions = () => {
+  const {user}=useAuth();
+  const canEdit=Number(user?.role_id)===1||portalRole(user)==='finance';
+  const [selected,setSelected]=useState(null);
+  const [refresh,setRefresh]=useState(0);
   const navigate = useWorkspaceNavigate();
   const [searchParams] = useSearchParams();
 
   const itemIdParam = searchParams.get("item_id") || "";
 
+  useEffect(()=>{ if(refresh) fetchTransactions(); },[refresh]);
   const [loading, setLoading] = useState(true);
   const [transactions, setTransactions] = useState([]);
   const [totalCount, setTotalCount] = useState(0);
@@ -314,14 +322,14 @@ const StockTransactions = () => {
               <TableCell sx={{ color: "#FFFFFF", fontWeight: 700 }}>Total Value</TableCell>
               <TableCell sx={{ color: "#FFFFFF", fontWeight: 700 }}>Reference / Vendor</TableCell>
               <TableCell sx={{ color: "#FFFFFF", fontWeight: 700 }}>User</TableCell>
-              <TableCell sx={{ color: "#FFFFFF", fontWeight: 700 }}>Date & Time</TableCell>
+              <TableCell sx={{ color: "#FFFFFF", fontWeight: 700 }}>Date & Time</TableCell><TableCell sx={{color:"#FFFFFF",fontWeight:700}}>Actions</TableCell>
             </TableRow>
           </TableHead>
           <TableBody>
             {transactions.map((txn) => (
               <TableRow key={txn.id} hover>
                 <TableCell sx={{ fontWeight: 700, color: "#3B82F6" }}>
-                  {txn.transaction_number}
+                  {txn.transaction_number}{Number(txn.edit_version)>0&&<Chip size="small" label="Edited" sx={{ml:1}}/>}
                 </TableCell>
                 <TableCell>
                   <Box sx={{ display: "flex", alignItems: "center", gap: 1, minWidth:0 }}>
@@ -360,15 +368,16 @@ const StockTransactions = () => {
                   <Typography variant="caption" display="block" sx={{ fontWeight: 600 }}>
                     {txn.reference_type} {txn.reference_number ? `(${txn.reference_number})` : ""}
                   </Typography>
-                  {txn.vendor_name && <Typography variant="caption" color="textSecondary">{txn.vendor_name}</Typography>}
+                  {txn.customer_name && <Typography variant="body2">{txn.customer_name}</Typography>}{txn.vendor_name && <Typography variant="caption" color="textSecondary">{txn.vendor_name}</Typography>}
                 </TableCell>
                 <TableCell>{txn.created_by_name || "Admin"}</TableCell>
                 <TableCell><Typography>{new Date(txn.created_at).toLocaleDateString("en-IN")}</Typography><Typography color="text.secondary">{new Date(txn.created_at).toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"})}</Typography></TableCell>
+                <TableCell><Button size="small" onClick={()=>setSelected(txn)}>Details</Button>{canEdit&&<Button size="small" variant="outlined" onClick={()=>setSelected({...txn,startEditing:true})}>Edit</Button>}</TableCell>
               </TableRow>
             ))}
             {transactions.length === 0 && !loading && (
               <TableRow>
-                <TableCell colSpan={10} align="center" sx={{ py: 4, color: "#94A3B8" }}>
+                <TableCell colSpan={11} align="center" sx={{ py: 4, color: "#94A3B8" }}>
                   No transaction logs match the selected filters.
                 </TableCell>
               </TableRow>
@@ -377,6 +386,7 @@ const StockTransactions = () => {
         </Table>
       </TableContainer>
 
+      {selected&&<StockTransactionDialog transaction={selected} canEdit={canEdit} onClose={()=>setSelected(null)} onSaved={()=>{setSelected(null);setRefresh(v=>v+1);toast.success('Stock transaction updated');}}/>}
       {/* Pagination */}
       {Math.ceil(totalCount / 25) > 1 && (
         <Box sx={{ mt: 3, display: "flex", justifyContent: "center" }}>

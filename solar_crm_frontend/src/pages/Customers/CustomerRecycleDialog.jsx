@@ -40,13 +40,14 @@ export default function CustomerRecycleDialog({ onClose, onRestored }) {
       setBusy(false);
     }
   };
+  const permanent=async(id)=>{if(!window.confirm('Permanently remove this customer from the recycle bin? Financial records are kept.'))return;setBusy(true);try{await api.delete(`/customers/recycle-bin/${id}`);await load();}catch(e){setError(e.response?.data?.message||'Could not complete deletion.');}finally{setBusy(false);}};
   return (
     <Dialog open fullWidth maxWidth="sm" onClose={() => !busy && onClose()}>
       <DialogTitle>Customer recycle bin</DialogTitle>
       <DialogContent dividers>
         <Alert severity="info" sx={{ mb: 2 }}>
           Restore within 30 days. Names and contact details are hidden here. After expiry, the
-          background job permanently purges data and files.
+          recovery expires; financial records and linked projects remain unchanged.
         </Alert>
         {error && (
           <Alert severity="error" sx={{ mb: 2 }}>
@@ -61,18 +62,15 @@ export default function CustomerRecycleDialog({ onClose, onRestored }) {
               <Typography variant="body2">
                 Deleted {dateLabel(row.deleted_at)} · Restore before {dateLabel(row.purge_after)}
               </Typography>
-              <Typography variant="caption">
-                {row.counts.projects} projects · {row.counts.invoices} invoices · {row.counts.files}{' '}
-                files
-              </Typography>
+              <Typography variant="caption">Linked projects and financial records are kept.</Typography>
               <Button
                 fullWidth
                 disabled={busy}
                 onClick={() => restore(row.customer_id)}
                 sx={{ mt: 1 }}
               >
-                Restore customer and linked records
-              </Button>
+                Restore customer
+              </Button><Button fullWidth color="error" disabled={busy} onClick={()=>permanent(row.customer_id)}>Permanently delete</Button>
             </Paper>
           ))}
         </Stack>

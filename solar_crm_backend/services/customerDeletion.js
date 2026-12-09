@@ -387,124 +387,31 @@ async function checkScope(db, snap, user) {
 }
 async function preview(db, id, user, tenant) {
   await require('./customerWorkspace').accessibleCustomer(db, id, user);
-  const snapshot = await collect(db, id, tenant);
-  await checkScope(db, snapshot, user);
-  return {
-    counts: snapshot.counts,
-    preview_token: fingerprint(snapshot),
-    financial_warning: snapshot.counts.invoices > 0 || snapshot.counts.payments > 0,
-    customer_name: snapshot.rows.customers[0].customer_name,
-  };
-}
-function authorize(user) {
-  if (![1, 2].includes(Number(user.role_id)))
-    fail('Only Admins and Managers can delete or restore customers.', 403);
+  const [[customer]] = await db.query('SELECT * FROM customers WHERE id=?', [id]);
+  const [projects] = await db.query("SELECT id FROM projects WHERE customer_id=? AND is_deleted=0 AND LOWER(stage) NOT IN ('completed','closed','cancelled','handover')", [id]);
+  const opening=await require('./customerOpening').records(db,[Number(id)]);
+  const ledger = await require('./customerLedger').getMany(db, [customer],opening);
+  return { customer_name: customer.customer_name, open_projects: projects.length,
+    balance_due: Number(ledger.get(Number(id))?.balance_due || ledger.get(Number(id))?.outstanding || 0) };
 }
 async function archive(db, id, body, user, tenant) {
-  authorize(user);
+  await require('./customerWorkspace').ensure(db);
   await ensure(db);
   await require('./customerWorkspace').accessibleCustomer(db, id, user);
-  if (
-    (body.reason != null && typeof body.reason !== 'string') ||
-    String(body.reason || '').length > 1000
-  )
-    fail('Reason must be at most 1000 characters.');
-  const c = await db.getConnection(),
-    token = crypto.randomUUID();
-  let snap,
-    committed = false,
-    cleanRollback = false;
+  const c = await db.getConnection();
   try {
     await c.beginTransaction();
-    await c.query('SELECT id FROM customers WHERE id=? FOR UPDATE', [id]);
-    snap = await collect(c, id, tenant, true);
-    await checkScope(c, snap, user);
-
-    if (body.confirm_name !== snap.rows.customers[0].customer_name)
-      fail('Type the exact customer name to confirm.');
-    if (body.preview_token !== fingerprint(snap))
-      fail('Linked records changed. Refresh the deletion preview and export again.', 409);
-    await verifyFiles(c, snap);
-    snap.reason = String(body.reason || '').trim();
-    await fs.mkdir(path.join(archiveRoot, token), { recursive: true, mode: 0o700 });
-    // Persist a recovery journal before moving any files. Outside the public uploads root.
-    await fs.writeFile(path.join(archiveRoot, token, 'journal.enc'), seal(snap), { mode: 0o600 });
-    for (const [index, relative] of snap.files.entries()) {
-      try {
-        await fs.rename(path.join(root, relative), path.join(archiveRoot, token, String(index)));
-      } catch (e) {
-        if (e.code !== 'ENOENT') throw e;
-      }
-    }
-    for (const [table, rows] of Object.entries(snap.detached))
-      for (const row of rows) {
-        const p = predicate(table, row, snap.meta.tables);
-        const cols = snap.meta.tables[table].filter(
-          (col) =>
-            col.pk !== 'PRI' &&
-            (refs[col.col] ||
-              col.col === 'reference_id' ||
-              /customer.*name|phone|mobile|email|remark|notes|description|reference|metadata/i.test(
-                col.col
-              ))
-        );
-        const changes = cols.map(
-          (col) =>
-            `${ident(col.col)}=${col.nullable === 'YES' ? 'NULL' : /id$/.test(col.col) ? '0' : "''"}`
-        );
-        if (changes.length)
-          await c.query(`UPDATE ${ident(table)} SET ${changes.join(',')} WHERE ${p.sql}`, p.params);
-      }
-    // Break nullable cycles only inside the captured graph; quantities never change.
-    for (const f of snap.meta.foreign) {
-      if (
-        !snap.rows[f.tbl] ||
-        !snap.rows[f.parent] ||
-        !snap.meta.tables[f.tbl]?.some((col) => col.col === f.col && col.nullable === 'YES')
-      )
-        continue;
-      for (const row of snap.rows[f.tbl]) {
-        const p = predicate(f.tbl, row, snap.meta.tables);
-        await c.query(`UPDATE ${ident(f.tbl)} SET ${ident(f.col)}=NULL WHERE ${p.sql}`, p.params);
-      }
-    }
-    let pending = Object.keys(snap.rows);
-    while (pending.length) {
-      const next = [];
-      let progress = false;
-      for (const table of pending) {
-        try {
-          for (const row of snap.rows[table]) {
-            const p = predicate(table, row, snap.meta.tables);
-            await c.query(`DELETE FROM ${ident(table)} WHERE ${p.sql}`, p.params);
-          }
-          progress = true;
-        } catch (e) {
-          if (e.code === 'ER_ROW_IS_REFERENCED_2' || e.code === 'ER_ROW_IS_REFERENCED')
-            next.push(table);
-          else throw e;
-        }
-      }
-      if (!progress) fail('Linked records could not be safely archived. Nothing was deleted.', 409);
-      pending = next;
-    }
-    await c.query(
-      'INSERT INTO customer_recycle(customer_id,token,tenant_id,deleted_by,purge_after,counts_json,snapshot) VALUES (?,?,?,?,DATE_ADD(NOW(),INTERVAL 30 DAY),?,?)',
-      [id, token, tenant, user.id, JSON.stringify(snap.counts), seal(snap)]
-    );
+    await require('./customerWorkspace').accessibleCustomer(c,id,user);
+    const [[customer]] = await c.query('SELECT * FROM customers WHERE id=? FOR UPDATE', [id]);
+    if (!customer || ['archived','deleted'].includes(String(customer.status).toLowerCase())) fail('Customer not found.',404);
+    const snapshot = { mode:'soft-v1', status:customer.status, rows:{customers:[customer]}, files:[], counts:{projects:0,invoices:0,files:0} };
+    await c.query("UPDATE customers SET status='Archived' WHERE id=?",[id]);
+    await c.query('INSERT INTO customer_recycle(customer_id,token,tenant_id,deleted_by,purge_after,counts_json,snapshot) VALUES (?,?,?,?,DATE_ADD(NOW(),INTERVAL 30 DAY),?,?)',
+      [id,crypto.randomUUID(),tenant,user.id,JSON.stringify(snapshot.counts),seal(snapshot)]);
+    await c.query('INSERT INTO customer_deletion_audit(customer_id,deleted_by,deleted_at,counts_json) VALUES (?,?,NOW(),?)',[id,user.id,JSON.stringify({action:'soft-delete'})]);
     await c.commit();
-    committed = true;
-    return { customer_id: Number(id), undo_days: 30 };
-  } catch (e) {
-    await c.rollback();
-    if (snap && !committed) await restoreFiles(snap, token);
-    cleanRollback = true;
-    throw e;
-  } finally {
-    c.release();
-    if (!committed && cleanRollback)
-      await fs.rm(path.join(archiveRoot, token), { recursive: true, force: true });
-  }
+    return {customer_id:Number(id),undo_days:30};
+  } catch(e) { await c.rollback(); throw e; } finally { c.release(); }
 }
 async function verifyFiles(db, snap) {
   // Never move a shared company, stock or another customer's file into this bin.
@@ -581,7 +488,7 @@ async function restoreFiles(snap, token, moved = []) {
   }
 }
 async function list(db, user) {
-  authorize(user);
+  if (Number(user.role_id)!==1) fail('Only Super Admin can open the recycle bin.',403);
   await ensure(db);
   const [rows] = await db.query(
     'SELECT customer_id,deleted_by,deleted_at,purge_after,counts_json FROM customer_recycle WHERE purge_after>NOW()' +
@@ -596,7 +503,7 @@ async function list(db, user) {
   }));
 }
 async function restore(db, id, user) {
-  authorize(user);
+  if (Number(user.role_id)!==1) fail('Only Super Admin can restore customers.',403);
   await ensure(db);
   const c = await db.getConnection();
   let record,
@@ -612,6 +519,12 @@ async function restore(db, id, user) {
     if (!record || (Number(user.role_id) === 2 && Number(record.deleted_by) !== Number(user.id)))
       fail('Recoverable customer not found.', 404);
     snap = open(record.snapshot);
+    if (snap.mode === 'soft-v1') {
+      await c.query('UPDATE customers SET status=? WHERE id=?',[snap.status,id]);
+      await c.query('DELETE FROM customer_recycle WHERE customer_id=?',[id]);
+      await c.commit(); committed=true;
+      return { customer_id:Number(id) };
+    }
     const deferred = [];
     let pending = Object.keys(snap.rows);
     while (pending.length) {
@@ -699,6 +612,16 @@ async function restore(db, id, user) {
     c.release();
   }
 }
+async function permanentlyDelete(db,id,user) {
+ if(Number(user.role_id)!==1)fail('Only Super Admin can permanently delete customers.',403);
+ await ensure(db);const c=await db.getConnection();
+ try{await c.beginTransaction();const [[row]]=await c.query('SELECT * FROM customer_recycle WHERE customer_id=? FOR UPDATE',[id]);
+ if(!row)fail('Recycled customer not found.',404);
+ if(open(row.snapshot).mode!=='soft-v1')fail('Legacy archived records can only expire or be restored.',409);
+ await c.query("UPDATE customers SET status='Deleted' WHERE id=?",[id]);
+ await c.query('DELETE FROM customer_recycle WHERE customer_id=?',[id]);await c.commit();return {customer_id:Number(id)};
+ }catch(e){await c.rollback();throw e;}finally{c.release();}
+}
 async function purge(db) {
   await ensure(db);
   const c = await db.getConnection();
@@ -715,6 +638,11 @@ async function purge(db) {
       if (!record) {
         await c.rollback();
         continue;
+      }
+      if (open(record.snapshot).mode==='soft-v1') {
+        await c.query("UPDATE customers SET status='Deleted' WHERE id=?",[record.customer_id]);
+        await c.query('DELETE FROM customer_recycle WHERE customer_id=?',[record.customer_id]);
+        await c.commit(); continue;
       }
       await fs.rm(path.join(archiveRoot, record.token), { recursive: true, force: true });
       await c.query(
@@ -784,6 +712,7 @@ module.exports = {
   list,
   restore,
   purge,
+  permanentlyDelete,
   seal,
   open,
   ident,

@@ -24,24 +24,29 @@ test('Sales cannot widen directory access with all scope or customer type', asyn
   assert.doesNotMatch(result.sql, /OR c\.created_by\s*=/);
   assert.deepEqual(result.params, [17, 'Commercial']);
 });
-test('Manager sees company customers across categories; My Customers remains explicit', async () => {
+test('Manager remains own/team scoped across categories', async () => {
   const category = await query({ role_id: 2, requirement: 'Industrial' });
-  assert.doesNotMatch(category.sql, /manager_id|AND c.assigned_to/);
+  assert.match(category.sql, /manager_id=17/);
   assert.deepEqual(category.params, ['Industrial']);
   assert.deepEqual((await query({ role_id: 2, workspace_scope: 'all' })).params, []);
   assert.deepEqual((await query({ role_id: 2, workspace_scope: 'team' })).params, []);
   assert.deepEqual((await query({ role_id: 2, workspace_scope: 'mine' })).params, [17]);
 });
 
-test('Manager can read unassigned and other-team profiles without widening mutation access', async () => {
+test('Manager profile reads and writes enforce the same team scope', async () => {
   const workspace = require('../services/customerWorkspace');
   const queries = [];
   const db = {query: async (sql, params) => {queries.push({sql, params}); return [[{id: 9, lead_id: null}]];}};
   await workspace.accessibleCustomer(db, 9, {id: 17, role_id: 2}, {readOnly: true});
-  assert.doesNotMatch(queries.at(-1).sql, /manager_id|assigned_to/);
+  assert.match(queries.at(-1).sql, /manager_id=17/);
   await workspace.accessibleCustomer(db, 9, {id: 17, role_id: 2});
   assert.match(queries.at(-1).sql, /manager_id=17/);
   await workspace.accessibleCustomer(db, 9, {id: 18, role_id: 3}, {readOnly: true});
   assert.match(queries.at(-1).sql, /c.assigned_to=\?/);
   assert.deepEqual(queries.at(-1).params, [9, 18, 18]);
+});
+
+test('Finance ignores owner scope and role ID ownership rules', async()=>{
+ const result=await query({role_id:8,portal_role:'finance',workspace_scope:'mine'});
+ assert.doesNotMatch(result.sql,/manager_id|AND c.assigned_to/);assert.deepEqual(result.params,[]);
 });

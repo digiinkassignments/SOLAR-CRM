@@ -257,7 +257,7 @@ const getInvoices = async (filters = {}, db = defaultDb) => {
   await ensureInvoiceTables(db);
   const { search, payment_status, lead_id, quotation_id, role_id, user_id } = filters;
   let sql = `
-    SELECT inv.*, l.lead_code, u.full_name AS created_by_name
+    SELECT inv.*, CASE WHEN EXISTS(SELECT 1 FROM customers deleted_customer WHERE (deleted_customer.id=inv.customer_id OR deleted_customer.lead_id=inv.lead_id OR deleted_customer.id=(SELECT linked_lead.customer_id FROM leads linked_lead WHERE linked_lead.id=inv.lead_id)) AND LOWER(deleted_customer.status) IN ('archived','deleted')) THEN 'Customer deleted' ELSE inv.customer_name END AS customer_name, l.lead_code, u.full_name AS created_by_name
     FROM invoices inv
     LEFT JOIN leads l ON inv.lead_id = l.id
     LEFT JOIN users u ON inv.created_by = u.id
@@ -304,7 +304,7 @@ const getInvoices = async (filters = {}, db = defaultDb) => {
 const getInvoiceById = async (id, db = defaultDb) => {
   await ensureInvoiceTables(db);
   const [rows] = await db.query(
-    `SELECT inv.*, l.lead_code, q.quotation_number, u.full_name AS created_by_name
+    `SELECT inv.*, CASE WHEN EXISTS(SELECT 1 FROM customers deleted_customer WHERE (deleted_customer.id=inv.customer_id OR deleted_customer.lead_id=inv.lead_id OR deleted_customer.id=(SELECT linked_lead.customer_id FROM leads linked_lead WHERE linked_lead.id=inv.lead_id)) AND LOWER(deleted_customer.status) IN ('archived','deleted')) THEN 'Customer deleted' ELSE inv.customer_name END AS customer_name, l.lead_code, q.quotation_number, u.full_name AS created_by_name
      FROM invoices inv
      LEFT JOIN leads l ON inv.lead_id = l.id
      LEFT JOIN quotations q ON inv.quotation_id = q.id
@@ -327,7 +327,7 @@ const getInvoiceById = async (id, db = defaultDb) => {
 const getInvoiceByToken = async (token, db = defaultDb) => {
   await ensureInvoiceTables(db);
   const [rows] = await db.query(
-    `SELECT inv.*, q.quotation_number
+    `SELECT inv.*, CASE WHEN EXISTS(SELECT 1 FROM customers deleted_customer WHERE (deleted_customer.id=inv.customer_id OR deleted_customer.lead_id=inv.lead_id OR deleted_customer.id=(SELECT linked_lead.customer_id FROM leads linked_lead WHERE linked_lead.id=inv.lead_id)) AND LOWER(deleted_customer.status) IN ('archived','deleted')) THEN 'Customer deleted' ELSE inv.customer_name END AS customer_name, q.quotation_number
      FROM invoices inv
      LEFT JOIN quotations q ON inv.quotation_id = q.id
      WHERE inv.public_token = ? OR inv.invoice_number = ? OR inv.id = ?

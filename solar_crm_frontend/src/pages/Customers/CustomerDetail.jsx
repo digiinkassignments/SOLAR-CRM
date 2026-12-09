@@ -225,7 +225,7 @@ export default function CustomerDetail() {
           />
         )}
         <Stack direction="row" sx={{ justifyContent: 'space-between', mb: 2, gap: 1 }}>
-          {[1, 2].includes(Number(user?.role_id)) && customer && (
+          {customer && (
             <Button color="error" variant="outlined" onClick={() => setDeleting(true)}>
               Delete customer
             </Button>

@@ -138,6 +138,7 @@ const getAllProjects = async (db = defaultDb, { stage, assigned_to, engineer_id,
   const selectSql = `
     SELECT
       p.*,
+      CASE WHEN EXISTS(SELECT 1 FROM customers deleted_customer WHERE (deleted_customer.id=p.customer_id OR deleted_customer.lead_id=p.lead_id OR deleted_customer.id=(SELECT linked_lead.customer_id FROM leads linked_lead WHERE linked_lead.id=p.lead_id)) AND LOWER(deleted_customer.status) IN ('archived','deleted')) THEN 'Customer deleted' ELSE p.customer_name END AS customer_name,
       u.full_name AS assigned_to_name,
       ab.full_name AS assigned_by_name,
       cb.full_name AS created_by_name
@@ -179,6 +180,7 @@ const getProjectById = async (db = defaultDb, id) => {
   const sql = `
     SELECT
       p.*,
+      CASE WHEN EXISTS(SELECT 1 FROM customers deleted_customer WHERE (deleted_customer.id=p.customer_id OR deleted_customer.lead_id=p.lead_id OR deleted_customer.id=(SELECT linked_lead.customer_id FROM leads linked_lead WHERE linked_lead.id=p.lead_id)) AND LOWER(deleted_customer.status) IN ('archived','deleted')) THEN 'Customer deleted' ELSE p.customer_name END AS customer_name,
       u.full_name AS assigned_to_name,
       ab.full_name AS assigned_by_name,
       cb.full_name AS created_by_name

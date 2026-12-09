@@ -1,3 +1,4 @@
+import StockCustomerSelect from './StockCustomerSelect';
 import { uiColors } from '../../../theme/tokens';
 import { useState, useEffect } from "react";
 import {
@@ -81,6 +82,8 @@ const StockOutModal = ({ open, onClose, onSuccess, items = [], preSelectedItem =
     reference_type: "PROJECT",
     reference_number: "",
     vendor_name: "",
+    customer_id: null,
+    selected_customer: null,
     notes: "",
   });
 
@@ -92,6 +95,8 @@ const StockOutModal = ({ open, onClose, onSuccess, items = [], preSelectedItem =
         reference_type: "PROJECT",
         reference_number: "",
         vendor_name: "",
+    customer_id: null,
+    selected_customer: null,
         notes: "",
       });
     } else if (items.length > 0) {
@@ -129,7 +134,7 @@ const StockOutModal = ({ open, onClose, onSuccess, items = [], preSelectedItem =
     setLoading(true);
     try {
       await createStockTransaction({
-        ...formData,
+        ...Object.fromEntries(Object.entries(formData).filter(([key])=>key!=='selected_customer')),
         transaction_type: "OUT",
         quantity: qty,
       });
@@ -297,18 +302,7 @@ const StockOutModal = ({ open, onClose, onSuccess, items = [], preSelectedItem =
               />
             </Grid>
 
-            <Grid size={{ xs: 12, sm: 6 }}>
-              <FieldLabel>Customer / Site Name</FieldLabel>
-              <TextField
-                name="vendor_name"
-                value={formData.vendor_name}
-                onChange={handleChange}
-                placeholder="e.g. Rajesh Sharma (Jaipur Site)"
-                fullWidth
-                size="small"
-                sx={controlSx}
-              />
-            </Grid>
+<Grid size={{xs:12,sm:6}}><StockCustomerSelect value={formData.selected_customer} sx={controlSx} onChange={customer=>setFormData(prev=>({...prev,selected_customer:customer,customer_id:customer?.id||null,reference_number:customer?.project_code||''}))}/></Grid>
 
             <Grid size={{ xs: 12 }}>
               <FieldLabel>Remarks / Dispatch Notes</FieldLabel>

@@ -8,6 +8,7 @@ async function ensure(db) {
     ready.set(
       db,
       (async () => {
+        await db.query("ALTER TABLE customers MODIFY COLUMN status VARCHAR(20) NOT NULL DEFAULT 'Active'");
         const [columns] = await db.query("SHOW COLUMNS FROM customers LIKE 'lead_source'");
         if (!columns.length) {
           try {
@@ -122,14 +123,14 @@ async function accessibleCustomer(db, id, user, { readOnly = false } = {}) {
   const role = Number(user.role_id),
     params = [id];
   let scope = '';
-  if (role === 2 && !readOnly) {
+  if (role === 2 && user.portal_role !== 'finance') {
     scope = ` AND ${require('../utils/managerScope').customerFor(user.id, 'c')}`;
-  } else if (role === 3) {
+  } else if (role === 3 && user.portal_role !== 'finance') {
     scope = ' AND (c.assigned_to=? OR c.created_by=?)';
     params.push(user.id, user.id);
-  } else if (![1, 2].includes(role) && user.portal_role !== 'finance') fail('Access denied.', 403);
+  } else if (![1, 2].includes(role) && !['finance','application-manager'].includes(user.portal_role)) fail('Access denied.', 403);
   const [[customer]] = await db.query(
-    'SELECT c.id,c.lead_id FROM customers c LEFT JOIN leads l ON c.lead_id=l.id WHERE c.id=?' +
+    'SELECT c.id,c.lead_id FROM customers c LEFT JOIN leads l ON c.lead_id=l.id WHERE c.id=? AND LOWER(c.status) NOT IN (\'archived\',\'deleted\')' +
       scope,
     params
   );

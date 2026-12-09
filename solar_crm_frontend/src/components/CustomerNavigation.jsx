@@ -1,3 +1,4 @@
+import {portalRole} from '../utils/portalRoles';
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Collapse, List, ListItem, ListItemButton, ListItemIcon, ListItemText } from '@mui/material';
@@ -6,15 +7,15 @@ import { PeopleAltOutlined, PersonOutlined, HomeOutlined, StorefrontOutlined, Fa
 export default function CustomerNavigation({ user, prefix = '', navigate, collapsed, onNavigate }) {
   const location = useLocation();
   const base = `${prefix}/customers`;
-  const active = location.pathname.replace(/^\/(manager|finance)(?=\/)/, '').startsWith(base);
+  const active = location.pathname.replace(/^\/(manager|finance|applications)(?=\/)/, '').startsWith(base);
   const [open, setOpen] = useState(active);
   useEffect(() => { if (active) setOpen(true); }, [active]);
   const params = new URLSearchParams(location.search);
-  const admin = Number(user?.role_id) === 1;
+  const admin = Number(user?.role_id) === 1 || !!portalRole(user);
   const manager = Number(user?.role_id) === 2;
   const items = [
     ...(admin || manager ? [{ title: 'All Customers', query: 'scope=all', Icon: PeopleAltOutlined, selected: !params.get('requirement') && params.get('scope') !== 'mine' }] : []),
-    { title: 'My Customers', query: 'scope=mine', Icon: PersonOutlined, selected: !params.get('requirement') && (params.get('scope') === 'mine' || (!admin && !manager && !params.get('scope'))) },
+    ...(!portalRole(user)?[{ title: 'My Customers', query: 'scope=mine', Icon: PersonOutlined, selected: !params.get('requirement') && (params.get('scope') === 'mine' || (!admin && !manager && !params.get('scope'))) }]:[]),
     ...[['Residential', HomeOutlined], ['Commercial', StorefrontOutlined], ['Industrial', FactoryOutlined]].map(([title, Icon]) => ({ title, Icon, query: `requirement=${title}`, selected: params.get('requirement') === title })),
   ];
   const go = (query) => { navigate(`${base}?${query}`); onNavigate?.(); };

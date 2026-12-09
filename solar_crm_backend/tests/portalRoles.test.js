@@ -1,4 +1,4 @@
-﻿const test=require('node:test'),assert=require('node:assert/strict'),jwt=require('jsonwebtoken');
+const test=require('node:test'),assert=require('node:assert/strict'),jwt=require('jsonwebtoken');
 const policy=require('../services/portalRoles'),context=require('../middleware/portalContext');
 process.env.JWT_SECRET='test-only-portal-policy-secret';
 test('each portal permits its own modules and denies unrelated administration',()=>{
@@ -45,7 +45,9 @@ test('application manager edits project workflows without unrelated administrati
  assert.equal((await request({role:'Finance',path:'/api/projects'})).code,403);
  assert.equal((await request({role:'Application Manager',path:'/api/subsidy/apply',method:'POST'})).next,true);
  assert.equal((await request({role:'Application Manager',path:'/api/loans'})).next,true);
- assert.equal((await request({role:'Application Manager',path:'/api/customers'})).code,403);
+ assert.equal((await request({role:'Application Manager',path:'/api/customers'})).next,true);
+ assert.equal((await request({role:'Application Manager',path:'/api/customers/1',method:'DELETE'})).next,true);
+ for(const path of ['/api/customers/1/restore','/api/customers/1/refunds','/api/customers']) assert.equal((await request({role:'Application Manager',path,method:'POST'})).code,403);
 });
 test('cross-tenant, revoked and deactivated portal sessions fail closed',async()=>{
  assert.equal((await request({claimClient:11})).code,403);

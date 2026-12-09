@@ -1,3 +1,4 @@
+import StockCustomerSelect from './StockCustomerSelect';
 import { uiColors } from '../../../theme/tokens';
 import { useState, useEffect } from "react";
 import {
@@ -85,6 +86,8 @@ const StockInModal = ({ open, onClose, onSuccess, items = [], preSelectedItem = 
     unit_price: "",
     reference_type: "PURCHASE",
     vendor_name: "",
+    customer_id: null,
+    selected_customer: null,
     vendor_invoice: "",
     notes: "",
   });
@@ -97,6 +100,8 @@ const StockInModal = ({ open, onClose, onSuccess, items = [], preSelectedItem = 
         unit_price: preSelectedItem.unit_price || "",
         reference_type: "PURCHASE",
         vendor_name: "",
+    customer_id: null,
+    selected_customer: null,
         vendor_invoice: "",
         notes: "",
       });
@@ -178,7 +183,7 @@ const StockInModal = ({ open, onClose, onSuccess, items = [], preSelectedItem = 
     setLoading(true);
     try {
       await createStockTransaction({
-        ...formData,
+        ...Object.fromEntries(Object.entries(formData).filter(([key])=>key!=='selected_customer')),
         transaction_type: "IN",
         quantity: qty,
       });
@@ -381,7 +386,7 @@ const StockInModal = ({ open, onClose, onSuccess, items = [], preSelectedItem = 
               </TextField>
             </Grid>
 
-            <Grid size={{ xs: 12, sm: 6 }}>
+<Grid size={{xs:12,sm:6}}><StockCustomerSelect value={formData.selected_customer} sx={controlSx} onChange={customer=>setFormData(prev=>({...prev,selected_customer:customer,customer_id:customer?.id||null,reference_number:customer?.project_code||''}))}/></Grid><Grid size={{xs:12,sm:6}}><FieldLabel>Project / Lead Code</FieldLabel><TextField fullWidth size="small" value={formData.reference_number||''} onChange={e=>setFormData(p=>({...p,reference_number:e.target.value}))} sx={controlSx}/></Grid>            <Grid size={{ xs: 12, sm: 6 }}>
               <FieldLabel>Vendor / Supplier Name</FieldLabel>
               <TextField
                 name="vendor_name"

@@ -386,7 +386,7 @@ const getAllSubsidies = async (params = {}, db = defaultDb) => {
   const [[count]] = await db.query(`SELECT COUNT(DISTINCT s.id) AS total ${from}`, args);
   const [rows] = await db.query(`SELECT s.*,s.id AS subsidy_id,
     CASE WHEN s.quotation_id IS NOT NULL THEN CONCAT('tracker-',s.id) ELSE COALESCE(CAST(s.lead_id AS CHAR),CONCAT('project-',p.id)) END AS lead_id,
-    COALESCE(p.customer_name,q.customer_name,l.customer_name) AS customer_name,
+    CASE WHEN LOWER(c.status) IN ('archived','deleted') THEN 'Customer deleted' ELSE COALESCE(p.customer_name,q.customer_name,l.customer_name) END AS customer_name,
     COALESCE(p.customer_phone,q.customer_phone,l.mobile_number) AS mobile_number,COALESCE(q.customer_email,l.email) AS email,l.lead_code,q.quotation_number,
     COALESCE(p.city,q.city,l.city) AS city,COALESCE(p.state,q.state,l.state) AS state,
     p.project_number,p.stage AS project_stage,COALESCE(p.system_capacity_kw,q.system_capacity_kw) AS system_capacity_kw,

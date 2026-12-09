@@ -2,7 +2,7 @@ const managerScope=require("../utils/managerScope");
 const { db: defaultDb } = require("../config/db");
 
 const customerLinkReady=new WeakSet();
-const loanScope=(db,alias)=>{const id=managerScope.managerId(db);return id?` AND (${alias}.lead_id IN (SELECT ml.id FROM leads ml WHERE ${managerScope.leadFor(id,'ml')}) OR (${alias}.lead_id IS NULL AND ${alias}.customer_id IN (SELECT c.id FROM customers c WHERE c.assigned_to IN (${managerScope.team(id)}) AND LOWER(COALESCE(c.status,'')) NOT IN ('archived','deleted'))))`:'';};
+const loanScope=(db,alias)=>{const id=managerScope.managerId(db);return id?` AND (${alias}.lead_id IN (SELECT ml.id FROM leads ml WHERE ${managerScope.leadFor(id,'ml')}) OR (${alias}.lead_id IS NULL AND ${alias}.customer_id IN (SELECT c.id FROM customers c WHERE c.assigned_to IN (${managerScope.team(id)}))))`:'';};
 const numberOr = (value, fallback) => {
   const parsed = parseFloat(value);
   return Number.isFinite(parsed) ? parsed : fallback;
@@ -262,7 +262,7 @@ const createLoan = async (data, db = defaultDb) => {
 const getLoanById = async (id, db = defaultDb) => {
   await ensureLoanTables(db);
   const [rows] = await db.query(
-    `SELECT l.*, 
+    `SELECT l.*, CASE WHEN EXISTS(SELECT 1 FROM customers deleted_customer WHERE (deleted_customer.id=l.customer_id OR deleted_customer.lead_id=l.lead_id OR deleted_customer.id=(SELECT linked_lead.customer_id FROM leads linked_lead WHERE linked_lead.id=l.lead_id)) AND LOWER(deleted_customer.status) IN ('archived','deleted')) THEN 'Customer deleted' ELSE l.customer_name END AS customer_name,
             ld.customer_name AS lead_customer_name, ld.mobile_number AS lead_phone, ld.email AS lead_email,
             ld.city AS lead_city, ld.state AS lead_state, ld.required_kw AS lead_kw,
             p.project_number
@@ -345,9 +345,9 @@ const getAllLoans = async ({ search = "", stage = "", bank = "", side_status = "
 
   // Count total matching
   const [countRows] = await db.query(
-    `SELECT COUNT(*) as total 
-     FROM solar_loans l 
-     LEFT JOIN projects p ON l.project_id = p.id 
+    `SELECT COUNT(*) as total
+     FROM solar_loans l
+     LEFT JOIN projects p ON l.project_id = p.id
      WHERE ${whereSQL}`,
     params
   );
@@ -356,7 +356,7 @@ const getAllLoans = async ({ search = "", stage = "", bank = "", side_status = "
   // Pagination
   const offset = (Math.max(1, parseInt(page)) - 1) * parseInt(limit);
   const query = `
-    SELECT l.*, 
+    SELECT l.*, CASE WHEN EXISTS(SELECT 1 FROM customers deleted_customer WHERE (deleted_customer.id=l.customer_id OR deleted_customer.lead_id=l.lead_id OR deleted_customer.id=(SELECT linked_lead.customer_id FROM leads linked_lead WHERE linked_lead.id=l.lead_id)) AND LOWER(deleted_customer.status) IN ('archived','deleted')) THEN 'Customer deleted' ELSE l.customer_name END AS customer_name,
            ld.customer_name AS lead_name, ld.mobile_number AS lead_phone,
            p.project_number, p.stage as project_stage, p.amount_received as project_amount_received
     FROM solar_loans l
@@ -382,7 +382,7 @@ const getAllLoans = async ({ search = "", stage = "", bank = "", side_status = "
 const getLoanStats = async (db = defaultDb) => {
   await ensureLoanTables(db);
   const [rows] = await db.query(`
-    SELECT 
+    SELECT
       COUNT(*) AS total_loans,
       SUM(CASE WHEN (side_status = 'Active' OR side_status IS NULL) AND loan_stage IN ('Eligibility & Docs', 'Applied', 'Under Review') THEN 1 ELSE 0 END) AS in_process_loans,
       SUM(CASE WHEN (side_status = 'Active' OR side_status IS NULL) AND loan_stage = 'Sanctioned' THEN 1 ELSE 0 END) AS sanctioned_loans,

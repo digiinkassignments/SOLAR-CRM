@@ -413,13 +413,14 @@ const getCustomers = async (filters = {}, db = defaultDb) => {
   const params = [];
 
   const roleIdNum = Number(role_id);
-  if (roleIdNum === 3) {
+  if (roleIdNum === 2 && filters.portal_role !== 'finance') { sql += ` AND ${managerScope.customerFor(user_id,'c')}`; }
+  if (roleIdNum === 3 && filters.portal_role !== 'finance') {
     // Sales sees assigned
     sql += filters.directory ? ` AND c.assigned_to = ?` : ` AND (c.assigned_to = ? OR c.created_by = ?)`;
     params.push(...(filters.directory ? [user_id] : [user_id, user_id]));
   }
 
-  if (filters.workspace_scope === 'mine') {
+  if (filters.workspace_scope === 'mine' && filters.portal_role !== 'finance') {
     sql += roleIdNum === 1 ? ' AND (c.assigned_to=? OR c.assigned_to IS NULL)' : ' AND c.assigned_to=?';
     params.push(user_id);
   }
@@ -570,6 +571,7 @@ const getCustomerById = async (id, db = defaultDb) => {
 
 // Update Customer Profile
 const updateCustomer = async (id, data, db = defaultDb, afterSave = null) => {
+  if(data.status && !['Active','Inactive'].includes(data.status)) throw Object.assign(new Error('Choose Active or Inactive status.'),{status:400});
   await ensureCustomerTables(db);
   return require('../services/customerOpening').update(db, id, data, async (connection) => {
     const [result] = await connection.query(
@@ -591,7 +593,7 @@ const updateCustomer = async (id, data, db = defaultDb, afterSave = null) => {
       notes = ?,
       assigned_to = ?,
       lead_source = IF(?, ?, lead_source)
-     WHERE id = ?`,
+     WHERE id = ? AND LOWER(status) NOT IN ('archived','deleted')`,
       [
         data.customer_name,
         data.mobile_number,
@@ -614,6 +616,7 @@ const updateCustomer = async (id, data, db = defaultDb, afterSave = null) => {
         id,
       ]
     );
+    if(!result.affectedRows) throw Object.assign(new Error('Customer not found.'),{status:404});
     if (afterSave) await afterSave(connection);
     return result;
   });

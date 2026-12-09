@@ -32,6 +32,14 @@ router.get("/items", getItems);
 router.get("/items/:id", getItemById);
 router.get("/items/barcode/:code", getItemByBarcode);
 
+const corrections=require('../services/stockCorrections');
+const wrap=fn=>async(req,res)=>{try{res.json({success:true,data:await fn(req)});}catch(e){res.status(e.status||400).json({success:false,message:e.message});}};
+router.get('/customers',wrap(req=>corrections.lookup(req.db,req.query)));
+router.get('/transactions/:id/history',wrap(req=>corrections.history(req.db,req.params.id)));
+router.put('/transactions/:id',wrap(req=>corrections.edit(req.db,req.params.id,req.body,req.user)));
+router.delete('/transactions/:id',(req,res)=>res.status(405).json({success:false,message:'Stock transactions cannot be deleted. Edit the quantity to 0 instead.'}));
+router.get('/transactions',getTransactions);
+
 // All mutating or sensitive operations restricted to Admin (role 1) and authorized managers
 router.use(authorizeRoles(1, 2));
 
@@ -42,7 +50,7 @@ router.get("/report", getStockReport);
 router.post("/quick-scan-in", quickScanIn);
 
 // Transactions
-router.get("/transactions", getTransactions);
+
 router.post("/transactions", createTransaction);
 
 // Alerts

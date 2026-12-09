@@ -34,15 +34,16 @@ router.use((req, res, next) => {
   next();
 });
 const recycle = require('../controllers/customerDeletionController');
-router.get('/recycle-bin', authorizeRoles(1, 2), recycle.list);
-router.post('/:id/restore', authorizeRoles(1, 2), recycle.restore);
-router.get('/:id/delete-preview', authorizeRoles(1, 2), recycle.preview);
+router.get('/recycle-bin', authorizeRoles(1), recycle.list);
+router.post('/:id/restore', authorizeRoles(1), recycle.restore);
+router.get('/:id/delete-preview', recycle.preview);
+router.delete('/recycle-bin/:id',recycle.permanent);
 router.get('/:id/export', recycle.export);
 router.use(require('./customerWorkspaceRoutes'));
 
 // 1. View Customers List & 360 Profile (Admin, Manager & Sales)
-router.get('/', authorizeRoles(ROLE_SUPER_ADMIN, ROLE_MANAGER, ROLE_SALES), getCustomers);
-router.get('/:id', authorizeRoles(ROLE_SUPER_ADMIN, ROLE_MANAGER, ROLE_SALES), getCustomerById);
+router.get('/',(req,res,next)=>req.user.portal_role==='application-manager'?next():authorizeRoles(1,2,3)(req,res,next),getCustomers);
+router.get('/:id',(req,res,next)=>req.user.portal_role==='application-manager'?next():authorizeRoles(1,2,3)(req,res,next),getCustomerById);
 
 // 2. Create / Update Customer (Admin & Manager)
 router.post('/', authorizeRoles(ROLE_SUPER_ADMIN, ROLE_MANAGER), createCustomer);
@@ -51,6 +52,6 @@ router.post('/:id/convert-to-project', authorizeRoles(ROLE_SUPER_ADMIN, ROLE_MAN
 router.post('/bulk-convert-to-project', authorizeRoles(ROLE_SUPER_ADMIN, ROLE_MANAGER), bulkConvertCustomersToProjects);
 
 // 3. Delete Customer (Super Admin only)
-router.delete('/:id', authorizeRoles(ROLE_SUPER_ADMIN, ROLE_MANAGER), recycle.archive);
+router.delete('/:id', recycle.archive);
 
 module.exports = router;

@@ -7,7 +7,7 @@ const fail = (message, status = 400) => {
 };
 const finance = (user) => Number(user.role_id) === 1 || user.portal_role === 'finance';
 function authorize(user) {
-  if (![1, 2, 3].includes(Number(user.role_id)) && user.portal_role !== 'finance')
+  if (![1, 2, 3].includes(Number(user.role_id)) && !['finance','application-manager'].includes(user.portal_role))
     fail('Access denied.', 403);
 }
 async function todayFor(db) {
@@ -97,6 +97,7 @@ async function all(db, user, filters = {}) {
       search: filters.search,
       requirement: filters.requirement,
       role_id: user.role_id,
+      portal_role: user.portal_role,
       user_id: user.id,
     },
     db
