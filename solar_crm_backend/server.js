@@ -40,6 +40,7 @@ const startServer = async () => {
   startScheduledNotifications();
   require('./services/leadDeleteUndo').start();
   require('./services/aisensy').start();
+  require('./services/metaLeadQueue').start();
   require('./services/greetingCron').start();
   require('./services/customerWelcomeCron').start();
   require('./services/quotationSubsidySync').start();

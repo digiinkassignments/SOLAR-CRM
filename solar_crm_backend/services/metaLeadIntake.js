@@ -4,7 +4,7 @@ const intake = require('./automaticLeadIntake');
 
 // Meta's Create lead button can send literal "<test lead: dummy data ...>"
 // strings as contact details. Acknowledge these without inventing CRM contacts.
-async function receive(req, externalId, lead, remark) {
+async function receive(req, externalId, lead, remark, options = {}) {
   const contacts = (lead.field_data || []).filter(f =>
     ['full_name', 'first_name', 'last_name', 'phone', 'phone_number'].includes(String(f.name).toLowerCase()));
   const placeholder = contacts.some(f => /^\s*<test lead:\s*dummy data\b/i.test(String(f.values?.[0] || '')));
@@ -14,7 +14,7 @@ async function receive(req, externalId, lead, remark) {
     detail = 'Meta supplied placeholder test contact data. Use Preview form with a real test name and valid Indian mobile number to verify CRM lead creation.';
   } else {
     try {
-      fields = leadFields(lead.field_data);
+      fields = options.mapFields ? options.mapFields(lead) : leadFields(lead.field_data);
       fields.mobile_number = duplicates.normalize(fields.mobile_number);
     } catch {
       status = 'rejected';

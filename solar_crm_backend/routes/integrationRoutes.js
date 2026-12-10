@@ -140,11 +140,12 @@ router.post('/webhooks/:provider', async (req, res) => {
       if (provider === 'meta_ads') {
         if (req.body.object !== 'page') return res.sendStatus(400);
         for (const entry of req.body.entry || []) {
-          if (String(entry.id) !== row.config.page_id) continue;
+          if (!require('../services/metaLeadAds').settings(row).pages.some(page=>page.id===String(entry.id))) continue;
           for (const change of entry.changes || []) {
             if (change.field !== 'leadgen') continue;
             const id = String(change.value?.leadgen_id || '');
             if (!/^\d+$/.test(id)) continue;
+            if(row.config.lead_ads?.version===1){await require('../services/metaLeadQueue').enqueue(req,row,String(entry.id),change.value);continue;}
             const lead = await graph(row, id, { fields: 'field_data' });
             await require('../services/metaLeadIntake').receive(
               req,
@@ -207,6 +208,7 @@ router.post('/webhooks/:provider', async (req, res) => {
       provider,
     ]);
     res.json({ success: true });
+    if(provider==='meta_ads' && row.config.lead_ads?.version===1)require('../services/metaLeadQueue').kick(req.db,req.clientInfo.id);
   } catch (error) {
     console.error('Integration webhook failed:', error.code || 'PROCESSING_FAILED',
       JSON.stringify({ providerCode: error.providerCode, providerSubcode: error.providerSubcode }));
@@ -244,6 +246,7 @@ router.get('/', async (req, res) => {
     res.status(503).json({ success: false, message: 'Could not read integrations.' });
   }
 });
+router.use('/meta_ads',require('./metaLeadAdsRoutes'));
 router.use('/aisensy', require('./aisensyRoutes'));
 router.put('/:provider', async (req, res) => {
   try {
@@ -252,6 +255,7 @@ router.put('/:provider', async (req, res) => {
     const previous = await load(req, provider);
     const input = req.body.config || {};
     const config = {
+      ...(provider==='meta_ads'?previous?.config||{}:{}),
       api_version: String(input.api_version || 'v26.0'),
       page_id: String(input.page_id || ''),
       phone_number_id: String(input.phone_number_id || ''),
@@ -270,6 +274,7 @@ router.put('/:provider', async (req, res) => {
           message: 'Enter valid numeric provider IDs and a version such as v26.0.',
         });
     const secrets = { ...(previous?.secrets || {}) };
+    if(provider==='meta_ads' && previous?.config.lead_ads?.version===1) return res.status(409).json({message:'Use the Meta Lead Ads workspace to update this connection.'});
     for (const field of ['access_token', 'app_secret', 'webhook_key'])
       if (typeof req.body.secrets?.[field] === 'string' && req.body.secrets[field].trim()) {
         if (req.body.secrets[field].length > 4096) return res.sendStatus(400);

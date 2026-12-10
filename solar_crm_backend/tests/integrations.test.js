@@ -91,6 +91,7 @@ test('tenant admin configuration, Google deduplication, Meta signatures and What
   app.use((req, res, next) => {
     req.clientInfo = { id: 5 };
     req.db = db;
+    req.sessionValidated = true;
     next();
   });
   app.use('/api/integrations', require('../routes/integrationRoutes'));

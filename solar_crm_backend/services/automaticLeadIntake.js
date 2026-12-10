@@ -95,6 +95,14 @@ async function receive(req, provider, externalId, fields, remark) {
           "UPDATE crm_integration_events SET status='imported',lead_id=? WHERE provider=? AND external_id=?",
           [leadId, provider, key]
         );
+        // Store with the import transaction: webhook replays cannot duplicate alerts.
+        // Unassigned imports are visible to tenant admins, not unrelated sales users.
+        if (provider === 'meta_ads') {
+          await connection.query(
+            "INSERT INTO notifications(user_id,title,body,type,reference_id) SELECT id,?,?,?,? FROM users WHERE role_id=1 AND LOWER(status)='active' AND is_deleted=0",
+            ['New Meta Ads lead received', `${fields.customer_name} (${code}) submitted a Facebook/Instagram form. Assign this lead and start the follow-up.`, 'meta_lead_received', leadId]
+          );
+        }
         return { id: leadId };
       });
     } catch (error) {

@@ -1,3 +1,4 @@
+import MetaLeadAdsSettings from './MetaLeadAdsSettings';
 import { useCallback, useEffect, useState } from "react";
 import { Alert, Box, Button, Checkbox, Chip, CircularProgress, FormControlLabel, Paper, Stack, Switch, Tab, Tabs, TextField, Typography } from "@mui/material";
 import HubOutlinedIcon from "@mui/icons-material/HubOutlined";
@@ -30,7 +31,7 @@ export default function Integrations() {
   <Paper variant="outlined" sx={{borderRadius:3,overflow:'hidden'}}>
    <Tabs value={provider} onChange={(_,value)=>setProvider(value)} variant="scrollable" scrollButtons="auto" allowScrollButtonsMobile aria-label="Integration providers">{Object.entries(providers).map(([key,info])=><Tab key={key} value={key} label={info.title}/>)}</Tabs>
    <Box sx={{p:{xs:2,sm:3}}}>
-    {provider==='aisensy'?<AiSensySettings/>:<>
+    {provider==='aisensy'?<AiSensySettings/>:provider==='meta_ads'?<MetaLeadAdsSettings/>:<>
     <Stack direction="row" sx={{alignItems:'center',justifyContent:'space-between',gap:1,flexWrap:'wrap',mb:2}}><Box><Typography fontWeight={800}>{details.title}</Typography><Typography variant="body2" color="text.secondary" sx={{mt:0.5}}>{details.description}</Typography></Box><Chip size="small" color={record?.verified_at&&record.enabled?'success':'default'} label={!record?.enabled?'Not enabled':record.verified_at?'Credentials / delivery verified':'Setup pending'}/></Stack>
     <Alert severity="info" sx={{mb:3}}>{details.steps} <Box component="a" href={details.docs} target="_blank" rel="noopener noreferrer">Provider setup guide</Box></Alert>
     <Box sx={{display:'grid',gridTemplateColumns:{xs:'1fr',md:'repeat(2,minmax(0,1fr))'},gap:2.5}}>
@@ -52,7 +53,7 @@ export default function Integrations() {
     </>}
    </Box>
   </Paper>
-  {provider!=='aisensy'&&<Paper variant="outlined" sx={{p:2.5,mt:2,borderRadius:3}}><Stack direction="row" sx={{justifyContent:'space-between',alignItems:'center',mb:1}}><Typography fontWeight={700}>Recent integration activity</Typography><Button onClick={refresh} disabled={busy}>Refresh</Button></Stack>{events.length?events.map(event=><Box key={event.id} sx={{py:1.25,borderBottom:'1px solid #E2E8F0',overflowWrap:'anywhere'}}><Typography variant="body2" fontWeight={700}>{providers[event.provider]?.title}{' / '}{event.event_type}{' / '}{event.status}</Typography><Typography variant="caption" color="text.secondary">{new Date(event.created_at).toLocaleString()}{event.lead_id?` | Lead #${event.lead_id}`:''}{event.detail?` | ${event.detail}`:''}</Typography></Box>):<Typography variant="body2" color="text.secondary">No provider events yet. Configure a connection and send a provider webhook test.</Typography>}</Paper>}
+  {!['aisensy','meta_ads'].includes(provider)&&<Paper variant="outlined" sx={{p:2.5,mt:2,borderRadius:3}}><Stack direction="row" sx={{justifyContent:'space-between',alignItems:'center',mb:1}}><Typography fontWeight={700}>Recent integration activity</Typography><Button onClick={refresh} disabled={busy}>Refresh</Button></Stack>{events.length?events.map(event=><Box key={event.id} sx={{py:1.25,borderBottom:'1px solid #E2E8F0',overflowWrap:'anywhere'}}><Typography variant="body2" fontWeight={700}>{providers[event.provider]?.title}{' / '}{event.event_type}{' / '}{event.status}</Typography><Typography variant="caption" color="text.secondary">{new Date(event.created_at).toLocaleString()}{event.lead_id?` | Lead #${event.lead_id}`:''}{event.detail?` | ${event.detail}`:''}</Typography></Box>):<Typography variant="body2" color="text.secondary">No provider events yet. Configure a connection and send a provider webhook test.</Typography>}</Paper>}
   </>}
  </Box>;
 }

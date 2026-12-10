@@ -1534,6 +1534,7 @@ export default function Leads({followupView = false}) {
     ...INITIAL_FILTERS,
 
     status: new URLSearchParams(location.search).get('status') || '',
+    lead_source: new URLSearchParams(location.search).get('lead_source')==='Meta Ads'?'Meta Ads':'',
 
   }));
 
@@ -1727,7 +1728,8 @@ export default function Leads({followupView = false}) {
   const workspaceParams = new URLSearchParams(location.search);
   const calendarFilter = workspaceParams.get('filter') || 'today';
   const calendarDate = workspaceParams.get('date') || new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
-  const workspaceTitle = followupView ? (calendarFilter==='all'?'All Follow-ups':calendarFilter==='overdue'?'Overdue Follow-ups':calendarFilter==='today'?"Today's Follow-up":'Follow-ups') : workspaceParams.get('status_group')==='inactive'?'Inactive Leads':(workspaceParams.has('assigned_to')||workspaceParams.get('scope')==='mine')?'Your Leads':Number(user?.role_id)===1?'All Leads':Number(user?.role_id)===2?'Team Leads':'Your Leads';
+  const metaAdsView = !followupView && workspaceParams.get('lead_source') === 'Meta Ads';
+  const workspaceTitle = followupView ? (calendarFilter==='all'?'All Follow-ups':calendarFilter==='overdue'?'Overdue Follow-ups':calendarFilter==='today'?"Today's Follow-up":'Follow-ups') : metaAdsView?'Meta Ads Leads':workspaceParams.get('status_group')==='inactive'?'Inactive Leads':(workspaceParams.has('assigned_to')||workspaceParams.get('scope')==='mine')?'Your Leads':Number(user?.role_id)===1?'All Leads':Number(user?.role_id)===2?'Team Leads':'Your Leads';
   const recordPath = (row, history=false) => `${isSales?'/sales':Number(user?.role_id)===2?'/manager':''}/leads/${row.reference || row.id}/${history?'history':'view'}`;
   const openRecord = (row,history=false) => navigate(recordPath(row,history));
 
@@ -1861,7 +1863,7 @@ export default function Leads({followupView = false}) {
 
       priority: filters.priority,
 
-      lead_source: filters.lead_source,
+      lead_source: new URLSearchParams(location.search).get('lead_source')==='Meta Ads'?'Meta Ads':filters.lead_source,
 
       assigned_to: new URLSearchParams(location.search).get('assigned_to') || filters.assigned_to,
       status_group: new URLSearchParams(location.search).get('status_group') || '',
@@ -3012,8 +3014,8 @@ export default function Leads({followupView = false}) {
   useEffect(() => {
 
     const sidebarParams = new URLSearchParams(location.search);
-    if (sidebarParams.has('assigned_to') || sidebarParams.has('scope') || sidebarParams.has('status_group') || !location.search) {
-      setFilters(previous => ({ ...previous, status: sidebarParams.get('status') || '', assigned_to: sidebarParams.get('assigned_to') || '' }));
+    if (sidebarParams.has('assigned_to') || sidebarParams.has('scope') || sidebarParams.has('status_group') || sidebarParams.has('lead_source') || !location.search) {
+      setFilters(previous => ({ ...previous, status: sidebarParams.get('status') || '', assigned_to: sidebarParams.get('assigned_to') || '', lead_source: sidebarParams.get('lead_source')==='Meta Ads'?'Meta Ads':'' }));
       setPage(0);
     }
     const status = new URLSearchParams(location.search).get('status');
@@ -3089,7 +3091,7 @@ export default function Leads({followupView = false}) {
 
   const handleResetFilters = useCallback(() => {
 
-    setFilters(INITIAL_FILTERS);
+    setFilters({...INITIAL_FILTERS,lead_source:metaAdsView?'Meta Ads':''});
 
     setSearchInput('');
 
@@ -3097,7 +3099,7 @@ export default function Leads({followupView = false}) {
 
     setPage(0);
 
-  }, []);
+  }, [metaAdsView]);
 
 
 
@@ -3257,7 +3259,7 @@ export default function Leads({followupView = false}) {
 
       <Box sx={{ width: '100%', maxWidth: '100%', mx: 'auto' }}>
 
-        <LeadWorkspaceToolbar title={workspaceTitle} filters={filters} onApply={values=>{const {sort_by,...next}=values;setFilters(next);if(sort_by)setSortBy(sort_by);setPage(0);}} onReset={handleResetFilters}
+        <LeadWorkspaceToolbar title={workspaceTitle} lockedSource={metaAdsView?'Meta Ads':null} filters={{...filters,...(metaAdsView?{lead_source:'Meta Ads'}:{})}} onApply={values=>{const {sort_by,...next}=values;setFilters({...next,...(metaAdsView?{lead_source:'Meta Ads'}:{})});if(sort_by)setSortBy(sort_by);setPage(0);}} onReset={handleResetFilters}
           users={usersList} sources={dynamicSources} statuses={dynamicStatuses} viewMode={viewMode} onView={setViewMode} onCreate={openCreateDialog} onImport={()=>setImportDialogOpen(true)} onExport={()=>setExportModalOpen(true)} onRefresh={handleRefresh}
           isAdmin={canExportData && can('has_csv_import_export')} allowImport={!isSales && can('has_csv_import_export')} isSales={isSales} loading={loading} total={totalCount} followupView={followupView} calendarFilter={calendarFilter} calendarDate={calendarDate} onCalendar={(filter,date)=>{const q=new URLSearchParams(location.search);q.set('filter',filter);if(date)q.set('date',date);navigate(`${location.pathname}?${q}`);setPage(0);}} />
 
