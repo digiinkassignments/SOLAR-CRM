@@ -1,3 +1,4 @@
+import StockLots from './components/StockLots';
 import StockTransactionDialog from './components/StockTransactionDialog';
 import {useAuth} from '../../context/AuthContext';
 import {portalRole} from '../../utils/portalRoles';
@@ -147,8 +148,8 @@ const StockDetail = () => {
   const availStock = item.available_stock !== undefined ? item.available_stock : (curStock - reservedStock);
   const minLevel = item.min_stock_level || 5;
   const reorderLevel = item.reorder_level || 10;
-  const unitPrice = Number(item.unit_price || 0);
-  const totalValuation = curStock * unitPrice;
+  const unitPrice = Number(item.last_purchase_rate ?? item.unit_price ?? 0);
+  const totalValuation = Number(item.stock_value || 0);
 
   // Image source
   const avatarSrc = item.image_url
@@ -340,8 +341,8 @@ const StockDetail = () => {
                 <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827" }}>{item.unit}</Typography>
               </Grid>
               <Grid size={{xs:6}}>
-                <Typography variant="caption" sx={{ color: "#111827", textTransform: "uppercase", fontSize: "0.68rem", fontWeight: 600 }}>Unit Price (Excl GST)</Typography>
-                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827" }}>₹{unitPrice.toLocaleString("en-IN")}</Typography>
+                <Typography variant="caption" sx={{ color: "#111827", textTransform: "uppercase", fontSize: "0.68rem", fontWeight: 600 }}>Last purchase rate (Excl GST)</Typography>
+                <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827" }}>{item.last_purchase_rate==null?"Rate not recorded":`Rs. ${unitPrice.toLocaleString("en-IN")}`}</Typography>
               </Grid>
               <Grid size={{xs:6}}>
                 <Typography variant="caption" sx={{ color: "#111827", textTransform: "uppercase", fontSize: "0.68rem", fontWeight: 600 }}>GST Rate (%)</Typography>
@@ -601,6 +602,7 @@ const StockDetail = () => {
         />
       )}
 
+      <Paper variant="outlined" sx={{p:2,mb:2,borderRadius:2}}><StockLots item={item} onSaved={fetchItemDetail} /></Paper>
 {selectedTransaction&&<StockTransactionDialog transaction={selectedTransaction} canEdit={canEditTransaction} onClose={()=>setSelectedTransaction(null)} onSaved={()=>{setSelectedTransaction(null);fetchItemDetail();toast.success('Stock transaction updated');}}/>}
       {/* Stock IN Modal */}
       {stockInModalOpen && (

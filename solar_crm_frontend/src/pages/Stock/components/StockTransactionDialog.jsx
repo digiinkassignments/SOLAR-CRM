@@ -1,3 +1,5 @@
+import IssueLotSelect from './IssueLotSelect';
+import {IssueLines} from './StockLots';
 import { useEffect, useState } from 'react';
 import { Dialog, DialogTitle, DialogContent, DialogActions, Button, TextField, MenuItem, Box, Stack, Typography, Alert, Chip, Divider } from '@mui/material';
 import api from '../../../api/axios';
@@ -6,7 +8,9 @@ const labels = {
   item_id: 'Item',
   transaction_type: 'Type',
   quantity: 'Quantity',
-  unit_price: 'Unit price',
+  unit_price: 'Unit cost',
+  total_value:'Total cost',
+  issue_lot_key:'Issue from',
   reference_type: 'Reference type',
   reference_number: 'Project / Lead Code',
   vendor_name: 'Vendor',
@@ -29,7 +33,7 @@ export default function StockTransactionDialog({
   const [editing, setEditing] = useState(!!transaction.startEditing),
     [form, setForm] = useState({
       ...transaction,
-      created_at: localDate(transaction.created_at),
+      created_at: transaction.created_at_input || localDate(transaction.created_at),
       reason: ''
     }),
     [customer, setCustomer] = useState(transaction.customer_id ? {
@@ -51,7 +55,8 @@ export default function StockTransactionDialog({
   }, [transaction.id, canEdit]);
   const field = (key, type = 'text', options) => <TextField fullWidth size="small" label={labels[key]} type={type} select={!!options} value={form[key] ?? ''} onChange={e => setForm(p => ({
     ...p,
-    [key]: e.target.value
+    [key]: e.target.value,
+    ...(key === "item_id" || key === "transaction_type" ? {issue_lot_key:null} : {})
   }))} slotProps={type === 'datetime-local' ? {
     inputLabel: {
       shrink: true
@@ -101,7 +106,7 @@ export default function StockTransactionDialog({
             },
             gap: 2
           }}>
- {field('item_id', 'text', items.map(i => [i.id, `${i.item_code} | ${i.name}`]))}{field('transaction_type', 'text', [['IN', 'Stock IN'], ['OUT', 'Stock OUT']])}{field('quantity', 'number')}{field('unit_price', 'number')}{field('reference_type', 'text', ['PURCHASE', 'LEAD', 'PROJECT', 'ADJUSTMENT', 'RETURN', 'DAMAGE'].map(v => [v, v]))}{field('created_at', 'datetime-local')}{field('vendor_name')}{field('vendor_invoice')}
+ {field('item_id', 'text', items.map(i => [i.id, `${i.item_code} | ${i.name}`]))}{field('transaction_type', 'text', [['IN', 'Stock IN'], ['OUT', 'Stock OUT']])}{field('quantity', 'number')}{form.transaction_type==='IN'?field('unit_price','number'):<TextField size='small' label='Unit cost (calculated from lots)' value={form.unit_price??''} disabled/>}{form.transaction_type==='OUT'&&<IssueLotSelect editing itemId={form.item_id} value={form.issue_lot_key} quantity={form.quantity} onChange={value=>setForm(p=>({...p,issue_lot_key:value}))} />}{field('reference_type', 'text', ['PURCHASE', 'LEAD', 'PROJECT', 'ADJUSTMENT', 'RETURN', 'DAMAGE'].map(v => [v, v]))}{field('created_at', 'datetime-local')}{field('vendor_name')}{field('vendor_invoice')}
  <StockCustomerSelect value={customer} onChange={v => {
               setCustomer(v);
               setForm(p => ({
@@ -112,9 +117,6 @@ export default function StockTransactionDialog({
  </Box><TextField size="small" label="Remarks" multiline minRows={2} value={form.notes || ''} onChange={e => setForm(p => ({
             ...p,
             notes: e.target.value
-          }))} /><TextField size="small" label="Edit reason (optional)" value={form.reason} onChange={e => setForm(p => ({
-            ...p,
-            reason: e.target.value
           }))} /></> : <>
  <Box sx={{
             display: 'grid',
@@ -125,8 +127,8 @@ export default function StockTransactionDialog({
             gap: 2
           }}>{Object.entries(labels).map(([key, label]) => <Box key={key}><Typography variant="caption" color="text.secondary">{label}</Typography><Typography variant="body2" sx={{
                 overflowWrap: 'anywhere'
-              }}>{key === 'item_id' ? `${transaction.item_code} | ${transaction.item_name}` : key === 'customer_id' ? transaction.customer_name || 'Not recorded' : key === 'created_at' ? new Date(transaction.created_at).toLocaleString('en-IN') : String(transaction[key] ?? 'Not recorded')}</Typography></Box>)}</Box><Typography>Stock: {transaction.quantity_before} to {transaction.quantity_after}</Typography>
- <Divider /><Typography fontWeight={800}>Edit history</Typography>{!history.length && <Typography variant="body2" color="text.secondary">No corrections recorded.</Typography>}{history.map(h => <Box key={h.id} sx={{
+              }}>{key === 'item_id' ? `${transaction.item_code} | ${transaction.item_name}` : key === 'customer_id' ? transaction.customer_name || 'Not recorded' : key === 'created_at' ? new Date(transaction.created_at).toLocaleString('en-IN') : key === 'issue_lot_key' ? transaction.issue_lot_key || 'Oldest first (FIFO)' : String(transaction[key] ?? 'Not recorded')}</Typography></Box>)}</Box><Typography>Stock: {transaction.quantity_before} to {transaction.quantity_after}</Typography>
+ <IssueLines lines={transaction.issue_lines} /><Divider /><Typography fontWeight={800}>Edit history</Typography>{!history.length && <Typography variant="body2" color="text.secondary">No corrections recorded.</Typography>}{history.map(h => <Box key={h.id} sx={{
             p: 1.5,
             border: '1px solid #E2E8F0',
             borderRadius: 2

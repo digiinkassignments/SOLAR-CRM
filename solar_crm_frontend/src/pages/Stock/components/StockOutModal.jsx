@@ -1,3 +1,4 @@
+import IssueLotSelect from './IssueLotSelect';
 import StockCustomerSelect from './StockCustomerSelect';
 import { uiColors } from '../../../theme/tokens';
 import { useState, useEffect } from "react";
@@ -79,6 +80,7 @@ const StockOutModal = ({ open, onClose, onSuccess, items = [], preSelectedItem =
   const [formData, setFormData] = useState({
     item_id: "",
     quantity: "",
+    issue_lot_key: "",
     reference_type: "PROJECT",
     reference_number: "",
     vendor_name: "",
@@ -88,10 +90,12 @@ const StockOutModal = ({ open, onClose, onSuccess, items = [], preSelectedItem =
   });
 
   useEffect(() => {
+    if (!open) return;
     if (preSelectedItem) {
       setFormData({
         item_id: preSelectedItem.id,
         quantity: "",
+    issue_lot_key: "",
         reference_type: "PROJECT",
         reference_number: "",
         vendor_name: "",
@@ -102,7 +106,9 @@ const StockOutModal = ({ open, onClose, onSuccess, items = [], preSelectedItem =
     } else if (items.length > 0) {
       setFormData((prev) => ({
         ...prev,
-        item_id: prev.item_id || items[0].id,
+        quantity:"",
+        issue_lot_key:"",
+        item_id: items[0].id,
       }));
     }
   }, [preSelectedItem, open, items]);
@@ -111,7 +117,7 @@ const StockOutModal = ({ open, onClose, onSuccess, items = [], preSelectedItem =
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    setFormData((prev) => ({ ...prev, [name]: value, ...(name === "item_id" ? {issue_lot_key:""} : {}) }));
   };
 
   const handleSubmit = async (e) => {
@@ -271,6 +277,7 @@ const StockOutModal = ({ open, onClose, onSuccess, items = [], preSelectedItem =
               />
             </Grid>
 
+            <Grid size={{xs:12}}><IssueLotSelect itemId={formData.item_id} value={formData.issue_lot_key} quantity={formData.quantity} onChange={value=>setFormData(p=>({...p,issue_lot_key:value}))} /></Grid>
             <Grid size={{ xs: 12, sm: 6 }}>
               <FieldLabel>Reference Type</FieldLabel>
               <TextField

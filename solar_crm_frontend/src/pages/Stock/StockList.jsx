@@ -1,3 +1,4 @@
+import StockLots from './components/StockLots';
 import StockWorkspace from "./StockWorkspace";
 import { uiColors } from '../../theme/tokens';
 import useWorkspaceNavigate from "../../hooks/useWorkspaceNavigate";
@@ -9,7 +10,7 @@ import {
   TableBody, TableCell, TableContainer, TableHead, TableRow, Paper,
   Tooltip, ToggleButtonGroup, ToggleButton, CircularProgress,
   Dialog, DialogTitle, DialogContent, DialogActions, LinearProgress,
-  Stack, Grow, Checkbox
+  Stack, Grow, Checkbox, Alert
 } from "@mui/material";
 
 // Icons
@@ -365,7 +366,7 @@ const StockList = () => {
 
   // Metrics summary
   const summary = reportData?.summary || {};
-  const totalValuation = summary.total_valuation ?? items.reduce((acc, i) => acc + (i.current_stock * i.unit_price), 0);
+  const totalValuation = summary.total_valuation ?? items.reduce((acc, i) => acc + Number(i.stock_value || 0), 0);
   const lowStockCount = summary.low_stock_count ?? items.filter(i => i.current_stock > 0 && i.current_stock <= i.min_stock_level).length;
   const outOfStockCount = summary.out_of_stock_count ?? items.filter(i => i.current_stock <= 0).length;
 
@@ -821,8 +822,9 @@ const StockList = () => {
                     </Stack>
                   </Box>
                   <Box sx={{display:'grid',gridTemplateColumns:{xs:'repeat(2,minmax(0,1fr))',md:'repeat(4,minmax(0,1fr))'},gap:2,mt:2,pt:2,borderTop:'1px solid #E2E8F0'}}>
-                    {[[Inventory2Icon,'Current stock',`${Number(item.current_stock||0).toLocaleString('en-IN')} ${item.unit||''}`],[AssessmentIcon,'Unit price',`\u20b9${Number(item.unit_price||0).toLocaleString('en-IN')} / ${item.unit||''}`],[ReceiptLongIcon,'Stock value',`\u20b9${Number(item.current_stock*item.unit_price||0).toLocaleString('en-IN')}`],[WarningAmberIcon,'Minimum / reorder',`${item.min_stock_level||0} / ${item.reorder_level||0} ${item.unit||''}`],[BuildIcon,'Brand',item.brand],[InsightsIcon,'Model',item.model],[QrCodeScannerIcon,'Barcode',item.barcode],[Inventory2Icon,'Available / reserved',`${item.available_stock ?? (Number(item.current_stock||0)-Number(item.reserved_stock||0))} / ${item.reserved_stock||0} ${item.unit||''}`]].map(([Icon,label,value])=><Box key={label} sx={{display:'flex',alignItems:'flex-start',gap:1,minWidth:0}}><Icon sx={{fontSize:17,color:'#64748B',mt:0.25,flexShrink:0}}/><Box sx={{minWidth:0}}><Typography variant="caption" sx={{fontWeight:700,color:'#475569'}}>{label}</Typography><Typography variant="body2">{value||'Not recorded'}</Typography></Box></Box>)}
+                    {[[Inventory2Icon,'Current stock',`${Number(item.current_stock||0).toLocaleString('en-IN')} ${item.unit||''}`],[AssessmentIcon,'Last purchase rate',item.last_purchase_rate==null?'Rate not recorded':`\u20b9${Number(item.last_purchase_rate??item.unit_price??0).toLocaleString('en-IN')} / ${item.unit||''}`],[ReceiptLongIcon,'Stock value',`\u20b9${Number(item.stock_value||0).toLocaleString('en-IN')}`],[WarningAmberIcon,'Minimum / reorder',`${item.min_stock_level||0} / ${item.reorder_level||0} ${item.unit||''}`],[BuildIcon,'Brand',item.brand],[InsightsIcon,'Model',item.model],[QrCodeScannerIcon,'Barcode',item.barcode],[Inventory2Icon,'Available / reserved',`${item.available_stock ?? (Number(item.current_stock||0)-Number(item.reserved_stock||0))} / ${item.reserved_stock||0} ${item.unit||''}`]].map(([Icon,label,value])=><Box key={label} sx={{display:'flex',alignItems:'flex-start',gap:1,minWidth:0}}><Icon sx={{fontSize:17,color:'#64748B',mt:0.25,flexShrink:0}}/><Box sx={{minWidth:0}}><Typography variant="caption" sx={{fontWeight:700,color:'#475569'}}>{label}</Typography><Typography variant="body2">{value||'Not recorded'}</Typography></Box></Box>)}
                   </Box>
+                  <StockLots item={item} onSaved={fetchData} />
                 </Paper>
               </Grid>
             );
@@ -925,7 +927,7 @@ const StockList = () => {
                   </TableCell>
 
                   <TableCell sx={{ fontSize: "0.8125rem", minWidth: 100, whiteSpace: "nowrap" }}>
-                    ₹{Number(item.unit_price).toLocaleString("en-IN")}
+                    ₹{Number(item.last_purchase_rate ?? item.unit_price ?? 0).toLocaleString("en-IN")}
                   </TableCell>
 
                   <TableCell sx={{ fontSize: "0.8125rem", minWidth: 110, whiteSpace: "nowrap" }}>
@@ -933,7 +935,7 @@ const StockList = () => {
                   </TableCell>
 
                   <TableCell sx={{ fontWeight: 700, color: COLORS.success, fontSize: "0.8125rem", minWidth: 110, whiteSpace: "nowrap" }}>
-                    ₹{Number(item.current_stock * item.unit_price).toLocaleString("en-IN")}
+                    ₹{Number(item.stock_value || 0).toLocaleString("en-IN")}
                   </TableCell>
 
                   <TableCell sx={{ minWidth: 140, whiteSpace: "nowrap" }}>
@@ -1118,6 +1120,11 @@ const StockList = () => {
               </TableBody>
             </Table>
           </TableContainer>
+          {!!reportData?.unpriced_lots&&<Alert severity="warning" sx={{mt:2}}>{reportData.unpriced_lots} lots have rate not recorded. Their value is Rs. 0 until a rate is supplied.</Alert>}
+          <Typography variant="subtitle2" sx={{mt:3,mb:1,fontWeight:800}}>Project material cost (issued stock)</Typography>
+          <TableContainer><Table size="small"><TableHead><TableRow><TableCell>Project code</TableCell><TableCell>Issues</TableCell><TableCell>Material cost</TableCell></TableRow></TableHead><TableBody>
+            {(reportData?.project_costs||[]).map((p,i)=><TableRow key={p.project_code||i}><TableCell>{p.project_code||'Not linked'}</TableCell><TableCell>{p.issue_count}</TableCell><TableCell>Rs. {Number(p.material_cost).toLocaleString('en-IN')}</TableCell></TableRow>)}
+          </TableBody></Table></TableContainer>
         </DialogContent>
         <DialogActions sx={{ p: 2 }}>
           <Button onClick={() => setReportModalOpen(false)} sx={{ fontWeight: 600, color: COLORS.textSecondary }}>Close</Button>

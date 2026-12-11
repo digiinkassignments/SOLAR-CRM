@@ -1,3 +1,4 @@
+import {IssueLines} from './components/StockLots';
 import StockTransactionDialog from './components/StockTransactionDialog';
 import {useAuth} from '../../context/AuthContext';
 import {portalRole} from '../../utils/portalRoles';
@@ -362,7 +363,7 @@ const StockTransactions = () => {
                 <TableCell>{txn.quantity_before} → <strong>{txn.quantity_after}</strong></TableCell>
                 <TableCell>₹{Number(txn.unit_price || 0).toLocaleString("en-IN")}</TableCell>
                 <TableCell sx={{ fontWeight: 700, color: txn.transaction_type === "IN" ? "#16A34A" : "#DC2626" }}>
-                  ₹{Number(txn.total_value || 0).toLocaleString("en-IN")}
+                  ₹{Number(txn.total_value || 0).toLocaleString("en-IN")}<IssueLines lines={txn.issue_lines} />
                 </TableCell>
                 <TableCell>
                   <Typography variant="caption" display="block" sx={{ fontWeight: 600 }}>

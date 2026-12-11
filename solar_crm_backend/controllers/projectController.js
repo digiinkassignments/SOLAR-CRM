@@ -48,6 +48,7 @@ const getProjectById = async (req, res) => {
       });
     }
 
+    Object.assign(project,await require('../services/stockFifo').projectCost(db,project));
     await require('../services/subsidySync').prepare(db);
     const [[tracker]] = await db.query(`SELECT s.id,s.portal_status,s.expected_subsidy,s.amount_received,
       s.credit_date,s.utr_number,s.credited_by,s.credited_at,s.reopened,s.shortfall_remark,

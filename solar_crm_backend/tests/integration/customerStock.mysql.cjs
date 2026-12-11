@@ -142,7 +142,7 @@ const check = (condition, label) => {
   }, {
     id: 1,
     role_id: 1
-  }), /negative/);
+  }), /negative|already issued|insufficient stock/);
   checks++;
   [[item]] = await db.query('SELECT * FROM stock_items WHERE id=1');
   check(item.current_stock === 70, 'failed correction rolled back');
@@ -167,13 +167,15 @@ const check = (condition, label) => {
   }, {
     id: 1,
     role_id: 1
-  }), /negative/);
+  }), /negative|already issued|insufficient stock/);
   checks++;
   await stock.createTransaction(db, {
     item_id: 2,
     transaction_type: 'IN',
     quantity: 50
   }, 1);
+  // Keep the receipt before the historical issue, independent of today's date.
+  await db.query("UPDATE stock_transactions SET created_at='2026-12-09 11:00:00' WHERE item_id=2 AND transaction_type='IN'");
   await corrections.edit(db, out.id, {
     ...out,
     item_id: 2,

@@ -34,6 +34,8 @@ router.get("/items/barcode/:code", getItemByBarcode);
 
 const corrections=require('../services/stockCorrections');
 const wrap=fn=>async(req,res)=>{try{res.json({success:true,data:await fn(req)});}catch(e){res.status(e.status||400).json({success:false,message:e.message});}};
+router.get('/items/:id/lots',wrap(req=>require('../services/stockFifo').lots(req.db,req.params.id)));
+router.put('/items/:id/opening-rate',wrap(req=>require('../services/stockFifo').setOpeningRate(req.db,req.params.id,req.body,req.user)));
 router.get('/customers',wrap(req=>corrections.lookup(req.db,req.query)));
 router.get('/transactions/:id/history',wrap(req=>corrections.history(req.db,req.params.id)));
 router.put('/transactions/:id',wrap(req=>corrections.edit(req.db,req.params.id,req.body,req.user)));
