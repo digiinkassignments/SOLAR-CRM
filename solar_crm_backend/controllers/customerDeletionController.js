@@ -47,14 +47,20 @@ module.exports = {
     await require('../services/customerWorkspace').accessibleCustomer(
       req.db,
       req.params.id,
-      req.user
+      req.user,
+      { readOnly: true }
     );
     if (![1, 2].includes(Number(req.user.role_id)) && req.user.portal_role !== 'finance')
       return res.sendStatus(403);
     const snap = await deletion.collect(req.db, req.params.id, tenant(req)),
       format = req.query.format === 'zip' ? 'zip' : 'csv',
       exporter = require('../services/customerExport');
-    await deletion.checkScope(req.db, snap, req.user);
+    // Export is read-only; managers may export every visible company customer.
+    if (Number(req.user.role_id) === 2) {
+      const safe = require('../utils/customerPrivacy').mask(snap);
+      snap.rows = safe.rows;
+      snap.files = []; // Sensitive supporting documents remain restricted.
+    } else await deletion.checkScope(req.db, snap, req.user);
     res.set({
       'Cache-Control': 'private, no-store',
       'Content-Disposition': `attachment; filename="customer-${Number(req.params.id)}-export.${format}"`,

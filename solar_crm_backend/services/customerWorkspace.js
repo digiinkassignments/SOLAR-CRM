@@ -123,7 +123,7 @@ async function accessibleCustomer(db, id, user, { readOnly = false } = {}) {
   const role = Number(user.role_id),
     params = [id];
   let scope = '';
-  if (role === 2 && user.portal_role !== 'finance') {
+  if (role === 2 && user.portal_role !== 'finance' && !readOnly) {
     scope = ` AND ${require('../utils/managerScope').customerFor(user.id, 'c')}`;
   } else if (role === 3 && user.portal_role !== 'finance') {
     scope = ' AND (c.assigned_to=? OR c.created_by=?)';

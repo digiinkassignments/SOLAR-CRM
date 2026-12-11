@@ -37,7 +37,7 @@ test('customer source SQL preserves legacy updates and keeps placeholders aligne
       assert.equal((sql.match(/\?/g) || []).length, params.length);
       if (sql.startsWith('INSERT INTO customers') || sql.startsWith('UPDATE customers SET'))
         writes.push({ sql, params });
-      return sql.startsWith('INSERT INTO customers') ? [{ insertId: 1 }] : [[]];
+      return sql.startsWith('INSERT INTO customers') ? [{ insertId: 1 }] : sql.startsWith('UPDATE customers SET') ? [{ affectedRows: 1 }] : [[]];
     },
   };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../models/customerModel.js'), 'utf8'), {

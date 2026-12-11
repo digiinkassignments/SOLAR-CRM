@@ -15,7 +15,7 @@ async function ensure(db) {
 function scope(user, alias='l') {
   const role=Number(user.role_id);
   if (role===1) return {sql:'',values:[]};
-  if (role===2) return {sql:` AND (${alias}.assigned_to=? OR ${alias}.assigned_to IN (SELECT id FROM users WHERE manager_id=? AND role_id=3 AND is_deleted=0))`,values:[user.id,user.id]};
+  if (role===2) return {sql:` AND (${alias}.assigned_to=? OR ${alias}.assigned_to IN (SELECT id FROM users WHERE manager_id=? AND role_id=3 AND is_deleted=0) OR ${require('../utils/managerScope').metaLead(alias)})`,values:[user.id,user.id]};
   if (role===3) return {sql:` AND (${alias}.assigned_to=? OR ${alias}.created_by=?)`,values:[user.id,user.id]};
   fail('Access denied.',403);
 }

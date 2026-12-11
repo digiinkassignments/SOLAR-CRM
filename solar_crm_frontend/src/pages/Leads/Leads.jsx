@@ -1724,7 +1724,7 @@ export default function Leads({followupView = false}) {
 
 
 
-  const canExportData = Number(user?.role_id) === 1;
+  const canExportData = [1, 2].includes(Number(user?.role_id));
   const workspaceParams = new URLSearchParams(location.search);
   const calendarFilter = workspaceParams.get('filter') || 'today';
   const calendarDate = workspaceParams.get('date') || new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());

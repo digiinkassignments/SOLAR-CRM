@@ -413,7 +413,7 @@ const getCustomers = async (filters = {}, db = defaultDb) => {
   const params = [];
 
   const roleIdNum = Number(role_id);
-  if (roleIdNum === 2 && filters.portal_role !== 'finance') { sql += ` AND ${managerScope.customerFor(user_id,'c')}`; }
+  // Manager customer visibility is company-wide; mutation guards remain separate.
   if (roleIdNum === 3 && filters.portal_role !== 'finance') {
     // Sales sees assigned
     sql += filters.directory ? ` AND c.assigned_to = ?` : ` AND (c.assigned_to = ? OR c.created_by = ?)`;

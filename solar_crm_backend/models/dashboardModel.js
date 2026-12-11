@@ -7,11 +7,11 @@ const getStatusBreakdown = async (managerId, db = defaultDb) => {
     SELECT l.status, COUNT(*) AS count
     FROM leads l
     LEFT JOIN users u ON l.assigned_to = u.id
-    WHERE (u.manager_id = ? AND u.role_id=3 AND u.is_deleted=0)
+    WHERE (l.assigned_to = ? OR (u.manager_id = ? AND u.role_id=3 AND u.is_deleted=0) OR ${managerScope.metaLead("l")})
       AND l.is_deleted = 0
     GROUP BY l.status
   `;
-  const [rows] = await db.query(query, [managerId]);
+  const [rows] = await db.query(query, [managerId, managerId]);
   return rows;
 };
 
@@ -40,11 +40,11 @@ const getPendingToday = async (managerId, db = defaultDb) => {
     SELECT COUNT(*) AS pending_today
     FROM leads l
     LEFT JOIN users u ON l.assigned_to = u.id
-    WHERE (u.manager_id = ? AND u.role_id=3 AND u.is_deleted=0)
+    WHERE (l.assigned_to = ? OR (u.manager_id = ? AND u.role_id=3 AND u.is_deleted=0) OR ${managerScope.metaLead("l")})
       AND l.next_follow_up_date = CURDATE() 
       AND l.is_deleted = 0
   `;
-  const [rows] = await db.query(query, [managerId]);
+  const [rows] = await db.query(query, [managerId, managerId]);
   return rows[0]?.pending_today || 0;
 };
 
@@ -54,12 +54,12 @@ const getConvertedToday = async (managerId, db = defaultDb) => {
     SELECT COUNT(*) AS converted_today
     FROM leads l
     LEFT JOIN users u ON l.assigned_to = u.id
-    WHERE (u.manager_id = ? AND u.role_id=3 AND u.is_deleted=0)
+    WHERE (l.assigned_to = ? OR (u.manager_id = ? AND u.role_id=3 AND u.is_deleted=0) OR ${managerScope.metaLead("l")})
       AND l.status = 'Won' 
       AND DATE(l.updated_at) = CURDATE() 
       AND l.is_deleted = 0
   `;
-  const [rows] = await db.query(query, [managerId]);
+  const [rows] = await db.query(query, [managerId, managerId]);
   return rows[0]?.converted_today || 0;
 };
 
@@ -71,11 +71,11 @@ const getRecentActivity = async (managerId, db = defaultDb) => {
     JOIN leads l ON al.lead_id = l.id
     LEFT JOIN users u ON l.assigned_to = u.id
     LEFT JOIN users per ON al.performed_by = per.id
-    WHERE (u.manager_id = ? AND u.role_id=3 AND u.is_deleted=0)
+    WHERE (l.assigned_to = ? OR (u.manager_id = ? AND u.role_id=3 AND u.is_deleted=0) OR ${managerScope.metaLead("l")})
     ORDER BY al.created_at DESC
     LIMIT 20
   `;
-  const [rows] = await db.query(query, [managerId]);
+  const [rows] = await db.query(query, [managerId, managerId]);
   return rows;
 };
 
@@ -95,10 +95,10 @@ const getTodaysFollowupsList = async (managerId, db = defaultDb) => {
     WHERE l.next_follow_up_date <= CURDATE()
       AND l.status NOT IN ('Won','Lost','Invalid','Not Interested')
       AND l.is_deleted = 0
-      AND (u.manager_id = ? AND u.role_id=3 AND u.is_deleted=0)
+      AND (l.assigned_to = ? OR (u.manager_id = ? AND u.role_id=3 AND u.is_deleted=0) OR ${managerScope.metaLead("l")})
     ORDER BY l.next_follow_up_date ASC
   `;
-  const [rows] = await db.query(query, [managerId]);
+  const [rows] = await db.query(query, [managerId, managerId]);
   return rows.map((r) => ({ ...r, is_overdue: Boolean(r.is_overdue) }));
 };
 
@@ -111,9 +111,9 @@ const getOverdueFollowupsCount = async (managerId, db = defaultDb) => {
     WHERE l.next_follow_up_date < CURDATE()
       AND l.status NOT IN ('Won','Lost','Invalid','Not Interested')
       AND l.is_deleted = 0
-      AND (u.manager_id = ? AND u.role_id=3 AND u.is_deleted=0)
+      AND (l.assigned_to = ? OR (u.manager_id = ? AND u.role_id=3 AND u.is_deleted=0) OR ${managerScope.metaLead("l")})
   `;
-  const [rows] = await db.query(query, [managerId]);
+  const [rows] = await db.query(query, [managerId, managerId]);
   return Number(rows[0]?.overdue || 0);
 };
 
@@ -236,7 +236,7 @@ const getAdminOverview = async (db = defaultDb) => {
   const operations = {};
   if (!managerScope.managerId(db)) {
     const queries = {
-      customers: "SELECT COUNT(*) value FROM customers",
+      customers: "SELECT COUNT(*) value FROM customers WHERE LOWER(COALESCE(status,'')) NOT IN ('archived','deleted')",
       quotations: "SELECT COUNT(*) value FROM quotations",
       draft_quotes: "SELECT COUNT(*) value FROM quotations WHERE status='Draft'",
       accepted_quotes: "SELECT COUNT(*) value FROM quotations WHERE status='Accepted'",
@@ -252,6 +252,11 @@ const getAdminOverview = async (db = defaultDb) => {
       try { const [[row]]=await db.query(sql); operations[key]=Number(row.value); }
       catch (error) { operations[key]=null; console.error('Dashboard metric unavailable:',key,error.code); }
     }));
+  }
+
+  if (managerScope.managerId(db)) {
+    const [[row]] = await db.query("SELECT COUNT(*) value FROM customers WHERE LOWER(COALESCE(status,'')) NOT IN ('archived','deleted')");
+    operations.customers = Number(row.value);
   }
 
   return {

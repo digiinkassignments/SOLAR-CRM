@@ -1,3 +1,4 @@
+const managerVisibility = require('../utils/managerScope');
 const { db: defaultDb } = require('../config/db');
 
 const ROLE_SUPER_ADMIN = 1;
@@ -178,7 +179,7 @@ const getLeads = async (params, roleId, userId, db = defaultDb) => {
     queryParams.push(userId, userId);
   } else if (role === ROLE_MANAGER) {
     whereConditions.push(
-      `(l.assigned_to = ? OR l.assigned_to IN (SELECT id FROM users WHERE manager_id = ? AND role_id=3 AND is_deleted=0))`
+      `(l.assigned_to = ? OR l.assigned_to IN (SELECT id FROM users WHERE manager_id = ? AND role_id=3 AND is_deleted=0) OR ${managerVisibility.metaLead("l")})`
     );
     queryParams.push(userId, userId);
   } else if (role !== ROLE_SUPER_ADMIN) {
@@ -202,8 +203,12 @@ const getLeads = async (params, roleId, userId, db = defaultDb) => {
     queryParams.push(priority);
   }
   if (lead_source) {
-    whereConditions.push('l.lead_source = ?');
-    queryParams.push(lead_source);
+    if (String(lead_source).trim().toLowerCase() === 'meta ads') {
+      whereConditions.push(managerVisibility.metaLead('l'));
+    } else {
+      whereConditions.push('l.lead_source = ?');
+      queryParams.push(lead_source);
+    }
   }
   if (role === ROLE_SUPER_ADMIN && params.workspace_scope === 'mine') {
     whereConditions.push('(l.assigned_to = ? OR l.assigned_to IS NULL)');
@@ -414,7 +419,7 @@ const isLeadAccessibleByUser = async (leadId, roleId, userId, db = defaultDb) =>
       SELECT l.id FROM leads l
       LEFT JOIN users u ON l.assigned_to = u.id
       WHERE l.id = ? AND l.is_deleted = 0
-        AND (l.assigned_to = ? OR (u.manager_id = ? AND u.role_id=3 AND u.is_deleted=0))
+        AND (l.assigned_to = ? OR (u.manager_id = ? AND u.role_id=3 AND u.is_deleted=0) OR ${managerVisibility.metaLead("l")})
       `,
       [leadId, userId, userId]
     );
@@ -450,7 +455,7 @@ const getTeamFollowupsList = async (managerId, db = defaultDb) => {
     ) lf ON lf.lead_id = l.id
     WHERE l.next_follow_up_date IS NOT NULL
       AND l.is_deleted = 0
-      AND (l.assigned_to = ? OR (u.manager_id = ? AND u.role_id=3 AND u.is_deleted=0))
+      AND (l.assigned_to = ? OR (u.manager_id = ? AND u.role_id=3 AND u.is_deleted=0) OR ${managerVisibility.metaLead("l")})
     ORDER BY l.next_follow_up_date ASC
     `,
     [managerId, managerId]
@@ -1067,7 +1072,7 @@ const getDateWiseFollowups = async (params, roleId, userId, db = defaultDb) => {
     queryParams.push(userId);
   } else if (role === ROLE_MANAGER) {
     whereConditions.push(
-      `(l.assigned_to = ? OR l.assigned_to IN (SELECT id FROM users WHERE manager_id = ? AND role_id=3 AND is_deleted=0))`
+      `(l.assigned_to = ? OR l.assigned_to IN (SELECT id FROM users WHERE manager_id = ? AND role_id=3 AND is_deleted=0) OR ${managerVisibility.metaLead("l")})`
     );
     queryParams.push(userId, userId);
   } else if (role !== ROLE_SUPER_ADMIN) {
@@ -1113,8 +1118,12 @@ const getDateWiseFollowups = async (params, roleId, userId, db = defaultDb) => {
     queryParams.push(assigned_to);
   }
   if (lead_source) {
-    whereConditions.push('l.lead_source = ?');
-    queryParams.push(lead_source);
+    if (String(lead_source).trim().toLowerCase() === 'meta ads') {
+      whereConditions.push(managerVisibility.metaLead('l'));
+    } else {
+      whereConditions.push('l.lead_source = ?');
+      queryParams.push(lead_source);
+    }
   }
 
   if (search && search.trim()) {
@@ -1212,7 +1221,7 @@ const getBirthdayEvents = async (params, roleId, userId, db = defaultDb) => {
     queryParams.push(userId);
   } else if (role === ROLE_MANAGER) {
     whereConditions.push(
-      '(l.assigned_to = ? OR (u_assignee.manager_id = ? AND u_assignee.role_id=3 AND u_assignee.is_deleted=0))'
+      `(l.assigned_to = ? OR (u_assignee.manager_id = ? AND u_assignee.role_id=3 AND u_assignee.is_deleted=0) OR ${managerVisibility.metaLead("l")})`
     );
     queryParams.push(userId, userId);
   }

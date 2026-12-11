@@ -60,6 +60,7 @@ const getCustomerById = async (req, res) => {
     }
 
     await duplicates.decorate(db, 'customer', [customer]);
+    if (Number(req.user.role_id) === 2) require('../utils/customerPrivacy').mask(customer);
     return res.json({
       success: true,
       data: customer,

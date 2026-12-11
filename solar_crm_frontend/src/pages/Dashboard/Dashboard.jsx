@@ -427,6 +427,9 @@ const Dashboard = ({ managerMode = false }) => {
     },
   ];
 
+  if (managerMode) {
+    statCards.push({label:"CUSTOMERS", value:stats?.operations?.customers ?? "?", caption:"Company customer directory", icon:<PeopleAltOutlinedIcon sx={{fontSize:18}}/>,color:"#0284C7",softColor:"#E0F2FE",onClick:()=>navigate("/manager/customers")});
+  }
   if (!managerMode) {
     const op = stats?.operations || {};
     const definitions = [
