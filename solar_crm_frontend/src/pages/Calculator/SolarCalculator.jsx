@@ -1,3 +1,5 @@
+import CashflowSettingsEditor, {assumptionsText} from "./CashflowSettingsEditor";
+import StateValuesEditor from "./StateValuesEditor";
 import {companyHeaderHtml,companyFooterHtml,companyPrintCss} from '../../utils/companyDocumentBranding';
 import { uiColors } from '../../theme/tokens';
 import React, { useState, useEffect, useRef } from "react";
@@ -67,7 +69,6 @@ import api from "../../api/axios";
 import toast from "react-hot-toast";
 import {
   INDIAN_STATES_TARIFF_MAP,
-  getTariffForState,
   getSunHoursForState,
 } from "../../utils/indianStatesTariffMap";
 import CreateQuotationModal from "../Quotations/CreateQuotationModal";
@@ -168,237 +169,6 @@ const formatIndianCurrency = (val) => {
   return `₹${Math.round(num).toLocaleString("en-IN")}`;
 };
 
-// State Specific Solar Generation Yield Map (kWh/kWp/year)
-const STATE_SPECIFIC_YIELDS = {
-  Rajasthan: 1650.0,
-  Gujarat: 1600.0,
-  Maharashtra: 1500.0,
-  "Madhya Pradesh": 1550.0,
-  Delhi: 1450.0,
-  Karnataka: 1500.0,
-  "Tamil Nadu": 1520.0,
-  Default: 1485.0,
-};
-
-/* ============================================================
-   REAL-TIME CALCULATION ENGINE (Instant client-side + backend parity)
-   ============================================================ */
-const computeLocalSolarSystem = ({
-  calcMode,
-  monthlyBill,
-  monthlyUnits,
-  roofAreaSqft,
-  roofUsablePercent,
-  tariffRate,
-  selectedState,
-  propertyType,
-  subsidyType,
-}) => {
-  const tRate = Math.max(1.0, parseFloat(tariffRate) || 8.0);
-  let bill = parseFloat(monthlyBill) || 0;
-  let units = parseFloat(monthlyUnits) || 0;
-  let roof = parseFloat(roofAreaSqft) || 0;
-  let usablePct = Math.min(100, Math.max(10, parseFloat(roofUsablePercent) || 80));
-  let usableRoofSqft = Math.round(roof * (usablePct / 100.0));
-
-  let recommendedKw = 1.0;
-
-  if (calcMode === "units") {
-    units = Math.max(10, units || 625);
-    bill = Math.round(units * tRate);
-    recommendedKw = parseFloat((units / 135.0).toFixed(2));
-  } else if (calcMode === "roof") {
-    const targetArea = usableRoofSqft > 0 ? usableRoofSqft : 400;
-    recommendedKw = parseFloat((targetArea / 80.0).toFixed(2));
-    units = Math.round(recommendedKw * 135.0);
-    bill = Math.round(units * tRate);
-  } else {
-    // Mode: "bill"
-    bill = Math.max(500, bill || 5000);
-    units = Math.round(bill / tRate);
-    recommendedKw = parseFloat((units / 135.0).toFixed(2));
-  }
-
-  if (recommendedKw < 1.0) recommendedKw = 1.0;
-
-  // Panel sizing: 550W Mono PERC Half-Cut DCR
-  const panelWattage = 550;
-  const panelCount = Math.ceil((recommendedKw * 1000) / panelWattage);
-  const actualDcKw = parseFloat(((panelCount * panelWattage) / 1000).toFixed(2));
-  const inverterKw = Math.ceil(recommendedKw);
-  const connectionPhase = recommendedKw > 8.0 ? "3 Phase" : "Single Phase";
-
-  // Generation Calculations
-  const specificYield = STATE_SPECIFIC_YIELDS[selectedState] || STATE_SPECIFIC_YIELDS.Default;
-  const annualGenerationKwh = Math.round(recommendedKw * specificYield);
-  const dailyGenerationKwh = parseFloat((annualGenerationKwh / 365.0).toFixed(1));
-  const monthlyGenerationKwh = Math.round(annualGenerationKwh / 12.0);
-  const thirtyYearGenerationKwh = Math.round(annualGenerationKwh * 27.9);
-
-  // EPC Pricing (Indian Benchmarks: ₹55,000/kW for DCR Monocrystalline)
-  const isNonDcr = subsidyType.includes("Non-DCR");
-  const costPerKw = isNonDcr ? 48500 : 55000;
-  const grossCost = Math.round(recommendedKw * costPerKw);
-
-  // PM Surya Ghar: Muft Bijli Yojana Central Financial Assistance (CFA) Rules
-  let subsidyAmount = 0;
-  let subsidyFormulaText = "Ineligible";
-  const isResidential = propertyType === "Residential";
-
-  if (isResidential && !isNonDcr && subsidyType !== "No Subsidy") {
-    if (recommendedKw <= 2.0) {
-      subsidyAmount = Math.round(recommendedKw * 30000);
-      subsidyFormulaText = "₹30,000/kW (Up to 2 kW)";
-    } else if (recommendedKw <= 3.0) {
-      subsidyAmount = Math.round(60000 + (recommendedKw - 2.0) * 18000);
-      subsidyFormulaText = "₹60,000 + ₹18,000/kW (3rd kW)";
-    } else {
-      subsidyAmount = 78000; // Flat max cap at 3 kW
-      subsidyFormulaText = "PM Surya Ghar Max Cap (₹78,000)";
-    }
-  } else if (!isResidential) {
-    subsidyAmount = 0;
-    subsidyFormulaText = "Commercial / Industrial (Tax Depreciation 40%)";
-  } else {
-    subsidyAmount = 0;
-    subsidyFormulaText = "Non-DCR Panels (Ineligible for CFA)";
-  }
-
-  const netCost = Math.max(0, grossCost - subsidyAmount);
-
-  // Financial Savings & Payback
-  const monthlySavings = Math.round(monthlyGenerationKwh * tRate);
-  const annualSavings = Math.round(annualGenerationKwh * tRate);
-  const paybackYears = annualSavings > 0 ? parseFloat((netCost / annualSavings).toFixed(1)) : 0.0;
-  const annualRoiPercent = netCost > 0 ? parseFloat(((annualSavings / netCost) * 100).toFixed(1)) : 0.0;
-
-  // Rooftop Clearance: ~80 sq.ft per kWp
-  const requiredAreaSqft = Math.round(recommendedKw * 80.0);
-  const remainingRoofAreaSqft = roof > 0 ? Math.max(0, usableRoofSqft - requiredAreaSqft) : 0;
-  const isFeasible = roof === 0 || usableRoofSqft >= requiredAreaSqft;
-
-  // Bill of Materials (BOM) Breakdown
-  const bomBreakdown = {
-    panel_cost: Math.round(grossCost * 0.55),
-    inverter_cost: Math.round(grossCost * 0.2),
-    structure_bos_cost: Math.round(grossCost * 0.15),
-    installation_testing_cost: Math.round(grossCost * 0.1),
-  };
-
-  // 12-Month Seasonal Generation Profile
-  const weights = [0.075, 0.08, 0.092, 0.096, 0.098, 0.085, 0.07, 0.068, 0.08, 0.086, 0.082, 0.078];
-  const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  const monthlyBreakdown = monthNames.map((m, idx) => {
-    const kwh = Math.round(annualGenerationKwh * weights[idx]);
-    return {
-      month: m,
-      generation_kwh: kwh,
-      daily_avg_kwh: parseFloat((kwh / 30.0).toFixed(1)),
-    };
-  });
-
-  // 25-Year Lifecycle Cashflow Schedule (0.55% degradation, 3% tariff escalation)
-  const cashflowSchedule = [];
-  let cumulativeSavings = 0;
-  let curGen = annualGenerationKwh;
-  let curTariff = tRate;
-
-  for (let y = 1; y <= 25; y++) {
-    if (y > 1) {
-      curGen *= 1 - 0.0055;
-      curTariff *= 1 + 0.03;
-    }
-    const yearSavings = Math.round(curGen * curTariff);
-    cumulativeSavings += yearSavings;
-    cashflowSchedule.push({
-      year: y,
-      generation_kwh: Math.round(curGen),
-      tariff_rate: parseFloat(curTariff.toFixed(2)),
-      annual_savings: yearSavings,
-      cumulative_savings: cumulativeSavings,
-    });
-  }
-
-  const twentyFiveYearSavings = cumulativeSavings - netCost;
-  const co2OffsetTonnes = Math.round((annualGenerationKwh * 25 * 0.82) / 1000);
-  const treesPlanted = Math.round(co2OffsetTonnes * 16);
-
-  return {
-    calc_mode: calcMode,
-    monthly_bill: Math.round(bill),
-    monthly_units: Math.round(units),
-    property_type: propertyType,
-    subsidy_type: subsidyType,
-    connection_phase: connectionPhase,
-    tariff_rate: tRate,
-    recommended_kw: recommendedKw,
-    daily_generation_kwh: dailyGenerationKwh,
-    panel_count: panelCount,
-    panel_wattage: panelWattage,
-    inverter_kw: inverterKw,
-    roof_area_sqft: roof,
-    roof_usable_percent: usablePct,
-    usable_roof_area_sqft: usableRoofSqft,
-    required_area_sqft: requiredAreaSqft,
-    remaining_roof_area_sqft: remainingRoofAreaSqft,
-    is_feasible: isFeasible,
-    monthly_generation_kwh: monthlyGenerationKwh,
-    annual_generation_kwh: annualGenerationKwh,
-    thirty_year_generation_kwh: thirtyYearGenerationKwh,
-    monthly_savings: monthlySavings,
-    annual_savings: annualSavings,
-    twenty_five_year_savings: twentyFiveYearSavings,
-    gross_cost: grossCost,
-    subsidy_amount: subsidyAmount,
-    subsidy_formula_text: subsidyFormulaText,
-    net_cost: netCost,
-    payback_years: paybackYears,
-    annual_roi_percent: annualRoiPercent,
-    co2_offset_tonnes: co2OffsetTonnes,
-    trees_planted: treesPlanted,
-    structured: {
-      system: {
-        recommended_kw: recommendedKw,
-        actual_dc_kw: actualDcKw,
-        inverter_ac_kw: inverterKw,
-        panel_count: panelCount,
-        panel_wattage: panelWattage,
-        panel_brand: "Waaree Solar",
-        panel_model: "Arka Series 550W Mono PERC DCR",
-        inverter_brand: inverterKw > 8 ? "Growatt / Solis 3-Phase" : "Growatt / Solis Single-Phase",
-        connection_phase: connectionPhase,
-      },
-      roof: {
-        available_roof_area_sqft: roof,
-        roof_usable_percent: usablePct,
-        usable_roof_area_sqft: usableRoofSqft,
-        required_area_sqft: requiredAreaSqft,
-        remaining_roof_area_sqft: remainingRoofAreaSqft,
-        is_feasible: isFeasible,
-      },
-      financial: {
-        gross_cost: grossCost,
-        subsidy_amount: subsidyAmount,
-        subsidy_formula_text: subsidyFormulaText,
-        net_cost: netCost,
-        monthly_savings: monthlySavings,
-        annual_savings: annualSavings,
-        twenty_five_year_savings: twentyFiveYearSavings,
-        payback_years: paybackYears,
-        annual_roi_percent: annualRoiPercent,
-        bom_breakdown: bomBreakdown,
-      },
-      generation: {
-        daily_generation_kwh: dailyGenerationKwh,
-        monthly_generation_kwh: monthlyGenerationKwh,
-        annual_generation_kwh: annualGenerationKwh,
-        monthly_breakdown: monthlyBreakdown,
-      },
-      cashflow_schedule: cashflowSchedule,
-    },
-  };
-};
-
 /* ============================================================
    MAIN COMPONENT: SolarCalculator
    ============================================================ */
@@ -435,20 +205,17 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
 
   const resultsRef = useRef(null);
 
-  // Synchronous client calculation state (guarantees 0-lag responsiveness)
-  const [calcResult, setCalcResult] = useState(() =>
-    computeLocalSolarSystem({
-      calcMode: "bill",
-      monthlyBill: 5000,
-      monthlyUnits: 625,
-      roofAreaSqft: 500,
-      roofUsablePercent: 80,
-      tariffRate: 8.0,
-      selectedState: "Rajasthan",
-      propertyType: "Residential",
-      subsidyType: "With Subsidy (DCR)",
-    })
-  );
+  const [calcResult, setCalcResult] = useState({structured:{}});
+  const [stateRows, setStateRows] = useState([]);
+  const [stateEditor, setStateEditor] = useState(false);
+  const [assumptionsEditor, setAssumptionsEditor] = useState(false);
+  const [assumptionsVersion, setAssumptionsVersion] = useState(0);
+  const calculationRequest = useRef(0);
+  useEffect(() => { api.get('/calculator/state-values').then(r => setStateRows(r.data.data || [])).catch(() => toast.error('Could not load state values')); }, []);
+  const stateTariff = (name, category=propertyType) => {
+    const row = stateRows.find(r => r.state === name) || stateRows.find(r => r.state === 'National default');
+    return row?.[category.toLowerCase()] || stateRows.find(r => r.state === 'National default')?.[category.toLowerCase()] || Number(tariffRate);
+  };
 
   // Load Company Settings for professional PDF/Print Header & Footer
   useEffect(() => {
@@ -478,7 +245,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
     if (embeddedLead) {
       if (embeddedLead.state) {
         setSelectedState(embeddedLead.state);
-        const t = getTariffForState(embeddedLead.state);
+        const t = stateTariff(embeddedLead.state);
         const sh = getSunHoursForState(embeddedLead.state);
         setTariffRate(t);
         setPeakSunHours(sh);
@@ -502,10 +269,12 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
     }
   }, [embeddedLead]);
 
+  useEffect(() => { if (stateRows.length) setTariffRate(stateTariff(selectedState)); }, [stateRows]);
+
   // When State changes, auto-fill Discom Tariff Rate & Peak Sun Hours
   const handleStateChange = (stateName) => {
     setSelectedState(stateName);
-    const defaultTariff = getTariffForState(stateName);
+    const defaultTariff = stateTariff(stateName);
     const defaultSunHours = getSunHoursForState(stateName);
     setTariffRate(defaultTariff);
     setPeakSunHours(defaultSunHours);
@@ -516,15 +285,13 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
     setPropertyType(newType);
     if (newType === "Residential") {
       setSubsidyType("With Subsidy (DCR)");
-      setTariffRate(getTariffForState(selectedState));
+      setTariffRate(stateTariff(selectedState, newType));
     } else if (newType === "Commercial") {
       setSubsidyType("No Subsidy");
-      const base = getTariffForState(selectedState);
-      setTariffRate(parseFloat((base * 1.35).toFixed(2)));
+      setTariffRate(stateTariff(selectedState, newType));
     } else if (newType === "Industrial") {
       setSubsidyType("No Subsidy");
-      const base = getTariffForState(selectedState);
-      setTariffRate(parseFloat((base * 1.15).toFixed(2)));
+      setTariffRate(stateTariff(selectedState, newType));
     }
   };
 
@@ -548,42 +315,32 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
 
   // Trigger calculation: updates local engine immediately, then asks backend for verified audit
   const runCalculation = async (shouldScroll = false) => {
-    const local = computeLocalSolarSystem({
-      calcMode,
-      monthlyBill,
-      monthlyUnits,
-      roofAreaSqft,
-      roofUsablePercent,
-      tariffRate,
-      selectedState,
-      propertyType,
-      subsidyType,
-    });
-    setCalcResult(local);
-
+    const request = ++calculationRequest.current;
+    setLoading(true);
     try {
       const payload = {
         calc_mode: calcMode,
-        monthly_bill: local.monthly_bill,
-        monthly_units: local.monthly_units,
+        monthly_bill: monthlyBill,
+        monthly_units: monthlyUnits,
         property_type: propertyType,
         subsidy_type: subsidyType,
         tariff_rate: tariffRate,
         peak_sun_hours: peakSunHours,
         roof_area_sqft: roofAreaSqft,
         roof_usable_percent: roofUsablePercent,
-        effective_roof_area_sqft: local.usable_roof_area_sqft,
+        effective_roof_area_sqft: Number(roofAreaSqft) * Number(roofUsablePercent) / 100,
         state: selectedState,
       };
 
       const res = await api.post("/calculator/calculate", payload);
-      if (res.data?.success && res.data?.data) {
+      if (request === calculationRequest.current && res.data?.success && res.data?.data) {
         setCalcResult(res.data.data);
       }
     } catch {
-      // Local calculation already computed seamlessly
+      if (request === calculationRequest.current) { setCalcResult({structured:{}}); toast.error('Calculation unavailable. Please retry.'); }
     }
 
+    if (request === calculationRequest.current) setLoading(false);
     if (shouldScroll && resultsRef.current) {
       setTimeout(() => {
         resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -593,6 +350,8 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
 
   // Auto calculate on input change with debounce
   useEffect(() => {
+    calculationRequest.current++;
+    setLoading(true);
     const timer = setTimeout(() => {
       runCalculation(false);
     }, 200);
@@ -608,6 +367,8 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
     subsidyType,
     tariffRate,
     peakSunHours,
+    stateRows,
+    assumptionsVersion,
   ]);
 
   const handleSaveCalculation = async () => {
@@ -623,6 +384,8 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
         roof_area_sqft: roofAreaSqft,
         roof_usable_percent: roofUsablePercent,
         calc_mode: calcMode,
+        state: selectedState,
+        subsidy_type: subsidyType,
       };
       const res = await api.post("/calculator/save", payload);
       if (res.data?.success) {
@@ -670,7 +433,10 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
   };
 
   const handleCreateProposalFromSaved = (calc) => {
-    setActiveQuotationCalc(calc);
+    let snapshot = {};
+    try { snapshot = typeof calc.result_snapshot === 'string' ? JSON.parse(calc.result_snapshot) : calc.result_snapshot || {}; } catch { /* Legacy calculation without snapshot. */ }
+    if (snapshot.system && !snapshot.structured) snapshot = {structured:snapshot,actual_dc_kw:snapshot.system.actual_dc_kw};
+    setActiveQuotationCalc({...calc,...snapshot,id:calc.id,lead_id:calc.lead_id,actual_dc_kw:snapshot.actual_dc_kw || Number(calc.panel_count)*Number(calc.panel_wattage)/1000});
     if (calc.lead_id) {
       const foundLead = leadsList.find((l) => l.id === calc.lead_id);
       if (foundLead) setSelectedLead(foundLead);
@@ -680,6 +446,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
   };
 
   const handleCreateCurrentProposal = () => {
+    if (loading || !calcResult.actual_dc_kw) return;
     setActiveQuotationCalc(calcResult);
     setOpenQuotationModal(true);
   };
@@ -689,17 +456,19 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
     if (!calcResult) return;
     const text =
       `*SOLAR EPC SIZING & SAVINGS REPORT*\n\n` +
-      `Recommended Plant Size: ${calcResult.recommended_kw ?? 0} kWp (${calcResult.panel_count ?? 0} Panels x ${calcResult.panel_wattage ?? 550}W)\n` +
+      `Recommended Plant Size: ${calcResult.recommended_kw ?? 0} kWp (${calcResult.actual_dc_kw ?? 0} kWp installed | ${calcResult.panel_count ?? 0} Panels x ${calcResult.panel_wattage ?? 550}W)\n` +
       `Estimated Daily Generation: ${calcResult.daily_generation_kwh ?? 0} kWh / day\n` +
       `Estimated Monthly Generation: ${(calcResult.monthly_generation_kwh ?? 0).toLocaleString("en-IN")} kWh / month\n\n` +
       `Estimated Monthly Savings: Rs. ${(calcResult.monthly_savings ?? 0).toLocaleString("en-IN")} / month\n` +
       `Estimated Annual Savings: Rs. ${(calcResult.annual_savings ?? 0).toLocaleString("en-IN")} / year\n\n` +
       `Gross Project Cost: ${formatIndianCurrency(calcResult.gross_cost)}\n` +
       `PM Surya Ghar Subsidy: - Rs. ${(calcResult.subsidy_amount ?? 0).toLocaleString("en-IN")}\n` +
-      `Net Customer Investment: ${formatIndianCurrency(calcResult.net_cost)}\n\n` +
+      `Net cost after subsidy: ${formatIndianCurrency(calcResult.net_cost)}\n\n` +
       `Simple Payback Period: ${calcResult.payback_years ?? 0} Years\n` +
       `Annual Return on Investment (ROI): ${calcResult.annual_roi_percent ?? 0}%\n` +
       `25-Year Net Financial Savings: ${formatIndianCurrency(calcResult.twenty_five_year_savings)}\n` +
+      `The customer pays the full cost first. The subsidy is credited later by the government.\n` +
+      `Assumptions: ${assumptionsText(calcResult.assumptions)}\n` +
       `Lifetime Carbon Offset: ${calcResult.co2_offset_tonnes ?? 0} Tonnes CO2\n\n` +
       `Generated via ${companySettings?.company_name || "Solar CRM SaaS"}`;
 
@@ -777,11 +546,11 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
           </Stack>
           <Stack direction="row" sx={{gap:0.75,flexWrap:'wrap'}}>
             <Button variant="outlined" startIcon={<HistoryIcon/>} onClick={handleOpenSavedModal} sx={{color:'#475569'}}>Saved records</Button>
-            <Button variant="outlined" startIcon={<SaveIcon/>} disabled={saving} onClick={handleSaveCalculation} sx={{color:'#0369A1',borderColor:'#BAE6FD !important',bgcolor:'#F0F9FF'}}>{saving?'Saving...':'Save calculation'}</Button>
-            <Button variant="outlined" startIcon={<PrintIcon/>} onClick={handlePrintPDFReport} sx={{color:'#475569'}}>Print / PDF</Button>
-            <Button variant="outlined" startIcon={<WhatsAppIcon/>} onClick={handleShareWhatsApp} sx={{color:'#15803D',borderColor:'#86EFAC !important',bgcolor:'#F0FDF4'}}>Share</Button>
+            <Button variant="outlined" startIcon={<SaveIcon/>} disabled={saving || loading || !calcResult.actual_dc_kw} onClick={handleSaveCalculation} sx={{color:'#0369A1',borderColor:'#BAE6FD !important',bgcolor:'#F0F9FF'}}>{saving?'Saving...':'Save calculation'}</Button>
+            <Button variant="outlined" startIcon={<PrintIcon/>} disabled={loading || !calcResult.actual_dc_kw} onClick={handlePrintPDFReport} sx={{color:'#475569'}}>Print / PDF</Button>
+            <Button variant="outlined" startIcon={<WhatsAppIcon/>} disabled={loading || !calcResult.actual_dc_kw} onClick={handleShareWhatsApp} sx={{color:'#15803D',borderColor:'#86EFAC !important',bgcolor:'#F0FDF4'}}>Share</Button>
             <Button variant="outlined" startIcon={<HelpOutlinedIcon/>} onClick={()=>setOpenGuideModal(true)} sx={{color:'#475569'}}>Guide</Button>
-            {!technicalOnly&&<Button variant="contained" startIcon={<ReceiptLongIcon/>} endIcon={<ArrowForwardIcon/>} onClick={handleCreateCurrentProposal} sx={{bgcolor:COLORS.primary,color:'white','&:hover':{bgcolor:COLORS.primaryDark}}}>Create proposal</Button>}
+            {<Button variant="contained" startIcon={<ReceiptLongIcon/>} endIcon={<ArrowForwardIcon/>} disabled={loading || !calcResult.actual_dc_kw} onClick={handleCreateCurrentProposal} sx={{bgcolor:COLORS.primary,color:'white','&:hover':{bgcolor:COLORS.primaryDark}}}>Create proposal</Button>}
           </Stack>
         </Stack>
       </Paper>
@@ -1320,6 +1089,17 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
               </Box>
             </Box>
 
+            <Typography variant="caption" display="block" sx={{mt:1}}>
+              {selectedState}: {calcResult.state_values?.units_per_kw_year ?? '-'} units per kW per year; tariff Rs. {Number(tariffRate).toFixed(2)} per kWh.
+              {calcResult.state_values?.national_default_used && ' National default used.'}
+              <br />Generation source: {calcResult.state_values?.generation_source || calcResult.state_values?.source}
+              <br />Tariff source: {calcResult.state_values?.tariff_source || calcResult.state_values?.source}
+              {calcResult.state_values?.reference_city && <><br />Reference city: {calcResult.state_values.reference_city}</>}
+              <br />Last updated: {calcResult.state_values?.updated_at ? new Date(calcResult.state_values.updated_at).toLocaleDateString('en-IN') : 'Awaiting source data'}
+            </Typography>
+            <Button onClick={() => setStateEditor(true)} size="small">Edit state values</Button>
+            <CashflowSettingsEditor open={assumptionsEditor} onClose={() => setAssumptionsEditor(false)} onSaved={() => setAssumptionsVersion(v => v + 1)} />
+            <StateValuesEditor open={stateEditor} onClose={() => setStateEditor(false)} rows={stateRows} onChange={setStateRows} />
             {/* Recalculate Button */}
             <Box sx={{ mt: 3, pt: 1 }}>
               <Button
@@ -1373,11 +1153,11 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
               </Box>
               <Chip
                 icon={<CheckCircleIcon sx={{ fontSize: 16, color: `${COLORS.success} !important` }} />}
-                label={calcResult.is_feasible ? "Feasible Installation" : "Constrained Roof Space"}
+                label={calcResult.roof_limited ? `Roof limited: ${calcResult.roof_capacity_shortfall_kw} kWp below recommendation` : "Feasible Installation"}
                 size="small"
                 sx={{
-                  bgcolor: calcResult.is_feasible ? COLORS.successSoft : COLORS.warningSoft,
-                  color: calcResult.is_feasible ? COLORS.success : COLORS.warning,
+                  bgcolor: !calcResult.roof_limited ? COLORS.successSoft : COLORS.warningSoft,
+                  color: !calcResult.roof_limited ? COLORS.success : COLORS.warning,
                   fontWeight: 700,
                   fontSize: "0.75rem",
                   borderRadius: "6px",
@@ -1405,7 +1185,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                     {calcResult.recommended_kw ?? 0} <span style={{ fontSize: "1.2rem", fontWeight: 700 }}>kWp</span>
                   </Typography>
                   <Typography variant="caption" sx={{ color: "#111827", display: "block" }}>
-                    {calcResult.panel_count ?? 0} Panels × {calcResult.panel_wattage ?? 550}W Mono PERC Half-Cut
+                    {calcResult.actual_dc_kw ?? 0} kWp installed | {calcResult.panel_count ?? 0} Panels × {calcResult.panel_wattage ?? 550}W Mono PERC Half-Cut
                   </Typography>
                 </Grid>
 
@@ -1421,7 +1201,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                     </Box>
                     <Divider sx={{ my: 0.6 }} />
                     <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                      <Typography variant="subtitle2" sx={{ fontWeight: 800, color: "#111827" }}>Net Investment:</Typography>
+                      <Typography variant="subtitle2" sx={{ fontWeight: 800, color: "#111827" }}>Net cost after subsidy:</Typography>
                       <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827", fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>{formatIndianCurrency(calcResult.net_cost)}</Typography>
                     </Box>
                   </Box>
@@ -1429,6 +1209,10 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
               </Grid>
             </Card>
 
+            <Typography variant="caption" display="block" sx={{mb:1.5}}>
+              The customer pays the full cost first. The subsidy is credited later by the government.
+              <br />25-year assumptions: {assumptionsText(calcResult.assumptions)}
+            </Typography>
             {/* Analysis Navigation Tabs */}
             <Tabs
               value={activeTab}
@@ -1512,7 +1296,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                     <TableBody>
                       {[
                         {
-                          item: `Solar PV Modules (${calcResult.panel_count ?? 0} Panels × 550W)`,
+                          item: `Solar PV Modules (${calcResult.actual_dc_kw ?? 0} kWp installed | ${calcResult.panel_count ?? 0} Panels × 550W)`,
                           share: "55%",
                           cost: calcResult.structured?.financial?.bom_breakdown?.panel_cost || calcResult.gross_cost * 0.55,
                         },
@@ -1554,12 +1338,12 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                         Environmental Impact (25-Year Lifecycle)
                       </Typography>
                       <Typography variant="caption" sx={{ color: "#14532D" }}>
-                        Mitigates <strong>{calcResult.co2_offset_tonnes ?? 0} Tonnes</strong> of CO2 emissions
+                        Mitigates <strong>{calcResult.co2_offset_tonnes ?? 0} Tonnes</strong> of CO2 emissions<br />Factor: 0.675 kg CO2/kWh; CEA v22, FY 2025-26 (constant over 25 years, degradation applied).
                       </Typography>
                     </Box>
                   </Box>
                   <Chip
-                    label={`Equivalent to ${calcResult.trees_planted ?? 0} Trees Planted`}
+                    label={`Equivalent to ${calcResult.trees_planted ?? 0} seedlings grown for 10 years (EPA illustrative equivalent)`}
                     size="small"
                     sx={{ bgcolor: "#FFFFFF", color: COLORS.success, fontWeight: 700, fontSize: "0.75rem", border: `1px solid ${COLORS.success}` }}
                   />
@@ -1634,19 +1418,19 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                       borderRadius: 4,
                       bgcolor: "#F8FAFC",
                       "& .MuiLinearProgress-bar": {
-                        bgcolor: calcResult.is_feasible ? COLORS.success : COLORS.danger,
+                        bgcolor: !calcResult.roof_limited ? COLORS.success : COLORS.danger,
                         borderRadius: 4,
                       },
                     }}
                   />
 
                   <Box sx={{ mt: 1.5, display: "flex", alignItems: "center", gap: 1 }}>
-                    {calcResult.is_feasible ? (
+                    {!calcResult.roof_limited ? (
                       <CheckCircleIcon sx={{ color: COLORS.success, fontSize: 18 }} />
                     ) : (
                       <WarningAmberIcon sx={{ color: COLORS.warning, fontSize: 18 }} />
                     )}
-                    <Typography variant="caption" sx={{ color: calcResult.is_feasible ? COLORS.success : COLORS.warning, fontWeight: 600 }}>
+                    <Typography variant="caption" sx={{ color: !calcResult.roof_limited ? COLORS.success : COLORS.warning, fontWeight: 600 }}>
                       {calcResult.is_feasible
                         ? "Adequate shade-free rooftop clearance available for safe installation and maintenance walkways."
                         : "Caution: Recommended capacity requires more space than usable roof area. Consider higher-wattage modules."}
@@ -1706,8 +1490,9 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                 <Typography variant="subtitle2" sx={{ fontWeight: 700, color: "#111827", mb: 1, fontFamily: "'Plus Jakarta Sans', system-ui, sans-serif" }}>
                   25-Year Lifecycle Financial Cash Flow Schedule
                 </Typography>
+                <Button size="small" onClick={() => setAssumptionsEditor(true)} sx={{mb:1}}>Edit 25-year assumptions</Button>
                 <Typography variant="caption" sx={{ color: "#111827", display: "block", mb: 2 }}>
-                  Models 0.55% annual PV degradation and 3.0% annual grid electricity tariff inflation.
+                  {assumptionsText(calcResult.assumptions)} Bill savings are capped at the projected electricity bill. Maintenance is deducted from net savings.
                 </Typography>
 
                 <TableContainer sx={{ border: `1px solid ${COLORS.border}`, borderRadius: "10px", maxHeight: 340 }}>
@@ -1717,13 +1502,14 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                         <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem", bgcolor: "#F8FAFC" }}>Year</TableCell>
                         <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem", bgcolor: "#F8FAFC" }}>Generation (kWh)</TableCell>
                         <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem", bgcolor: "#F8FAFC" }}>Grid Tariff</TableCell>
-                        <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem", bgcolor: "#F8FAFC" }}>Annual Savings</TableCell>
+                        <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem", bgcolor: "#F8FAFC" }}>Maintenance</TableCell>
+                        <TableCell sx={{fontWeight:700,fontSize:"0.75rem",bgcolor:"#F8FAFC"}}>Net Annual Savings</TableCell>
                         <TableCell sx={{ fontWeight: 700, fontSize: "0.75rem", bgcolor: "#F8FAFC" }}>Cumulative Savings</TableCell>
                       </TableRow>
                     </TableHead>
                     <TableBody>
                       {calcResult.structured?.cashflow_schedule?.map((row) => {
-                        const isPaybackYear = row.year === Math.ceil(calcResult.payback_years || 3);
+                        const isPaybackYear = row.year === calcResult.structured?.cashflow_schedule?.find(y => y.cumulative_savings >= calcResult.net_cost)?.year;
                         return (
                           <TableRow
                             key={row.year}
@@ -1737,7 +1523,8 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                             </TableCell>
                             <TableCell sx={{ fontSize: "0.78rem" }}>{row.generation_kwh.toLocaleString("en-IN")}</TableCell>
                             <TableCell sx={{ fontSize: "0.78rem" }}>₹{row.tariff_rate.toFixed(2)}</TableCell>
-                            <TableCell sx={{ fontSize: "0.78rem", color: COLORS.success, fontWeight: 600 }}>₹{row.annual_savings.toLocaleString("en-IN")}</TableCell>
+                            <TableCell sx={{fontSize:"0.78rem"}}>Rs. {(row.maintenance_cost ?? 0).toLocaleString("en-IN")}</TableCell>
+                            <TableCell sx={{ fontSize: "0.78rem", color: row.annual_savings < 0 ? COLORS.danger : COLORS.success, fontWeight: 600 }}>₹{row.annual_savings.toLocaleString("en-IN")}</TableCell>
                             <TableCell sx={{ fontSize: "0.78rem", fontWeight: 700, color: COLORS.primary }}>₹{row.cumulative_savings.toLocaleString("en-IN")}</TableCell>
                           </TableRow>
                         );
@@ -1790,8 +1577,8 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
         {/* 2. Key Metrics Summary Strip (Minimalist Corporate 4-Grid) */}
         <Box sx={{ display: "flex", border: "1px solid #CBD5E1", borderRadius: "4px", my: 0.8, overflow: "hidden", bgcolor: "#FAFBFC" }}>
           {[
-            { label: "RECOMMENDED CAPACITY", val: `${calcResult.recommended_kw} kWp`, sub: `${calcResult.panel_count} Panels (550W DCR)` },
-            { label: "CUSTOMER NET INVESTMENT", val: formatIndianCurrency(calcResult.net_cost), sub: `Gross: ${formatIndianCurrency(calcResult.gross_cost)} | CFA: ₹${(calcResult.subsidy_amount || 0).toLocaleString("en-IN")}` },
+            { label: "RECOMMENDED CAPACITY", val: `${calcResult.recommended_kw} kWp`, sub: `${calcResult.panel_count} Panels | ${calcResult.actual_dc_kw ?? 0} kWp installed` },
+            { label: "NET COST AFTER SUBSIDY", val: formatIndianCurrency(calcResult.net_cost), sub: `Gross: ${formatIndianCurrency(calcResult.gross_cost)} | CFA: ₹${(calcResult.subsidy_amount || 0).toLocaleString("en-IN")}` },
             { label: "1ST YEAR ELECTRICITY SAVINGS", val: `₹${(calcResult.annual_savings || 0).toLocaleString("en-IN")}`, sub: `₹${(calcResult.monthly_savings || 0).toLocaleString("en-IN")}/mo at ₹${tariffRate.toFixed(2)}/u` },
             { label: "PAYBACK & LIFETIME RETURN", val: `${calcResult.payback_years} Years`, sub: `ROI: ${calcResult.annual_roi_percent}% | 25-Yr: ${formatIndianCurrency(calcResult.twenty_five_year_savings)}` },
           ].map((item, idx) => (
@@ -1803,6 +1590,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
           ))}
         </Box>
 
+        <Typography sx={{fontSize:'7pt',mb:0.5}}>The customer pays the full cost first. The subsidy is credited later by the government. 25-year assumptions: {assumptionsText(calcResult.assumptions)} {calcResult.state_values?.units_per_kw_year} units/kW/year; {calcResult.state_values?.national_default_used ? 'National default used. ' : ''}{calcResult.state_values?.source}</Typography>
         {/* 3. Engineering Hardware & Commercial Tables (Side by Side) */}
         <Box sx={{ display: "flex", gap: "2%", mb: 0.8 }}>
           {/* Left Table: Technical Hardware Specs */}
@@ -1821,7 +1609,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                   ["Grid Synchronization", "On-Grid Bi-Directional Net-Metered"],
                   ["Daily Generation Avg", `~${calcResult.daily_generation_kwh} kWh / Day (${selectedState})`],
                   ["Annual Generation", `${(calcResult.annual_generation_kwh || 0).toLocaleString("en-IN")} kWh / Year`],
-                  ["Rooftop Space Clearance", `${calcResult.required_area_sqft} sq.ft Required (Adequate & Feasible)`],
+                  ["Rooftop Space Clearance", `${calcResult.required_area_sqft} sq.ft required${calcResult.roof_limited ? " (roof limits installation)" : ""}`],
                 ].map(([label, val], idx) => (
                   <tr key={idx} style={{ borderBottom: "1px solid #E2E8F0", backgroundColor: idx % 2 === 0 ? "#FFFFFF" : "#FAFBFC" }}>
                     <td style={{ padding: "3px 8px", color: "#64748B", fontWeight: 600, width: "45%" }}>{label}</td>
@@ -1844,7 +1632,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                 {[
                   ["Gross EPC Project Cost", formatIndianCurrency(calcResult.gross_cost)],
                   ["PM Surya Ghar Govt. CFA", `- ₹${(calcResult.subsidy_amount || 0).toLocaleString("en-IN")} (${calcResult.subsidy_formula_text})`],
-                  ["Net Customer Investment", formatIndianCurrency(calcResult.net_cost)],
+                  ["Net cost after subsidy", formatIndianCurrency(calcResult.net_cost)],
                   ["1st Year Tariff Rate", `₹${tariffRate.toFixed(2)} / kWh (DISCOM Benchmark)`],
                   ["1st Year Net Savings", `₹${(calcResult.annual_savings || 0).toLocaleString("en-IN")} / Year`],
                   ["Simple Payback Period", `${calcResult.payback_years} Years (Breakeven)`],
@@ -1882,8 +1670,8 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
             </Typography>
             <Box sx={{ display: "flex", justifyContent: "space-between", fontSize: "7.8pt", color: "#475569" }}>
               <span>25-Yr CO₂ Mitigated: <strong>{calcResult.co2_offset_tonnes} Tonnes</strong></span>
-              <span>Equivalent Trees: <strong>~{calcResult.trees_planted} Trees</strong></span>
-              <span>Clean Green Power: <strong>100% Sustainable</strong></span>
+              <span>Equivalent seedlings (10-year growth): <strong>~{calcResult.trees_planted} Trees</strong></span>
+              <span>Factor: <strong>0.675 kg CO2/kWh (CEA v22)</strong></span>
             </Box>
           </Box>
         </Box>
@@ -2022,7 +1810,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                 </Typography>
               </Box>
               <Typography variant="body2" sx={{ color: "#111827", fontSize: "0.82rem", lineHeight: 1.6 }}>
-                • <strong>State Detection</strong>: Selecting the state automatically pulls official average DISCOM tariffs (e.g. Rajasthan ₹8.00/unit, Gujarat ₹7.20/unit, Maharashtra ₹9.50/unit) and regional peak solar irradiation hours.<br />
+                • <strong>State Detection</strong>: Selecting the state uses editable CRM tariff benchmarks (e.g. Rajasthan ₹8.00/unit, Gujarat ₹7.20/unit, Maharashtra ₹9.50/unit) and regional peak solar irradiation hours.<br />
                 • <strong>Customer Category</strong>: Choose between <em>Residential</em> (eligible for PM Surya Ghar subsidy) and <em>Commercial/Industrial</em> (subsidies do not apply, but commercial users benefit from 40% Accelerated Depreciation tax write-offs).
               </Typography>
             </Card>
@@ -2068,8 +1856,8 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                 </Typography>
               </Box>
               <Typography variant="body2" sx={{ color: "#111827", fontSize: "0.82rem", lineHeight: 1.6 }}>
-                • <strong>Payback Period</strong>: Calculated as <code>Customer Net Investment ÷ Annual Electricity Savings</code>. In India, residential payback typically ranges between <strong>2.8 to 3.8 years</strong>.<br />
-                • <strong>25-Year Lifecycle Cash Flow</strong>: Models 0.55% annual PV degradation and 3.0% annual DISCOM electricity tariff escalation.<br />
+                • <strong>Payback Period</strong>: Calculated as <code>Customer Net cost after subsidy ÷ Annual Electricity Savings</code>. In India, residential payback typically ranges between <strong>2.8 to 3.8 years</strong>.<br />
+                • <strong>25-Year Lifecycle Cash Flow</strong>: Uses the editable tariff increase, degradation and maintenance assumptions shown on the 25-year cash flow tab.<br />
                 • <strong>1-Click Proposal</strong>: Click <em>Create Proposal</em> to generate an official digital web quotation or <em>Print / PDF</em> for an executive appraisal report with your company branding.
               </Typography>
             </Card>
@@ -2164,7 +1952,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                   <Box sx={{ display: "flex", alignItems: "center", gap: 2 }}>
                     <Box sx={{ textAlign: "right" }}>
                       <Typography variant="caption" sx={{ color: "#111827", display: "block" }}>
-                        Net Investment
+                        Net cost after subsidy
                       </Typography>
                       <Typography variant="subtitle2" sx={{ fontWeight: 800, color: "#111827" }}>
                         ₹{Math.round(sc.net_cost || 0).toLocaleString("en-IN")}
@@ -2175,7 +1963,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
                       variant="contained"
                       size="small"
                       startIcon={<ReceiptLongIcon sx={{ fontSize: 15 }} />}
-                      style={{display:technicalOnly?"none":undefined}} onClick={() => handleCreateProposalFromSaved(sc)}
+                       onClick={() => handleCreateProposalFromSaved(sc)}
                       sx={{
                         bgcolor: COLORS.primary,
                         color: "#FFFFFF",
@@ -2199,7 +1987,7 @@ const SolarCalculator = ({ embeddedLead = null, onQuotationCreated = null, techn
 
       {/* Create Proposal Modal Integration */}
       <CreateQuotationModal
-        open={!technicalOnly && openQuotationModal}
+        open={openQuotationModal}
         onClose={() => {
           setOpenQuotationModal(false);
           setActiveQuotationCalc(null);

@@ -29,6 +29,10 @@ const validateCalculatorInput = (body = {}) => {
     }
   }
 
+  for (const key of ['monthly_bill','monthly_units','roof_area_sqft','tariff_rate','panel_wattage']) {
+    if (body[key] !== undefined && (!Number.isFinite(Number(body[key])) || Number(body[key]) < 0 || Number(body[key]) > 100000000)) errors.push(`Invalid ${key}`);
+  }
+  if (body.tariff_rate !== undefined && Number(body.tariff_rate) <= 0) errors.push('Tariff must be positive');
   return errors;
 };
 
@@ -47,7 +51,9 @@ const runCalculation = async (req, res) => {
       });
     }
 
-    const result = calculateSolarSystem(req.body);
+    const stateConfig = require("../services/solar/stateValues");
+    const state_values = stateConfig.resolve(await stateConfig.list(req.db), req.body.state || "Rajasthan", req.body.property_type);
+    const result = calculateSolarSystem({...req.body,state_values,cashflow_settings:await require("../services/solar/cashflowSettings").get(req.db)});
     return res.json({
       success: true,
       message: "Calculation generated successfully",
@@ -133,7 +139,8 @@ const ensureCalculatorTable = async (db = defaultDb) => {
 // ============================================================
 const saveCalculation = async (req, res) => {
   try {
-    const db = req.db || defaultDb;
+    const db = req.db;
+    if (!db) return res.status(400).json({success:false,message:"Company workspace required"});
     await ensureCalculatorTable(db);
     const userId = req.user?.id || null;
     const { lead_id, roof_area_sqft } = req.body;
@@ -148,7 +155,9 @@ const saveCalculation = async (req, res) => {
     }
 
     // Run engine logic
-    const calc = calculateSolarSystem(req.body);
+    const stateConfig = require("../services/solar/stateValues");
+    const state_values = stateConfig.resolve(await stateConfig.list(req.db),req.body.state || "Rajasthan",req.body.property_type);
+    const calc = calculateSolarSystem({...req.body,state_values,cashflow_settings:await require("../services/solar/cashflowSettings").get(req.db)});
 
     const sql = `
       INSERT INTO solar_calculations (
@@ -182,13 +191,13 @@ const saveCalculation = async (req, res) => {
       calc.payback_years || 0,
       calc.twenty_five_year_savings || calc.thirty_year_savings || 0,
       calc.co2_offset_tonnes || 0,
-      "2.0.0", // calculator_version
+      "2.1.0", // calculator_version
       "1.0.0", // tariff_version
       "2.0.0", // subsidy_version
       "1.0.0", // generation_version
       "1.0.0", // pricing_version
       JSON.stringify(req.body),
-      JSON.stringify(calc.structured || calc),
+      JSON.stringify(calc),
       userId,
     ];
 
@@ -222,7 +231,8 @@ const managerScope=require("../utils/managerScope");
 const engineerCalculationScope=(db,alias)=>db.engineerScopeId ? ` AND ${alias}.created_by=${Number(db.engineerScopeId)} AND (${alias}.lead_id IS NULL OR ${alias}.lead_id IN (${require('../services/field/workflow').assignedLeadSQL(db.engineerScopeId)}))` : '';
 const getCalculations = async (req, res) => {
   try {
-    const db = req.db || defaultDb;
+    const db = req.db;
+    if (!db) return res.status(400).json({success:false,message:"Company workspace required"});
     await ensureCalculatorTable(db);
 
     let rows = [];
@@ -263,7 +273,8 @@ const getCalculations = async (req, res) => {
 // ============================================================
 const getCalculationById = async (req, res) => {
   try {
-    const db = req.db || defaultDb;
+    const db = req.db;
+    if (!db) return res.status(400).json({success:false,message:"Company workspace required"});
     await ensureCalculatorTable(db);
     const { id } = req.params;
     const [rows] = await db.query(
@@ -302,7 +313,8 @@ const getCalculationById = async (req, res) => {
 // ============================================================
 const getMasterTariffs = async (req, res) => {
   try {
-    const db = req.db || defaultDb;
+    const db = req.db;
+    if (!db) return res.status(400).json({success:false,message:"Company workspace required"});
     const [rows] = await db.query("SELECT * FROM tariff_master WHERE is_active = 1 ORDER BY state, discom");
     return res.json({ success: true, data: rows });
   } catch (err) {
@@ -312,7 +324,8 @@ const getMasterTariffs = async (req, res) => {
 
 const getMasterPanels = async (req, res) => {
   try {
-    const db = req.db || defaultDb;
+    const db = req.db;
+    if (!db) return res.status(400).json({success:false,message:"Company workspace required"});
     const [rows] = await db.query("SELECT * FROM solar_panels WHERE is_active = 1 ORDER BY wattage DESC");
     return res.json({ success: true, data: rows });
   } catch (err) {
@@ -322,7 +335,8 @@ const getMasterPanels = async (req, res) => {
 
 const getMasterInverters = async (req, res) => {
   try {
-    const db = req.db || defaultDb;
+    const db = req.db;
+    if (!db) return res.status(400).json({success:false,message:"Company workspace required"});
     const [rows] = await db.query("SELECT * FROM solar_inverters WHERE is_active = 1 ORDER BY rated_ac_kw ASC");
     return res.json({ success: true, data: rows });
   } catch (err) {

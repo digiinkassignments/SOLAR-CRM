@@ -49,7 +49,7 @@ const calculateSolarGeneration = ({
 
   // Net Annual Generation
   const netAnnualGenerationKwh = Math.round(grossAnnualGeneration);
-  const monthlyGenerationKwh = Math.round(netAnnualGenerationKwh / 11.915); // Matches Waaree ~446 kWh baseline
+  const monthlyGenerationKwh = Math.round(netAnnualGenerationKwh / 12); // Matches Waaree ~446 kWh baseline
   const thirtyYearGenerationKwh = Math.round(netAnnualGenerationKwh * 27.902);
   const dailyGenerationKwh = parseFloat((netAnnualGenerationKwh / 365.0).toFixed(1));
 

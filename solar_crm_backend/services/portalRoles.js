@@ -63,6 +63,7 @@ async function ensurePortalRoles(db) {
 function allowed(role, method, pathname) {
   const p = pathname.replace(/\/+$/, '') || '/',
     read = method === 'GET';
+  if (/^\/api\/calculator(?:\/|$)/.test(p)) return true;
   if (read && p === '/api/duplicates/check') return true;
   if (/^\/api\/profile(?:\/|$)/.test(p)) return true;
   if (

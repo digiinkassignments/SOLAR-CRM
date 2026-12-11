@@ -7,8 +7,12 @@ const calculateCashFlowSchedule = ({
   initialAnnualGenerationKwh = 0,
   initialTariffRate = 8.0,
   years = 25,
-  annualDegradationPercent = 0.55,
-  tariffEscalationPercent = 3.0,
+  initialAnnualSavings = null,
+  annualBill = Infinity,
+  annualMaintenance = null,
+  freeMaintenanceYears = 5,
+  annualDegradationPercent = 0.5,
+  tariffEscalationPercent = 4.0,
 }) => {
   const schedule = [];
   let cumulativeSavings = 0;
@@ -24,8 +28,11 @@ const calculateCashFlowSchedule = ({
       currentTariff *= (1 + tariffEscalationPercent / 100);
     }
 
-    const yearSavings = Math.round(currentGen * currentTariff);
-    cumulativeSavings += yearSavings;
+    const generationValue = year === 1 && initialAnnualSavings !== null ? initialAnnualSavings : currentGen * currentTariff;
+    const maintenanceCost = year > freeMaintenanceYears && annualMaintenance !== null ? annualMaintenance : 0;
+    const billSaving = Number(Math.min(generationValue, annualBill * Math.pow(1 + tariffEscalationPercent / 100, year - 1)).toFixed(2));
+    const yearSavings = Number((billSaving - maintenanceCost).toFixed(2));
+    cumulativeSavings = Number((cumulativeSavings + yearSavings).toFixed(2));
     remainingInvestment -= yearSavings;
 
     if (remainingInvestment <= 0 && breakevenYear === null) {
@@ -36,19 +43,21 @@ const calculateCashFlowSchedule = ({
       year,
       generation_kwh: Math.round(currentGen),
       tariff_rate: parseFloat(currentTariff.toFixed(2)),
+      annual_bill_saving: billSaving,
+      maintenance_cost: maintenanceCost,
       annual_savings: yearSavings,
       cumulative_savings: cumulativeSavings,
       net_cash_flow: yearSavings - (year === 1 ? netCost : 0),
     });
   }
 
-  const twentyFiveYearSavings = Math.round(cumulativeSavings - netCost);
+  const twentyFiveYearSavings = Number((cumulativeSavings - netCost).toFixed(2));
 
   return {
     lifespan_years: years,
     total_cumulative_savings: cumulativeSavings,
     twenty_five_year_savings: twentyFiveYearSavings,
-    breakeven_year: breakevenYear || Math.ceil(netCost / (initialAnnualGenerationKwh * initialTariffRate)),
+    breakeven_year: breakevenYear,
     cashflow_schedule: schedule,
   };
 };

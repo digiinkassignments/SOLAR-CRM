@@ -16,7 +16,7 @@ const calculateInverterHardware = ({
   }
 
   // Calculate DC to AC oversizing ratio
-  const dcAcRatio = parseFloat((actualDcKw / inverterKw).toFixed(2));
+  const dcAcRatio = parseFloat((inverterKw > 0 ? actualDcKw / inverterKw : 0).toFixed(2));
   const mpptCount = inverterKw >= 5.0 ? 2 : 1;
 
   let inverterBrand = "Growatt / Solis";

@@ -45,7 +45,7 @@ const createQuotation = async (req, res) => {
     const userId = req.user?.id || null;
     const paymentSchedule = req.body.payment_schedule === undefined ? [] : require('../services/quotationPaymentSchedule').validate(req.body.payment_schedule);
 
-    const {
+    let {
       lead_id,
       calculation_id,
       customer_name,
@@ -94,10 +94,14 @@ const createQuotation = async (req, res) => {
       persistedBasePrice, persistedStructureCost, persistedDiscount, numSubsidy,
       netPayableAmount } = gstPolicy.calculate(req.body, null, policy);
     const initialStatus = req.body.status === 'Draft' ? 'Draft' : 'Sent';
+    const solarEstimate = await require('../services/solar/quotationEstimate').estimate(db, req.body, totalAmount, numSubsidy);
+    ({annual_generation_kwh,annual_savings,payback_years,twenty_five_year_savings} = solarEstimate);
+
 
     const equipment = equipmentService.confirm(equipmentService.normalise(req.body), req.body);
     Object.assign(equipment, bomService.prepare(req.body, null, equipment));
     equipment.pricing_scope_json = await require('../services/quotationPricingScope').snapshot(db, equipment, { persistedBasePrice, persistedStructureCost, persistedDiscount, gstAmount, totalAmount, gstApplicable }, req.body);
+    equipment.pricing_scope_json = JSON.stringify({...JSON.parse(equipment.pricing_scope_json), solar_estimate:solarEstimate.snapshot});
     const calculatedPanelCount = equipment.panel_count;
     const calculatedInverterKw = equipment.inverter_capacity_kw;
 

@@ -154,7 +154,7 @@ const AppRoutes = () => {
       <LeadUndoNotice />
       <WorkspaceRouteBoundary fullscreen>
       <Routes>
-        <Route element={<PrivateRoute />}><Route element={<SubscriptionGuard><CalendarLayout /></SubscriptionGuard>}><Route path="/sessions" element={<LoginSessions />} /><Route path="/calendar" element={<CalendarWorkspace />} /><Route path="/calendar/tasks/:id" element={<CalendarTaskPage />} /></Route></Route>
+        <Route element={<PrivateRoute />}><Route element={<SubscriptionGuard><CalendarLayout /></SubscriptionGuard>}><Route path="/calculator" element={<SolarCalculator />} /><Route path="/applications/calculator" element={<SolarCalculator />} /><Route path="/sessions" element={<LoginSessions />} /><Route path="/calendar" element={<CalendarWorkspace />} /><Route path="/calendar/tasks/:id" element={<CalendarTaskPage />} /></Route></Route>
         <Route path="/enquire" element={<SolarEnquiry />} />
         <Route path="/"                element={<HomeOrLogin />} />
         <Route path="/forgot-password" element={<ForgotPassword />} />
@@ -178,7 +178,6 @@ const AppRoutes = () => {
             <Route path="/leads/:reference/history" element={<LeadRecordPage />} />
             <Route path="/customers"   element={<CustomersList />} />
             <Route path="/customers/:id" element={<CustomerDetail />} />
-            <Route path="/calculator" element={<SolarCalculator />} />
             <Route path="/quotations" element={<QuotationList />} />
             <Route path="/invoices"   element={<InvoiceList />} />
             <Route path="/loans" element={<Navigate to="/subsidies/loans" replace />} />
@@ -268,7 +267,7 @@ const AppRoutes = () => {
             <Route path="/engineer/projects" element={<ProjectsList />} />
             <Route path="/engineer/projects/:id" element={<ProjectDetail />} />
             <Route path="/engineer/projects/:id/field" element={<RedirectToEngineerProject />} />
-            <Route path="/engineer/calculator" element={<SolarCalculator technicalOnly />} />
+            <Route path="/engineer/calculator" element={<SolarCalculator />} />
             <Route path="/engineer/profile"    element={<Profile />} />
             <Route path="/engineer/subsidies" element={<SubsidyTracker />} />
             <Route path="/engineer/subsidies/:leadId" element={<SubsidyDetail />} />

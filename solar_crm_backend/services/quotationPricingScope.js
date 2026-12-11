@@ -9,6 +9,7 @@ async function snapshot(db, equipment, pricing, source) {
       discount_amount: pricing.persistedDiscount, gst_amount: pricing.gstAmount, total_amount: pricing.totalAmount,
       hsn_code: '' },
     bom: lines,
+    solar_estimate: (() => { try { return JSON.parse(source.pricing_scope_json || '{}').solar_estimate || null; } catch { return null; } })(),
   });
 }
 module.exports = { snapshot };

@@ -17,33 +17,24 @@ const { calculatePaybackAndRoi } = require("./financial/roi.service");
 const { calculateCashFlowSchedule } = require("./financial/cashflow.service");
 const { calculateEnvironmentalImpact } = require("./environmental/carbon.service");
 
-// Default State Specific Yield Map (kWh/kWp/year)
-const STATE_SPECIFIC_YIELDS = {
-  Rajasthan: 1650.0,
-  Gujarat: 1600.0,
-  Maharashtra: 1500.0,
-  "Madhya Pradesh": 1550.0,
-  Delhi: 1450.0,
-  Karnataka: 1500.0,
-  "Tamil Nadu": 1520.0,
-  Default: 1484.35,
-};
-
 const calculateSolarSystem = (inputs = {}) => {
+  let recommendedKw;
+  const assumptions = inputs.cashflow_settings || require("./solar/cashflowSettings").defaults;
+  const stateValues = inputs.state_values || require("./solar/stateValues").resolve(require("./solar/stateValues").seed, inputs.state || "Rajasthan", inputs.property_type);
   const calcMode = inputs.calc_mode || "bill"; // "bill" | "units" | "roof"
   const state = inputs.state || "Rajasthan";
   const city = inputs.city || null;
   const propertyType = inputs.property_type || "Residential"; // Residential | Commercial | Industrial
   const subsidyType = inputs.subsidy_type || "With Subsidy (DCR)"; // "With Subsidy (DCR)" | "No Subsidy (Non-DCR)"
   const connectionPhase = inputs.connection_phase || "Single Phase";
-  const tariffRate = parseFloat(inputs.tariff_rate) || 8.0; // ₹ / kWh
+  const tariffRate = parseFloat(inputs.tariff_rate) || stateValues.tariff; // ₹ / kWh
   const panelWattage = parseInt(inputs.panel_wattage, 10) || 550;
   const peakSunHours = parseFloat(inputs.peak_sun_hours) || 5.8;
 
   let monthlyBill = parseFloat(inputs.monthly_bill) || 0;
   let monthlyUnits = parseFloat(inputs.monthly_units) || 0;
   let roofAreaSqft = parseFloat(inputs.roof_area_sqft) || 0;
-  let roofUsablePercent = parseFloat(inputs.roof_usable_percent) || 100.0;
+  let roofUsablePercent = inputs.roof_usable_percent === undefined ? 100 : Math.min(100, Math.max(0, Number(inputs.roof_usable_percent) || 0));
   let effectiveRoofAreaSqft = roofAreaSqft * (roofUsablePercent / 100.0);
 
   // 1. Consumption & Reverse Bill Estimation Engine
@@ -55,8 +46,8 @@ const calculateSolarSystem = (inputs = {}) => {
     // Sized directly from usable rooftop space
     const targetArea = effectiveRoofAreaSqft > 0 ? effectiveRoofAreaSqft : 500;
     recommendedKw = parseFloat((targetArea / 70.0).toFixed(2));
-    const annualGen = recommendedKw * 1484.35;
-    monthlyUnits = Math.round(annualGen / 11.915);
+    const annualGen = recommendedKw * stateValues.units_per_kw_year;
+    monthlyUnits = Math.round(annualGen / 12);
     monthlyBill = Math.round(monthlyUnits * tariffRate);
   } else {
     // Default Mode: "bill"
@@ -68,30 +59,38 @@ const calculateSolarSystem = (inputs = {}) => {
   if (recommendedKw < 1.0) recommendedKw = 1.0;
 
   const annualConsumptionKwh = monthlyUnits * 12;
-  const specificYield = STATE_SPECIFIC_YIELDS[state] || STATE_SPECIFIC_YIELDS.Default;
+  const specificYield = stateValues.units_per_kw_year;
 
+  const unconstrainedKw = recommendedKw;
+  const desiredPanels = Math.ceil(recommendedKw * 1000 / panelWattage);
+  const roofPanelLimit = roofAreaSqft > 0 ? Math.max(0, Math.floor(effectiveRoofAreaSqft / (70 * panelWattage / 1000))) : desiredPanels;
+  const installedPanelCount = Math.min(desiredPanels, roofPanelLimit);
+  const installedKw = Number((installedPanelCount * panelWattage / 1000).toFixed(2));
+  const roofLimited = installedPanelCount < desiredPanels;
   // 3. Generation & System Loss Engine
   const generation = calculateSolarGeneration({
-    recommendedKw,
+    recommendedKw: installedKw,
     specificYieldKwhPerKwYear: specificYield,
   });
 
   // 4. Solar Module Hardware & Footprint Service
   const panelHardware = calculatePanelHardware({
-    recommendedKw,
+    recommendedKw: installedKw,
     panelWattageOverride: panelWattage,
   });
 
+  panelHardware.panel_count = installedPanelCount;
+  panelHardware.actual_dc_kw = installedKw;
   // 5. Inverter Hardware & Phase Sizing Service
   const inverterHardware = calculateInverterHardware({
-    recommendedKw,
+    recommendedKw: installedKw,
     actualDcKw: panelHardware.actual_dc_kw,
     connectionPhase,
   });
 
   // 6. Rooftop Area & Physical Clearance Sizing Service
   const roofSizing = calculateRoofArea({
-    recommendedKw,
+    recommendedKw: installedKw,
     roofAreaSqft,
     roofUsablePercent,
     netModuleAreaSqft: panelHardware.net_module_area_sqft,
@@ -99,14 +98,14 @@ const calculateSolarSystem = (inputs = {}) => {
 
   // 7. EPC Pricing Engine
   const pricing = calculateEpcPricing({
-    recommendedKw,
+    recommendedKw: installedKw,
     subsidyType,
     propertyType,
   });
 
   // 8. PM Surya Ghar Subsidy Engine
   const subsidy = calculateGovtSubsidy({
-    recommendedKw,
+    recommendedKw: installedKw,
     propertyType,
     subsidyType,
   });
@@ -116,6 +115,7 @@ const calculateSolarSystem = (inputs = {}) => {
     monthlyGenerationKwh: generation.monthly_generation_kwh,
     annualGenerationKwh: generation.annual_generation_kwh,
     tariffRate,
+    monthlyBill,
   });
 
   // 10. Financial Payback & ROI Engine
@@ -130,16 +130,22 @@ const calculateSolarSystem = (inputs = {}) => {
     netCost: roi.net_cost,
     initialAnnualGenerationKwh: generation.annual_generation_kwh,
     initialTariffRate: tariffRate,
+    initialAnnualSavings: savings.annual_savings,
+    annualBill: monthlyBill * 12,
+    tariffEscalationPercent: assumptions.tariff_escalation_percent,
+    annualDegradationPercent: assumptions.annual_degradation_percent,
+    annualMaintenance: assumptions.annual_maintenance,
+    freeMaintenanceYears: assumptions.free_maintenance_years,
   });
 
   // 12. Carbon Offset & Environmental Impact Engine
   const environment = calculateEnvironmentalImpact({
-    thirtyYearGenerationKwh: generation.thirty_year_generation_kwh,
+    thirtyYearGenerationKwh: cashflow.cashflow_schedule.reduce((sum, row) => sum + row.generation_kwh, 0),
   });
 
   // Metadata & Auditing Snapshot
   const metadata = {
-    calculator_version: "2.0.0",
+    calculator_version: "2.1.0",
     tariff_version: "1.0.0",
     subsidy_version: "2.0.0",
     generation_version: "1.0.0",
@@ -161,7 +167,7 @@ const calculateSolarSystem = (inputs = {}) => {
       connection_phase: inverterHardware.connection_phase,
     },
     consumption: {
-      monthly_bill: Math.round(monthlyBill),
+      monthly_bill: Number(monthlyBill.toFixed(2)),
       monthly_units: Math.round(monthlyUnits),
       annual_units: Math.round(annualConsumptionKwh),
       tariff_rate: tariffRate,
@@ -196,8 +202,18 @@ const calculateSolarSystem = (inputs = {}) => {
 
   // Return object with full backward compatibility for existing frontend & quotations
   return {
+    state,
+    state_values: stateValues,
+    actual_dc_kw: installedKw,
+    is_feasible: !roofLimited,
+    roof_limited: roofLimited,
+    roof_capacity_shortfall_kw: Number(Math.max(0, unconstrainedKw - installedKw).toFixed(2)),
+    assumptions,
+    maintenance_included: assumptions.annual_maintenance !== null,
+    maintenance_note: assumptions.annual_maintenance === null ? 'Maintenance cost not included' : `Maintenance: Rs. ${assumptions.annual_maintenance}/year after ${assumptions.free_maintenance_years} free years`,
+    grid_emission_factor_kg_per_kwh: environment.grid_emission_factor_kg_per_kwh,
     calc_mode: calcMode,
-    monthly_bill: Math.round(monthlyBill),
+    monthly_bill: Number(monthlyBill.toFixed(2)),
     monthly_units: Math.round(monthlyUnits),
     property_type: propertyType,
     subsidy_type: subsidyType,

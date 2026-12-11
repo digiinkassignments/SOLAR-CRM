@@ -87,12 +87,17 @@ const QuotationDialog = ({
   );
   const [customerAddress, setCustomerAddress] = useState(leadData?.address || "");
   const [city, setCity] = useState(leadData?.city || "");
-  const [state, setState] = useState(leadData?.state || "");
+  const [state, setState] = useState(leadData?.state || calcData?.state || "");
   const [pincode, setPincode] = useState(leadData?.pincode || "");
 
+  const [stateValues, setStateValues] = useState([]);
+  useEffect(() => { if(open) api.get('/calculator/state-values').then(r => setStateValues(r.data.data || [])).catch(() => toast.error('Could not load state generation values')); }, [open]);
+  const generationRow = stateValues.find(r => r.state.toLowerCase() === state.trim().toLowerCase());
+  const nationalRow = stateValues.find(r => r.state === 'National default');
+  const generationYield = generationRow?.units_per_kw_year ?? nationalRow?.units_per_kw_year;
   // Technical Specs
   const [systemCapacityKw, setSystemCapacityKw] = useState(
-    leadData ? Number(leadData.required_kw) || "" : calcData?.recommended_kw || ""
+    calcData?.actual_dc_kw || calcData?.structured?.system?.actual_dc_kw || calcData?.recommended_kw || Number(leadData?.required_kw) || ""
   );
   const [systemType, setSystemType] = useState("On-Grid");
   const [panelBrand, setPanelBrand] = useState(
@@ -107,12 +112,12 @@ const QuotationDialog = ({
   const [structureType, setStructureType] = useState("");
   const [bom, setBom] = useState(null);
   const [residentialGst, setResidentialGst] = useState(null);
-  const [equipment, setEquipment] = useState({ panel_model: calcData?.structured?.system?.panel_model || '', panel_wattage_wp: '', panel_count: '', panel_dcr: '', inverter_model: '', inverter_capacity_kw: '', inverter_phase: '', structure_remarks: '' });
+  const [equipment, setEquipment] = useState({ panel_model: calcData?.structured?.system?.panel_model || '', panel_wattage_wp: calcData?.panel_wattage || '', panel_count: calcData?.panel_count || '', panel_dcr: '', inverter_model: '', inverter_capacity_kw: calcData?.inverter_kw || '', inverter_phase: calcData?.connection_phase ? (calcData.connection_phase === 'Single Phase' ? 'single' : 'three') : '', structure_remarks: '' });
 
   // Commercial / Pricing
   const [gstMode, setGstMode] = useState("solar_composite");
   const { user: gstUser } = useAuth();
-  const [customerType, setCustomerType] = useState(leadData?.solar_requirement || calcData?.customer_type || '');
+  const [customerType, setCustomerType] = useState(leadData?.solar_requirement || calcData?.property_type || calcData?.customer_type || '');
   const [gstOverride, setGstOverride] = useState(false);
   const [gstOverrideValue, setGstOverrideValue] = useState(true);
   const [saveDraft, setSaveDraft] = useState(false);
@@ -407,16 +412,8 @@ const QuotationDialog = ({
         payment_schedule: paymentSchedule,
         notes: quotationNotes.trim(),
         subsidy_amount: Number(subsidyAmount || 0),
-        annual_generation_kwh:
-          calcData?.annual_generation_kwh ||
-          Math.round(Number(systemCapacityKw) * 1450),
-        annual_savings:
-          calcData?.annual_savings ||
-          Math.round(Number(systemCapacityKw) * 1450 * 8),
-        payback_years: calcData?.payback_years || 2.5,
-        twenty_five_year_savings:
-          calcData?.twenty_five_year_savings ||
-          Math.round(Number(systemCapacityKw) * 1450 * 8 * 25 * 0.75),
+        monthly_bill: calcData?.monthly_bill || undefined,
+        tariff_rate: calcData?.tariff_rate || undefined,
       };
 
       const res = await api.post("/quotations", payload);
@@ -1130,7 +1127,7 @@ const QuotationDialog = ({
                               ),
                             },
                           }}
-                          helperText="Estimated generation: ~1,450 units/year per kW (based on standard Indian solar irradiance)."
+                          helperText={`Estimated generation: ${generationYield ?? "Loading..."} units/year per kW for ${state || "National default"}${!generationRow?.units_per_kw_year ? " (National default used)" : ""}. ${generationRow?.source || nationalRow?.source || ""}`}
                         />
                       </Box>
 
