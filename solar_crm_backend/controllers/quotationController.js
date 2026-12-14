@@ -797,7 +797,8 @@ const escapeEmailHtml = (value = "") => String(value).replace(/[&<>\"']/g, (char
 
 const sendQuotationEmail = async (req, res) => {
   try {
-    const pool = req.db || defaultDb;
+    const pool = req.db;
+    if(!pool)throw Object.assign(Error('Open your company workspace to send email.'),{code:'SMTP_TENANT_REQUIRED',status:400});
     await ensureTaxColumns(pool, "quotations");
     const { id } = req.params;
     const requestedRecipient = String(req.body?.to || "").trim();
@@ -806,11 +807,9 @@ const sendQuotationEmail = async (req, res) => {
     if (requestedRecipient.length > 254 || !emailPattern.test(requestedRecipient)) {
       return res.status(400).json({ success: false, message: "Enter a valid recipient email address." });
     }
-    if (!process.env.MAIL_HOST || !process.env.MAIL_USER || !process.env.MAIL_PASS) {
-      return res.status(503).json({ success: false, message: "Quotation email is not configured. Contact your administrator." });
-    }
+    const companyMailer = await require('../services/tenantMail').mailer(pool);
 
-    const [rows] = await db.query("SELECT * FROM quotations WHERE id = ? LIMIT 1", [id]);
+    const [rows] = await pool.query("SELECT * FROM quotations WHERE id = ? LIMIT 1", [id]);
     if (!rows.length) {
       return res.status(404).json({ success: false, message: "Quotation not found." });
     }
@@ -833,18 +832,8 @@ const sendQuotationEmail = async (req, res) => {
       ? new Date(quotation.valid_until).toLocaleDateString("en-IN", { day: "2-digit", month: "short", year: "numeric" })
       : "As stated in the proposal";
     const safeUrl = escapeEmailHtml(publicUrl);
-    const port = Number(process.env.MAIL_PORT || 587);
-    const transporter = nodemailer.createTransport({
-      host: process.env.MAIL_HOST,
-      port,
-      secure: port === 465,
-      auth: { user: process.env.MAIL_USER, pass: process.env.MAIL_PASS },
-    });
-
-    await transporter.sendMail({
-      from: process.env.MAIL_FROM || { name: `${req.clientInfo?.business_name || "Solar CRM"} via Solar CRM`, address: process.env.MAIL_USER },
+    await companyMailer.send({
       to: requestedRecipient,
-      replyTo: process.env.MAIL_USER,
       subject: `Solar proposal ${quotationNumber} · ${capacity} system`,
       text: `Dear ${quotation.customer_name || "Customer"},\n\nYour ${capacity} ${quotation.system_type || "Solar"} proposal (${quotation.quotation_number || `QUO-${quotation.id}`}) is ready.\n\nQuotation total: INR ${totalAmount}\nEstimated subsidy: INR ${subsidyAmount}\nNet payable: INR ${netAmount}\nValid until: ${validUntil}\n\nView the proposal and download the PDF: ${publicUrl}\n\nRegards,\n${req.clientInfo?.business_name || "Solar CRM"}`,
       html: `
@@ -880,7 +869,7 @@ const sendQuotationEmail = async (req, res) => {
     return res.json({ success: true, message: `Quotation sent to ${requestedRecipient}.` });
   } catch (err) {
     console.error("sendQuotationEmail error:", err.code || err.message);
-    return res.status(502).json({ success: false, message: "Email could not be sent. Check mail settings and try again." });
+    return res.status(err.status||502).json({success:false,message:err.code?.startsWith('SMTP_')?err.message:'Email could not be sent. Check company email settings and try again.'});
   }
 };
 

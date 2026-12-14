@@ -41,7 +41,7 @@ const getSettings = async (db = defaultDb) => {
             quotation_template: "template1"
         }];
     }
-    return rows;
+    return rows.map(row => ({...row,smtp_password:'',smtp_has_password:!!row.smtp_password}));
 };
 
 // ======================================
@@ -85,7 +85,7 @@ const updateSettings = async (data, db = defaultDb) => {
         "company_name", "company_logo", "company_email", "company_phone", "website",
         "gst_number", "pan_number", "address", "city", "state", "country", "pincode",
         "currency", "timezone", "date_format",
-        "smtp_host", "smtp_port", "smtp_username", "smtp_password", "smtp_encryption",
+        // Email credentials are managed exclusively by the encrypted tenant mail service.
         "session_timeout", "password_expiry_days", "otp_length",
         "enable_2fa", "strong_password",
         "email_notifications", "lead_notifications", "weekly_reports", "system_notifications",

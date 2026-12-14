@@ -31,14 +31,14 @@ async function sendWelcome(db, customer, sendMail) {
   const [brands] = await db.query('SELECT company_name,company_phone,company_email,website FROM settings ORDER BY id LIMIT 1');
   const brand = brands[0] || {};
   const content = template(customer,brand);
-  const result = await (sendMail || mail.deliver)({ from: process.env.MAIL_FROM || `"${String(brand.company_name || 'Solar CRM').replace(/["\r\n]/g,'')}" <${process.env.MAIL_USER}>`, to: customer.email, subject: `Welcome to ${brand.company_name || 'Solar CRM'}!`.replace(/[\r\n]/g,' '), ...content });
+  const result = await (sendMail || (payload=>mail.deliver(payload,db)))({to:customer.email,subject:`Welcome to ${brand.company_name||'Solar CRM'}!`.replace(/[\r\n]/g,' '),...content});
   if (!result?.accepted?.length || result?.rejected?.length) throw new Error('MAIL_NOT_ACCEPTED');
   return result;
 }
 async function processTenant(db, sender = sendWelcome) {
   await ensure(db);
   await enqueue(db);
-  if (sender === sendWelcome && !mail.configured()) return { sent: 0 };
+  if (sender === sendWelcome && !(await mail.configured(db))) return { sent: 0 };
   const [rows] = await db.query(`SELECT c.* FROM crm_customer_welcome_mail w JOIN customers c ON c.id=w.customer_id WHERE w.status IN ('queued','failed') AND w.attempts<3 AND (w.last_attempt_at IS NULL OR w.last_attempt_at<DATE_SUB(NOW(),INTERVAL 15 MINUTE)) ORDER BY c.id LIMIT 30`);
   let sent = 0;
   for (const customer of rows) {
@@ -50,7 +50,7 @@ async function processTenant(db, sender = sendWelcome) {
     let result;
     try { result = await sender(db,customer); }
     catch(e) {
-      await db.query('UPDATE crm_customer_welcome_mail SET status=?,last_error=? WHERE customer_id=?', [['ETIMEDOUT','ECONNRESET','ESOCKET'].includes(e.code) ? 'uncertain' : 'failed', String(e.code || 'MAIL_FAILED').slice(0,80), customer.id]); continue;
+      await db.query('UPDATE crm_customer_welcome_mail SET status=?,last_error=? WHERE customer_id=?', [['ETIMEDOUT','ECONNRESET','ESOCKET','SMTP_DELIVERY_UNCERTAIN'].includes(e.code) ? 'uncertain' : 'failed', String(e.code || 'MAIL_FAILED').slice(0,80), customer.id]); continue;
     }
     // SMTP acceptance must not be retried if recording the result fails.
     await db.query("UPDATE crm_customer_welcome_mail SET status='sent',sent_at=NOW(),message_id=?,last_error=NULL WHERE customer_id=?",[result.messageId || null,customer.id]); sent++;

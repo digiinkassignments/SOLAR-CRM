@@ -17,6 +17,8 @@ const {
 
 } = require("../controllers/settingsController");
 
+router.use('/smtp', verifyToken, require('./tenantMailRoutes'));
+
 // ======================================
 // Get Settings
 // ======================================

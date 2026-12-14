@@ -1,4 +1,4 @@
-const nodemailer=require('nodemailer'),cron=require('node-cron'),crypto=require('crypto');
+const cron=require('node-cron'),crypto=require('crypto');
 const mail=require('./greetingMail'),workflow=require('./salesWorkflow');
 const initialized=new WeakMap();
 async function ensure(db){if(!initialized.has(db))initialized.set(db,(async()=>{
@@ -27,12 +27,12 @@ async function collectReminders(db,admins,clock){
  for(const [kind,title,lines]of categories)if(lines.length)for(const admin of admins)await enqueue(db,`digest:${kind}:${clock.date}`,admin,kind,`${title} - ${clock.date}`,lines.slice(0,300).join('\n')+(lines.length>300?'\nMore records are available in CRM.':''));
 }
 async function dispatch(db,sendMail){
- if(!sendMail&&!mail.configured())return 0;
+ if(!sendMail&&!(await mail.configured(db)))return 0;
  const [jobs]=await db.query("SELECT j.*,u.email FROM crm_admin_mail_jobs j JOIN users u ON u.id=j.recipient_id AND u.role_id=1 AND u.is_deleted=0 AND u.status='Active' WHERE j.status IN ('queued','failed') AND j.attempts<3 AND j.available_at<=NOW() AND j.created_at>DATE_SUB(NOW(),INTERVAL 2 DAY) ORDER BY j.created_at LIMIT 25");let count=0;
  for(const job of jobs){const [claim]=await db.query("UPDATE crm_admin_mail_jobs SET status='sending',attempts=attempts+1 WHERE dedupe_key=? AND status IN ('queued','failed') AND available_at<=NOW() AND attempts<3",[job.dedupe_key]);if(!claim.affectedRows)continue;
- const brand=await mail.branding(db);const payload={from:process.env.MAIL_FROM||`"Solar CRM" <${process.env.MAIL_USER}>`,to:job.email,subject:job.subject,text:job.body,html:`<div style="font-family:Arial;max-width:680px;margin:auto;padding:24px;border:1px solid #E2E8F0"><h2>${mail.escape(brand.company_name||'Solar CRM')}</h2><h3>${mail.escape(job.subject)}</h3><p style="white-space:pre-wrap;line-height:1.7">${mail.escape(job.body)}</p></div>`};
- let result;try{const port=Number(process.env.MAIL_PORT||587);result=await (sendMail||((p)=>nodemailer.createTransport({host:process.env.MAIL_HOST||'smtp.gmail.com',port,secure:port===465,auth:{user:process.env.MAIL_USER,pass:process.env.MAIL_PASS},connectionTimeout:15000,socketTimeout:30000}).sendMail(p)))(payload);if(!result?.accepted?.length)throw Error('MAIL_REJECTED');}
- catch(e){await db.query("UPDATE crm_admin_mail_jobs SET status=?,last_error=?,available_at=DATE_ADD(NOW(),INTERVAL 30 MINUTE) WHERE dedupe_key=?",[['ETIMEDOUT','ECONNRESET','ESOCKET'].includes(e.code)?'uncertain':'failed',String(e.code||'MAIL_FAILED').slice(0,80),job.dedupe_key]);continue;}
+ const brand=await mail.branding(db);const payload={to:job.email,subject:job.subject,text:job.body,html:`<div style="font-family:Arial;max-width:680px;margin:auto;padding:24px;border:1px solid #E2E8F0"><h2>${mail.escape(brand.company_name||'Solar CRM')}</h2><h3>${mail.escape(job.subject)}</h3><p style="white-space:pre-wrap;line-height:1.7">${mail.escape(job.body)}</p></div>`};
+ let result;try{result=await (sendMail||(p=>require('./tenantMail').mailer(db).then(sender=>sender.send(p,'admin_reminder'))))(payload);if(!result?.accepted?.length)throw Error('MAIL_REJECTED');}
+ catch(e){await db.query("UPDATE crm_admin_mail_jobs SET status=?,last_error=?,available_at=DATE_ADD(NOW(),INTERVAL 30 MINUTE) WHERE dedupe_key=?",[['ETIMEDOUT','ECONNRESET','ESOCKET','SMTP_DELIVERY_UNCERTAIN'].includes(e.code)?'uncertain':'failed',String(e.code||'MAIL_FAILED').slice(0,80),job.dedupe_key]);continue;}
  await db.query("UPDATE crm_admin_mail_jobs SET status='sent',sent_at=NOW(),last_error=NULL WHERE dedupe_key=?",[job.dedupe_key]);count++;
  }return count;
 }

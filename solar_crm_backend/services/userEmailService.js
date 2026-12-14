@@ -3,19 +3,8 @@
 // Dispatches branded credentials & welcome email to new users
 // ============================================================
 
-const nodemailer = require("nodemailer");
-
-const transporter = nodemailer.createTransport({
-  host: process.env.MAIL_HOST || "smtp.gmail.com",
-  port: parseInt(process.env.MAIL_PORT || "587", 10),
-  secure: false,
-  auth: {
-    user: process.env.MAIL_USER,
-    pass: process.env.MAIL_PASS,
-  },
-});
-
 async function sendUserWelcomeCredentialsEmail({
+  db,
   toEmail,
   fullName,
   username,
@@ -25,15 +14,11 @@ async function sendUserWelcomeCredentialsEmail({
   companyName = "Solar CRM",
 }) {
   try {
-    if (!process.env.MAIL_USER || !process.env.MAIL_PASS) {
-      console.warn("Mail credentials not configured. Skipping welcome email.");
-      return false;
-    }
+    const sender = await require('./tenantMail').mailer(db);
 
     const appLoginUrl = loginUrl || process.env.FRONTEND_URL || "https://solarcrm.solops.cloud";
 
     const mailOptions = {
-      from: process.env.MAIL_FROM || `"Solar CRM Platform" <${process.env.MAIL_USER}>`,
       to: toEmail,
       subject: `Welcome to ${companyName} - Your Staff Account Credentials`,
       html: `
@@ -95,11 +80,11 @@ async function sendUserWelcomeCredentialsEmail({
       `,
     };
 
-    const info = await transporter.sendMail(mailOptions);
+    const info = await sender.send(mailOptions,'staff_welcome');
     console.log(`Welcome email sent to ${toEmail}: ${info.messageId}`);
     return true;
   } catch (err) {
-    console.error("Failed to send welcome credentials email:", err.message);
+    console.error("Failed to send welcome credentials email:", err.code||'MAIL_FAILED');
     return false;
   }
 }

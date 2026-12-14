@@ -1,4 +1,3 @@
-const nodemailer = require('nodemailer');
 const core = require('./core');
 const escape = (value) =>
   String(value ?? '').replace(
@@ -12,42 +11,19 @@ const when = (ms) =>
     timeStyle: 'short',
   }).format(new Date(Number(ms))) + ' IST';
 async function mailer(db) {
-  let settings = {};
-  try {
-    const [rows] = await db.query('SELECT * FROM settings ORDER BY id LIMIT 1');
-    settings = rows[0] || {};
-  } catch (e) {
-    if (e.code !== 'ER_NO_SUCH_TABLE') throw e;
-  }
-  const user = settings.smtp_username || process.env.MAIL_USER,
-    pass = settings.smtp_password || process.env.MAIL_PASS,
-    host = settings.smtp_host || process.env.MAIL_HOST,
-    port = Number(settings.smtp_port || process.env.MAIL_PORT || 587);
-  if (!host || !user || !pass)
-    throw Object.assign(Error('SMTP is not configured'), { code: 'SMTP_NOT_CONFIGURED' });
-  const transport = nodemailer.createTransport({
-    host,
-    port,
-    secure: port === 465,
-    requireTLS: settings.smtp_encryption === 'TLS',
-    auth: { user, pass },
-    connectionTimeout: 10000,
-    socketTimeout: 20000,
-  });
+  const companyMailer = await require('../tenantMail').mailer(db);
   return {
     send: async (payload) => {
       const ledger = require('../auditLedger');
+      const audit=event=>ledger.recordSystem(db,event).catch(e=>console.error('Email audit deferred:',e.code||'WRITE_FAILED'));
       const details = {
         recipient: payload.to,
         subject: payload.subject,
         message_id: payload.messageId,
       };
       try {
-        const result = await transport.sendMail({
-          from: { name: settings.company_name || 'Solar CRM', address: user },
-          ...payload,
-        });
-        await ledger.recordSystem(db, {
+        const result = await companyMailer.send(payload, 'calendar_followup');
+        await audit({
           module: 'email-delivery',
           action: 'Background email delivery attempt',
           outcome: result.rejected?.length ? 'Failed' : 'Success',
@@ -55,7 +31,7 @@ async function mailer(db) {
         });
         return result;
       } catch (e) {
-        await ledger.recordSystem(db, {
+        await audit({
           module: 'email-delivery',
           action: 'Background email delivery attempt',
           outcome: 'Failed',
@@ -64,7 +40,7 @@ async function mailer(db) {
         throw e;
       }
     },
-    company: settings.company_name || 'Solar CRM',
+    company: companyMailer.company,
   };
 }
 function message(job, company = 'Solar CRM') {
@@ -99,7 +75,7 @@ async function processTenant(db, options = {}) {
   const now = options.now || Date.now();
   // A crashed SMTP send is uncertain, not safe to silently duplicate.
   await db.query(
-    "UPDATE crm_calendar_jobs SET state='failed',last_error='DELIVERY_UNCERTAIN',available_ms=? WHERE state='sending' AND locked_ms<?",
+    "UPDATE crm_calendar_jobs SET state='uncertain',last_error='DELIVERY_UNCERTAIN',available_ms=? WHERE state='sending' AND locked_ms<?",
     [now + 300000, now - 300000]
   );
   const [jobs] = await db.query(
@@ -107,7 +83,9 @@ async function processTenant(db, options = {}) {
     [now, now]
   );
   let sender;
+  const mailReady=options.sendMail||!jobs.some(j=>j.channel==='email')||await require('../tenantMail').configured(db).catch(e=>{console.error('Company email check deferred:',e.code||'SETTINGS_FAILED');return false;});
   for (const job of jobs) {
+    if(job.channel==='email'&&!mailReady){await db.query("UPDATE crm_calendar_jobs SET last_error='SMTP_NOT_CONFIGURED' WHERE id=?",[job.id]);continue;}
     const c = await db.getConnection();
     let claimed = false;
     try {
@@ -185,8 +163,9 @@ async function processTenant(db, options = {}) {
       );
     } catch (e) {
       await db.query(
-        "UPDATE crm_calendar_jobs SET state='failed',last_error=?,available_ms=? WHERE id=?",
+        "UPDATE crm_calendar_jobs SET state=?,last_error=?,available_ms=? WHERE id=?",
         [
+          e.code==='SMTP_DELIVERY_UNCERTAIN'?'uncertain':'failed',
           String(e.code || 'MAIL_FAILED').slice(0, 100),
           now + Math.min(30, 2 ** (job.attempts + 1)) * 60000,
           job.id,

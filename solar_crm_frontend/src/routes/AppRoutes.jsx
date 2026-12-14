@@ -63,6 +63,7 @@ const ProjectsList = lazy(() => import("../pages/Admin/Projects/ProjectsList"));
 const ProjectDetail = lazy(() => import("../pages/Admin/Projects/ProjectDetail"));
 const SubsidyDetail = lazy(() => import("../pages/Admin/Subsidy/SubsidyDetail"));
 const SubsidyTracker = lazy(() => import("../pages/Admin/Subsidy/SubsidyTracker"));
+const Announcements = lazy(() => import("../pages/Announcements/Announcements"));
 const CustomersList = lazy(() => import("../pages/Customers/CustomersList"));
 const CustomerDetail = lazy(() => import("../pages/Customers/CustomerDetail"));
 const FinancingHub = lazy(() => import("../pages/Finance/FinancingHub"));
@@ -177,6 +178,7 @@ const AppRoutes = () => {
             <Route path="/leads/:reference/view" element={<LeadRecordPage />} />
             <Route path="/leads/:reference/history" element={<LeadRecordPage />} />
             <Route path="/customers"   element={<CustomersList />} />
+            <Route path="/announcements" element={<Announcements />} />
             <Route path="/customers/:id" element={<CustomerDetail />} />
             <Route path="/quotations" element={<QuotationList />} />
             <Route path="/invoices"   element={<InvoiceList />} />
@@ -211,6 +213,7 @@ const AppRoutes = () => {
             <Route path="/manager/leads/:reference/view" element={<LeadRecordPage />} />
             <Route path="/manager/leads/:reference/history" element={<LeadRecordPage />} />
             <Route path="/manager/customers"  element={<CustomersList />} />
+            <Route path="/manager/announcements" element={<Announcements />} />
             <Route path="/manager/customers/:id" element={<CustomerDetail />} />
             <Route path="/manager/calculator" element={<SolarCalculator />} />
             <Route path="/manager/quotations" element={<QuotationList />} />

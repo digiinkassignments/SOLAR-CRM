@@ -247,6 +247,7 @@ const bulkDeleteInvoices = (req, res) => require("./invoiceBillingController").b
 
 const sendInvoiceEmail = async (req, res) => {
   try {
+    if(!req.db)throw Object.assign(Error('Open your company workspace to send email.'),{code:'SMTP_TENANT_REQUIRED',status:400});
     const db = req.db || defaultDb;
     const billing = require("../services/invoiceBilling");
     await billing.ensure(db);
@@ -267,22 +268,19 @@ const sendInvoiceEmail = async (req, res) => {
     const recipient = String(req.body?.to || invoice.customer_email || "").trim();
     if (recipient.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(recipient)) return res.status(400).json({ success: false, message: "Save a valid customer email address first." });
     if (!invoice.public_token) return res.status(409).json({ success: false, message: "Invoice share link is unavailable." });
-    if (!process.env.MAIL_HOST || !process.env.MAIL_USER || !process.env.MAIL_PASS) return res.status(503).json({ success: false, message: "Email is not configured. Contact your administrator." });
+    const companyMailer = await require('../services/tenantMail').mailer(req.db);
     const host = String(req.get("host") || "").toLowerCase();
     if (!/^[a-z0-9.-]+(?::\d{1,5})?$/.test(host)) return res.status(400).json({ success: false, message: "Invalid invoice link host." });
     const url = `https://${host}/invoice/${encodeURIComponent(invoice.public_token)}`;
-    const port = Number(process.env.MAIL_PORT || 587);
-    const transport = require("nodemailer").createTransport({ host: process.env.MAIL_HOST, port, secure: port === 465, auth: { user: process.env.MAIL_USER, pass: process.env.MAIL_PASS }, connectionTimeout: 15000, socketTimeout: 30000 });
-    await transport.sendMail({
-      from: process.env.MAIL_FROM || { name: req.clientInfo?.business_name || "Solar CRM", address: process.env.MAIL_USER },
-      to: recipient, replyTo: process.env.MAIL_USER,
+    await companyMailer.send({
+      to: recipient,
       subject: `${invoice.document_type || "Invoice"} ${invoice.invoice_number}`,
       text: `Dear ${invoice.customer_name || "Customer"},\n\nYour ${invoice.document_type || "Invoice"} ${invoice.invoice_number} is ready.\n\nView your invoice and download its PDF:\n${url}\n\nRegards,\n${req.clientInfo?.business_name || "Solar CRM"}`,
     });
     return res.json({ success: true, message: `Invoice sent to ${recipient}.` });
   } catch (error) {
     console.error("sendInvoiceEmail error:", error.code || "EMAIL_FAILED");
-    return res.status(502).json({ success: false, message: "Email could not be sent. Check mail settings and try again." });
+    return res.status(error.status||502).json({success:false,message:error.code?.startsWith('SMTP_')?error.message:'Email could not be sent. Check company email settings and try again.'});
   }
 };
 

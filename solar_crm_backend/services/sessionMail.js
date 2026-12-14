@@ -1,6 +1,6 @@
 const security = require('./sessionSecurity');
 const { escape, template } = require('./calendar/emailTemplate');
-const { mailer } = require('./calendar/worker');
+const { mailer } = require('./platformMail');
 const when = (value) =>
   value
     ? new Intl.DateTimeFormat('en-IN', {

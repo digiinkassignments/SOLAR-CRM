@@ -43,6 +43,7 @@ const startServer = async () => {
   require('./services/metaLeadQueue').start();
   require('./services/greetingCron').start();
   require('./services/customerWelcomeCron').start();
+  require('./services/announcementWorker').start();
   require('./services/quotationSubsidySync').start();
   require('./services/adminMailCron').start();
 

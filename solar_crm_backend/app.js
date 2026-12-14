@@ -8,6 +8,7 @@ if (process.env.TRUST_PROXY_CIDRS) app.set('trust proxy', process.env.TRUST_PROX
 
 // ── Middlewares ──────────────────────────────────────────────
 app.use(cors());
+app.use('/api/announcements', express.json({limit:'2mb',verify:(req,res,buffer)=>{req.announcementRawBody=Buffer.from(buffer);}}));
 app.use('/api/leads/events/send-wish', express.json({limit:'5mb'}));
 app.use(
   express.json({
@@ -44,6 +45,7 @@ app.use(require('./services/auditLedger').middleware);
 app.use('/api/enquiry', require('./routes/publicEnquiryRoutes'));
 app.post('/api/auth/refresh/logout', require('./services/sessionSecurity').originGuard, async(req,res,next)=>{try{const service=require('./services/sessionSecurity');await service.ensure(req.db);const raw=service.cookie(req,'crm_refresh');if(raw)await req.db.query("UPDATE login_sessions SET ended_ms=?,end_reason='logout',ended_by=user_id WHERE refresh_hash=? AND ended_ms IS NULL AND tenant_key=?",[Date.now(),service.hash(raw),String(req.clientInfo?.id||'local')]);service.setCookie(req,res,'crm_refresh','',0,'/api/auth/refresh');res.json({success:true});}catch(e){next(e);}});
 app.post('/api/auth/refresh', require('./services/sessionSecurity').originGuard, (req,res,next)=>require('./services/sessionSecurity').refresh(req,res).catch(next));
+app.use('/api/announcements/public', require('./routes/announcementPublicRoutes'));
 app.use(require('./middleware/sessionGuard'));
 app.use(async(req,res,next)=>{try{if(req.captureAuditBefore)await req.captureAuditBefore();next();}catch(e){next(e);}});
 app.use('/api/audit', require('./routes/auditRoutes'));
@@ -86,6 +88,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/profile', profileRoutes);
 app.use('/api/settings', settingsRoutes);
+app.use('/api/announcements', require('./routes/announcementRoutes'));
 app.use('/api/integrations', require('./routes/integrationRoutes'));
 app.use('/api/solar-chatbot', require('./routes/solarChatbotRoutes'));
 // Assistant is disabled globally; do not load provider routes or make AI calls.

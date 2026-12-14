@@ -1,8 +1,7 @@
-const nodemailer=require('nodemailer');
 const sharp=require('sharp');
 const escape=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function configured(){return Boolean(process.env.MAIL_USER&&process.env.MAIL_PASS);}
-function transport(){if(!configured())throw Object.assign(new Error('System email is not configured. Contact your administrator.'),{status:503});const port=Number(process.env.MAIL_PORT||587);return nodemailer.createTransport({host:process.env.MAIL_HOST||'smtp.gmail.com',port,secure:port===465,auth:{user:process.env.MAIL_USER,pass:process.env.MAIL_PASS},connectionTimeout:15000,socketTimeout:30000});}
+const tenantMail=require('./tenantMail');
+const configured=db=>tenantMail.configured(db);
 async function branding(db){const [rows]=await db.query('SELECT company_name,company_phone,website FROM settings ORDER BY id LIMIT 1');return rows[0]||{company_name:'Solar CRM'};}
 async function defaultCard(lead,brand,type='birthday'){
  const heading=type==='anniversary'?'Happy Anniversary!':'Happy Birthday!';
@@ -15,9 +14,9 @@ async function send({db,lead,type='birthday',message='',cardImage,subject,sendMa
  const brand=await branding(db),event=type==='anniversary'?'Anniversary':'Birthday';
  const card=await imageBuffer(cardImage)||await defaultCard(lead,brand,type);
  const text=String(message||`Dear ${lead.customer_name}, wishing you a very Happy ${event}! May your year be filled with happiness, good health and prosperity.\n\nWarm regards,\n${brand.company_name||'Solar CRM'}`).slice(0,4000);
- const payload={from:process.env.MAIL_FROM||`"Solar CRM" <${process.env.MAIL_USER}>`,to:lead.email,subject:String(subject||`Happy ${event}, ${lead.customer_name}!`).replace(/[\r\n]/g,' ').slice(0,200),text,html:`<div style="max-width:650px;margin:auto;font-family:Arial,sans-serif"><img src="cid:greeting-poster" alt="Happy ${event}" style="width:100%;height:auto"/><p style="white-space:pre-wrap;line-height:1.7">${escape(text)}</p><p>${escape(brand.company_name||'Solar CRM')}</p></div>`,attachments:[{filename:`${type}-card.png`,content:card,cid:'greeting-poster',contentType:'image/png'}]};
- const result=await (sendMail||((payload)=>transport().sendMail(payload)))(payload);
+ const payload={to:lead.email,subject:String(subject||`Happy ${event}, ${lead.customer_name}!`).replace(/[\r\n]/g,' ').slice(0,200),text,html:`<div style="max-width:650px;margin:auto;font-family:Arial,sans-serif"><img src="cid:greeting-poster" alt="Happy ${event}" style="width:100%;height:auto"/><p style="white-space:pre-wrap;line-height:1.7">${escape(text)}</p><p>${escape(brand.company_name||'Solar CRM')}</p></div>`,attachments:[{filename:`${type}-card.png`,content:card,cid:'greeting-poster',contentType:'image/png'}]};
+ const result=await (sendMail||((payload)=>tenantMail.mailer(db).then(sender=>sender.send(payload,'greeting'))))(payload);
  if(result?.rejected?.length||!result?.accepted?.length)throw new Error('The mail server did not accept the recipient.');
  return {messageId:result.messageId};
 }
-module.exports={deliver: payload => transport().sendMail(payload),send,configured,branding,defaultCard,imageBuffer,escape};
+module.exports={deliver: (payload,db) => tenantMail.mailer(db).then(sender=>sender.send(payload,'customer_welcome')),send,configured,branding,defaultCard,imageBuffer,escape};

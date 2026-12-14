@@ -80,13 +80,14 @@ async function processTenant(db, options = {}) {
   await ensure(db);
   const now = options.now || Date.now();
   await db.query(
-    "UPDATE crm_followup_mail_jobs SET state='failed',last_error='DELIVERY_UNCERTAIN',available_ms=? WHERE state='sending' AND locked_ms<?",
+    "UPDATE crm_followup_mail_jobs SET state='uncertain',last_error='DELIVERY_UNCERTAIN',available_ms=? WHERE state='sending' AND locked_ms<?",
     [now + 300000, now - 300000]
   );
   const [jobs] = await db.query(
     "SELECT * FROM crm_followup_mail_jobs WHERE state IN ('queued','failed') AND attempts<3 AND available_ms<=? ORDER BY available_ms LIMIT 50",
     [now]
   );
+  if(jobs.length&&!options.sendMail&&!await require('./tenantMail').configured(db))return;
   let sender;
   for (const j of jobs) {
     const [claim] = await db.query(
@@ -128,8 +129,8 @@ async function processTenant(db, options = {}) {
       );
     } catch (e) {
       await db.query(
-        "UPDATE crm_followup_mail_jobs SET state='failed',last_error=?,available_ms=? WHERE id=?",
-        [String(e.code || 'MAIL_FAILED').slice(0, 100), now + 2 ** (j.attempts + 1) * 60000, j.id]
+        "UPDATE crm_followup_mail_jobs SET state=?,last_error=?,available_ms=? WHERE id=?",
+        [e.code==='SMTP_DELIVERY_UNCERTAIN'?'uncertain':'failed',String(e.code || 'MAIL_FAILED').slice(0, 100), now + 2 ** (j.attempts + 1) * 60000, j.id]
       );
     }
   }

@@ -1,3 +1,4 @@
+import TenantEmailSettings from './TenantEmailSettings';
 import Profile from "../Profile/Profile";
 import SettingsWorkspace from "./SettingsWorkspace";
 import CompanyEnquiryQR from '../../components/CompanyEnquiryQR';
@@ -1032,107 +1033,8 @@ const Settings = () => {
               </Paper>
             )}
 
-            {/* TAB 1: SMTP & EMAIL CONFIGURATION */}
-            {activeTab === 1 && (
-              <Paper elevation={0} sx={cardSx}>
-                <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 1.5, mb: 2 }}>
-                  <Typography sx={sectionTitleSx}>SMTP Email Server Configuration</Typography>
-                  <Button
-                    variant="contained"
-                    startIcon={saving ? <CircularProgress size={14} sx={{ color: "#FFF" }} /> : <SaveOutlinedIcon />}
-                    onClick={handleSave}
-                    disabled={saving}
-                    sx={{
-                      height: 36,
-                      borderRadius: "8px",
-                      textTransform: "none",
-                      fontWeight: 600,
-                      fontSize: "0.825rem",
-                      px: 2.5,
-                      backgroundColor: COLORS.primary,
-                      "&:hover": { backgroundColor: COLORS.primaryDark },
-                    }}
-                  >
-                    Save SMTP Settings
-                  </Button>
-                </Box>
-                <Divider sx={{ mb: 2, borderColor: "#F1F5F9" }} />
-
-                <Alert severity="info" sx={{ mb: 3, borderRadius: "8px", fontSize: "0.8rem" }}>
-                  Configure your SMTP credentials to send client proposals, notification alerts, and automated email receipts directly from your corporate mailbox.
-                </Alert>
-
-                <Grid container spacing={2}>
-                  <Grid size={{xs: 12,sm: 8}}>
-                    <TextField
-                      fullWidth
-                      label="SMTP Server / Host"
-                      name="smtp_host"
-                      value={settings.smtp_host}
-                      onChange={handleChange}
-                      placeholder="e.g. smtp.gmail.com or mail.yourdomain.com"
-                      size="small"
-                      sx={fieldSx}
-                    />
-                  </Grid>
-
-                  <Grid size={{xs: 12,sm: 4}}>
-                    <TextField
-                      fullWidth
-                      label="SMTP Port"
-                      name="smtp_port"
-                      value={settings.smtp_port}
-                      onChange={handleChange}
-                      placeholder="e.g. 587 or 465"
-                      size="small"
-                      sx={fieldSx}
-                    />
-                  </Grid>
-
-                  <Grid size={{xs: 12,sm: 6}}>
-                    <TextField
-                      fullWidth
-                      label="Sender Email / Username"
-                      name="smtp_username"
-                      value={settings.smtp_username}
-                      onChange={handleChange}
-                      size="small"
-                      sx={fieldSx}
-                    />
-                  </Grid>
-
-                  <Grid size={{xs: 12,sm: 6}}>
-                    <TextField
-                      fullWidth
-                      type="password"
-                      label="SMTP Password / App Key"
-                      name="smtp_password"
-                      value={settings.smtp_password}
-                      onChange={handleChange}
-                      size="small"
-                      sx={fieldSx}
-                    />
-                  </Grid>
-
-                  <Grid size={{xs: 12,sm: 6}}>
-                    <TextField
-                      select
-                      fullWidth
-                      label="Encryption Mode"
-                      name="smtp_encryption"
-                      value={settings.smtp_encryption || "TLS"}
-                      onChange={handleChange}
-                      size="small"
-                      sx={fieldSx}
-                    >
-                      <MenuItem value="TLS">TLS (Recommended - Port 587)</MenuItem>
-                      <MenuItem value="SSL">SSL (Port 465)</MenuItem>
-                      <MenuItem value="NONE">None (Port 25)</MenuItem>
-                    </TextField>
-                  </Grid>
-                </Grid>
-              </Paper>
-            )}
+            {/* Company email credentials are isolated from general settings saves. */}
+            {activeTab === 1 && <TenantEmailSettings companyName={settings.company_name} />}
 
             {/* TAB 2: SECURITY & AUTHENTICATION */}
             {activeTab === 2 && (

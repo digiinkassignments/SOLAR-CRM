@@ -154,6 +154,7 @@ const createUserController = async (req, res) => {
             [req.user.id, `role_assigned_${Number(role_id)}`, created.insertId]);
 
         // Dispatch welcome email with credentials
+        let credentialsEmailSent=false;
         try {
             const [roleRows] = await db.query("SELECT role_name FROM roles WHERE id = ? LIMIT 1", [Number(role_id)]);
             const [settingRows] = await db.query("SELECT company_name FROM settings LIMIT 1");
@@ -164,7 +165,8 @@ const createUserController = async (req, res) => {
             const loginUrl = host ? (protocol + "://" + host + "/login") : undefined;
 
             const { sendUserWelcomeCredentialsEmail } = require("../services/userEmailService");
-            sendUserWelcomeCredentialsEmail({
+            credentialsEmailSent=await sendUserWelcomeCredentialsEmail({
+                db:req.db,
                 toEmail: email,
                 fullName: full_name,
                 username,
@@ -172,14 +174,15 @@ const createUserController = async (req, res) => {
                 roleName,
                 loginUrl,
                 companyName
-            }).catch(e => console.error("Async welcome email error:", e.message));
+            });
         } catch (emailErr) {
             console.warn("Could not dispatch welcome email:", emailErr.message);
         }
 
         return res.status(201).json({
             success: true,
-            message: "User created successfully. Credentials email sent to user."
+            message: credentialsEmailSent?'User created successfully. Credentials email accepted by your mail provider.':'User created successfully. Credentials email was not sent; check company SMTP settings.',
+            email_sent:credentialsEmailSent
         });
 
     } catch (error) {
