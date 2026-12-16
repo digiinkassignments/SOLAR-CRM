@@ -1,3 +1,4 @@
+import {stockReferenceFields, clearStockReferenceFields} from './stockReferenceFields';
 import IssueLotSelect from './IssueLotSelect';
 import StockCustomerSelect from './StockCustomerSelect';
 import { uiColors } from '../../../theme/tokens';
@@ -113,11 +114,12 @@ const StockOutModal = ({ open, onClose, onSuccess, items = [], preSelectedItem =
     }
   }, [preSelectedItem, open, items]);
 
+  const referenceFields = stockReferenceFields('OUT', formData.reference_type);
   const selectedItem = items.find((i) => i.id === Number(formData.item_id)) || preSelectedItem;
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value, ...(name === "item_id" ? {issue_lot_key:""} : {}) }));
+    setFormData((prev) => clearStockReferenceFields({ ...prev, [name]: value, ...(name === "item_id" ? {issue_lot_key:""} : {}) }, 'OUT'));
   };
 
   const handleSubmit = async (e) => {
@@ -140,7 +142,7 @@ const StockOutModal = ({ open, onClose, onSuccess, items = [], preSelectedItem =
     setLoading(true);
     try {
       await createStockTransaction({
-        ...Object.fromEntries(Object.entries(formData).filter(([key])=>key!=='selected_customer')),
+        ...Object.fromEntries(Object.entries(clearStockReferenceFields(formData, 'OUT')).filter(([key])=>key!=='selected_customer')),
         transaction_type: "OUT",
         quantity: qty,
       });
@@ -291,12 +293,12 @@ const StockOutModal = ({ open, onClose, onSuccess, items = [], preSelectedItem =
               >
                 <MenuItem value="PROJECT">Project / Site Dispatch</MenuItem>
                 <MenuItem value="LEAD">Lead Demo / Sample</MenuItem>
-                <MenuItem value="DAMAGED">Scrap / Damaged Write-off</MenuItem>
+                <MenuItem value="DAMAGE">Scrap / Damaged Write-off</MenuItem>
                 <MenuItem value="ADJUSTMENT">Stock Adjustment</MenuItem>
               </TextField>
             </Grid>
 
-            <Grid size={{ xs: 12, sm: 6 }}>
+            {referenceFields.customer && <Grid size={{ xs: 12, sm: 6 }}>
               <FieldLabel>Project / Lead Code</FieldLabel>
               <TextField
                 name="reference_number"
@@ -307,9 +309,9 @@ const StockOutModal = ({ open, onClose, onSuccess, items = [], preSelectedItem =
                 size="small"
                 sx={controlSx}
               />
-            </Grid>
+            </Grid>}
 
-<Grid size={{xs:12,sm:6}}><StockCustomerSelect value={formData.selected_customer} sx={controlSx} onChange={customer=>setFormData(prev=>({...prev,selected_customer:customer,customer_id:customer?.id||null,reference_number:customer?.project_code||''}))}/></Grid>
+{referenceFields.customer && <><Grid size={{xs:12,sm:6}}><StockCustomerSelect value={formData.selected_customer} sx={controlSx} onChange={customer=>setFormData(prev=>({...prev,selected_customer:customer,customer_id:customer?.id||null,reference_number:customer?.project_code||''}))}/></Grid></>}
 
             <Grid size={{ xs: 12 }}>
               <FieldLabel>Remarks / Dispatch Notes</FieldLabel>

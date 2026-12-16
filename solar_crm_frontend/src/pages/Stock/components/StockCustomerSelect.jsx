@@ -42,7 +42,7 @@ export default function StockCustomerSelect({
       sequence.current++;
     };
   }, [search]);
-  return <Stack gap={.5}><Autocomplete value={value || null} options={rows} loading={busy} filterOptions={x => x} isOptionEqualToValue={(a, b) => Number(a.id) === Number(b.id)} getOptionLabel={o => `${o.customer_name} - ${o.mobile_number || ''}${o.city ? ` (${o.city})` : ''}`} onInputChange={(_, text, reason) => {
+  return <Stack sx={{gap:1, minWidth:0}}><Autocomplete fullWidth freeSolo={false} noOptionsText={error ? 'Search unavailable' : 'No customers found'} value={value || null} options={rows} loading={busy} filterOptions={x => x} isOptionEqualToValue={(a, b) => Number(a.id) === Number(b.id)} renderOption={(props, option) => { const {key, ...rest} = props; return <li key={key} {...rest} style={{...rest.style, overflowWrap:'anywhere', whiteSpace:'normal'}}>{`${option.customer_name} - ${option.mobile_number || ''}${option.city ? ` (${option.city})` : ''}`}</li>; }} getOptionLabel={o => `${o.customer_name} - ${o.mobile_number || ''}${o.city ? ` (${o.city})` : ''}`} onInputChange={(_, text, reason) => {
       if (reason === 'input' || reason === 'clear') setSearch(text);
-    }} onChange={(_, v) => onChange(v)} renderInput={params => <TextField {...params} size="small" label="Customer / Site Name" placeholder="Search name or phone" sx={sx} />} />{more && <Button size="small" disabled={busy} onClick={() => load(rows.length)}>Load more customers</Button>}{error && <Alert severity="error">{error}</Alert>}</Stack>;
+    }} onChange={(_, v) => onChange(v)} renderInput={params => <TextField {...params} size="small" label="Customer / Site Name" placeholder="Search name or phone" sx={sx} />} />{more && <Button variant="outlined" size="small" disabled={busy} onClick={() => load(rows.length)}>Load more customers</Button>}{error && <Alert severity="error">{error}</Alert>}</Stack>;
 }

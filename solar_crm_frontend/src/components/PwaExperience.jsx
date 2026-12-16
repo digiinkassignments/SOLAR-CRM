@@ -75,7 +75,7 @@ export default function PwaExperience({ children }) {
     </Dialog>
     <Snackbar open={!online} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }} sx={{ bottom: 'max(16px, env(safe-area-inset-bottom)) !important' }}><Alert severity="warning" variant="filled" sx={{ fontSize: 12 }}>You're offline. Reconnect before saving changes.</Alert></Snackbar>
     <Snackbar open={online && Boolean(pwa.waiting) && !updateDismissed} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }} sx={{ bottom: 'max(16px, env(safe-area-inset-bottom)) !important' }}>
-      <Alert severity="info" onClose={() => setUpdateDismissed(true)} action={<Button color="inherit" size="small" onClick={() => { pwa.updating = true; pwa.waiting?.postMessage({ type: 'ACTIVATE_UPDATE' }); }}>Update now</Button>} sx={{ border: '1px solid #BAE6FD', fontSize: 12 }}>A new version is ready. Save your work before updating.</Alert>
+      <Alert severity="info" onClose={() => setUpdateDismissed(true)} action={<Button variant="contained" size="small" onClick={() => { pwa.updating = true; pwa.waiting?.postMessage({ type: 'ACTIVATE_UPDATE' }); }} sx={{ bgcolor: '#C2410C', color: '#FFFFFF', whiteSpace: 'nowrap', '&:hover': { bgcolor: '#9A3412' } }}>Update now</Button>} sx={{ border: '1px solid #BAE6FD', fontSize: 12, width: '100%', minWidth: 0, flexWrap: { xs: 'wrap', sm: 'nowrap' }, '& .MuiAlert-message': { minWidth: 0 }, '& .MuiAlert-action': { ml: 'auto', pl: 1, alignItems: 'center', pb: .5 } }}>A new version is ready. Save your work before updating.</Alert>
     </Snackbar>
   </Context.Provider>;
 }

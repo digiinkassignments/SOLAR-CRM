@@ -32,6 +32,7 @@ import AccountCircleOutlinedIcon from "@mui/icons-material/AccountCircleOutlined
 import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
 import FullscreenIcon from "@mui/icons-material/Fullscreen";
 import FullscreenExitIcon from "@mui/icons-material/FullscreenExit";
+import MailOutlineIcon from "@mui/icons-material/EmailOutlined";
 
 const API_BASE_URL =
   (typeof import.meta !== "undefined" && import.meta.env?.VITE_API_BASE_URL) ||
@@ -195,7 +196,7 @@ const Navbar = ({ handleDrawerToggle, handleToggleCollapse, collapsed, sidebarWi
           transition: "width 0.25s cubic-bezier(0.4, 0, 0.2, 1), margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1)",
         }}
       >
-        <Toolbar sx={{ justifyContent: "space-between", px: { xs: 2, sm: 3 } }}>
+        <Toolbar sx={{ justifyContent: "space-between", gap: 1, px: { xs: 1.5, sm: 2 } }}>
           {/* LEFT SECTION: Hamburger (Mobile + Desktop Collapse), Breadcrumbs & Dynamic Title */}
           <Box sx={{ display: "flex", alignItems: "center", gap: { xs: .5, sm: 1.5 }, flex: { xs: 1, lg: "0 1 auto" }, minWidth: 0 }}>
             <Tooltip title={collapsed ? "Expand Sidebar" : "Collapse Sidebar"}>
@@ -226,7 +227,7 @@ const Navbar = ({ handleDrawerToggle, handleToggleCollapse, collapsed, sidebarWi
 
             <Box sx={{ minWidth: 0 }}>
               <Breadcrumbs
-                separator="›"
+                separator={"\u203a"}
                 sx={{
                   fontSize: "0.75rem",
                   color: "#64748B",
@@ -261,7 +262,15 @@ const Navbar = ({ handleDrawerToggle, handleToggleCollapse, collapsed, sidebarWi
 
           {/* RIGHT SECTION: Interactive Profile Area + Fullscreen */}
           <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 0, sm: 1 }, flexShrink: 0 }}>
-            <CalendarShortcut /><ReminderInbox />
+            {[1, 2].includes(Number(user?.role_id)) && !portalRole(user) && (
+              <Tooltip title="Announcement">
+                <IconButton aria-label="Open Announcement" onClick={() => navigate('/announcements')}
+                  sx={{ width: 38, height: 38, flexShrink: 0, border: '1px solid #E2E8F0', borderRadius: 2, color: '#64748B', '&:hover': { bgcolor: '#FFF7ED', color: '#C2410C', borderColor: '#FED7AA' } }}>
+                  <MailOutlineIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            )}
+            <Box sx={{ display: { xs: 'none', sm: 'flex' } }}><CalendarShortcut /></Box><ReminderInbox />
             <Tooltip title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}>
               <IconButton
                 onClick={toggleFullscreen}
@@ -320,10 +329,10 @@ const Navbar = ({ handleDrawerToggle, handleToggleCollapse, collapsed, sidebarWi
                 {initials}
               </Avatar>
 
-              <Box sx={{ display: { xs: "none", sm: "block" } }}>
+              <Box sx={{ display: { xs: "none", lg: "block" }, maxWidth: 150 }}>
                 <Typography
                   variant="subtitle2"
-                  sx={{ fontWeight: 600, fontSize: "0.875rem", lineHeight: 1.2, color: "#0F172A" }}
+                  noWrap sx={{ fontWeight: 600, fontSize: "0.875rem", lineHeight: 1.2, color: "#0F172A" }}
                 >
                   {fullName}
                 </Typography>
@@ -345,7 +354,7 @@ const Navbar = ({ handleDrawerToggle, handleToggleCollapse, collapsed, sidebarWi
       <Dialog
         open={profileDialogOpen}
         onClose={() => setProfileDialogOpen(false)}
-        PaperProps={{ sx: { borderRadius: "14px", p: 1, minWidth: 340 } }}
+        PaperProps={{ sx: { borderRadius: "14px", p: 1, width: '100%', maxWidth: 400, minWidth: 0, m: 2 } }}
       >
         <DialogTitle
           sx={{

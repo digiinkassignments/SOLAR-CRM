@@ -1,3 +1,4 @@
+import {stockReferenceFields, clearStockReferenceFields} from './stockReferenceFields';
 import StockCustomerSelect from './StockCustomerSelect';
 import { uiColors } from '../../../theme/tokens';
 import { useState, useEffect } from "react";
@@ -113,6 +114,7 @@ const StockInModal = ({ open, onClose, onSuccess, items = [], preSelectedItem = 
     }
   }, [preSelectedItem, open, items]);
 
+  const referenceFields = stockReferenceFields('IN', formData.reference_type);
   const selectedItem = items.find((i) => i.id === Number(formData.item_id)) || preSelectedItem;
 
   const handleBarcodeLookup = async (codeToSearch) => {
@@ -164,7 +166,7 @@ const StockInModal = ({ open, onClose, onSuccess, items = [], preSelectedItem = 
           updated.unit_price = itemObj.unit_price || "";
         }
       }
-      return updated;
+      return clearStockReferenceFields(updated, 'IN');
     });
   };
 
@@ -183,7 +185,7 @@ const StockInModal = ({ open, onClose, onSuccess, items = [], preSelectedItem = 
     setLoading(true);
     try {
       await createStockTransaction({
-        ...Object.fromEntries(Object.entries(formData).filter(([key])=>key!=='selected_customer')),
+        ...Object.fromEntries(Object.entries(clearStockReferenceFields(formData, 'IN')).filter(([key])=>key!=='selected_customer')),
         transaction_type: "IN",
         quantity: qty,
       });
@@ -386,7 +388,7 @@ const StockInModal = ({ open, onClose, onSuccess, items = [], preSelectedItem = 
               </TextField>
             </Grid>
 
-<Grid size={{xs:12,sm:6}}><StockCustomerSelect value={formData.selected_customer} sx={controlSx} onChange={customer=>setFormData(prev=>({...prev,selected_customer:customer,customer_id:customer?.id||null,reference_number:customer?.project_code||''}))}/></Grid><Grid size={{xs:12,sm:6}}><FieldLabel>Project / Lead Code</FieldLabel><TextField fullWidth size="small" value={formData.reference_number||''} onChange={e=>setFormData(p=>({...p,reference_number:e.target.value}))} sx={controlSx}/></Grid>            <Grid size={{ xs: 12, sm: 6 }}>
+{referenceFields.customer && <><Grid size={{xs:12,sm:6}}><StockCustomerSelect value={formData.selected_customer} sx={controlSx} onChange={customer=>setFormData(prev=>({...prev,selected_customer:customer,customer_id:customer?.id||null,reference_number:customer?.project_code||''}))}/></Grid><Grid size={{xs:12,sm:6}}><FieldLabel>Project / Lead Code</FieldLabel><TextField fullWidth size="small" value={formData.reference_number||''} onChange={e=>setFormData(p=>({...p,reference_number:e.target.value}))} sx={controlSx}/></Grid></>}            {referenceFields.vendor && <><Grid size={{ xs: 12, sm: 6 }}>
               <FieldLabel>Vendor / Supplier Name</FieldLabel>
               <TextField
                 name="vendor_name"
@@ -410,7 +412,7 @@ const StockInModal = ({ open, onClose, onSuccess, items = [], preSelectedItem = 
                 size="small"
                 sx={controlSx}
               />
-            </Grid>
+            </Grid></>}
 
             <Grid size={{ xs: 12 }}>
               <FieldLabel>Remarks / Notes</FieldLabel>

@@ -33,6 +33,18 @@ async function customer(db, id) {
   if (!row) fail('Customer is unavailable. Choose another customer.');
   return Number(id);
 }
+// Only references that involve a site/customer may carry a customer link.
+function referenceFields(data) {
+  const reference = data.reference_type === 'DAMAGED' ? 'DAMAGE' : (data.reference_type || 'PURCHASE');
+  const purchase = data.transaction_type === 'IN' && reference === 'PURCHASE';
+  const site = ['PROJECT', 'LEAD'].includes(reference) || (data.transaction_type === 'IN' && reference === 'RETURN');
+  return {...data, reference_type: reference,
+    customer_id: site ? data.customer_id : null,
+    reference_number: site ? data.reference_number : null,
+    reference_id: site ? data.reference_id : null,
+    vendor_name: purchase ? data.vendor_name : null,
+    vendor_invoice: purchase ? data.vendor_invoice : null};
+}
 async function lockItems(c, ids) {
   const [items] = await c.query('SELECT * FROM stock_items WHERE id IN (?) ORDER BY id FOR UPDATE', [ids]);
   if (items.length !== ids.length) fail('Stock item not found.', 404);
@@ -74,6 +86,7 @@ const issueLot = value => {
   return value;
 };
 async function create(db, data, userId, original) {
+  data = referenceFields(data);
   await ensure(db);
   const qty=Number(data.quantity);
   if(!Number.isSafeInteger(qty)||qty<=0||qty>2147483647)fail('Enter a positive whole quantity.');
@@ -100,6 +113,7 @@ async function create(db, data, userId, original) {
   }
 }
 async function edit(db, id, data, user) {
+  data = referenceFields(data);
   if (Number(user.role_id) !== 1 && user.portal_role !== 'finance') fail('Only Super Admin and Finance can edit stock transactions.', 403);
   await ensure(db);
   const [[initial]] = await db.query('SELECT * FROM stock_transactions WHERE id=?', [id]);
@@ -135,7 +149,7 @@ async function edit(db, id, data, user) {
     }
     const selectedLot=data.transaction_type==='OUT'?issueLot(data.issue_lot_key===undefined?before.issue_lot_key:data.issue_lot_key):null;
     const customerId = Number(data.customer_id) === Number(before.customer_id) && before.customer_id ? before.customer_id : await customer(c, data.customer_id);
-    await c.query('UPDATE stock_transactions SET item_id=?,transaction_type=?,quantity=?,unit_price=?,reference_type=?,reference_number=?,vendor_name=?,vendor_invoice=?,customer_id=?,notes=?,created_at=?,issue_lot_key=?,edit_version=edit_version+1 WHERE id=?', [item, data.transaction_type, qty, price, data.reference_type, data.reference_number || null, data.vendor_name || null, data.vendor_invoice || null, customerId, data.notes || null, date.replace('T', ' '), selectedLot, id]);
+    await c.query('UPDATE stock_transactions SET item_id=?,transaction_type=?,quantity=?,unit_price=?,reference_type=?,reference_number=?,reference_id=?,vendor_name=?,vendor_invoice=?,customer_id=?,notes=?,created_at=?,issue_lot_key=?,edit_version=edit_version+1 WHERE id=?', [item, data.transaction_type, qty, price, data.reference_type, data.reference_number || null, data.reference_id || null, data.vendor_name || null, data.vendor_invoice || null, customerId, data.notes || null, date.replace('T', ' '), selectedLot, id]);
     await recalculate(c, items);
     const [[after]] = await c.query('SELECT * FROM stock_transactions WHERE id=?', [id]);
     await require('./stockFifo').attachTransactions(c,[after]);
@@ -176,6 +190,7 @@ async function lookup(db, query = {}) {
 }
 module.exports = {
   ensure,
+  referenceFields,
   create,
   edit,
   history,

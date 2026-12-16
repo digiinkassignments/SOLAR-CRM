@@ -1,3 +1,4 @@
+import {stockReferenceFields, clearStockReferenceFields} from './stockReferenceFields';
 import IssueLotSelect from './IssueLotSelect';
 import {IssueLines} from './StockLots';
 import { useEffect, useState } from 'react';
@@ -13,9 +14,9 @@ const labels = {
   issue_lot_key:'Issue from',
   reference_type: 'Reference type',
   reference_number: 'Project / Lead Code',
-  vendor_name: 'Vendor',
-  vendor_invoice: 'Invoice number',
-  customer_id: 'Customer',
+  vendor_name: 'Vendor / Supplier Name',
+  vendor_invoice: 'Vendor Invoice / Bill No',
+  customer_id: 'Customer / Site Name',
   notes: 'Remarks',
   created_at: 'Date and time'
 };
@@ -53,11 +54,13 @@ export default function StockTransactionDialog({
       }
     }).then(r => setItems(r.data.data || [])).catch(() => setError('Items could not load. Reopen to retry.'));
   }, [transaction.id, canEdit]);
-  const field = (key, type = 'text', options) => <TextField fullWidth size="small" label={labels[key]} type={type} select={!!options} value={form[key] ?? ''} onChange={e => setForm(p => ({
-    ...p,
-    [key]: e.target.value,
-    ...(key === "item_id" || key === "transaction_type" ? {issue_lot_key:null} : {})
-  }))} slotProps={type === 'datetime-local' ? {
+  const referenceFields = stockReferenceFields(form.transaction_type, form.reference_type);
+  const field = (key, type = 'text', options) => <TextField fullWidth size="small" label={labels[key]} type={type} select={!!options} value={form[key] ?? ''} onChange={e => {
+    const next = clearStockReferenceFields({...form, [key]: e.target.value,
+      ...(key === 'item_id' || key === 'transaction_type' ? {issue_lot_key:null} : {})}, key === 'transaction_type' ? e.target.value : form.transaction_type);
+    if (!stockReferenceFields(next.transaction_type, next.reference_type).customer) setCustomer(null);
+    setForm(next);
+  }} slotProps={type === 'datetime-local' ? {
     inputLabel: {
       shrink: true
     },
@@ -75,8 +78,7 @@ export default function StockTransactionDialog({
     setError('');
     try {
       await api.put(`/stock/transactions/${transaction.id}`, {
-        ...form,
-        customer_id: customer?.id || null
+        ...clearStockReferenceFields({...form, customer_id: customer?.id || null}, form.transaction_type)
       });
       onSaved();
     } catch (e) {
@@ -95,7 +97,7 @@ export default function StockTransactionDialog({
     }
   }}><DialogTitle sx={{
       fontWeight: 800
-    }}>{editing ? 'Edit transaction' : 'Transaction details'}</DialogTitle><DialogContent dividers><Stack gap={2}>
+    }}>{editing ? 'Edit transaction' : 'Transaction details'}</DialogTitle><DialogContent dividers><Stack sx={{gap:2}}>
  <Box><Typography fontWeight={800}>{transaction.transaction_number}</Typography><Typography variant="caption" color="text.secondary">Created by {transaction.created_by_name || 'Staff'} | Transaction number and creator are fixed.</Typography></Box>
  {error && <Alert severity="error">{error}</Alert>}
  {editing ? <><Alert severity="info">Corrections update stock history and valuation. Use quantity 0 to cancel the effect of an entry.</Alert><Box sx={{
@@ -106,14 +108,14 @@ export default function StockTransactionDialog({
             },
             gap: 2
           }}>
- {field('item_id', 'text', items.map(i => [i.id, `${i.item_code} | ${i.name}`]))}{field('transaction_type', 'text', [['IN', 'Stock IN'], ['OUT', 'Stock OUT']])}{field('quantity', 'number')}{form.transaction_type==='IN'?field('unit_price','number'):<TextField size='small' label='Unit cost (calculated from lots)' value={form.unit_price??''} disabled/>}{form.transaction_type==='OUT'&&<IssueLotSelect editing itemId={form.item_id} value={form.issue_lot_key} quantity={form.quantity} onChange={value=>setForm(p=>({...p,issue_lot_key:value}))} />}{field('reference_type', 'text', ['PURCHASE', 'LEAD', 'PROJECT', 'ADJUSTMENT', 'RETURN', 'DAMAGE'].map(v => [v, v]))}{field('created_at', 'datetime-local')}{field('vendor_name')}{field('vendor_invoice')}
- <StockCustomerSelect value={customer} onChange={v => {
+ {field('item_id', 'text', items.map(i => [i.id, `${i.item_code} | ${i.name}`]))}{field('transaction_type', 'text', [['IN', 'Stock IN'], ['OUT', 'Stock OUT']])}{field('quantity', 'number')}{form.transaction_type==='IN'?field('unit_price','number'):<TextField size='small' label='Unit cost (calculated from lots)' value={form.unit_price??''} disabled/>}{form.transaction_type==='OUT'&&<IssueLotSelect editing itemId={form.item_id} value={form.issue_lot_key} quantity={form.quantity} onChange={value=>setForm(p=>({...p,issue_lot_key:value}))} />}{field('reference_type', 'text', ['PURCHASE', 'LEAD', 'PROJECT', 'ADJUSTMENT', 'RETURN', 'DAMAGE'].map(v => [v, v]))}{field('created_at', 'datetime-local')}{referenceFields.vendor && <>{field('vendor_name')}{field('vendor_invoice')}</>}
+ {referenceFields.customer && <><StockCustomerSelect value={customer} onChange={v => {
               setCustomer(v);
               setForm(p => ({
                 ...p,
                 reference_number: v?.project_code || ''
               }));
-            }} />{field('reference_number')}
+            }} />{field('reference_number')}</>}
  </Box><TextField size="small" label="Remarks" multiline minRows={2} value={form.notes || ''} onChange={e => setForm(p => ({
             ...p,
             notes: e.target.value
