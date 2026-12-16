@@ -124,7 +124,7 @@ export default function PreInstallInspection({ project, projectId }) {
     roof_age_years: "",
     structural_concerns: "",
 
-    // Section 2: Electrical & DISCOM Grid Assessment
+    // Electricity Connection
     existing_load_kw: "",
     sanctioned_load_kw: "",
     consumer_number: "",
@@ -133,7 +133,7 @@ export default function PreInstallInspection({ project, projectId }) {
     earthing_available: "Yes",
     electrical_issues: "",
 
-    // Section 3: Site Conditions & Geolocation
+    // Site Details
     shading_issues: "None",
     shading_source: "",
     water_availability: "Yes",
@@ -339,15 +339,6 @@ export default function PreInstallInspection({ project, projectId }) {
       showSnackbar("Please select Meter Type.", "error");
       return;
     }
-    if (!formData.inspector_name || !formData.inspector_name.trim()) {
-      showSnackbar("Please enter Inspector Name.", "error");
-      return;
-    }
-    if (!formData.overall_status) {
-      showSnackbar("Please select Overall Status.", "error");
-      return;
-    }
-
     try {
       setSaving(true);
       const url = getApiUrl(`/projects/${targetProjectId}/inspection`);
@@ -365,8 +356,10 @@ export default function PreInstallInspection({ project, projectId }) {
 
       if (inspection && inspection.id) {
         await axios.put(url, payload, { headers: getAuthHeader() });
+        window.dispatchEvent(new Event('project-details-changed'));
       } else {
         await axios.post(url, payload, { headers: getAuthHeader() });
+        window.dispatchEvent(new Event('project-details-changed'));
       }
 
       showSnackbar("Pre-Installation Inspection saved successfully!", "success");
@@ -551,7 +544,7 @@ export default function PreInstallInspection({ project, projectId }) {
               },
             }}
           >
-            Begin Pre-Installation Inspection
+            Add Site Check
           </Button>
         </Card>
       ) : (
@@ -600,15 +593,14 @@ export default function PreInstallInspection({ project, projectId }) {
                   Pre-Installation Technical Feasibility Record
                 </Typography>
                 <Typography sx={{ fontSize: "0.78rem", color: "#111827" }}>
-                  Inspected by <strong>{inspection.inspector_name || "N/A"}</strong> on{" "}
-                  <strong>{formatCleanDate(inspection.inspection_date)}</strong>
+                  Saved on <strong>{formatCleanDate(inspection.updated_at || inspection.created_at)}</strong>. See History for who saved it.
                   {inspection.gps_coordinates && ` • GPS: ${inspection.gps_coordinates}`}
                 </Typography>
               </Box>
             </Box>
 
             <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
-              <Chip {...getStatusChipProps(inspection.overall_status)} />
+              <Chip label="Site Check saved" size="small" color="success"/>
               <Button
                 variant={inspection.is_prefilled && !inspection.id ? "contained" : "outlined"}
                 size="small"
@@ -649,7 +641,7 @@ export default function PreInstallInspection({ project, projectId }) {
                   <Box sx={{ display: "flex", alignItems: "center", gap: 1.2, mb: 1.8 }}>
                     <HomeRepairServiceIcon sx={{ color: COLORS.secondary, fontSize: 22 }} />
                     <Typography sx={{ fontSize: "0.95rem", fontWeight: 800, color: "#111827" }}>
-                      Section 1: Roof & Solar Geometry
+                      Roof Details
                     </Typography>
                   </Box>
                   <Divider sx={{ mb: 2, borderColor: COLORS.border }} />
@@ -662,7 +654,7 @@ export default function PreInstallInspection({ project, projectId }) {
                       {renderDetailItem("Roof Type", inspection.roof_type)}
                     </Grid>
                     <Grid size={6}>
-                      {renderDetailItem("Roof Orientation", inspection.roof_orientation || "South")}
+                      {renderDetailItem("Direction the Roof Faces", inspection.roof_orientation || "South")}
                     </Grid>
                     <Grid size={6}>
                       {renderDetailItem(
@@ -672,13 +664,13 @@ export default function PreInstallInspection({ project, projectId }) {
                     </Grid>
                     <Grid size={6}>
                       {renderDetailItem(
-                        "Total Roof Area",
+                        "Total Roof Area (sq ft)",
                         inspection.roof_area_sqft ? `${inspection.roof_area_sqft} sqft` : null
                       )}
                     </Grid>
                     <Grid size={6}>
                       {renderDetailItem(
-                        "Shadow-Free Usable Area",
+                        "Area With No Shade (sq ft)",
                         inspection.shadow_free_area_sqft
                           ? `${inspection.shadow_free_area_sqft} sqft`
                           : null
@@ -698,7 +690,7 @@ export default function PreInstallInspection({ project, projectId }) {
               </Card>
             </Grid>
 
-            {/* Section 2: Electrical & DISCOM Grid Assessment */}
+            {/* Electricity Connection */}
             <Grid size={{ xs: 12, md: 6 }}>
               <Card
                 elevation={0}
@@ -713,7 +705,7 @@ export default function PreInstallInspection({ project, projectId }) {
                   <Box sx={{ display: "flex", alignItems: "center", gap: 1.2, mb: 1.8 }}>
                     <ElectricBoltIcon sx={{ color: COLORS.warning, fontSize: 22 }} />
                     <Typography sx={{ fontSize: "0.95rem", fontWeight: 800, color: "#111827" }}>
-                      Section 2: Electrical & DISCOM Grid Connection
+                      Electricity Connection
                     </Typography>
                   </Box>
                   <Divider sx={{ mb: 2, borderColor: COLORS.border }} />
@@ -764,7 +756,7 @@ export default function PreInstallInspection({ project, projectId }) {
               </Card>
             </Grid>
 
-            {/* Section 3: Site Conditions & Geolocation */}
+            {/* Site Details */}
             <Grid size={{ xs: 12, md: 6 }}>
               <Card
                 elevation={0}
@@ -779,7 +771,7 @@ export default function PreInstallInspection({ project, projectId }) {
                   <Box sx={{ display: "flex", alignItems: "center", gap: 1.2, mb: 1.8 }}>
                     <WbSunnyIcon sx={{ color: COLORS.secondary, fontSize: 22 }} />
                     <Typography sx={{ fontSize: "0.95rem", fontWeight: 800, color: "#111827" }}>
-                      Section 3: Site Conditions & Geolocation
+                      Site Details
                     </Typography>
                   </Box>
                   <Divider sx={{ mb: 2, borderColor: COLORS.border }} />
@@ -817,83 +809,7 @@ export default function PreInstallInspection({ project, projectId }) {
 
             {/* Section 4: Feasibility Decision & Sign-off */}
             <Grid size={{ xs: 12, md: 6 }}>
-              <Card
-                elevation={0}
-                sx={{
-                  borderRadius: "12px",
-                  border: `1px solid ${COLORS.border}`,
-                  backgroundColor: COLORS.cardBg,
-                  height: "100%",
-                }}
-              >
-                <CardContent sx={{ p: 2.5 }}>
-                  <Box sx={{ display: "flex", alignItems: "center", gap: 1.2, mb: 1.8 }}>
-                    <AssignmentTurnedInIcon sx={{ color: COLORS.success, fontSize: 22 }} />
-                    <Typography sx={{ fontSize: "0.95rem", fontWeight: 800, color: "#111827" }}>
-                      Section 4: Inspection Decision & Sign-Off
-                    </Typography>
-                  </Box>
-                  <Divider sx={{ mb: 2, borderColor: COLORS.border }} />
 
-                  <Grid container spacing={1.5}>
-                    <Grid size={6}>
-                      <Box sx={{ mb: 1.5 }}>
-                        <Typography
-                          sx={{
-                            fontSize: "0.72rem",
-                            fontWeight: 700,
-                            color: "#111827",
-                            textTransform: "uppercase",
-                            letterSpacing: "0.03em",
-                            mb: 0.5,
-                          }}
-                        >
-                          Overall Feasibility Status
-                        </Typography>
-                        <Chip {...getStatusChipProps(inspection.overall_status)} />
-                      </Box>
-                    </Grid>
-                    <Grid size={6}>
-                      {renderDetailItem("Lead Inspector Name", inspection.inspector_name)}
-                    </Grid>
-                    <Grid size={6}>
-                      {renderDetailItem(
-                        "Inspection Date",
-                        formatCleanDate(inspection.inspection_date)
-                      )}
-                    </Grid>
-                    <Grid size={6}>
-                      {renderDetailItem("Customer / Rep Sign-Off", inspection.customer_signature_name)}
-                    </Grid>
-                    {inspection.signature_date && (
-                      <Grid size={6}>
-                        {renderDetailItem(
-                          "Sign-Off Date",
-                          formatCleanDate(inspection.signature_date)
-                        )}
-                      </Grid>
-                    )}
-                    {inspection.signature_data && (
-                      <Grid size={12}>
-                        <Box sx={{ p: 1.5, borderRadius: "8px", border: "1px solid #10B981", backgroundColor: "#F0FDF4", mt: 1 }}>
-                          <Stack direction="row"   sx={{alignItems: "center", justifyContent: "space-between",  mb: 1 }}>
-                            <Typography sx={{ fontSize: "0.72rem", fontWeight: 700, color: "#166534" }}>
-                              Customer / Representative Digital Signature
-                            </Typography>
-                            <Chip size="small" label="✓ Signature Verified" sx={{ height: 20, fontSize: "0.68rem", fontWeight: 800, color: "#16A34A", backgroundColor: "#DCFCE7", border: "1px solid #86EFAC" }} />
-                          </Stack>
-                          <Box sx={{ display: "flex", justifyContent: "center", backgroundColor: "#FFFFFF", borderRadius: "6px", p: 1, border: "1px dashed #CBD5E1" }}>
-                            <Box component="img" src={inspection.signature_data} alt="Verified Signature" sx={{ maxHeight: 70, maxWidth: "100%", objectFit: "contain" }} />
-                          </Box>
-                        </Box>
-                      </Grid>
-                    )}
-                    <Grid size={12}>
-                      {renderDetailItem("Technical Remarks & Conditions", inspection.remarks)}
-                    </Grid>
-                  </Grid>
-                </CardContent>
-              </Card>
             </Grid>
           </Grid>
         </Box>
@@ -926,7 +842,7 @@ export default function PreInstallInspection({ project, projectId }) {
         >
           <Box>
             <Typography sx={{ fontSize: "1.15rem", fontWeight: 900, color: "#111827" }}>
-              Pre-Installation Technical Site Inspection
+              Site Check Before Installation
             </Typography>
             <Typography sx={{ fontSize: "0.75rem", color: "#111827", mt: 0.2 }}>
               Project: {project?.project_number} • System: {project?.system_capacity_kw || "N/A"} kW
@@ -966,7 +882,7 @@ export default function PreInstallInspection({ project, projectId }) {
                 }}
               >
                 <HomeRepairServiceIcon sx={{ color: COLORS.secondary, fontSize: 18 }} />
-                Section 1: Roof Assessment & Geometry
+                Roof Details
               </Typography>
 
               <Grid container spacing={2}>
@@ -985,7 +901,7 @@ export default function PreInstallInspection({ project, projectId }) {
                         key={option}
                         value={option}
                         control={<Radio size="small" />}
-                        label={<Typography sx={{ fontSize: "0.82rem" }}>{option}</Typography>}
+                        label={<Typography sx={{ fontSize: "0.82rem" }}>{({Partial:'Some',Severe:'A Lot',Moderate:'Medium',Difficult:'Hard'})[option] || option}</Typography>}
                       />
                     ))}
                   </RadioGroup>
@@ -1009,13 +925,13 @@ export default function PreInstallInspection({ project, projectId }) {
                   </FormControl>
                 </Grid>
 
-                {/* Roof Orientation */}
+                {/* Direction the Roof Faces */}
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <FormControl fullWidth size="small">
-                    <InputLabel>Roof Orientation</InputLabel>
+                    <InputLabel>Direction the Roof Faces</InputLabel>
                     <Select
                       value={formData.roof_orientation}
-                      label="Roof Orientation"
+                      label="Direction the Roof Faces"
                       onChange={(e) => handleInputChange("roof_orientation", e.target.value)}
                     >
                       <MenuItem value="South">South (Optimal for India)</MenuItem>
@@ -1049,7 +965,7 @@ export default function PreInstallInspection({ project, projectId }) {
                   <TextField
                     fullWidth
                     size="small"
-                    label="Roof Age (years)"
+                    label="How Old Is the Roof (years)"
                     type="number"
                     placeholder="e.g. 5"
                     inputProps={{ min: 0, step: "any" }}
@@ -1065,14 +981,14 @@ export default function PreInstallInspection({ project, projectId }) {
                     fullWidth
                     size="small"
                     required
-                    label="Total Roof Area (sqft) *"
+                    label="Total Roof Area (sq ft) *"
                     type="number"
                     placeholder="e.g. 800"
                     inputProps={{ min: 0, step: "any" }}
                     InputLabelProps={{ shrink: true }}
                     value={formData.roof_area_sqft}
                     onChange={(e) => handleInputChange("roof_area_sqft", e.target.value)}
-                    helperText="Total physical footprint of the rooftop"
+                    helperText="Full area of the roof"
                   />
                 </Grid>
 
@@ -1081,21 +997,21 @@ export default function PreInstallInspection({ project, projectId }) {
                   <TextField
                     fullWidth
                     size="small"
-                    label="Shadow-Free Usable Area (sqft)"
+                    label="Area With No Shade (sq ft)"
                     type="number"
                     placeholder="e.g. 600"
                     inputProps={{ min: 0, step: "any" }}
                     InputLabelProps={{ shrink: true }}
                     value={formData.shadow_free_area_sqft}
                     onChange={(e) => handleInputChange("shadow_free_area_sqft", e.target.value)}
-                    helperText="Area receiving unobstructed sunlight (9am - 4pm)"
+                    helperText="Area that gets full sunlight from 9 am to 4 pm"
                   />
                 </Grid>
 
                 {/* Structural Concerns - TALL MULTI-LINE */}
                 <Grid size={{ xs: 12 }}>
                   <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
-                    Structural Concerns & Rooftop Observations
+                    Roof Strength and Other Notes
                   </Typography>
                   <TextField
                     fullWidth
@@ -1134,17 +1050,17 @@ export default function PreInstallInspection({ project, projectId }) {
                 }}
               >
                 <ElectricBoltIcon sx={{ color: COLORS.warning, fontSize: 18 }} />
-                Section 2: Electrical & DISCOM Grid Connection
+                Electricity Connection
               </Typography>
 
               <Grid container spacing={2}>
                 {/* Meter Type * MANDATORY with Auto-Select Logic */}
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <FormControl fullWidth size="small" required>
-                    <InputLabel>Meter Type (Grid Phase) *</InputLabel>
+                    <InputLabel>Meter Type (Single or Three Phase) *</InputLabel>
                     <Select
                       value={formData.meter_type}
-                      label="Meter Type (Grid Phase) *"
+                      label="Meter Type (Single or Three Phase) *"
                       onChange={(e) => handleInputChange("meter_type", e.target.value)}
                     >
                       <MenuItem value="Single Phase">Single Phase (Up to 5 kW)</MenuItem>
@@ -1163,13 +1079,13 @@ export default function PreInstallInspection({ project, projectId }) {
                   <TextField
                     fullWidth
                     size="small"
-                    label="DISCOM Sanctioned Load (kW)"
+                    label="Sanctioned Load (kW)"
                     type="number"
                     placeholder="e.g. 5"
                     inputProps={{ min: 0, step: "any" }}
                     value={formData.sanctioned_load_kw}
                     onChange={(e) => handleInputChange("sanctioned_load_kw", e.target.value)}
-                    helperText="From customer's recent electricity bill"
+                    helperText="Written on the electricity bill"
                   />
                 </Grid>
 
@@ -1178,7 +1094,7 @@ export default function PreInstallInspection({ project, projectId }) {
                   <TextField
                     fullWidth
                     size="small"
-                    label="DISCOM Consumer / CA / K Number"
+                    label="Electricity Consumer Number (on the bill)"
                     placeholder="e.g. 210103489201"
                     value={formData.consumer_number}
                     onChange={(e) => handleInputChange("consumer_number", e.target.value)}
@@ -1191,7 +1107,7 @@ export default function PreInstallInspection({ project, projectId }) {
                   <TextField
                     fullWidth
                     size="small"
-                    label="Existing Running Load (kW)"
+                    label="Load Running in the House Now (kW)"
                     type="number"
                     placeholder="e.g. 3.5"
                     inputProps={{ min: 0, step: "any" }}
@@ -1205,7 +1121,7 @@ export default function PreInstallInspection({ project, projectId }) {
                   <TextField
                     fullWidth
                     size="small"
-                    label="Main Panel Capacity (Amps)"
+                    label="Main Electric Board Rating (Amps)"
                     type="number"
                     placeholder="e.g. 32 or 63"
                     inputProps={{ min: 0, step: "any" }}
@@ -1217,7 +1133,7 @@ export default function PreInstallInspection({ project, projectId }) {
                 {/* Earthing Available */}
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: "#111827", mb: 0.5 }}>
-                    Dedicated Earthing Available?
+                    Separate Earthing (Ground Wire) Available?
                   </Typography>
                   <RadioGroup
                     row
@@ -1229,7 +1145,7 @@ export default function PreInstallInspection({ project, projectId }) {
                         key={option}
                         value={option}
                         control={<Radio size="small" />}
-                        label={<Typography sx={{ fontSize: "0.82rem" }}>{option}</Typography>}
+                        label={<Typography sx={{ fontSize: "0.82rem" }}>{({Partial:'Some',Severe:'A Lot',Moderate:'Medium',Difficult:'Hard'})[option] || option}</Typography>}
                       />
                     ))}
                   </RadioGroup>
@@ -1238,7 +1154,7 @@ export default function PreInstallInspection({ project, projectId }) {
                 {/* Electrical Issues - TALL MULTI-LINE */}
                 <Grid size={{ xs: 12 }}>
                   <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
-                    Electrical Issues & Grid Notes
+                    Electricity Problems and Notes
                   </Typography>
                   <TextField
                     fullWidth
@@ -1277,14 +1193,14 @@ export default function PreInstallInspection({ project, projectId }) {
                 }}
               >
                 <WbSunnyIcon sx={{ color: COLORS.secondary, fontSize: 18 }} />
-                Section 3: Site Conditions & Geolocation
+                Site Details
               </Typography>
 
               <Grid container spacing={2}>
                 {/* Shading Issues */}
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: "#111827", mb: 0.5 }}>
-                    Shading Obstacles
+                    Shade on the Roof
                   </Typography>
                   <RadioGroup
                     row
@@ -1296,7 +1212,7 @@ export default function PreInstallInspection({ project, projectId }) {
                         key={option}
                         value={option}
                         control={<Radio size="small" />}
-                        label={<Typography sx={{ fontSize: "0.82rem" }}>{option}</Typography>}
+                        label={<Typography sx={{ fontSize: "0.82rem" }}>{({Partial:'Some',Severe:'A Lot',Moderate:'Medium',Difficult:'Hard'})[option] || option}</Typography>}
                       />
                     ))}
                   </RadioGroup>
@@ -1320,7 +1236,7 @@ export default function PreInstallInspection({ project, projectId }) {
                 {/* Water Availability */}
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: "#111827", mb: 0.5 }}>
-                    Rooftop Water Tap Available? (For Panel Cleaning)
+                    Water Tap on the Roof? (for cleaning panels)
                   </Typography>
                   <RadioGroup
                     row
@@ -1332,7 +1248,7 @@ export default function PreInstallInspection({ project, projectId }) {
                         key={option}
                         value={option}
                         control={<Radio size="small" />}
-                        label={<Typography sx={{ fontSize: "0.82rem" }}>{option}</Typography>}
+                        label={<Typography sx={{ fontSize: "0.82rem" }}>{({Partial:'Some',Severe:'A Lot',Moderate:'Medium',Difficult:'Hard'})[option] || option}</Typography>}
                       />
                     ))}
                   </RadioGroup>
@@ -1341,7 +1257,7 @@ export default function PreInstallInspection({ project, projectId }) {
                 {/* Site Access */}
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <Typography sx={{ fontSize: "0.75rem", fontWeight: 700, color: "#111827", mb: 0.5 }}>
-                    Rooftop Accessibility
+                    How Easy Is It to Reach the Roof
                   </Typography>
                   <RadioGroup
                     row
@@ -1353,7 +1269,7 @@ export default function PreInstallInspection({ project, projectId }) {
                         key={option}
                         value={option}
                         control={<Radio size="small" />}
-                        label={<Typography sx={{ fontSize: "0.82rem" }}>{option}</Typography>}
+                        label={<Typography sx={{ fontSize: "0.82rem" }}>{({Partial:'Some',Severe:'A Lot',Moderate:'Medium',Difficult:'Hard'})[option] || option}</Typography>}
                       />
                     ))}
                   </RadioGroup>
@@ -1364,7 +1280,7 @@ export default function PreInstallInspection({ project, projectId }) {
                   <TextField
                     fullWidth
                     size="small"
-                    label="GPS Coordinates (Lat, Long)"
+                    label="Site Location (Latitude, Longitude)"
                     placeholder="e.g. 26.912434, 75.787271"
                     value={formData.gps_coordinates}
                     onChange={(e) => handleInputChange("gps_coordinates", e.target.value)}
@@ -1390,7 +1306,7 @@ export default function PreInstallInspection({ project, projectId }) {
                         </InputAdornment>
                       ),
                     }}
-                    helperText="Click icon to auto-capture current GPS position"
+                    helperText="Tap the icon to use your current location"
                   />
                 </Grid>
 
@@ -1399,18 +1315,18 @@ export default function PreInstallInspection({ project, projectId }) {
                   <TextField
                     fullWidth
                     size="small"
-                    label="Site Photos / Drive Links"
+                    label="Site Photos (link)"
                     placeholder="Google Drive link or photo notes"
                     value={formData.site_photos}
                     onChange={(e) => handleInputChange("site_photos", e.target.value)}
-                    helperText="Paste cloud folder URL or photos summary"
+                    helperText="Paste the Google Drive link of the photos"
                   />
                 </Grid>
 
                 {/* Additional Challenges - TALL MULTI-LINE */}
                 <Grid size={{ xs: 12 }}>
                   <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
-                    Additional Challenges & Logistics Notes
+                    Other Site Notes
                   </Typography>
                   <TextField
                     fullWidth
@@ -1434,132 +1350,7 @@ export default function PreInstallInspection({ project, projectId }) {
             <Divider sx={{ my: 2.5, borderColor: COLORS.border }} />
 
             {/* SECTION 4: INSPECTION DECISION & SIGN-OFF */}
-            <Box>
-              <Typography
-                sx={{
-                  fontSize: "0.82rem",
-                  fontWeight: 800,
-                  color: "#111827",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.04em",
-                  mb: 1.5,
-                  display: "flex",
-                  alignItems: "center",
-                  gap: 1,
-                }}
-              >
-                <AssignmentTurnedInIcon sx={{ color: COLORS.success, fontSize: 18 }} />
-                Section 4: Inspection Decision & Customer Sign-Off
-              </Typography>
 
-              <Grid container spacing={2}>
-                {/* Overall Status * MANDATORY (DEFAULTS TO PENDING) */}
-                <Grid size={{ xs: 12, sm: 4 }}>
-                  <FormControl fullWidth size="small" required>
-                    <InputLabel>Overall Feasibility Status *</InputLabel>
-                    <Select
-                      value={formData.overall_status}
-                      label="Overall Feasibility Status *"
-                      onChange={(e) => handleInputChange("overall_status", e.target.value)}
-                    >
-                      <MenuItem value="Pending">Pending (Inspection In-Progress)</MenuItem>
-                      <MenuItem value="Approved">Approved (Site Feasible)</MenuItem>
-                      <MenuItem value="Conditional Approval">Conditional Approval (Changes Needed)</MenuItem>
-                      <MenuItem value="Rejected">Rejected (Unfeasible)</MenuItem>
-                    </Select>
-                  </FormControl>
-                </Grid>
-
-                {/* Inspector Name * MANDATORY */}
-                <Grid size={{ xs: 12, sm: 4 }}>
-                  <TextField
-                    fullWidth
-                    size="small"
-                    required
-                    label="Inspector Name *"
-                    placeholder="e.g. Er. Vikram Singh"
-                    value={formData.inspector_name}
-                    onChange={(e) => handleInputChange("inspector_name", e.target.value)}
-                  />
-                </Grid>
-
-                {/* Inspection Date * MANDATORY */}
-                <Grid size={{ xs: 12, sm: 4 }}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
-                    Inspection Date *
-                  </Typography>
-                  <TextField
-                    fullWidth
-                    size="small"
-                    required
-                    type="date"
-                    value={formData.inspection_date}
-                    onChange={(e) => handleInputChange("inspection_date", e.target.value)}
-                  />
-                </Grid>
-
-                {/* Customer Sign-off Name */}
-                <Grid size={{ xs: 12, sm: 6 }}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
-                    Customer / Representative Sign-Off
-                  </Typography>
-                  <TextField
-                    fullWidth
-                    size="small"
-                    placeholder="Name of homeowner or site manager present"
-                    value={formData.customer_signature_name}
-                    onChange={(e) => handleInputChange("customer_signature_name", e.target.value)}
-                  />
-                </Grid>
-
-                {/* Sign-off Date */}
-                <Grid size={{ xs: 12, sm: 6 }}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
-                    Sign-Off Date
-                  </Typography>
-                  <TextField
-                    fullWidth
-                    size="small"
-                    type="date"
-                    value={formData.signature_date}
-                    onChange={(e) => handleInputChange("signature_date", e.target.value)}
-                  />
-                </Grid>
-
-                {/* Digital Signature Pad & Upload Option */}
-                <Grid size={{ xs: 12 }}>
-                  <SignatureCapture
-                    label="Customer / Representative Signature"
-                    value={formData.signature_data}
-                    signatoryName={formData.customer_signature_name || project?.customer_name}
-                    onChange={(sig) => handleInputChange("signature_data", sig)}
-                    helperText="Sign digitally using mouse/touchpad/finger or upload signature image"
-                  />
-                </Grid>
-
-                {/* Remarks - TALL MULTI-LINE */}
-                <Grid size={{ xs: 12 }}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
-                    Remarks & Feasibility Recommendations
-                  </Typography>
-                  <TextField
-                    fullWidth
-                    multiline
-                    rows={4}
-                    placeholder="Key observations, BOM recommendations, structure height recommendations, condition clauses..."
-                    value={formData.remarks}
-                    onChange={(e) => handleInputChange("remarks", e.target.value)}
-                    sx={{
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: "8px",
-                        minHeight: "100px",
-                        alignItems: "flex-start",
-                      },
-                    }}
-                  />
-                </Grid>
-              </Grid>
-            </Box>
           </Box>
         </DialogContent>
 

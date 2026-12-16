@@ -30,32 +30,22 @@ exports.getLogs = async (req, res) => {
   }
 };
 
-exports.createLog = async (req, res) => {
-  try {
-    await ensureInstallationLogsTable(req.db);
-    if (!req.body.work_done) return res.status(400).json({ message: 'work_done is required' });
-    const pid = await resolveNumericProjectId(req.db, req.params.id);
-    const id = await createLog(req.db, pid, req.body, req.user?.id || req.user?.userId);
-    const data = await getAllLogs(req.db, pid);
-    res.status(201).json({ message: 'Log created', id, ...data });
-  } catch (err) {
-    console.error('createLog error:', err);
-    res.status(500).json({ message: 'Server error' });
-  }
-};
-
-exports.updateLog = async (req, res) => {
-  try {
-    await ensureInstallationLogsTable(req.db);
-    const pid = await resolveNumericProjectId(req.db, req.params.id);
-    await updateLog(req.db, req.params.logId, pid, req.body);
-    const data = await getAllLogs(req.db, pid);
-    res.json({ message: 'Log updated', ...data });
-  } catch (err) {
-    console.error('updateLog error:', err);
-    res.status(500).json({ message: 'Server error' });
-  }
-};
+exports.createLog=(req,res)=>save(req,res,false);
+exports.updateLog=(req,res)=>save(req,res,true);
+async function save(req,res,editing){
+ try{await ensureInstallationLogsTable(req.db);const pid=await resolveNumericProjectId(req.db,req.params.id),flow=require('../services/projectStageFlow');
+ const data=await flow.save(req.db,pid,req.user?.id||req.user?.userId,'installationLogModel','Daily work update saved.','Installation In Progress',async(c)=>{
+ const [[existing]]=editing?await c.query('SELECT * FROM installation_logs WHERE id=? AND project_id=? AND is_deleted=0 FOR UPDATE',[req.params.logId,pid]):[[null]];
+ if(editing&&!existing)flow.fail('Daily update not found.',404);
+ const data=flow.clean('installation',req.body,existing||{});
+ const [[progress]]=await c.query('SELECT COALESCE(MAX(progress_percent),0) value FROM installation_logs WHERE project_id=? AND is_deleted=0',[pid]);
+ if(!Number.isFinite(Number(data.progress_percent))||Number(data.progress_percent)<Number(progress.value)||Number(data.progress_percent)>100)flow.fail('Work progress cannot go down and must be between 0 and 100.');
+ if(!data.work_done)flow.fail('Enter the work done today.');
+ if(editing)await updateLog(c,req.params.logId,pid,data);else await createLog(c,pid,data,req.user?.id||req.user?.userId);
+ return getAllLogs(c,pid);
+ });res.status(editing?200:201).json({message:'Daily update saved.',...data});
+ }catch(e){res.status(e.status||500).json({message:e.status?e.message:'Could not save daily update. Please retry.'});}
+}
 
 exports.uploadPhotos = async (req, res) => {
   try {

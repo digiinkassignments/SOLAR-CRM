@@ -1323,7 +1323,23 @@ const bulkImportItems = async (db = defaultDb, items = [], userId) => {
   };
 };
 
+// Called only inside a project transaction after schema preparation.
+const createProjectDispatch = async (db, data, userId) => {
+ const corrections=require('../services/stockCorrections');
+ if(!Number.isSafeInteger(Number(data.quantity))||Number(data.quantity)<=0)throw Object.assign(Error('Stock dispatch needs a positive whole quantity.'),{status:422});
+ if(!Number.isSafeInteger(Number(data.item_id))||Number(data.item_id)<=0)throw Object.assign(Error('Choose a valid stock item.'),{status:422});
+ const items=await corrections.lockItems(db,[Number(data.item_id)]);
+ if(!Number(items[0].is_active))throw Object.assign(Error('This stock item is no longer active.'),{status:422});
+ if(Number(data.quantity)>Number(items[0].current_stock))throw Object.assign(Error('Insufficient stock for this dispatch.'),{status:422});
+ await corrections.recalculate(db,items);
+ const created=await legacyCreateTransaction(db,{...data,transaction_type:'OUT',reference_type:'PROJECT'},userId);
+ await db.query('UPDATE stock_transactions SET customer_id=? WHERE transaction_number=?',[data.customer_id||null,created.transaction_number]);
+ await corrections.recalculate(db,items);
+ const [[saved]]=await db.query('SELECT * FROM stock_transactions WHERE transaction_number=?',[created.transaction_number]);
+ return saved;
+};
 module.exports = {
+ createProjectDispatch,
   ensureStockTables,
   getCategories,
   getItems,

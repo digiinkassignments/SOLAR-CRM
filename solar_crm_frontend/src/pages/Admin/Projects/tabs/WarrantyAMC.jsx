@@ -180,7 +180,7 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
     return `${base.replace(/\/$/, "")}${endpoint}`;
   };
 
-  // Fetch Warranty & AMC data
+  // Fetch Warranty and Service data
   const fetchData = useCallback(async () => {
     if (!targetProjectId) {
       setLoading(false);
@@ -202,6 +202,7 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
         const amcStart = w.amc_start_date ? w.amc_start_date.split("T")[0] : "";
 
         setWarrantyForm({
+          serial_version: w.serial_version,
           warranty_certificate_no: w.warranty_certificate_no || `WAR-${new Date().getFullYear()}-${String(targetProjectId).padStart(4, "0")}`,
           warranty_start_date: wStart,
           free_service_end_date: w.free_service_end_date ? w.free_service_end_date.split("T")[0] : addDaysToDate(wStart, 365),
@@ -277,7 +278,7 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
   };
   const selectPlan = id => {
     const plan = companyPlans.find(p => Number(p.id) === Number(id) && Number(p.is_active));
-    if (!plan) return;
+    if (!plan) {setWarrantyForm(prev=>({...prev,amc_plan_id:null,amc_plan:null,amc_plan_snapshot:null,amc_apply_plan:false}));return;}
     setWarrantyForm(prev => ({ ...prev, amc_plan: plan.name, amc_plan_id: plan.id,
       amc_plan_version: plan.version, amc_apply_plan: true, amc_plan_snapshot: plan,
       amc_amount: plan.annual_amount, visit_frequency: plan.visit_frequency,
@@ -334,7 +335,7 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
       const payload = {
         ...warrantyForm,
         amc_plan: warrantyForm.amc_plan || null,
-        amc_plan_id: warrantyForm.amc_plan_id || undefined,
+        amc_plan_id: warrantyForm.amc_plan_id || null,
         amc_amount: warrantyForm.amc_amount === "" ? null : Number(warrantyForm.amc_amount),
         amc_payment_status: warrantyForm.amc_payment_status || null,
         amc_renewal_date: warrantyForm.amc_renewal_date || null,
@@ -345,7 +346,7 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
       await axios.post(url, payload, { headers: getAuthHeader() });
       setBannerAlert({
         severity: "success",
-        message: "Warranty & AMC lifecycle data saved successfully!",
+        message: "Warranty and Service lifecycle data saved successfully!",
       });
       setWarrantyModalOpen(false);
       fetchData();
@@ -436,10 +437,10 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
                 <ShieldIcon sx={{ color: "#059669", fontSize: 24 }} />
               </Box>
               <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827" }}>
-                Warranty & AMC
+                Warranty and Service
               </Typography>
               <Chip
-                label={warrantyData ? "Warranty record saved" : "Not configured"}
+                label={warrantyData ? "Warranty record saved" : "Not added"}
                 size="small"
                 sx={{
                   fontWeight: 800,
@@ -451,7 +452,7 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
               />
             </Stack>
             <Typography variant="body2" sx={{ color: "#111827", fontSize: "0.85rem" }}>
-              Component warranties, recorded service visits and company-defined AMC contracts.
+              Warranty of each part, service plan and service visits.
             </Typography>
           </Box>
 
@@ -471,7 +472,7 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
                 "&:hover": { backgroundColor: "#020617" },
               }}
             >
-              Update Warranty & AMC
+              Update Details
             </Button>
             <Button
               variant="outlined"
@@ -488,22 +489,20 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
                 "&:hover": { borderColor: COLORS.primary },
               }}
             >
-              Log Unscheduled Visit
+              Add Service Visit
             </Button>
           </Stack>
         </Stack>
 
-        <Alert severity="info" sx={{ mt: 2 }}>
-          Current project milestone: {project?.stage || "Not recorded"}. Check Stage History for saved changes and dates.
-        </Alert>
+
       </Paper>
 
       <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mb: 3, alignItems: { sm: 'center' }, justifyContent: 'space-between' }}>
-        <Typography variant="body2" color="text.secondary">AMC plans are defined by your company. Select a plan explicitly for each contract.</Typography>
+        <Typography variant="body2" color="text.secondary">Choose a company service plan if the customer wants paid service. No plan is added automatically.</Typography>
         {!readOnly && <AmcPlanManager onChanged={loadPlans} />}
       </Stack>
       {planError && <Alert severity="error" sx={{ mb: 2 }} action={<Button onClick={loadPlans}>Retry</Button>}>{planError}</Alert>}
-      {!warrantyData && <Alert severity="info" sx={{ mb: 3 }}>No warranty or AMC record has been saved. Values below are draft setup values; confirm dates, terms and hardware details before saving.</Alert>}
+
       {/* ASSET IDENTIFICATION & CERTIFICATE CARD */}
       <Paper
         elevation={0}
@@ -523,7 +522,7 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
               </Box>
               <Box>
                 <Typography sx={{ fontSize: "0.7rem", fontWeight: 800, color: "#111827", textTransform: "uppercase" }}>
-                  Warranty Certificate #
+                  Warranty Number
                 </Typography>
                 <Typography variant="body1" sx={{ fontWeight: 800, color: "#111827" }}>
                   {warrantyForm.warranty_certificate_no}
@@ -540,7 +539,7 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
           </Grid>
 
           <Grid size={{ xs: 6, sm: 6, md: 4 }}>
-            <Typography sx={{ fontSize: "0.7rem", color: "#111827" }}>Free 1st-Year Service</Typography>
+            <Typography sx={{ fontSize: "0.7rem", color: "#111827" }}>Free Service Ends</Typography>
             <Typography variant="body2" sx={{ fontWeight: 800, color: "#059669" }}>
               Ends {formatDate(warrantyForm.free_service_end_date)}
             </Typography>
@@ -554,7 +553,7 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
         <Grid container spacing={2}>
           <Grid size={{ xs: 12, md: 6 }}>
             <Typography sx={{ fontSize: "0.72rem", fontWeight: 700, color: "#111827", mb: 0.5 }}>
-              Registered Component Hardware Serial Numbers:
+              Serial Numbers
             </Typography>
             <Box sx={{ p: 1.2, borderRadius: "8px", backgroundColor: "#F8FAFC", border: `1px solid ${COLORS.border}` }}>
               <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827" }}>
@@ -568,7 +567,7 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
 
           <Grid size={{ xs: 12, md: 6 }}>
             <Typography sx={{ fontSize: "0.72rem", fontWeight: 700, color: "#111827", mb: 0.5 }}>
-              Cloud Generation Monitoring Portal:
+              Monitoring App
             </Typography>
             <Box sx={{ p: 1.2, borderRadius: "8px", backgroundColor: "#F8FAFC", border: `1px solid ${COLORS.border}`, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <Box>
@@ -579,7 +578,7 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
                   Plant ID: <strong>{warrantyForm.monitoring_plant_id}</strong> | User: <strong>{warrantyForm.monitoring_username}</strong>
                 </Typography>
               </Box>
-              <Chip label={warrantyForm.monitoring_portal_url ? "Portal recorded" : "Not configured"} size="small" sx={{ height: 20, fontSize: "0.68rem", fontWeight: 800, backgroundColor: "#DCFCE7", color: "#166534" }} />
+              <Chip label={warrantyForm.monitoring_portal_url ? "Portal recorded" : "Not added"} size="small" sx={{ height: 20, fontSize: "0.68rem", fontWeight: 800, backgroundColor: "#DCFCE7", color: "#166534" }} />
             </Box>
           </Grid>
         </Grid>
@@ -597,47 +596,15 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
             mb: 1.5,
           }}
         >
-          Independent Component Warranties (Start Date: {formatDate(warrantyForm.warranty_start_date)})
+          Warranty (starts {formatDate(warrantyForm.warranty_start_date)})
         </Typography>
 
         <Grid container spacing={2}>
           {/* PANEL PRODUCT WARRANTY */}
-          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
-            <Paper
-              elevation={0}
-              sx={{
-                p: 2,
-                borderRadius: "12px",
-                border: `1px solid ${COLORS.border}`,
-                backgroundColor: COLORS.cardBg,
-                height: "100%",
-                borderTop: "4px solid #0284C7",
-              }}
-            >
-              <Stack direction="row" spacing={1}  sx={{alignItems: "center",  mb: 1 }}>
-                <SolarPowerIcon sx={{ color: "#0284C7", fontSize: 20 }} />
-                <Typography sx={{ fontWeight: 800, fontSize: "0.85rem", color: "#111827" }}>
-                  Panel Product Warranty
-                </Typography>
-              </Stack>
-              <Typography sx={{ fontSize: "1.2rem", fontWeight: 900, color: "#111827" }}>
-                {warrantyForm.panel_product_warranty_years ? `${warrantyForm.panel_product_warranty_years} Years` : "Not set"}
-              </Typography>
-              <Typography sx={{ fontSize: "0.72rem", color: "#111827", mb: 1 }}>
-                Materials & Manufacturing Workmanship
-              </Typography>
-              <Divider sx={{ my: 1 }} />
-              <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>
-                Valid Until:{" "}
-                <strong style={{ color: COLORS.textPrimary }}>
-                  {formatDate(warrantyForm.panel_product_warranty_end)}
-                </strong>
-              </Typography>
-            </Paper>
-          </Grid>
+
 
           {/* PANEL PERFORMANCE WARRANTY */}
-          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+          <Grid size={{ xs: 12, sm: 6, md: 4 }}>
             <Paper
               elevation={0}
               sx={{
@@ -652,14 +619,14 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
               <Stack direction="row" spacing={1}  sx={{alignItems: "center",  mb: 1 }}>
                 <FactCheckIcon sx={{ color: "#2563EB", fontSize: 20 }} />
                 <Typography sx={{ fontWeight: 800, fontSize: "0.85rem", color: "#111827" }}>
-                  Panel Power Performance
+                  Solar Panels
                 </Typography>
               </Stack>
               <Typography sx={{ fontSize: "1.2rem", fontWeight: 900, color: "#111827" }}>
                 {warrantyForm.panel_performance_warranty_years ? `${warrantyForm.panel_performance_warranty_years} Years` : "Not set"}
               </Typography>
               <Typography sx={{ fontSize: "0.72rem", color: "#111827", mb: 1 }}>
-                Linear Retention Guarantee (&gt;84.8% at 25y)
+                Power output warranty
               </Typography>
               <Divider sx={{ my: 1 }} />
               <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>
@@ -672,7 +639,7 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
           </Grid>
 
           {/* INVERTER REPLACEMENT WARRANTY */}
-          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+          <Grid size={{ xs: 12, sm: 6, md: 4 }}>
             <Paper
               elevation={0}
               sx={{
@@ -687,7 +654,7 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
               <Stack direction="row" spacing={1}  sx={{alignItems: "center",  mb: 1 }}>
                 <ElectricBoltIcon sx={{ color: "#D97706", fontSize: 20 }} />
                 <Typography sx={{ fontWeight: 800, fontSize: "0.85rem", color: "#111827" }}>
-                  Grid Inverter Warranty
+                  Inverter
                 </Typography>
               </Stack>
               <Typography sx={{ fontSize: "1.2rem", fontWeight: 900, color: "#111827" }}>
@@ -707,7 +674,7 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
           </Grid>
 
           {/* EPC WORKMANSHIP WARRANTY */}
-          <Grid size={{ xs: 12, sm: 6, md: 3 }}>
+          <Grid size={{ xs: 12, sm: 6, md: 4 }}>
             <Paper
               elevation={0}
               sx={{
@@ -722,7 +689,7 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
               <Stack direction="row" spacing={1}  sx={{alignItems: "center",  mb: 1 }}>
                 <BuildIcon sx={{ color: "#059669", fontSize: 20 }} />
                 <Typography sx={{ fontWeight: 800, fontSize: "0.85rem", color: "#111827" }}>
-                  EPC Installation Warranty
+                  Installation Work
                 </Typography>
               </Stack>
               <Typography sx={{ fontSize: "1.2rem", fontWeight: 900, color: "#111827" }}>
@@ -756,10 +723,10 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
       >
         <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} sx={{ alignItems: { xs: "stretch", sm: "center" }, justifyContent: "space-between", mb: 1.5 }}>
           <Box>
-            <Typography sx={{ fontSize: "0.8rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em" }}>Paid Annual Maintenance Contract</Typography>
+            <Typography sx={{ fontSize: "0.8rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em" }}>Service Plan</Typography>
             <Typography sx={{ fontSize: "0.74rem", color: "#111827", mt: 0.35 }}>Starts after the free-service period. Confirm plan, pricing and term before saving.</Typography>
           </Box>
-          <Button variant="outlined" size="small" startIcon={<EditIcon />} onClick={() => setWarrantyModalOpen(true)} sx={{ alignSelf: { xs: "flex-start", sm: "center" }, textTransform: "none", fontWeight: 700, borderColor: COLORS.border, color: COLORS.primary, whiteSpace: "nowrap" }}>Edit AMC details</Button>
+          <Button variant="outlined" size="small" startIcon={<EditIcon />} onClick={() => setWarrantyModalOpen(true)} sx={{ alignSelf: { xs: "flex-start", sm: "center" }, textTransform: "none", fontWeight: 700, borderColor: COLORS.border, color: COLORS.primary, whiteSpace: "nowrap" }}>Edit Details</Button>
         </Stack>
 
         <Grid container spacing={2}>
@@ -777,7 +744,7 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
               <Typography sx={{ fontSize: "0.75rem", color: "#111827", lineHeight: 1.5, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
                 {warrantyForm.amc_plan_snapshot?.coverage || (warrantyForm.amc_plan
                   ? 'Legacy contract: coverage was not recorded. Review the agreed terms before selecting a company plan.'
-                  : 'No plan selected. Create company plans and select one in Edit AMC details.')}
+                  : 'No plan selected. Create company plans and select one in Edit Details.')}
               </Typography>
               {warrantyForm.amc_plan_snapshot?.exclusions && <Typography variant="caption" sx={{ display: 'block', mt: 1, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>Exclusions: {warrantyForm.amc_plan_snapshot.exclusions}</Typography>}
             </Box>
@@ -810,7 +777,7 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
           <Grid size={{ xs: 12, sm: 6, md: 4 }}>
             <Box sx={{ p: 2, borderRadius: "10px", backgroundColor: "#F8FAFC", border: `1px solid ${COLORS.border}`, height: "100%" }}>
               <Typography sx={{ fontSize: "0.72rem", color: "#111827", textTransform: "uppercase", fontWeight: 800 }}>
-                Contract Term & Renewal
+                Renewal
               </Typography>
               <Typography sx={{ fontSize: "0.82rem", fontWeight: 800, color: "#111827", mt: 0.5 }}>
                 Effective: {warrantyForm.amc_start_date && warrantyForm.amc_end_date ? `${formatDate(warrantyForm.amc_start_date)} — ${formatDate(warrantyForm.amc_end_date)}` : "Term not set"}
@@ -819,7 +786,7 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
                 Renewal Date: <strong>{warrantyForm.amc_renewal_date ? formatDate(warrantyForm.amc_renewal_date) : "Not set"}</strong>
               </Typography>
               <Alert severity="info" sx={{ mt: 1.5, py: 0.2, px: 1, fontSize: "0.72rem" }}>
-                Review the renewal date and arrange the next AMC invoice with your finance team.
+                {(() => {const days=Math.ceil((new Date(warrantyForm.amc_renewal_date)-new Date(new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'})))/86400000);return Number.isFinite(days)&&days>=0&&days<=30?`Renewal due in ${days} days`:days<0?'Renewal overdue':'Renewal reminder appears 30 days before the renewal date.';})()}
               </Alert>
             </Box>
           </Grid>
@@ -840,10 +807,10 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
         <Stack direction="row"   sx={{justifyContent: "space-between", alignItems: "center",  mb: 2 }}>
           <Box>
             <Typography variant="subtitle1" sx={{ fontWeight: 800, color: "#111827" }}>
-              Preventive maintenance schedule
+              Service Visits
             </Typography>
             <Typography variant="body2" sx={{ color: "#111827", fontSize: "0.75rem" }}>
-              Saved service intervals and technical scope. Click a status to update a scheduled visit.
+              Click a status to update a visit.
             </Typography>
           </Box>
         </Stack>
@@ -852,15 +819,15 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
           <Table size="small">
             <TableHead sx={{ backgroundColor: "#F8FAFC" }}>
               <TableRow>
-                <TableCell sx={{ fontWeight: 800, fontSize: "0.75rem", color: COLORS.textPrimary }}>Service milestone</TableCell>
-                <TableCell sx={{ fontWeight: 800, fontSize: "0.75rem", color: COLORS.textPrimary }}>Scheduled Date</TableCell>
-                <TableCell sx={{ fontWeight: 800, fontSize: "0.75rem", color: COLORS.textPrimary }}>Assigned Engineer</TableCell>
-                <TableCell sx={{ fontWeight: 800, fontSize: "0.75rem", color: COLORS.textPrimary }}>Preventive Maintenance Scope</TableCell>
-                <TableCell sx={{ fontWeight: 800, fontSize: "0.75rem", color: COLORS.textPrimary, textAlign: "center" }}>Status Action</TableCell>
+                <TableCell sx={{ fontWeight: 800, fontSize: "0.75rem", color: COLORS.textPrimary }}>Visit</TableCell>
+                <TableCell sx={{ fontWeight: 800, fontSize: "0.75rem", color: COLORS.textPrimary }}>Date</TableCell>
+                <TableCell sx={{ fontWeight: 800, fontSize: "0.75rem", color: COLORS.textPrimary }}>Engineer</TableCell>
+                <TableCell sx={{ fontWeight: 800, fontSize: "0.75rem", color: COLORS.textPrimary }}>Work to Do</TableCell>
+                <TableCell sx={{ fontWeight: 800, fontSize: "0.75rem", color: COLORS.textPrimary, textAlign: "center" }}>Status</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
-              {scheduledVisits.length === 0 && <TableRow><TableCell colSpan={5}>No maintenance visits have been scheduled.</TableCell></TableRow>}
+              {scheduledVisits.length === 0 && <TableRow><TableCell colSpan={5}>No service visits yet.</TableCell></TableRow>}
               {scheduledVisits.map((v) => (
                 <TableRow key={v.id} sx={{ "&:hover": { backgroundColor: "#F8FAFC" } }}>
                   <TableCell sx={{ fontWeight: 800, fontSize: "0.8rem", color: COLORS.primary }}>
@@ -879,7 +846,7 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
                     <Tooltip title="Click to toggle Done/Scheduled">
                       <Chip
                         icon={v.status === "Completed" ? <CheckCircleIcon /> : <CalendarMonthIcon />}
-                        label={v.status === "Completed" ? "Completed" : "Scheduled"}
+                        label={v.status === "Completed" ? "Done" : "Pending"}
                         size="small"
                         onClick={() => handleToggleScheduledVisit(v.id)}
                         sx={{
@@ -934,7 +901,7 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
                     <TableCell sx={{ fontSize: "0.75rem" }}>{vis.issue_reported || "Routine service"}</TableCell>
                     <TableCell sx={{ fontSize: "0.75rem" }}>{vis.resolution || "—"}</TableCell>
                     <TableCell>
-                      <Chip label={vis.status || "Completed"} size="small" sx={{ fontWeight: 800, fontSize: "0.7rem", height: 22 }} />
+                      <Chip label={vis.status === "Completed" ? "Done" : "Pending"} size="small" sx={{ fontWeight: 800, fontSize: "0.7rem", height: 22 }} />
                     </TableCell>
                   </TableRow>
                 ))}
@@ -964,7 +931,7 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
             alignItems: "center",
           }}
         >
-          Update Warranty Certification & Annual Maintenance Contract
+          Warranty and Service Details
           <IconButton size="small" onClick={() => { if (!saving) { setWarrantyModalOpen(false); fetchData(); } }} disabled={saving}>
             <CloseIcon fontSize="small" />
           </IconButton>
@@ -972,169 +939,7 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
 
         <DialogContent dividers sx={{ borderColor: COLORS.border, py: 2.5 }}>
           <Stack spacing={3}>
-            {/* GROUP 1: WARRANTY DATES & CERTIFICATE */}
-            <Box>
-              <Typography
-                sx={{
-                  fontSize: "0.75rem",
-                  fontWeight: 800,
-                  color: "#111827",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.04em",
-                  mb: 1.5,
-                }}
-              >
-                1. Warranty Certificate & Free Service Period
-              </Typography>
-              <Grid container spacing={2}>
-                <Grid size={{ xs: 12, sm: 4 }}>
-                  <TextField
-                    fullWidth
-                    size="small"
-                    label="Warranty Certificate # *"
-                    value={warrantyForm.warranty_certificate_no}
-                    onChange={(e) => setWarrantyForm({ ...warrantyForm, warranty_certificate_no: e.target.value })}
-                  />
-                </Grid>
-
-                <Grid size={{ xs: 12, sm: 4 }}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
-                    Warranty Start Date *
-                  </Typography>
-                  <TextField
-                    fullWidth
-                    size="small"
-                    type="date"
-                    required
-                    value={warrantyForm.warranty_start_date}
-                    disabled
-                    helperText="Warranty starts on the completed handover date, independent of subsidy credit."
-                    onChange={(e) => handleWarrantyStartDateChange(e.target.value)}
-                  />
-                </Grid>
-
-                <Grid size={{ xs: 12, sm: 4 }}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
-                    Free 1st-Year Service Ends *
-                  </Typography>
-                  <TextField
-                    fullWidth
-                    size="small"
-                    type="date"
-                    required
-                    value={warrantyForm.free_service_end_date}
-                    helperText="Confirm the contractual free-service end date"
-                    onChange={(e) => setWarrantyForm({ ...warrantyForm, free_service_end_date: e.target.value })}
-                  />
-                </Grid>
-              </Grid>
-            </Box>
-
-            <Divider />
-
-            {/* GROUP 2: INDEPENDENT COMPONENT WARRANTIES */}
-            <Box>
-              <Typography
-                sx={{
-                  fontSize: "0.75rem",
-                  fontWeight: 800,
-                  color: "#111827",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.04em",
-                  mb: 1.5,
-                }}
-              >
-                2. Multi-Component Warranty Durations (Auto-Calculates End Dates)
-              </Typography>
-              <Grid container spacing={2}>
-                <Grid size={{ xs: 6, sm: 3 }}>
-                  <TextField
-                    fullWidth
-                    size="small"
-                    type="number"
-                    label="Panel Product (Yrs) *"
-                    value={warrantyForm.panel_product_warranty_years}
-                    onChange={(e) => {
-                      const yrs = e.target.value;
-                      setWarrantyForm({
-                        ...warrantyForm,
-                        panel_product_warranty_years: yrs,
-                        panel_product_warranty_end: addYearsToDate(warrantyForm.warranty_start_date, yrs),
-                      });
-                    }}
-                  />
-                  <Typography sx={{ fontSize: "0.7rem", color: "#111827", mt: 0.5 }}>
-                    Expires: {formatDate(warrantyForm.panel_product_warranty_end)}
-                  </Typography>
-                </Grid>
-
-                <Grid size={{ xs: 6, sm: 3 }}>
-                  <TextField
-                    fullWidth
-                    size="small"
-                    type="number"
-                    label="Panel Power (Yrs) *"
-                    value={warrantyForm.panel_performance_warranty_years}
-                    onChange={(e) => {
-                      const yrs = e.target.value;
-                      setWarrantyForm({
-                        ...warrantyForm,
-                        panel_performance_warranty_years: yrs,
-                        panel_performance_warranty_end: addYearsToDate(warrantyForm.warranty_start_date, yrs),
-                      });
-                    }}
-                  />
-                  <Typography sx={{ fontSize: "0.7rem", color: "#111827", mt: 0.5 }}>
-                    Expires: {formatDate(warrantyForm.panel_performance_warranty_end)}
-                  </Typography>
-                </Grid>
-
-                <Grid size={{ xs: 6, sm: 3 }}>
-                  <TextField
-                    fullWidth
-                    size="small"
-                    type="number"
-                    label="Inverter (Yrs) *"
-                    value={warrantyForm.inverter_warranty_years}
-                    onChange={(e) => {
-                      const yrs = e.target.value;
-                      setWarrantyForm({
-                        ...warrantyForm,
-                        inverter_warranty_years: yrs,
-                        inverter_warranty_end: addYearsToDate(warrantyForm.warranty_start_date, yrs),
-                      });
-                    }}
-                  />
-                  <Typography sx={{ fontSize: "0.7rem", color: "#111827", mt: 0.5 }}>
-                    Expires: {formatDate(warrantyForm.inverter_warranty_end)}
-                  </Typography>
-                </Grid>
-
-                <Grid size={{ xs: 6, sm: 3 }}>
-                  <TextField
-                    fullWidth
-                    size="small"
-                    type="number"
-                    label="EPC Workmanship (Yrs) *"
-                    value={warrantyForm.installation_warranty_years}
-                    onChange={(e) => {
-                      const yrs = e.target.value;
-                      setWarrantyForm({
-                        ...warrantyForm,
-                        installation_warranty_years: yrs,
-                        installation_warranty_end: addYearsToDate(warrantyForm.warranty_start_date, yrs),
-                      });
-                    }}
-                  />
-                  <Typography sx={{ fontSize: "0.7rem", color: "#111827", mt: 0.5 }}>
-                    Expires: {formatDate(warrantyForm.installation_warranty_end)}
-                  </Typography>
-                </Grid>
-              </Grid>
-            </Box>
-
-            <Divider />
-
+            <Alert severity="info">Warranty dates and periods come from Handover. Change them there.</Alert>
             {/* GROUP 3: AMC PLAN, COMMERCIALS & DATES */}
             <Box>
               <Typography
@@ -1147,7 +952,7 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
                   mb: 1.5,
                 }}
               >
-                3. Paid Annual Maintenance Contract (AMC) Setup
+                1. Service Plan (optional)
               </Typography>
               <Box sx={{ mb: 2 }}>{!readOnly && <AmcPlanManager onChanged={loadPlans} />}</Box>
               {!companyPlans.some(p => Number(p.is_active)) && <Alert severity="info" sx={{ mb: 2 }}>No active company plans. Create a plan before selecting a new AMC contract.</Alert>}
@@ -1160,37 +965,24 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
               <Grid container spacing={2}>
                 <Grid size={{ xs: 12, sm: 4 }}>
                   <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
-                    AMC Start Date *
+                    Plan Start Date
                   </Typography>
                   <TextField
                     fullWidth
                     size="small"
                     type="date"
-                    required
+
                     value={warrantyForm.amc_start_date}
                     helperText="Starts day after free service ends"
                     onChange={(e) => handleAmcStartDateChange(e.target.value)}
                   />
                 </Grid>
 
-                <Grid size={{ xs: 12, sm: 4 }}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
-                    AMC End Date *
-                  </Typography>
-                  <TextField
-                    fullWidth
-                    size="small"
-                    type="date"
-                    required
-                    value={warrantyForm.amc_end_date}
-                    helperText="Calculated from the selected plan term; editable"
-                    onChange={(e) => setWarrantyForm({ ...warrantyForm, amc_end_date: e.target.value })}
-                  />
-                </Grid>
+
 
                 <Grid size={{ xs: 12, sm: 4 }}>
                   <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
-                    Next AMC Renewal Date *
+                    Renewal Date
                   </Typography>
                   <TextField
                     fullWidth
@@ -1203,14 +995,14 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
 
                 <Grid size={{ xs: 12, sm: 4 }}>
                   <FormControl fullWidth size="small">
-                    <InputLabel id="amc-plan-label">AMC Plan Coverage *</InputLabel>
+                    <InputLabel id="amc-plan-label">Service Plan</InputLabel>
                     <Select
                       labelId="amc-plan-label"
-                      label="AMC Plan Coverage *"
+                      label="Service Plan"
                       value={warrantyForm.amc_plan_id || (warrantyForm.amc_plan ? 'legacy' : '')}
                       onChange={(e) => selectPlan(e.target.value)}
                     >
-                      <MenuItem value="" disabled>Select company AMC plan</MenuItem>
+                      <MenuItem value="">No paid service plan</MenuItem>
                       {warrantyForm.amc_plan && !warrantyForm.amc_plan_id && <MenuItem value="legacy">{warrantyForm.amc_plan} (existing contract)</MenuItem>}
                       {warrantyForm.amc_plan_id && !companyPlans.some(p => Number(p.id) === Number(warrantyForm.amc_plan_id) && Number(p.is_active)) && <MenuItem value={warrantyForm.amc_plan_id}>{warrantyForm.amc_plan} (saved contract)</MenuItem>}
                       {companyPlans.filter(p => Number(p.is_active)).map(p => <MenuItem key={p.id} value={p.id}>{p.name}</MenuItem>)}
@@ -1218,22 +1010,14 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
                   </FormControl>
                 </Grid>
 
-                <Grid size={{ xs: 12, sm: 4 }}>
-                  <FormControl fullWidth size="small">
-                    <InputLabel id="amc-frequency-label">Service Frequency</InputLabel>
-                    <Select labelId="amc-frequency-label" label="Service Frequency" value={warrantyForm.visit_frequency} onChange={(e) => setWarrantyForm({ ...warrantyForm, visit_frequency: e.target.value })}>
-                      <MenuItem value="">Not set</MenuItem>
-                      {AMC_FREQUENCIES.map(f => <MenuItem key={f} value={f}>{f}</MenuItem>)}
-                    </Select>
-                  </FormControl>
-                </Grid>
+
 
                 <Grid size={{ xs: 12, sm: 4 }}>
                   <TextField
                     fullWidth
                     size="small"
                     type="number"
-                    label="AMC Annual Amount (₹) *"
+                    label="AMC Annual Amount (₹)"
                     value={warrantyForm.amc_amount}
                     onChange={(e) => setWarrantyForm({ ...warrantyForm, amc_amount: e.target.value })}
                   />
@@ -1241,10 +1025,10 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
 
                 <Grid size={{ xs: 12, sm: 4 }}>
                   <FormControl fullWidth size="small">
-                    <InputLabel id="amc-pay-label">AMC Payment Status</InputLabel>
+                    <InputLabel id="amc-pay-label">Payment</InputLabel>
                     <Select
                       labelId="amc-pay-label"
-                      label="AMC Payment Status"
+                      label="Payment"
                       value={warrantyForm.amc_payment_status}
                       onChange={(e) => setWarrantyForm({ ...warrantyForm, amc_payment_status: e.target.value })}
                     >
@@ -1272,14 +1056,14 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
                   mb: 1.5,
                 }}
               >
-                4. Component Serial Numbers & Monitoring Portal
+                2. Serial Numbers and 3. Monitoring App
               </Typography>
               <Grid container spacing={2}>
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <TextField
                     fullWidth
                     size="small"
-                    label="Solar Panel Serial Numbers"
+                    label="Panel Serial Numbers"
                     value={warrantyForm.panel_serial_numbers}
                     onChange={(e) => setWarrantyForm({ ...warrantyForm, panel_serial_numbers: e.target.value })}
                   />
@@ -1289,27 +1073,19 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
                   <TextField
                     fullWidth
                     size="small"
-                    label="Solar Inverter Serial Number"
+                    label="Inverter Serial Number"
                     value={warrantyForm.inverter_serial_number}
                     onChange={(e) => setWarrantyForm({ ...warrantyForm, inverter_serial_number: e.target.value })}
                   />
                 </Grid>
 
-                <Grid size={{ xs: 12, sm: 4 }}>
-                  <TextField
-                    fullWidth
-                    size="small"
-                    label="Monitoring Portal URL"
-                    value={warrantyForm.monitoring_portal_url}
-                    onChange={(e) => setWarrantyForm({ ...warrantyForm, monitoring_portal_url: e.target.value })}
-                  />
-                </Grid>
+
 
                 <Grid size={{ xs: 12, sm: 4 }}>
                   <TextField
                     fullWidth
                     size="small"
-                    label="Monitoring Plant ID"
+                    label="Plant ID"
                     value={warrantyForm.monitoring_plant_id}
                     onChange={(e) => setWarrantyForm({ ...warrantyForm, monitoring_plant_id: e.target.value })}
                   />
@@ -1319,7 +1095,7 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
                   <TextField
                     fullWidth
                     size="small"
-                    label="Client Monitoring Username"
+                    label="Customer Username"
                     value={warrantyForm.monitoring_username}
                     onChange={(e) => setWarrantyForm({ ...warrantyForm, monitoring_username: e.target.value })}
                   />
@@ -1349,7 +1125,7 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
               "&:hover": { backgroundColor: "#020617" },
             }}
           >
-            {saving ? <CircularProgress size={20} sx={{ color: "#FFF" }} /> : "Save Warranty & AMC"}
+            {saving ? <CircularProgress size={20} sx={{ color: "#FFF" }} /> : "Save Details"}
           </Button>
         </DialogActions>
       </Dialog>
@@ -1374,7 +1150,7 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
             alignItems: "center",
           }}
         >
-          Log Field Service / Maintenance Visit
+          Add Service Visit
           <IconButton size="small" onClick={() => setVisitModalOpen(false)} disabled={saving}>
             <CloseIcon fontSize="small" />
           </IconButton>
@@ -1384,13 +1160,13 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
           <Stack spacing={2.5}>
             <Box>
               <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
-                Visit Date *
+                Visit Date
               </Typography>
               <TextField
                 fullWidth
                 size="small"
                 type="date"
-                required
+
                 value={newVisitForm.visit_date}
                 onChange={(e) => setNewVisitForm({ ...newVisitForm, visit_date: e.target.value })}
               />
@@ -1399,14 +1175,14 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
             <TextField
               fullWidth
               size="small"
-              label="Attending Technician / Engineer *"
+              label="Attending Technician / Engineer"
               value={newVisitForm.technician}
               onChange={(e) => setNewVisitForm({ ...newVisitForm, technician: e.target.value })}
             />
 
             <Box>
               <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
-                Issue Reported / Scope of Work *
+                Issue Reported / Scope of Work
               </Typography>
               <TextField
                 fullWidth
@@ -1427,7 +1203,7 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
 
             <Box>
               <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
-                Action Taken / Resolution *
+                Action Taken / Resolution
               </Typography>
               <TextField
                 fullWidth
@@ -1447,14 +1223,14 @@ export default function WarrantyAMC({ project, projectId, readOnly = false }) {
             </Box>
 
             <FormControl fullWidth size="small">
-              <InputLabel id="visit-status-label">Visit Status *</InputLabel>
+              <InputLabel id="visit-status-label">Visit Status</InputLabel>
               <Select
                 labelId="visit-status-label"
-                label="Visit Status *"
+                label="Visit Status"
                 value={newVisitForm.status}
                 onChange={(e) => setNewVisitForm({ ...newVisitForm, status: e.target.value })}
               >
-                <MenuItem value="Completed">Completed</MenuItem>
+                <MenuItem value="Completed">Done</MenuItem>
                 <MenuItem value="Pending">Pending Followup</MenuItem>
                 <MenuItem value="Escalated">Escalated to OEM</MenuItem>
               </Select>

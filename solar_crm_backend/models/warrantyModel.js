@@ -97,7 +97,10 @@ const getWarrantyAndVisits = async (db, projectId) => {
     [projectId]
   );
 
-  const w = warrantyRows[0] || null;
+  const [[handover]]=await db.query('SELECT * FROM project_handover WHERE project_id=? AND is_deleted=0 LIMIT 1',[projectId]);
+  const [[serials]]=await db.query('SELECT panel_serial_numbers,inverter_serial_number,version AS serial_version FROM project_procurement WHERE project_id=?',[projectId]);
+  const w = warrantyRows[0] || handover || serials ? {...(warrantyRows[0]||{}),...require('../services/projectWarranty').fromHandover(handover),...(serials||{})} : null;
+  if(w&&!w.amc_start_date)w.amc_start_date=require('../services/projectWarranty').add(w.free_service_end_date,0,1);
   return {
     warranty: w ? { ...w, amc_plan_snapshot: parseJsonField(w.amc_plan_snapshot), scheduled_visits: parseJsonField(w.scheduled_visits) } : null,
     visits: visitsRows || []

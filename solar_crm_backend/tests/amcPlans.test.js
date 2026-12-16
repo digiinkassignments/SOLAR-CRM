@@ -36,6 +36,7 @@ test('AMC API isolates tenant catalogs, restricts editing and detects concurrent
   const app = express(); app.use(express.json());
   const dbs = { 1: { rows: [] }, 2: { rows: [] } };
   app.use((req, res, next) => {
+    req.sessionValidated = true;
     const tenant = Number(req.headers['x-test-tenant'] || 1), store = dbs[tenant]; req.clientInfo = { id: tenant };
     req.db = { query: async (sql, p = []) => {
       if (sql.startsWith('CREATE')) return [];

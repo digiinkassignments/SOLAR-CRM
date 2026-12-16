@@ -86,7 +86,7 @@ export const INSTALLATION_PHASES = [
 export const PHASE_CONFIG = {
   Structure: {
     label: "Structure",
-    fullName: "Mounting Structure & Civil Foundation",
+    fullName: "Structure and Foundation",
     color: "#6366F1",
     bg: "#EEF2FF",
     border: "#C7D2FE",
@@ -95,7 +95,7 @@ export const PHASE_CONFIG = {
   },
   Panels: {
     label: "Panels",
-    fullName: "Module Placement & DC Cabling",
+    fullName: "Panels and DC Wiring",
     color: "#F59E0B",
     bg: "#FFFBEB",
     border: "#FDE68A",
@@ -104,7 +104,7 @@ export const PHASE_CONFIG = {
   },
   "Inverter & Electrical": {
     label: "Inverter & Electrical",
-    fullName: "Inverter Mounting & AC/DC DBs",
+    fullName: "Inverter and Distribution Boxes",
     color: "#3B82F6",
     bg: "#EFF6FF",
     border: "#BFDBFE",
@@ -113,7 +113,7 @@ export const PHASE_CONFIG = {
   },
   "Earthing & Protection": {
     label: "Earthing & Protection",
-    fullName: "Chemical Earthing & Lightning Arrestor",
+    fullName: "Earthing and Lightning Protection",
     color: "#8B5CF6",
     bg: "#F5F3FF",
     border: "#DDD6FE",
@@ -122,7 +122,7 @@ export const PHASE_CONFIG = {
   },
   Testing: {
     label: "Testing",
-    fullName: "Pre-Commissioning Testing & Polarity",
+    fullName: "Final Testing Before Start",
     color: "#10B981",
     bg: "#ECFDF5",
     border: "#A7F3D0",
@@ -790,7 +790,7 @@ export default function InstallationProgress({ project, projectId, readOnly = fa
     }));
   };
 
-  // Save Daily Log
+  // Save Daily Update
   const handleSaveLog = async (e) => {
     if (e) e.preventDefault();
 
@@ -983,7 +983,7 @@ export default function InstallationProgress({ project, projectId, readOnly = fa
               </Typography>
             </Stack>
             <Typography sx={{ fontSize: "0.78rem", color: "#111827", mb: 2 }}>
-              Track daily field developments, crew attendance, material consumption, and safety adherence.
+              Record work, workers, material, problems and photos for each day.
             </Typography>
 
             <Grid container spacing={2}>
@@ -1497,21 +1497,9 @@ export default function InstallationProgress({ project, projectId, readOnly = fa
                         </Typography>
                       )}
 
-                      {log.supervisor_signoff === 1 && (
-                        <Stack direction="row"   sx={{alignItems: "center", gap: 0.4,  color: "#16A34A" }}>
-                          <VerifiedIcon sx={{ fontSize: 14 }} />
-                          <Typography sx={{ fontSize: "0.72rem", fontWeight: 700 }}>
-                            Supervisor Verified
-                          </Typography>
-                        </Stack>
-                      )}
 
-                      {log.signature_data && (
-                        <Box sx={{ mt: 1, display: "flex", alignItems: "center", gap: 1 }}>
-                          <Chip size="small" icon={<VerifiedIcon sx={{ fontSize: "14px !important" }} />} label="✓ Signature Verified" color="success" sx={{ height: 20, fontSize: "0.68rem", fontWeight: 700 }} />
-                          <Box component="img" src={log.signature_data} alt="Supervisor Signature" sx={{ maxHeight: 32, maxWidth: 100, objectFit: "contain", border: "1px solid #CBD5E1", borderRadius: "4px", p: 0.3, backgroundColor: "#FFFFFF" }} />
-                        </Box>
-                      )}
+
+
                     </Box>
 
                     {/* Site Photos with Captions & Tags */}
@@ -1632,7 +1620,7 @@ export default function InstallationProgress({ project, projectId, readOnly = fa
         >
           <Box>
             <Typography sx={{ fontSize: "1.15rem", fontWeight: 900, color: "#111827" }}>
-              {editingLogId ? "Edit Daily Installation Log" : "Log Daily Site Installation Progress"}
+              {editingLogId ? "Edit Daily Installation Log" : "Daily Work Update"}
             </Typography>
             <Typography sx={{ fontSize: "0.75rem", color: "#111827", mt: 0.2 }}>
               Project: {project?.project_number} • System: {project?.system_capacity_kw || "N/A"} kW
@@ -1650,14 +1638,14 @@ export default function InstallationProgress({ project, projectId, readOnly = fa
               {/* SECTION A: DATE, PHASE & STATUS */}
               <Box>
                 <Typography sx={{ fontSize: "0.75rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em", mb: 1.5 }}>
-                  Phase & Timeline
+                  Date and Work Step
                 </Typography>
 
                 <Grid container spacing={2}>
-                  {/* Log Date */}
+                  {/* Date of Work */}
                   <Grid size={{ xs: 12, sm: 6 }}>
                     <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
-                      Log Date *
+                      Date of Work *
                     </Typography>
                     <TextField
                       fullWidth
@@ -1669,11 +1657,11 @@ export default function InstallationProgress({ project, projectId, readOnly = fa
                     />
                   </Grid>
 
-                  {/* Overall Expected Completion Date */}
+                  {/* Expected Finish Date */}
                   <Grid size={{ xs: 12, sm: 6 }}>
                     <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", mb: 0.6 }}>
                       <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827" }}>
-                        Overall Expected Completion Date
+                        Expected Finish Date
                       </Typography>
                       {modalTimelineInfo && modalTimelineInfo.status !== "unset" && (
                         <Chip
@@ -1704,7 +1692,7 @@ export default function InstallationProgress({ project, projectId, readOnly = fa
                             : modalTimelineInfo?.status === "due_today"
                             ? "⚠️ Scheduled completion is today"
                             : "✓ On track to complete within target"
-                          : "Set overall rooftop installation target date"
+                          : "Date by which the full installation should finish"
                       }
                       FormHelperTextProps={{
                         sx: {
@@ -1721,13 +1709,13 @@ export default function InstallationProgress({ project, projectId, readOnly = fa
                     />
                   </Grid>
 
-                  {/* Installation Phase */}
+                  {/* Work Step */}
                   <Grid size={{ xs: 12, sm: 6 }}>
                     <FormControl fullWidth size="small" required>
-                      <InputLabel>Installation Phase *</InputLabel>
+                      <InputLabel>Work Step *</InputLabel>
                       <Select
                         value={formData.phase}
-                        label="Installation Phase *"
+                        label="Work Step *"
                         onChange={(e) => handleInputChange("phase", e.target.value)}
                       >
                         {INSTALLATION_PHASES.map((p, i) => (
@@ -1742,13 +1730,13 @@ export default function InstallationProgress({ project, projectId, readOnly = fa
                   {/* Weather */}
                   <Grid size={{ xs: 12, sm: 6 }}>
                     <FormControl fullWidth size="small">
-                      <InputLabel>Site Weather</InputLabel>
+                      <InputLabel>Weather Today</InputLabel>
                       <Select
                         value={formData.weather}
-                        label="Site Weather"
+                        label="Weather Today"
                         onChange={(e) => handleInputChange("weather", e.target.value)}
                       >
-                        <MenuItem value="Sunny / Clear">☀️ Sunny / Clear (Optimal)</MenuItem>
+                        <MenuItem value="Sunny / Clear">☀️ Sunny / Clear (Good for work)</MenuItem>
                         <MenuItem value="Partly Cloudy">⛅ Partly Cloudy</MenuItem>
                         <MenuItem value="Light Rain / Drizzle">🌧️ Light Rain / Drizzle</MenuItem>
                         <MenuItem value="High Wind">💨 High Wind (Caution)</MenuItem>
@@ -1823,7 +1811,7 @@ export default function InstallationProgress({ project, projectId, readOnly = fa
               {/* SECTION C: PERSONNEL & SUPERVISOR */}
               <Box>
                 <Typography sx={{ fontSize: "0.75rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em", mb: 1.5 }}>
-                  Field Personnel & Attendance
+                  People at Site
                 </Typography>
                 <Grid container spacing={2}>
                   {/* Supervisor Name */}
@@ -1831,8 +1819,8 @@ export default function InstallationProgress({ project, projectId, readOnly = fa
                     <TextField
                       fullWidth
                       size="small"
-                      label="Site Supervisor Name"
-                      placeholder="e.g. Er. Vikram Singh"
+                      label="Supervisor Name"
+                      placeholder="e.g. Vikram Singh"
                       value={formData.supervisor_name}
                       onChange={(e) => handleInputChange("supervisor_name", e.target.value)}
                     />
@@ -1844,7 +1832,7 @@ export default function InstallationProgress({ project, projectId, readOnly = fa
                       fullWidth
                       size="small"
                       type="number"
-                      label="Workers on Site"
+                      label="Number of Workers"
                       placeholder="e.g. 4"
                       inputProps={{ min: 0 }}
                       value={formData.workers_count}
@@ -1871,7 +1859,7 @@ export default function InstallationProgress({ project, projectId, readOnly = fa
                     <TextField
                       fullWidth
                       size="small"
-                      label="Crew Members on Site"
+                      label="Names of Workers"
                       placeholder="e.g. Ramesh (Master Electrician), Suresh (Fabricator), Mohan & Anil (Technicians)"
                       value={formData.crew_names}
                       onChange={(e) => handleInputChange("crew_names", e.target.value)}
@@ -2102,77 +2090,14 @@ export default function InstallationProgress({ project, projectId, readOnly = fa
               <Divider />
 
               {/* SECTION E: SAFETY CHECKLIST */}
-              <Box>
-                <Typography sx={{ fontSize: "0.75rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em", mb: 1.2, display: "flex", alignItems: "center", gap: 0.8 }}>
-                  <SecurityIcon sx={{ color: "#16A34A", fontSize: 16 }} />
-                  Rooftop Safety Compliance Checklist
-                </Typography>
 
-                <Grid container spacing={1.5}>
-                  <Grid size={{ xs: 12, sm: 6 }}>
-                    <FormControlLabel
-                      control={
-                        <Checkbox
-                          checked={formData.safety_checklist.harness}
-                          onChange={() => handleSafetyToggle("harness")}
-                          size="small"
-                          color="success"
-                        />
-                      }
-                      label={<Typography sx={{ fontSize: "0.8rem" }}>Full Body Safety Harness Worn</Typography>}
-                    />
-                  </Grid>
-
-                  <Grid size={{ xs: 12, sm: 6 }}>
-                    <FormControlLabel
-                      control={
-                        <Checkbox
-                          checked={formData.safety_checklist.helmet}
-                          onChange={() => handleSafetyToggle("helmet")}
-                          size="small"
-                          color="success"
-                        />
-                      }
-                      label={<Typography sx={{ fontSize: "0.8rem" }}>Safety Helmets (Hard Hats) Worn</Typography>}
-                    />
-                  </Grid>
-
-                  <Grid size={{ xs: 12, sm: 6 }}>
-                    <FormControlLabel
-                      control={
-                        <Checkbox
-                          checked={formData.safety_checklist.shoes}
-                          onChange={() => handleSafetyToggle("shoes")}
-                          size="small"
-                          color="success"
-                        />
-                      }
-                      label={<Typography sx={{ fontSize: "0.8rem" }}>Safety Shoes Worn</Typography>}
-                    />
-                  </Grid>
-
-                  <Grid size={{ xs: 12, sm: 6 }}>
-                    <FormControlLabel
-                      control={
-                        <Checkbox
-                          checked={formData.safety_checklist.lifeline}
-                          onChange={() => handleSafetyToggle("lifeline")}
-                          size="small"
-                          color="success"
-                        />
-                      }
-                      label={<Typography sx={{ fontSize: "0.8rem" }}>Rooftop Lifeline / Rope Anchor Secured</Typography>}
-                    />
-                  </Grid>
-                </Grid>
-              </Box>
 
               <Divider />
 
               {/* SECTION F: PROGRESS %, ISSUES & SIGN-OFF */}
               <Box>
                 <Typography sx={{ fontSize: "0.75rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em", mb: 1.5 }}>
-                  Project Progress & Verification
+                  Work Progress
                 </Typography>
 
                 <Grid container spacing={2}>
@@ -2183,7 +2108,7 @@ export default function InstallationProgress({ project, projectId, readOnly = fa
                       size="small"
                       required
                       type="number"
-                      label="Overall Project Progress (%) *"
+                      label="Work Completed So Far (%) *"
                       placeholder="e.g. 45"
                       inputProps={{ min: 0, max: 100 }}
                       value={formData.progress_percent}
@@ -2194,55 +2119,16 @@ export default function InstallationProgress({ project, projectId, readOnly = fa
 
                   {/* Supervisor Sign-Off */}
                   <Grid size={{ xs: 12, sm: 6 }}>
-                    <Box
-                      sx={{
-                        p: 1.2,
-                        borderRadius: "8px",
-                        backgroundColor: formData.supervisor_signoff ? "#ECFDF5" : "#F8FAFC",
-                        border: `1px solid ${formData.supervisor_signoff ? "#A7F3D0" : COLORS.border}`,
-                      }}
-                    >
-                      <FormControlLabel
-                        control={
-                          <Checkbox
-                            checked={formData.supervisor_signoff}
-                            onChange={(e) => handleInputChange("supervisor_signoff", e.target.checked)}
-                            color="success"
-                            size="small"
-                          />
-                        }
-                        label={
-                          <Box>
-                            <Typography sx={{ fontSize: "0.82rem", fontWeight: 700, color: "#111827" }}>
-                              Supervisor Sign-Off & Verification
-                            </Typography>
-                            <Typography sx={{ fontSize: "0.7rem", color: "#111827" }}>
-                              Confirms quality standards meet DISCOM norms
-                            </Typography>
-                          </Box>
-                        }
-                      />
-                    </Box>
+
                   </Grid>
 
                   {/* Supervisor Signature Capture */}
-                  <Grid size={{ xs: 12 }}>
-                    <SignatureCapture
-                      label="Supervisor Digital Signature (Draw or Upload)"
-                      value={formData.signature_data}
-                      signatoryName={formData.supervisor_name || "Site Supervisor"}
-                      onChange={(sig) => {
-                        handleInputChange("signature_data", sig);
-                        if (sig) handleInputChange("supervisor_signoff", true);
-                      }}
-                      helperText="Sign with mouse/touchpad/finger or upload signature image for site sign-off"
-                    />
-                  </Grid>
+
 
                   {/* Issues Faced */}
                   <Grid size={12}>
                     <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
-                      Issues Faced / Field Roadblocks
+                      Problems at Site
                     </Typography>
                     <TextField
                       fullWidth
@@ -2423,7 +2309,7 @@ export default function InstallationProgress({ project, projectId, readOnly = fa
               "&:hover": { backgroundColor: "#020617" },
             }}
           >
-            {saving ? "Saving Log..." : "Save Daily Log"}
+            {saving ? "Saving Log..." : "Save Daily Update"}
           </Button>
         </DialogActions>
       </Dialog>

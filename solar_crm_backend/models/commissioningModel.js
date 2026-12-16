@@ -1,6 +1,8 @@
 // models/commissioningModel.js
 
+const preparedStageConnections = new WeakSet();
 const ensureCommissioningTable = async (db) => {
+  if (preparedStageConnections.has(db)) return;
   await db.query(`
     CREATE TABLE IF NOT EXISTS project_commissioning (
       id INT AUTO_INCREMENT PRIMARY KEY,
@@ -226,6 +228,7 @@ const updateCommissioning = async (db, projectId, data) => {
 };
 
 module.exports = {
+  markPrepared: db => preparedStageConnections.add(db),
   ensureCommissioningTable,
   getCommissioning,
   createCommissioning,

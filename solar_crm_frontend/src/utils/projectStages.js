@@ -1,6 +1,6 @@
 // ============================================================
 // Real-world Solar EPC Project Execution Stages (PM Surya Ghar Standard)
-// 10 Exact Sequential Lifecycle Stages
+// Project lifecycle stages; legacy storage names remain compatible.
 // ============================================================
 
 export const STAGES = [
@@ -10,6 +10,8 @@ export const STAGES = [
   "Procurement",
   "Installation In Progress",
   "Commissioning",
+  "Final Check",
+  "Handover",
   "Handover Done",
   "Subsidy Applied",
   "Subsidy Received",
@@ -17,6 +19,8 @@ export const STAGES = [
 ];
 
 export const STAGE_CONFIG = {
+ "Final Check":{label:"Final Check",shortLabel:"Final Check",step:7,color:"#0D9488",bg:"#F0FDFA",border:"#99F6E4",dot:"#14B8A6",description:"Final checks before handover"},
+ "Handover":{label:"Handover",shortLabel:"Handover",step:8,color:"#EA580C",bg:"#FFF7ED",border:"#FED7AA",dot:"#F97316",description:"Training, app demo and customer payment"},
   "Order Closed": {
     label: "Order Closed",
     shortLabel: "Order Closed",
@@ -38,8 +42,8 @@ export const STAGE_CONFIG = {
     description: "DISCOM registration, net meter application & feasibility approval",
   },
   "Pre-Install Inspection": {
-    label: "Pre-Install Inspection",
-    shortLabel: "Pre-Install",
+    label: "Site Check",
+    shortLabel: "Site Check",
     step: 3,
     color: "#7C3AED",
     bg: "#F5F3FF",
@@ -58,7 +62,7 @@ export const STAGE_CONFIG = {
     description: "Panels, inverter, structure & BOS dispatch from inventory",
   },
   "Installation In Progress": {
-    label: "Installation In Progress",
+    label: "Installation",
     shortLabel: "Installation",
     step: 5,
     color: "#EA580C",
@@ -68,8 +72,8 @@ export const STAGE_CONFIG = {
     description: "Structure erection, solar modules mounting, inverter & AC/DC wiring",
   },
   "Commissioning": {
-    label: "Commissioning",
-    shortLabel: "Commissioning",
+    label: "Start-Up",
+    shortLabel: "Start-Up",
     step: 6,
     color: "#4F46E5",
     bg: "#EEF2FF",
@@ -80,7 +84,7 @@ export const STAGE_CONFIG = {
   "Subsidy Applied": {
     label: "Subsidy Applied",
     shortLabel: "Subsidy Filed",
-    step: 8,
+    step: 10,
     color: "#0891B2",
     bg: "#ECFEFF",
     border: "#A5F3FC",
@@ -90,7 +94,7 @@ export const STAGE_CONFIG = {
   "Subsidy Received": {
     label: "Subsidy Received",
     shortLabel: "Subsidy Credited",
-    step: 9,
+    step: 11,
     color: "#16A34A",
     bg: "#F0FDF4",
     border: "#BBF7D0",
@@ -100,7 +104,7 @@ export const STAGE_CONFIG = {
   "Handover Done": {
     label: "Handover Done",
     shortLabel: "Handover Done",
-    step: 7,
+    step: 9,
     color: "#059669",
     bg: "#ECFDF5",
     border: "#A7F3D0",
@@ -108,9 +112,9 @@ export const STAGE_CONFIG = {
     description: "System documentation, customer training, warranty cards & sign-off",
   },
   "Warranty Period": {
-    label: "Warranty Period",
-    shortLabel: "Warranty / AMC",
-    step: 10,
+    label: "Warranty and Service",
+    shortLabel: "Warranty and Service",
+    step: 12,
     color: "#0D9488",
     bg: "#F0FDFA",
     border: "#99F6E4",

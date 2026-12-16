@@ -304,36 +304,7 @@ export default function Commissioning({ project, projectId }) {
   };
 
   // Smart field change with auto-follow logic
-  const handleInputChange = (field, value) => {
-    setFormData((prev) => {
-      const updated = { ...prev, [field]: value };
-
-      // Tests list
-      const safetyTests = [
-        updated.anti_islanding_test,
-        updated.safety_shutdowns,
-        updated.grounding_check,
-        updated.wiring_insulation,
-        updated.earth_leakage,
-      ];
-
-      // Auto-follow rule: If ANY test fails, overall_result must be Failed
-      const hasFailedTest = safetyTests.some((t) => t === "Fail");
-      const allTestsPassed = safetyTests.every((t) => t === "Pass");
-      const hasUnselectedTest = safetyTests.some((t) => !t);
-
-      if (hasFailedTest) {
-        updated.overall_result = "Failed";
-      } else if (allTestsPassed && (prev.overall_result === "Pending" || prev.overall_result === "Failed")) {
-        updated.overall_result = "Passed";
-      } else if (hasUnselectedTest && updated.overall_result === "Passed") {
-        updated.overall_result = "Pending";
-      }
-
-      return updated;
-    });
-  };
-
+  const handleInputChange = (field,value) => setFormData(prev=>({...prev,[field]:value}));
   // Test validation warnings
   const testsList = [
     formData.anti_islanding_test,
@@ -342,7 +313,7 @@ export default function Commissioning({ project, projectId }) {
     formData.wiring_insulation,
     formData.earth_leakage,
   ];
-  const hasFailedTest = testsList.some((t) => t === "Fail");
+  const hasFailedTest = false;
 
   // Inverter power limit check (> inverter rating or system kW + 10%)
   const inverterKwNum = Number(formData.inverter_output_kw);
@@ -371,24 +342,13 @@ export default function Commissioning({ project, projectId }) {
 
     // Required fields check
     if (!formData.commission_date) {
-      showSnackbar("Please select Commissioning Date.", "warning");
+      showSnackbar("Please select Start-Up Date.", "warning");
       return;
     }
     if (!formData.commissioning_engineer || !formData.commissioning_engineer.trim()) {
-      showSnackbar("Please enter Commissioning Engineer Name.", "warning");
+      showSnackbar("Please enter Engineer Name.", "warning");
       return;
     }
-    if (!formData.certificate_number || !formData.certificate_number.trim()) {
-      showSnackbar("Please provide Certificate Number.", "warning");
-      return;
-    }
-
-    // Block Passed if any test is Fail
-    if (formData.overall_result === "Passed" && hasFailedTest) {
-      showSnackbar("Cannot approve as 'Passed': One or more safety tests have Failed.", "error");
-      return;
-    }
-
     try {
       setSaving(true);
       const url = getApiUrl(`/projects/${targetProjectId}/commissioning`);
@@ -408,8 +368,10 @@ export default function Commissioning({ project, projectId }) {
 
       if (commissioning && commissioning.id) {
         await axios.put(url, payload, { headers: getAuthHeader() });
+        window.dispatchEvent(new Event('project-details-changed'));
       } else {
         await axios.post(url, payload, { headers: getAuthHeader() });
+        window.dispatchEvent(new Event('project-details-changed'));
       }
 
       showSnackbar("Technical commissioning report saved successfully!", "success");
@@ -429,7 +391,7 @@ export default function Commissioning({ project, projectId }) {
     switch (result) {
       case "Passed":
         return {
-          label: "Passed & Synchronized",
+          label: "Passed",
           sx: {
             backgroundColor: "#ECFDF5",
             color: "#059669",
@@ -511,7 +473,7 @@ export default function Commissioning({ project, projectId }) {
           "& .MuiAlert-icon": { color: "#2563EB" },
         }}
       >
-        <strong>Technical & Functional Commissioning:</strong> This stage confirms anti-islanding safety shutoff, inverter synchronisation, insulation Megger resistance, and net-meter readings before customer handover and DISCOM subsidy inspection.
+        <strong>Plant Start-Up:</strong> Record the plant readings, net meter, engineer and result before the final check.
       </Alert>
 
       {loading ? (
@@ -552,10 +514,10 @@ export default function Commissioning({ project, projectId }) {
             <ElectricBoltIcon sx={{ fontSize: 34 }} />
           </Box>
           <Typography variant="h6" sx={{ fontWeight: 800, color: "#111827", mb: 1 }}>
-            Commissioning Not Conducted Yet
+            Start-Up Not Added
           </Typography>
           <Typography sx={{ fontSize: "0.85rem", color: "#111827", maxWidth: 500, mb: 3 }}>
-            Validate DC string voltage, anti-islanding protection cutoff, Megger insulation resistance, earth resistance, and net meter baseline readings.
+            Record panel and inverter readings, the net meter, engineer and result.
           </Typography>
           <Button
             variant="contained"
@@ -572,7 +534,7 @@ export default function Commissioning({ project, projectId }) {
               "&:hover": { backgroundColor: "#020617" },
             }}
           >
-            Begin Functional Commissioning
+            Add Start-Up Details
           </Button>
         </Card>
       ) : (
@@ -597,7 +559,7 @@ export default function Commissioning({ project, projectId }) {
               <VerifiedIcon sx={{ color: "#16A34A", fontSize: 28 }} />
               <Box>
                 <Typography sx={{ fontSize: "1rem", fontWeight: 800, color: "#111827" }}>
-                  Commissioning & Functional Testing Certificate
+                  Plant Start-Up Details
                 </Typography>
                 <Typography sx={{ fontSize: "0.78rem", color: "#111827" }}>
                   Engineer: <strong>{commissioning.commissioning_engineer || "N/A"}</strong> • Date:{" "}
@@ -623,7 +585,7 @@ export default function Commissioning({ project, projectId }) {
                   "&:hover": { borderColor: COLORS.primary, backgroundColor: COLORS.bg },
                 }}
               >
-                Edit Commissioning
+                Edit Start-Up
               </Button>
             </Box>
           </Box>
@@ -637,7 +599,7 @@ export default function Commissioning({ project, projectId }) {
                   <Box sx={{ display: "flex", alignItems: "center", gap: 1.2, mb: 1.8 }}>
                     <SpeedIcon sx={{ color: COLORS.secondary, fontSize: 22 }} />
                     <Typography sx={{ fontSize: "0.95rem", fontWeight: 800, color: "#111827" }}>
-                      Section 1: Electrical & Net Meter Readings
+                      Electrical Readings and Net Meter
                     </Typography>
                   </Box>
                   <Divider sx={{ mb: 2, borderColor: COLORS.border }} />
@@ -706,51 +668,7 @@ export default function Commissioning({ project, projectId }) {
 
             {/* Section 2: Safety, Anti-Islanding & Insulation Tests */}
             <Grid size={{ xs: 12, md: 6 }}>
-              <Card elevation={0} sx={{ borderRadius: "12px", border: `1px solid ${COLORS.border}`, backgroundColor: COLORS.cardBg, height: "100%" }}>
-                <CardContent sx={{ p: 2.5 }}>
-                  <Box sx={{ display: "flex", alignItems: "center", gap: 1.2, mb: 1.8 }}>
-                    <SecurityIcon sx={{ color: COLORS.warning, fontSize: 22 }} />
-                    <Typography sx={{ fontSize: "0.95rem", fontWeight: 800, color: "#111827" }}>
-                      Section 2: Anti-Islanding & Insulation Protection
-                    </Typography>
-                  </Box>
-                  <Divider sx={{ mb: 2, borderColor: COLORS.border }} />
 
-                  <Grid container spacing={1.5}>
-                    <Grid size={6}>
-                      {renderDetailItem("Anti-Islanding Test", commissioning.anti_islanding_test)}
-                    </Grid>
-                    <Grid size={6}>
-                      {renderDetailItem("Emergency Shutdowns", commissioning.safety_shutdowns)}
-                    </Grid>
-                    <Grid size={6}>
-                      {renderDetailItem("Grounding / Earthing Continuity", commissioning.grounding_check)}
-                    </Grid>
-                    <Grid size={6}>
-                      {renderDetailItem(
-                        "Earth Resistance",
-                        commissioning.earth_resistance_ohm
-                          ? `${commissioning.earth_resistance_ohm} Ω (Req: < 5 Ω)`
-                          : null
-                      )}
-                    </Grid>
-                    <Grid size={6}>
-                      {renderDetailItem("Wiring Insulation Integrity", commissioning.wiring_insulation)}
-                    </Grid>
-                    <Grid size={6}>
-                      {renderDetailItem(
-                        "Megger Insulation Resistance",
-                        commissioning.insulation_resistance_mohm
-                          ? `${commissioning.insulation_resistance_mohm} MΩ (Req: > 1 MΩ)`
-                          : null
-                      )}
-                    </Grid>
-                    <Grid size={12}>
-                      {renderDetailItem("Earth Leakage Current Test", commissioning.earth_leakage)}
-                    </Grid>
-                  </Grid>
-                </CardContent>
-              </Card>
             </Grid>
 
             {/* Section 3: Commissioning Certificate & Sign-Off */}
@@ -760,7 +678,7 @@ export default function Commissioning({ project, projectId }) {
                   <Box sx={{ display: "flex", alignItems: "center", gap: 1.2, mb: 1.8 }}>
                     <AssignmentTurnedInIcon sx={{ color: COLORS.success, fontSize: 22 }} />
                     <Typography sx={{ fontSize: "0.95rem", fontWeight: 800, color: "#111827" }}>
-                      Section 3: Commissioning Decision & Formal Sign-Off
+                      Result
                     </Typography>
                   </Box>
                   <Divider sx={{ mb: 2, borderColor: COLORS.border }} />
@@ -769,13 +687,13 @@ export default function Commissioning({ project, projectId }) {
                     <Grid size={{ xs: 12, sm: 3 }}>
                       <Box sx={{ mb: 1.5 }}>
                         <Typography sx={{ fontSize: "0.72rem", fontWeight: 700, color: "#111827", textTransform: "uppercase", mb: 0.5 }}>
-                          Overall Technical Result
+                          Result
                         </Typography>
                         <Chip {...getResultChipProps(commissioning.overall_result)} />
                       </Box>
                     </Grid>
                     <Grid size={{ xs: 12, sm: 3 }}>
-                      {renderDetailItem("Commissioning Date", formatCleanDate(commissioning.commission_date))}
+                      {renderDetailItem("Start-Up Date", formatCleanDate(commissioning.commission_date))}
                     </Grid>
                     <Grid size={{ xs: 12, sm: 3 }}>
                       {renderDetailItem("Testing Engineer", commissioning.commissioning_engineer)}
@@ -784,7 +702,7 @@ export default function Commissioning({ project, projectId }) {
                       {renderDetailItem("Certificate Number", commissioning.certificate_number)}
                     </Grid>
                     <Grid size={{ xs: 12, sm: 6 }}>
-                      {renderDetailItem("Customer / Rep Sign-Off", commissioning.customer_signature_name)}
+
                     </Grid>
                     <Grid size={{ xs: 12, sm: 6 }}>
                       <Box sx={{ mb: 1.5 }}>
@@ -792,30 +710,12 @@ export default function Commissioning({ project, projectId }) {
                           Verification Status
                         </Typography>
                         <Stack sx={{ gap: 1, flexWrap: "wrap" }} direction="row"  >
-                          {commissioning.customer_acknowledged === 1 && (
-                            <Chip size="small" icon={<CheckCircleIcon />} label="Customer Acknowledged" color="success" />
-                          )}
-                          {commissioning.engineer_signoff === 1 && (
-                            <Chip size="small" icon={<VerifiedIcon />} label="Engineer Signed Off" color="primary" />
-                          )}
+
+
                         </Stack>
                       </Box>
                     </Grid>
-                    {commissioning.signature_data && (
-                      <Grid size={12}>
-                        <Box sx={{ p: 1.5, borderRadius: "8px", border: "1px solid #10B981", backgroundColor: "#F0FDF4", mt: 1 }}>
-                          <Stack direction="row"   sx={{alignItems: "center", justifyContent: "space-between",  mb: 1 }}>
-                            <Typography sx={{ fontSize: "0.72rem", fontWeight: 700, color: "#166534" }}>
-                              Official Commissioning Digital Signature
-                            </Typography>
-                            <Chip size="small" label="✓ Signature Verified" sx={{ height: 20, fontSize: "0.68rem", fontWeight: 800, color: "#16A34A", backgroundColor: "#DCFCE7", border: "1px solid #86EFAC" }} />
-                          </Stack>
-                          <Box sx={{ display: "flex", justifyContent: "center", backgroundColor: "#FFFFFF", borderRadius: "6px", p: 1, border: "1px dashed #CBD5E1" }}>
-                            <Box component="img" src={commissioning.signature_data} alt="Verified Signature" sx={{ maxHeight: 70, maxWidth: "100%", objectFit: "contain" }} />
-                          </Box>
-                        </Box>
-                      </Grid>
-                    )}
+
                     <Grid size={12}>
                       {renderDetailItem("Technical Remarks & Observations", commissioning.remarks)}
                     </Grid>
@@ -851,7 +751,7 @@ export default function Commissioning({ project, projectId }) {
         >
           <Box>
             <Typography sx={{ fontSize: "1.15rem", fontWeight: 900, color: "#111827" }}>
-              Functional & Electrical Commissioning Form
+              Plant Start-Up Form
             </Typography>
             <Typography sx={{ fontSize: "0.75rem", color: "#111827", mt: 0.2 }}>
               Project: {project?.project_number} • System: {project?.system_capacity_kw || "N/A"} kW • Inverter: {inverterRatingKw} kW
@@ -870,37 +770,37 @@ export default function Commissioning({ project, projectId }) {
               <Box>
                 <Typography sx={{ fontSize: "0.8rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em", mb: 1.5, display: "flex", alignItems: "center", gap: 1 }}>
                   <SpeedIcon sx={{ color: COLORS.secondary, fontSize: 18 }} />
-                  Section 1: DC/AC Electrical Readings & Net Meter
+                  Electrical Readings and Net Meter
                 </Typography>
 
                 <Grid container spacing={2}>
-                  {/* DC String Voltage (V) */}
+                  {/* Panel Wire Voltage (V) */}
                   <Grid size={{ xs: 12, sm: 6 }}>
                     <TextField
                       fullWidth
                       size="small"
                       type="number"
-                      label="DC String Voltage (V) *"
+                      label="Panel Wire Voltage (V) *"
                       placeholder="e.g. 380"
                       inputProps={{ step: "any" }}
                       value={formData.panel_output_voltage}
                       onChange={(e) => handleInputChange("panel_output_voltage", e.target.value)}
-                      helperText="Total open circuit voltage Voc of module strings"
+                      helperText="Voltage measured on the panel wires (DC side)"
                     />
                   </Grid>
 
-                  {/* DC String Current (A) */}
+                  {/* Panel Wire Current (A) */}
                   <Grid size={{ xs: 12, sm: 6 }}>
                     <TextField
                       fullWidth
                       size="small"
                       type="number"
-                      label="DC String Current (A)"
+                      label="Panel Wire Current (A)"
                       placeholder="e.g. 11.8"
                       inputProps={{ step: "any" }}
                       value={formData.dc_current_amps}
                       onChange={(e) => handleInputChange("dc_current_amps", e.target.value)}
-                      helperText="Operating DC current during peak sunlight"
+                      helperText="Current on the panel wires in midday sun"
                     />
                   </Grid>
 
@@ -910,7 +810,7 @@ export default function Commissioning({ project, projectId }) {
                       fullWidth
                       size="small"
                       type="number"
-                      label="Inverter Output Power (kW)"
+                      label="Power Coming Out of Inverter (kW)"
                       placeholder="e.g. 4.8"
                       inputProps={{ step: "any", min: 0 }}
                       value={formData.inverter_output_kw}
@@ -927,13 +827,13 @@ export default function Commissioning({ project, projectId }) {
                   {/* Inverter Display Status */}
                   <Grid size={{ xs: 12, sm: 6 }}>
                     <FormControl fullWidth size="small">
-                      <InputLabel>Inverter LCD Status Display</InputLabel>
+                      <InputLabel>Inverter Screen Status</InputLabel>
                       <Select
                         value={formData.inverter_display_status}
-                        label="Inverter LCD Status Display"
+                        label="Inverter Screen Status"
                         onChange={(e) => handleInputChange("inverter_display_status", e.target.value)}
                       >
-                        <MenuItem value="Normal / Generating">Normal / Generating (Green LED)</MenuItem>
+                        <MenuItem value="Normal / Generating">Working Normally (Green Light)</MenuItem>
                         <MenuItem value="Grid Synchronized">Grid Synchronized / Feeding</MenuItem>
                         <MenuItem value="Waiting / Connecting">Waiting / Standby Mode</MenuItem>
                         <MenuItem value="Fault / Error Code">Fault / Error Code Present</MenuItem>
@@ -947,7 +847,7 @@ export default function Commissioning({ project, projectId }) {
                       fullWidth
                       size="small"
                       type="number"
-                      label="AC Grid Output Voltage (V) *"
+                      label="Output Voltage (V) *"
                       placeholder={isThreePhase ? "e.g. 415" : "e.g. 230"}
                       inputProps={{ step: "any" }}
                       value={formData.ac_output_voltage}
@@ -966,11 +866,11 @@ export default function Commissioning({ project, projectId }) {
                     <TextField
                       fullWidth
                       size="small"
-                      label="Net Meter Serial Number"
+                      label="Net Meter Number"
                       placeholder="e.g. DISCOM-NM-882910"
                       value={formData.meter_serial_number}
                       onChange={(e) => handleInputChange("meter_serial_number", e.target.value)}
-                      helperText="Serial printed on DISCOM net meter plate"
+                      helperText="Number printed on the net meter"
                     />
                   </Grid>
 
@@ -980,7 +880,7 @@ export default function Commissioning({ project, projectId }) {
                       fullWidth
                       size="small"
                       type="number"
-                      label="Net Meter Import (kWh)"
+                      label="Units Taken From Grid (kWh)"
                       placeholder="e.g. 10.5"
                       inputProps={{ step: "any" }}
                       value={formData.net_meter_import_kwh}
@@ -995,7 +895,7 @@ export default function Commissioning({ project, projectId }) {
                       fullWidth
                       size="small"
                       type="number"
-                      label="Net Meter Export (kWh)"
+                      label="Units Sent to Grid (kWh)"
                       placeholder="e.g. 0.0"
                       inputProps={{ step: "any" }}
                       value={formData.net_meter_export_kwh}
@@ -1010,12 +910,12 @@ export default function Commissioning({ project, projectId }) {
                       fullWidth
                       size="small"
                       type="number"
-                      label="Solar Generation (kWh)"
+                      label="Solar Units Made (kWh)"
                       placeholder="e.g. 2.4"
                       inputProps={{ step: "any" }}
                       value={formData.generation_meter_kwh}
                       onChange={(e) => handleInputChange("generation_meter_kwh", e.target.value)}
-                      helperText="Cumulative solar generation"
+                      helperText="Total units made by the plant so far"
                     />
                   </Grid>
                 </Grid>
@@ -1024,136 +924,7 @@ export default function Commissioning({ project, projectId }) {
               <Divider />
 
               {/* SECTION 2: SAFETY & ELECTRICAL PROTECTION TESTS */}
-              <Box>
-                <Typography sx={{ fontSize: "0.8rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em", mb: 1, display: "flex", alignItems: "center", gap: 1 }}>
-                  <SecurityIcon sx={{ color: COLORS.warning, fontSize: 18 }} />
-                  Section 2: Anti-Islanding & Safety Protection Tests
-                </Typography>
-                <Typography sx={{ fontSize: "0.72rem", color: "#111827", mb: 2 }}>
-                  Verify electrical cutoff thresholds and insulation readings. Tests default to unselected to prevent accidental approval.
-                </Typography>
 
-                <Grid container spacing={2}>
-                  {/* Anti-Islanding Test - CRUCIAL SAFETY */}
-                  <Grid size={{ xs: 12, sm: 6 }}>
-                    <Box sx={{ p: 1.5, borderRadius: "8px", border: `1px solid ${formData.anti_islanding_test === "Pass" ? "#A7F3D0" : formData.anti_islanding_test === "Fail" ? "#FECACA" : COLORS.border}`, backgroundColor: "#F8FAFC" }}>
-                      <Typography sx={{ fontSize: "0.78rem", fontWeight: 800, color: "#111827" }}>
-                        Anti-Islanding Protection Test *
-                      </Typography>
-                      <Typography sx={{ fontSize: "0.68rem", color: "#111827", mb: 0.8 }}>
-                        Inverter switches off within 2 seconds upon grid power failure (IEEE 1547 / CEA)
-                      </Typography>
-                      <RadioGroup
-                        row
-                        value={formData.anti_islanding_test}
-                        onChange={(e) => handleInputChange("anti_islanding_test", e.target.value)}
-                      >
-                        <FormControlLabel value="Pass" control={<Radio size="small" color="success" />} label={<Typography sx={{ fontSize: "0.82rem", fontWeight: 700, color: "#16A34A" }}>Pass</Typography>} />
-                        <FormControlLabel value="Fail" control={<Radio size="small" color="error" />} label={<Typography sx={{ fontSize: "0.82rem", fontWeight: 700, color: "#DC2626" }}>Fail</Typography>} />
-                      </RadioGroup>
-                    </Box>
-                  </Grid>
-
-                  {/* Safety Shutdowns */}
-                  <Grid size={{ xs: 12, sm: 6 }}>
-                    <Box sx={{ p: 1.5, borderRadius: "8px", border: `1px solid ${COLORS.border}`, backgroundColor: "#F8FAFC" }}>
-                      <Typography sx={{ fontSize: "0.78rem", fontWeight: 800, color: "#111827" }}>
-                        Emergency AC/DC Isolator Trip Test
-                      </Typography>
-                      <Typography sx={{ fontSize: "0.68rem", color: "#111827", mb: 0.8 }}>
-                        Manual rotary isolators trip and disconnect cleanly
-                      </Typography>
-                      <RadioGroup
-                        row
-                        value={formData.safety_shutdowns}
-                        onChange={(e) => handleInputChange("safety_shutdowns", e.target.value)}
-                      >
-                        <FormControlLabel value="Pass" control={<Radio size="small" color="success" />} label={<Typography sx={{ fontSize: "0.82rem", fontWeight: 700, color: "#16A34A" }}>Pass</Typography>} />
-                        <FormControlLabel value="Fail" control={<Radio size="small" color="error" />} label={<Typography sx={{ fontSize: "0.82rem", fontWeight: 700, color: "#DC2626" }}>Fail</Typography>} />
-                      </RadioGroup>
-                    </Box>
-                  </Grid>
-
-                  {/* Grounding / Earthing Check + Earth Resistance (Ω) */}
-                  <Grid size={{ xs: 12, sm: 6 }}>
-                    <Box sx={{ p: 1.5, borderRadius: "8px", border: `1px solid ${isEarthResistanceHigh ? "#FECACA" : COLORS.border}`, backgroundColor: "#F8FAFC" }}>
-                      <Typography sx={{ fontSize: "0.78rem", fontWeight: 800, color: "#111827" }}>
-                        Grounding Continuity & Earth Resistance
-                      </Typography>
-                      <RadioGroup
-                        row
-                        value={formData.grounding_check}
-                        onChange={(e) => handleInputChange("grounding_check", e.target.value)}
-                        sx={{ mb: 1 }}
-                      >
-                        <FormControlLabel value="Pass" control={<Radio size="small" color="success" />} label={<Typography sx={{ fontSize: "0.82rem", fontWeight: 700, color: "#16A34A" }}>Pass</Typography>} />
-                        <FormControlLabel value="Fail" control={<Radio size="small" color="error" />} label={<Typography sx={{ fontSize: "0.82rem", fontWeight: 700, color: "#DC2626" }}>Fail</Typography>} />
-                      </RadioGroup>
-                      <TextField
-                        fullWidth
-                        size="small"
-                        type="number"
-                        label="Measured Earth Resistance (Ω)"
-                        placeholder="e.g. 2.8"
-                        inputProps={{ step: "0.1", min: 0 }}
-                        value={formData.earth_resistance_ohm}
-                        onChange={(e) => handleInputChange("earth_resistance_ohm", e.target.value)}
-                        error={isEarthResistanceHigh}
-                        helperText={isEarthResistanceHigh ? "Warning: Earth resistance exceeds 5 Ω safety threshold" : "Standard requirement: < 5.0 Ω"}
-                      />
-                    </Box>
-                  </Grid>
-
-                  {/* Wiring Insulation + Megger Value (MΩ) */}
-                  <Grid size={{ xs: 12, sm: 6 }}>
-                    <Box sx={{ p: 1.5, borderRadius: "8px", border: `1px solid ${COLORS.border}`, backgroundColor: "#F8FAFC" }}>
-                      <Typography sx={{ fontSize: "0.78rem", fontWeight: 800, color: "#111827" }}>
-                        Wiring Insulation & Megger Resistance
-                      </Typography>
-                      <RadioGroup
-                        row
-                        value={formData.wiring_insulation}
-                        onChange={(e) => handleInputChange("wiring_insulation", e.target.value)}
-                        sx={{ mb: 1 }}
-                      >
-                        <FormControlLabel value="Pass" control={<Radio size="small" color="success" />} label={<Typography sx={{ fontSize: "0.82rem", fontWeight: 700, color: "#16A34A" }}>Pass</Typography>} />
-                        <FormControlLabel value="Fail" control={<Radio size="small" color="error" />} label={<Typography sx={{ fontSize: "0.82rem", fontWeight: 700, color: "#DC2626" }}>Fail</Typography>} />
-                      </RadioGroup>
-                      <TextField
-                        fullWidth
-                        size="small"
-                        type="number"
-                        label="Insulation Resistance (MΩ)"
-                        placeholder="e.g. 50"
-                        inputProps={{ step: "any", min: 0 }}
-                        value={formData.insulation_resistance_mohm}
-                        onChange={(e) => handleInputChange("insulation_resistance_mohm", e.target.value)}
-                        helperText="Standard requirement: > 1.0 MΩ (Megger test)"
-                      />
-                    </Box>
-                  </Grid>
-
-                  {/* Earth Leakage Test */}
-                  <Grid size={{ xs: 12, sm: 6 }}>
-                    <Box sx={{ p: 1.5, borderRadius: "8px", border: `1px solid ${COLORS.border}`, backgroundColor: "#F8FAFC" }}>
-                      <Typography sx={{ fontSize: "0.78rem", fontWeight: 800, color: "#111827" }}>
-                        Earth Leakage / Residual Current (RCD)
-                      </Typography>
-                      <Typography sx={{ fontSize: "0.68rem", color: "#111827", mb: 0.8 }}>
-                        RCD trips within 300ms on residual current leakage
-                      </Typography>
-                      <RadioGroup
-                        row
-                        value={formData.earth_leakage}
-                        onChange={(e) => handleInputChange("earth_leakage", e.target.value)}
-                      >
-                        <FormControlLabel value="Pass" control={<Radio size="small" color="success" />} label={<Typography sx={{ fontSize: "0.82rem", fontWeight: 700, color: "#16A34A" }}>Pass</Typography>} />
-                        <FormControlLabel value="Fail" control={<Radio size="small" color="error" />} label={<Typography sx={{ fontSize: "0.82rem", fontWeight: 700, color: "#DC2626" }}>Fail</Typography>} />
-                      </RadioGroup>
-                    </Box>
-                  </Grid>
-                </Grid>
-              </Box>
 
               <Divider />
 
@@ -1161,25 +932,25 @@ export default function Commissioning({ project, projectId }) {
               <Box>
                 <Typography sx={{ fontSize: "0.8rem", fontWeight: 800, color: "#111827", textTransform: "uppercase", letterSpacing: "0.04em", mb: 1.5, display: "flex", alignItems: "center", gap: 1 }}>
                   <VerifiedIcon sx={{ color: COLORS.success, fontSize: 18 }} />
-                  Section 3: Commissioning Result & Engineering Sign-Off
+                  Result
                 </Typography>
 
                 <Grid container spacing={2}>
                   {/* Overall Result with Auto-Follow Safety Gate */}
                   <Grid size={{ xs: 12, sm: 6 }}>
                     <FormControl fullWidth size="small" required error={hasFailedTest && formData.overall_result === "Passed"}>
-                      <InputLabel>Overall Technical Result *</InputLabel>
+                      <InputLabel>Result *</InputLabel>
                       <Select
                         value={formData.overall_result}
-                        label="Overall Technical Result *"
+                        label="Result *"
                         onChange={(e) => handleInputChange("overall_result", e.target.value)}
                       >
-                        <MenuItem value="Pending">Pending (Testing Incomplete)</MenuItem>
+                        <MenuItem value="Pending">Not Finished (Checks Pending)</MenuItem>
                         <MenuItem value="Passed" disabled={hasFailedTest}>
-                          Passed & Synchronized {hasFailedTest ? "(Blocked: Test Failed)" : ""}
+                          Passed {hasFailedTest ? "(Blocked: Test Failed)" : ""}
                         </MenuItem>
                         <MenuItem value="Conditional Pass">Conditional Pass (Minor Fixes Needed)</MenuItem>
-                        <MenuItem value="Failed">Failed (Safety Rectification Required)</MenuItem>
+                        <MenuItem value="Failed">Failed</MenuItem>
                       </Select>
                       {hasFailedTest && (
                         <FormHelperText error>
@@ -1189,10 +960,10 @@ export default function Commissioning({ project, projectId }) {
                     </FormControl>
                   </Grid>
 
-                  {/* Commissioning Date */}
+                  {/* Start-Up Date */}
                   <Grid size={{ xs: 12, sm: 6 }}>
                     <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
-                      Commissioning Date *
+                      Start-Up Date *
                     </Typography>
                     <TextField
                       fullWidth
@@ -1205,14 +976,14 @@ export default function Commissioning({ project, projectId }) {
                     />
                   </Grid>
 
-                  {/* Commissioning Engineer Name */}
+                  {/* Engineer Name */}
                   <Grid size={{ xs: 12, sm: 6 }}>
                     <TextField
                       fullWidth
                       size="small"
                       required
-                      label="Commissioning Engineer Name *"
-                      placeholder="e.g. Er. Vikram Singh"
+                      label="Engineer Name *"
+                      placeholder="e.g. Vikram Singh"
                       value={formData.commissioning_engineer}
                       onChange={(e) => handleInputChange("commissioning_engineer", e.target.value)}
                     />
@@ -1226,65 +997,24 @@ export default function Commissioning({ project, projectId }) {
                       required
                       label="Certificate Number *"
                       value={formData.certificate_number}
-                      onChange={(e) => handleInputChange("certificate_number", e.target.value)}
-                      helperText="Auto-generated unique serial number"
+                      slotProps={{input:{readOnly:true}}}
+                      helperText="Made by the system"
                     />
                   </Grid>
 
                   {/* Customer Sign-off Name */}
-                  <Grid size={{ xs: 12, sm: 6 }}>
-                    <TextField
-                      fullWidth
-                      size="small"
-                      label="Customer / Representative Sign-Off"
-                      value={formData.customer_signature_name}
-                      onChange={(e) => handleInputChange("customer_signature_name", e.target.value)}
-                    />
-                  </Grid>
+
 
                   {/* Checkbox Sign-Offs */}
-                  <Grid size={{ xs: 12, sm: 6 }}>
-                    <Stack spacing={0.5}>
-                      <FormControlLabel
-                        control={
-                          <Checkbox
-                            checked={formData.customer_acknowledged}
-                            onChange={(e) => handleInputChange("customer_acknowledged", e.target.checked)}
-                            color="success"
-                            size="small"
-                          />
-                        }
-                        label={<Typography sx={{ fontSize: "0.78rem" }}>Customer witnessed generation demonstration</Typography>}
-                      />
-                      <FormControlLabel
-                        control={
-                          <Checkbox
-                            checked={formData.engineer_signoff}
-                            onChange={(e) => handleInputChange("engineer_signoff", e.target.checked)}
-                            color="success"
-                            size="small"
-                          />
-                        }
-                        label={<Typography sx={{ fontSize: "0.78rem", fontWeight: 700 }}>Engineer verifies compliance with CEA / DISCOM rules</Typography>}
-                      />
-                    </Stack>
-                  </Grid>
+
 
                   {/* Digital Signature Pad & Upload Option */}
-                  <Grid size={{ xs: 12 }}>
-                    <SignatureCapture
-                      label="Customer / Representative Signature (Draw or Upload)"
-                      value={formData.signature_data}
-                      signatoryName={formData.customer_signature_name || project?.customer_name}
-                      onChange={(sig) => handleInputChange("signature_data", sig)}
-                      helperText="Sign digitally using mouse/touchpad/finger or upload a signature image"
-                    />
-                  </Grid>
+
 
                   {/* TALL Multi-Line Remarks */}
                   <Grid size={{ xs: 12 }}>
                     <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
-                      Commissioning Remarks & Engineering Observations
+                      Notes
                     </Typography>
                     <TextField
                       fullWidth
@@ -1331,7 +1061,7 @@ export default function Commissioning({ project, projectId }) {
               "&:hover": { backgroundColor: "#020617" },
             }}
           >
-            {saving ? "Saving Certificate..." : "Save Commissioning"}
+            {saving ? "Saving Certificate..." : "Save Start-Up Details"}
           </Button>
         </DialogActions>
       </Dialog>

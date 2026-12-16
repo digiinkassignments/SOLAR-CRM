@@ -14,6 +14,8 @@ const context = { commissioningDate: '2026-11-19', timeZone: 'Asia/Kolkata' };
 test('handover precedes subsidy applied and received in the execution lifecycle', () => {
   assert.deepEqual(rules.PROJECT_STAGES.slice(5), [
     'Commissioning',
+    'Final Check',
+    'Handover',
     'Handover Done',
     'Subsidy Applied',
     'Subsidy Received',

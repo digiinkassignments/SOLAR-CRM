@@ -5,6 +5,8 @@ const PROJECT_STAGES = Object.freeze([
   'Procurement',
   'Installation In Progress',
   'Commissioning',
+  'Final Check',
+  'Handover',
   'Handover Done',
   'Subsidy Applied',
   'Subsidy Received',

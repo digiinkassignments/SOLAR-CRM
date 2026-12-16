@@ -95,7 +95,7 @@ function allowed(role, method, pathname) {
     // Project editors need the stock and AMC catalogues, without catalogue administration.
     if (read && ['/api/stock/items','/api/amc-plans'].includes(p)) return true;
     if (method === 'PUT' && /^\/api\/projects\/[\w-]+(?:\/stage)?$/.test(p)) return true;
-    if (['POST','PUT'].includes(method) && /^\/api\/projects\/[\w-]+\/(inspection|commissioning|final-inspection|handover|installation-logs(?:\/\d+(?:\/photos)?)?|warranty(?:\/visits(?:\/\d+)?)?)$/.test(p)) return true;
+    if (['POST','PUT'].includes(method) && /^\/api\/projects\/[\w-]+\/(procurement(?:\/skip)?|inspection|commissioning|final-inspection|handover|installation-logs(?:\/\d+(?:\/photos)?)?|warranty(?:\/visits(?:\/\d+)?)?)$/.test(p)) return true;
   }
   return false;
 }

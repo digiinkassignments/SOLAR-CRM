@@ -1,6 +1,8 @@
 // models/installationLogModel.js
 
+const preparedStageConnections = new WeakSet();
 const ensureInstallationLogsTable = async (db) => {
+  if (preparedStageConnections.has(db)) return;
   await db.query(`
     CREATE TABLE IF NOT EXISTS installation_logs (
       id INT AUTO_INCREMENT PRIMARY KEY,
@@ -156,7 +158,7 @@ const getAllLogs = async (db, projectId) => {
 
   // Calculate current progress: highest progress_percent logged or 0
   const currentProgress = rows.length > 0 ? Math.max(...rows.map(r => r.progress_percent || 0)) : 0;
-  
+
   // Calculate completed phases
   const completedPhases = rows
     .filter(r => r.is_phase_completed === 1)
@@ -323,6 +325,7 @@ const saveLogPhotos = async (db, logId, photos = []) => {
 };
 
 module.exports = {
+  markPrepared: db => preparedStageConnections.add(db),
   ensureInstallationLogsTable,
   getAllLogs,
   createLog,

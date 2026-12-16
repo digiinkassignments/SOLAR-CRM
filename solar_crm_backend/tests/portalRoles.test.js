@@ -36,7 +36,7 @@ test('application manager edits project workflows without unrelated administrati
  for(const path of ['/api/projects','/api/projects/stats','/api/projects/3','/api/projects/3/inspection'])assert.equal((await request({role:'Application Manager',path})).next,true,path);
  assert.equal((await request({role:'Application Manager',path:'/api/projects/3',method:'PUT'})).next,true);
  for(const method of ['POST','DELETE'])assert.equal((await request({role:'Application Manager',path:'/api/projects/3',method})).code,403);
- for(const path of ['/api/projects/PRJ-test/inspection','/api/projects/3/installation-logs','/api/projects/3/installation-logs/5/photos','/api/projects/3/commissioning','/api/projects/3/final-inspection','/api/projects/3/handover','/api/projects/3/warranty','/api/projects/3/warranty/visits'])for(const method of ['POST','PUT'])assert.equal((await request({role:'Application Manager',path,method})).next,true,path);
+ for(const path of ['/api/projects/3/procurement','/api/projects/3/procurement/skip','/api/projects/PRJ-test/inspection','/api/projects/3/installation-logs','/api/projects/3/installation-logs/5/photos','/api/projects/3/commissioning','/api/projects/3/final-inspection','/api/projects/3/handover','/api/projects/3/warranty','/api/projects/3/warranty/visits'])for(const method of ['POST','PUT'])assert.equal((await request({role:'Application Manager',path,method})).next,true,path);
  for(const path of ['/api/stock/items','/api/amc-plans']){
    assert.equal((await request({role:'Application Manager',path})).next,true);
    assert.equal((await request({role:'Application Manager',path,method:'POST'})).code,403);

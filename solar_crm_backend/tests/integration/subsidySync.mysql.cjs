@@ -6,7 +6,7 @@ if (process.env.RUN_SUBSIDY_SYNC_MYSQL_QA !== '1') {
 }
 const root = process.argv[2] || path.resolve(__dirname, '../..');
 require(path.join(root, 'node_modules/dotenv')).config({
-  path: path.join(root, '.env'),
+  path: process.env.QA_ENV_PATH || path.join(root, '.env'),
   quiet: true,
 });
 const mysql = require(path.join(root, 'node_modules/mysql2/promise'));
@@ -36,6 +36,7 @@ const checks = [];
     'leads',
     'customers',
     'projects',
+    'quotations',
     'notifications',
     'site_surveys',
     'crm_field_tasks',
@@ -233,6 +234,7 @@ const checks = [];
   app.use(express.json());
   app.use((req, res, next) => {
     req.db = db;
+    req.sessionValidated = true;
     next();
   });
   app.use('/api/subsidy', require(path.join(root, 'routes/subsidyRoutes')));
@@ -290,10 +292,7 @@ const checks = [];
     app_demo_completed: 'Completed',
     customer_signature: 1,
   };
-  assert.equal((await request(1, '/api/projects/103/handover', 'POST', completion)).status, 422);
-  await db.query(
-    "INSERT INTO project_final_inspection(project_id,inspection_status) VALUES (103,'Approved')"
-  );
+  completion.customer_signature=0; // Sign-off no longer blocks completion.
   const savedHandover = await request(1, '/api/projects/103/handover', 'POST', completion);
   if (savedHandover.status !== 201) console.error(await savedHandover.clone().text());
   assert.equal(savedHandover.status, 201);
@@ -301,7 +300,7 @@ const checks = [];
     (await db.query('SELECT stage FROM projects WHERE id=103'))[0][0].stage,
     'Subsidy Applied'
   );
-  checks.push('handover API keeps final-inspection gate and completes without subsidy credit');
+  checks.push('handover API completes with training, demo and payment, without signature or subsidy credit');
   const rejection = await request(8, '/api/subsidy/reject', 'POST', {
     lead_id: 103,
     rejection_category: 'Bank Query',

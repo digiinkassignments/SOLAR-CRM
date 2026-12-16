@@ -106,13 +106,11 @@ const addDaysToDate = (baseDateStr, days) => {
 };
 
 const DEFAULT_DOSSIER_CHECKLIST = [
-  { id: "comm_cert", label: "Commissioning & Grid Synchronisation Certificate ", checked: false, required: true },
-  { id: "qc_report", label: "Final Quality & Safety Inspection Report ", checked: false, required: true },
-  { id: "discom_metering", label: "DISCOM Net-Metering Feasibility & Bi-directional Meter Test Report", checked: false, required: true },
-  { id: "subsidy_doc", label: "PM Surya Ghar National Portal Subsidy Claim Submission Receipt", checked: false, required: false },
-  { id: "gst_invoice", label: "Final GST Commercial Tax Invoice & Zero-Balance Payment Receipt", checked: false, required: true },
-  { id: "oem_warranty", label: "OEM Warranty Certificates (25-Yr PV Modules & Inverter)", checked: false, required: true },
-  { id: "om_manual", label: "Customer Operation & Emergency Shutdown Safety Manual", checked: false, required: false },
+  { id: "comm_cert", label: "Plant Start-Up Certificate ", checked: false, required: true },
+  { id: "discom_metering", label: "Net Meter Report (from DISCOM)", checked: false, required: true },
+  { id: "gst_invoice", label: "Final Invoice and Payment Receipt", checked: false, required: true },
+  { id: "oem_warranty", label: "Warranty Cards (25 years panels, 5 years inverter)", checked: false, required: true },
+  { id: "om_manual", label: "User Manual and Safety Guide", checked: false, required: false },
 ];
 
 export default function CustomerHandover({ project, projectId, readOnly = false, allowInvoiceLookup = true }) {
@@ -158,8 +156,8 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
     inverter_warranty_end: addYearsToDate(defaultHandoverDate, 5),
     workmanship_warranty_years: 5,
     workmanship_warranty_end: addYearsToDate(defaultHandoverDate, 5),
-    amc_warranty_years: 1,
-    amc_warranty_end: addYearsToDate(defaultHandoverDate, 1),
+    amc_warranty_years: Number(project?.subsidy_applicable)!==0 ? 5 : 1,
+    amc_warranty_end: addYearsToDate(defaultHandoverDate, Number(project?.subsidy_applicable)!==0 ? 5 : 1),
     first_service_due_date: addDaysToDate(defaultHandoverDate, 90),
     training_completed: "", // Unselected by default
     app_demo_completed: "", // Unselected by default
@@ -221,8 +219,8 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
           inverter_warranty_end: record.inverter_warranty_end ? record.inverter_warranty_end.split("T")[0] : addYearsToDate(record.warranty_start_date || defaultHandoverDate, 5),
           workmanship_warranty_years: record.workmanship_warranty_years || 5,
           workmanship_warranty_end: record.workmanship_warranty_end ? record.workmanship_warranty_end.split("T")[0] : addYearsToDate(record.warranty_start_date || defaultHandoverDate, 5),
-          amc_warranty_years: record.amc_warranty_years || 1,
-          amc_warranty_end: record.amc_warranty_end ? record.amc_warranty_end.split("T")[0] : addYearsToDate(record.warranty_start_date || defaultHandoverDate, 1),
+          amc_warranty_years: record.amc_warranty_years ?? (Number(project?.subsidy_applicable)!==0 ? 5 : 1),
+          amc_warranty_end: record.amc_warranty_end ? record.amc_warranty_end.split("T")[0] : addYearsToDate(record.warranty_start_date || defaultHandoverDate, record.amc_warranty_years ?? (Number(project?.subsidy_applicable)!==0 ? 5 : 1)),
           first_service_due_date: record.first_service_due_date ? record.first_service_due_date.split("T")[0] : addDaysToDate(record.handover_date || defaultHandoverDate, 90),
           training_completed: record.training_completed || "",
           app_demo_completed: record.app_demo_completed || "",
@@ -232,9 +230,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
           warranty_card: record.warranty_card ? 1 : 0,
           maintenance_schedule: record.maintenance_schedule ? 1 : 0,
           inverter_manual: record.inverter_manual ? 1 : 0,
-          documents_pack_checklist: Array.isArray(record.documents_pack_checklist) && record.documents_pack_checklist.length > 0
-            ? record.documents_pack_checklist
-            : DEFAULT_DOSSIER_CHECKLIST,
+          documents_pack_checklist: DEFAULT_DOSSIER_CHECKLIST.map(doc=>({...doc,checked:!!(record.documents_pack_checklist||[]).find(item=>item.id===doc.id)?.checked})),
           customer_signature: record.customer_signature ? 1 : 0,
           signature_signatory_name: record.signature_signatory_name || project?.customer_name || "",
           signature_phone: record.signature_phone || project?.customer_phone || "",
@@ -315,7 +311,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
     fetchHandoverAndFinancials();
   }, [fetchHandoverAndFinancials]);
 
-  // Open Record / Update Payment Dialog
+  // Open Add Payment Dialog
   const handleOpenPaymentDialog = () => {
     setPaymentFormData({
       contract_value: financials.contractValue ? String(financials.contractValue) : "",
@@ -431,10 +427,9 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
     return (
       formData.training_completed === "Completed" &&
       formData.app_demo_completed === "Completed" &&
-      (formData.customer_signature === 1 || formData.customer_signature === true) &&
       isPaymentCleared
     );
-  }, [formData.training_completed, formData.app_demo_completed, formData.customer_signature, financials.balanceDue, financials.contractValue, financials.amountPaid]);
+  }, [formData.training_completed, formData.app_demo_completed, financials.balanceDue, financials.contractValue, financials.amountPaid]);
 
   const [copiedLink, setCopiedLink] = useState(false);
 
@@ -472,7 +467,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
     if (formData.handover_date && formData.handover_date < finalInspectionDate) {
       setBannerAlert({
         severity: "error",
-        message: `Date Sequence Error: Handover Date (${formatDate(formData.handover_date)}) cannot be earlier than Final Inspection Date (${formatDate(finalInspectionDate)}).`,
+        message: `Date Sequence Error: Handover Date (${formatDate(formData.handover_date)}) cannot be earlier than Final Check Date (${formatDate(finalInspectionDate)}).`,
       });
       return;
     }
@@ -497,7 +492,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
       if (!canCompleteHandover) {
         setBannerAlert({
           severity: "error",
-          message: "Safety Gate Block: Handover cannot be marked 'Completed' until Customer Training, App Demo, and Customer Signoff are fully verified.",
+          message: `Still pending: ${[formData.training_completed !== 'Completed' && 'plant training',formData.app_demo_completed !== 'Completed' && 'app demo',financials.balanceDue>0 && `full payment (Rs. ${financials.balanceDue.toLocaleString('en-IN')})`].filter(Boolean).join(', ')}.`,
         });
         return;
       }
@@ -516,8 +511,10 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
 
       if (handover && handover.id) {
         await axios.put(url, payload, { headers: getAuthHeader() });
+        window.dispatchEvent(new Event('project-details-changed'));
       } else {
         await axios.post(url, payload, { headers: getAuthHeader() });
+        window.dispatchEvent(new Event('project-details-changed'));
       }
 
       setBannerAlert({
@@ -621,7 +618,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
               />
             </Stack>
             <Typography variant="body2" sx={{ color: "#111827", fontSize: "0.85rem" }}>
-              Operational training, cloud monitoring app onboarding, warranty activation & signed customer acceptance dossier.
+              Training, app, warranty and papers given to the customer.
             </Typography>
           </Box>
 
@@ -640,7 +637,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
               "&:hover": { backgroundColor: "#020617" },
             }}
           >
-            Update Handover Details
+            Update Handover
           </Button>
         </Stack>
 
@@ -652,8 +649,8 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
       <Paper elevation={0} sx={{ p: { xs: 2, sm: 3 }, mb: 3, border: `1px solid ${COLORS.border}`, borderRadius: 3 }}>
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ alignItems: { sm: 'center' }, justifyContent: 'space-between' }}>
           <Box sx={{ minWidth: 0 }}>
-            <Typography fontWeight={700}>Company AMC plans</Typography>
-            <Typography variant="body2" color="text.secondary">Define your own paid maintenance plans, fees and coverage. Select the agreed customer plan in the Warranty &amp; AMC tab. No paid plan is assigned automatically.</Typography>
+            <Typography fontWeight={700}>Service Plans (AMC)</Typography>
+            <Typography variant="body2" color="text.secondary">Set your own paid service plans, price and what is included. Choose a plan in Warranty and Service. No plan is added automatically.</Typography>
           </Box>
           <AmcPlanManager />
         </Stack>
@@ -694,21 +691,21 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
           </Grid>
 
           <Grid size={{ xs: 6, sm: 3, md: 2 }}>
-            <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>Contract Total</Typography>
+            <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>Total Amount</Typography>
             <Typography variant="body1" sx={{ fontWeight: 800, color: "#111827" }}>
               ₹{financials.contractValue.toLocaleString("en-IN")}
             </Typography>
           </Grid>
 
           <Grid size={{ xs: 6, sm: 3, md: 2 }}>
-            <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>Amount Paid</Typography>
+            <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>Paid</Typography>
             <Typography variant="body1" sx={{ fontWeight: 800, color: "#16A34A" }}>
               ₹{financials.amountPaid.toLocaleString("en-IN")}
             </Typography>
           </Grid>
 
           <Grid size={{ xs: 6, sm: 3, md: 2 }}>
-            <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>Balance Due</Typography>
+            <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>Balance</Typography>
             <Typography
               variant="body1"
               sx={{
@@ -746,7 +743,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
                   "&:hover": { bgcolor: "#DBEAFE", borderColor: "#1D4ED8" },
                 }}
               >
-                Record / Update Payment
+                Add Payment
               </Button>
             </Stack>
           </Grid>
@@ -769,7 +766,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
               backgroundColor: "#FEF2F2",
             }}
           >
-            <strong>⚠️ Commercial Lock Active:</strong> Final project handover dossiers, warranty cards, and completion signoffs are strictly locked until 100% payment is cleared. Outstanding Balance: <strong>₹{financials.balanceDue.toLocaleString("en-IN")}</strong>.
+            <strong>⚠️ Payment Pending:</strong> Handover cannot be completed, and warranty cards are not given, until full payment is received. Balance: <strong>₹{financials.balanceDue.toLocaleString("en-IN")}</strong>.
           </Alert>
         ) : (
           <Alert
@@ -800,7 +797,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
             mb: 1.5,
           }}
         >
-          Multi-Tier Component Warranty Activation (Starts: {formatDate(formData.warranty_start_date)})
+          Warranty (starts {formatDate(formData.warranty_start_date)})
         </Typography>
 
         <Grid container spacing={2}>
@@ -925,7 +922,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
               <Stack direction="row" spacing={1}  sx={{alignItems: "center",  mb: 1 }}>
                 <SupportAgentIcon sx={{ color: "#7C3AED", fontSize: 20 }} />
                 <Typography sx={{ fontWeight: 800, fontSize: "0.85rem", color: "#111827" }}>
-                  Free Scheduled AMC
+                  Free Service
                 </Typography>
               </Stack>
               <Typography sx={{ fontSize: "1.2rem", fontWeight: 900, color: "#111827" }}>
@@ -963,7 +960,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
             <Stack direction="row" spacing={1.5}  sx={{alignItems: "center",  mb: 2 }}>
               <SchoolIcon sx={{ color: COLORS.primary }} />
               <Typography variant="subtitle1" sx={{ fontWeight: 800, color: "#111827" }}>
-                Customer Training & Mobile App Onboarding
+                Training and App
               </Typography>
             </Stack>
 
@@ -1067,7 +1064,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
               </Grid>
 
               <Box sx={{ p: 1.5, borderRadius: "8px", backgroundColor: "#F8FAFC", border: `1px solid ${COLORS.border}` }}>
-                <Typography sx={{ fontSize: "0.7rem", color: "#111827" }}>Handover Manager</Typography>
+                <Typography sx={{ fontSize: "0.7rem", color: "#111827" }}>Handover Done By</Typography>
                 <Typography sx={{ fontSize: "0.85rem", fontWeight: 800, color: "#111827" }}>
                   {formData.handover_manager || ""}
                 </Typography>
@@ -1091,7 +1088,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
             <Stack direction="row" spacing={1.5}  sx={{alignItems: "center",  mb: 2 }}>
               <PictureAsPdfIcon sx={{ color: "#DC2626" }} />
               <Typography variant="subtitle1" sx={{ fontWeight: 800, color: "#111827" }}>
-                Statutory Document Dossier (Delivered to Client)
+                Documents Given to Customer
               </Typography>
             </Stack>
 
@@ -1166,7 +1163,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
                 mb: 1.5,
               }}
             >
-              Customer Acceptance & Signed Docket Evidence
+              Customer Sign-Off
             </Typography>
 
             <Stack spacing={1.8}>
@@ -1200,22 +1197,10 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
                 </Stack>
               </Box>
 
-              {formData.signature_data && (
-                <Box sx={{ p: 1.5, borderRadius: "8px", border: "1px solid #10B981", backgroundColor: "#F0FDF4" }}>
-                  <Stack direction="row"   sx={{alignItems: "center", justifyContent: "space-between",  mb: 1 }}>
-                    <Typography sx={{ fontSize: "0.72rem", fontWeight: 700, color: "#166534" }}>
-                      Customer Handover Signature
-                    </Typography>
-                    <Chip size="small" label="✓ Signature Verified" sx={{ height: 20, fontSize: "0.68rem", fontWeight: 800, color: "#16A34A", backgroundColor: "#DCFCE7", border: "1px solid #86EFAC" }} />
-                  </Stack>
-                  <Box sx={{ display: "flex", justifyContent: "center", backgroundColor: "#FFFFFF", borderRadius: "6px", p: 1, border: "1px dashed #CBD5E1" }}>
-                    <Box component="img" src={formData.signature_data} alt="Recorded customer handover signature" sx={{ maxHeight: 70, maxWidth: "100%", objectFit: "contain" }} />
-                  </Box>
-                </Box>
-              )}
+
 
               <Typography sx={{ fontSize: "0.75rem", color: "#111827" }}>
-                Overall handover: {activeStatus}. Customer acceptance alone does not complete handover; training, app onboarding and payment clearance must also be completed.
+                Overall handover: {activeStatus}. Sign-off is recorded but does not stop Handover. Training, app demo and full payment complete Handover.
               </Typography>
               <Grid container spacing={1.5}>
                 {formData.signed_docket_url?.trim() && (
@@ -1269,204 +1254,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
           </Grid>
 
           {/* CUSTOMER SATISFACTION & VERIFIED REVIEW (NON-EDITABLE) */}
-          <Grid size={{ xs: 12, md: 6 }} sx={{ minWidth: 0 }}>
-            <Stack direction="row" sx={{ alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", gap: 1, mb: 1.5 }}>
-              <Typography
-                sx={{
-                  fontSize: "0.75rem",
-                  fontWeight: 800,
-                  color: "#111827",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.04em",
-                }}
-              >
-                Customer Satisfaction & Reviews
-              </Typography>
 
-              {formData.review_status === "submitted" || formData.review_submitted_at ? (
-                <Chip
-                  icon={<VerifiedIcon sx={{ fontSize: "14px !important", color: "#065F46 !important" }} />}
-                  label="VERIFIED CUSTOMER REVIEW"
-                  size="small"
-                  sx={{
-                    fontWeight: 800,
-                    fontSize: "0.68rem",
-                    bgcolor: "#DEF7EC",
-                    color: "#03543F",
-                    border: "1px solid #A7F3D0",
-                    height: 24,
-                  }}
-                />
-              ) : (
-                <Chip
-                  icon={<WarningAmberIcon sx={{ fontSize: "14px !important", color: "#92400E !important" }} />}
-                  label="AWAITING CUSTOMER REVIEW"
-                  size="small"
-                  sx={{
-                    fontWeight: 800,
-                    fontSize: "0.68rem",
-                    bgcolor: "#FEF3C7",
-                    color: "#92400E",
-                    border: "1px solid #FDE68A",
-                    height: 24,
-                  }}
-                />
-              )}
-            </Stack>
-
-            <Box
-              sx={{
-                p: 2,
-                borderRadius: "10px",
-                border: `1px solid ${COLORS.border}`,
-                backgroundColor: "#F8FAFC",
-              }}
-            >
-              {/* PUBLIC REVIEW LINK SHARE BOX */}
-              <Box
-                sx={{
-                  p: 1.5,
-                  mb: 2,
-                  borderRadius: "8px",
-                  bgcolor: "#FFFFFF",
-                  border: `1px solid ${COLORS.border}`,
-                }}
-              >
-                <Typography sx={{ fontSize: "0.72rem", fontWeight: 700, color: "#111827", textTransform: "uppercase", mb: 0.6 }}>
-                  Customer Feedback Link
-                </Typography>
-                <Stack sx={{ minWidth: 0, alignItems: "stretch" }} spacing={1}>
-                  <TextField
-                    fullWidth
-                    size="small"
-                    value={reviewUrl}
-                    sx={{ minWidth: 0 }}
-                    InputProps={{
-                      readOnly: true,
-                      sx: { fontSize: "0.74rem", fontFamily: "monospace", bgcolor: "#F8FAFC", height: 34 },
-                    }}
-                  />
-                  <Stack direction="row" sx={{ width: "100%", minWidth: 0, flexWrap: "wrap", gap: 0.8 }}>
-                    <Tooltip title="Copy link for customer">
-                      <Button
-                        variant="outlined"
-                        size="small"
-                        onClick={handleCopyReviewLink}
-                        startIcon={<ContentCopyIcon sx={{ fontSize: 14 }} />}
-                        sx={{
-                          fontSize: "0.72rem",
-                          fontWeight: 700,
-                          textTransform: "none",
-                          height: 34,
-                          px: 1.2,
-                          whiteSpace: "nowrap",
-                        }}
-                      >
-                        {copiedLink ? "Copied!" : "Copy"}
-                      </Button>
-                    </Tooltip>
-
-                    <Tooltip title="Send link via WhatsApp">
-                      <Button
-                        variant="contained"
-                        size="small"
-                        onClick={handleShareWhatsApp}
-                        startIcon={<WhatsAppIcon sx={{ fontSize: 15 }} />}
-                        sx={{
-                          fontSize: "0.72rem",
-                          fontWeight: 700,
-                          textTransform: "none",
-                          height: 34,
-                          px: 1.2,
-                          bgcolor: "#25D366",
-                          color: "#FFFFFF",
-                          "&:hover": { bgcolor: "#128C7E" },
-                          whiteSpace: "nowrap",
-                        }}
-                      >
-                        WhatsApp
-                      </Button>
-                    </Tooltip>
-
-                    <Tooltip title="Preview customer review form">
-                      <IconButton
-                        size="small"
-                        href={reviewUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        sx={{ border: `1px solid ${COLORS.border}`, borderRadius: "6px", width: 34, height: 34, flexShrink: 0 }}
-                      >
-                        <OpenInNewIcon sx={{ fontSize: 15 }} />
-                      </IconButton>
-                    </Tooltip>
-                  </Stack>
-                </Stack>
-              </Box>
-
-              {/* NON-EDITABLE STARS & REVIEW DISPLAY */}
-              <Box sx={{ p: 1.5, borderRadius: "8px", bgcolor: "#FFFFFF", border: `1px solid ${COLORS.border}` }}>
-                <Stack direction="row"   sx={{justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 1,  mb: 1 }}  >
-                  <Stack sx={{ alignItems: "center" }} direction="row" spacing={1.5} >
-                    <Rating value={Number(formData.customer_rating) || 0} readOnly precision={0.5} />
-                    <Typography sx={{ fontWeight: 800, fontSize: "0.85rem", color: "#111827" }}>
-                      {formData.customer_rating ? `${formData.customer_rating} / 5 Rating` : "No rating submitted"}
-                    </Typography>
-                  </Stack>
-
-                  <Chip
-                    icon={<LockOutlinedIcon sx={{ fontSize: "12px !important" }} />}
-                    label="Non-Editable Verified Review"
-                    size="small"
-                    sx={{
-                      fontSize: "0.65rem",
-                      fontWeight: 700,
-                      bgcolor: "#F1F5F9",
-                      color: COLORS.textMuted,
-                      height: 20,
-                    }}
-                  />
-                </Stack>
-
-                <Typography
-                  sx={{
-                    fontSize: "0.84rem",
-                    color: formData.customer_feedback ? COLORS.textPrimary : COLORS.textMuted,
-                    fontStyle: formData.customer_feedback ? "italic" : "normal",
-                    lineHeight: 1.55,
-                    bgcolor: "#F8FAFC",
-                    p: 1.2,
-                    borderRadius: "6px",
-                    borderLeft: `3px solid ${COLORS.secondary}`,
-                  }}
-                >
-                  "{formData.customer_feedback || "Review pending. Customer will enter their star rating and comments via the review link above."}"
-                </Typography>
-
-                <Stack direction="row"   sx={{justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 1,  mt: 1 }}  >
-                  <Typography sx={{ fontSize: "0.7rem", color: "#111827", fontWeight: 600 }}>
-                    Reviewer: {formData.customer_reviewer_name || formData.signature_signatory_name || project?.customer_name || "Customer"}
-                  </Typography>
-
-                  {formData.review_submitted_at && (
-                    <Typography sx={{ fontSize: "0.7rem", color: "#111827", fontWeight: 600 }}>
-                      Submitted: {new Date(formData.review_submitted_at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}
-                    </Typography>
-                  )}
-                </Stack>
-              </Box>
-
-              {formData.remarks && (
-                <Box sx={{ mt: 1.5, pt: 1.5, borderTop: `1px dashed ${COLORS.border}` }}>
-                  <Typography sx={{ fontSize: "0.72rem", fontWeight: 700, color: "#111827" }}>
-                    Supervisor Handover Notes:
-                  </Typography>
-                  <Typography sx={{ fontSize: "0.78rem", color: "#111827" }}>
-                    {formData.remarks}
-                  </Typography>
-                </Box>
-              )}
-            </Box>
-          </Grid>
         </Grid>
       </Paper>
 
@@ -1484,7 +1272,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
           </DialogTitle>
           <DialogContent dividers sx={{ pt: 2 }}>
             <Alert severity="info" sx={{ mb: 2, fontSize: "0.8rem" }}>
-              Sync with Handover: As per commercial policy, zero documents or completion dossiers can be released until 100% of the contract value is collected.
+              Record the customer payment received. Full payment is needed to complete Handover.
             </Alert>
             <Grid container spacing={2}>
               <Grid size={{ xs: 12, sm: 6 }}>
@@ -1621,7 +1409,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
             alignItems: "center",
           }}
         >
-          Update Customer Handover Dossier & Warranties
+          Handover Details
           <IconButton size="small" onClick={() => setDialogOpen(false)} disabled={saving}>
             <CloseIcon fontSize="small" />
           </IconButton>
@@ -1641,12 +1429,12 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
                   mb: 1.5,
                 }}
               >
-                1. Handover Milestone Dates & Verification
+                Handover Dates
               </Typography>
               <Grid container spacing={2}>
                 <Grid size={{ xs: 12, sm: 4 }}>
                   <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
-                    Customer Handover Date *
+                    Handover Date *
                   </Typography>
                   <TextField
                     fullWidth
@@ -1676,7 +1464,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
 
                 <Grid size={{ xs: 12, sm: 4 }}>
                   <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
-                    1st Routine Service Date
+                    First Service Date
                   </Typography>
                   <TextField
                     fullWidth
@@ -1690,10 +1478,10 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
 
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <FormControl fullWidth size="small">
-                    <InputLabel id="handover-manager-label">Handover Manager *</InputLabel>
+                    <InputLabel id="handover-manager-label">Handover Done By *</InputLabel>
                     <Select
                       labelId="handover-manager-label"
-                      label="Handover Manager *"
+                      label="Handover Done By *"
                       value={formData.handover_manager}
                       onChange={(e) => setFormData({ ...formData, handover_manager: e.target.value })}
                     >
@@ -1708,10 +1496,10 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
 
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <FormControl fullWidth size="small">
-                    <InputLabel id="handover-status-label">Overall Handover Status *</InputLabel>
+                    <InputLabel id="handover-status-label">Handover Status *</InputLabel>
                     <Select
                       labelId="handover-status-label"
-                      label="Overall Handover Status *"
+                      label="Handover Status *"
                       value={formData.handover_status}
                       onChange={(e) => setFormData({ ...formData, handover_status: e.target.value })}
                     >
@@ -1721,7 +1509,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
                         Completed {
                           financials.balanceDue > 0
                             ? `(Blocked: ₹${financials.balanceDue.toLocaleString("en-IN")} Pending)`
-                            : (!canCompleteHandover ? "(Requires Training & Signoff)" : "")
+                            : (!canCompleteHandover ? "(Training or app demo pending)" : "")
                         }
                       </MenuItem>
                       <MenuItem value="On Hold">On Hold</MenuItem>
@@ -1730,7 +1518,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
                       <FormHelperText sx={{ color: financials.balanceDue > 0 ? "#DC2626" : "#D97706", fontWeight: 600 }}>
                         {financials.balanceDue > 0
                           ? `⚠️ Commercial Hold: 100% Payment required before marking Completed (₹${financials.balanceDue.toLocaleString("en-IN")} pending).`
-                          : `"Completed" is blocked until Customer Training, App Demo, and Customer Signoff are confirmed.`}
+                          : `Still pending: ${[formData.training_completed!=="Completed"&&"plant training",formData.app_demo_completed!=="Completed"&&"app demo"].filter(Boolean).join(", ")}.`}
                       </FormHelperText>
                     )}
                   </FormControl>
@@ -1752,15 +1540,15 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
                   mb: 1.5,
                 }}
               >
-                2. Customer Operational Training & Mobile App
+                Customer Training and App
               </Typography>
               <Grid container spacing={2}>
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <FormControl fullWidth size="small">
-                    <InputLabel id="training-label">System Operations Training *</InputLabel>
+                    <InputLabel id="training-label">Plant Training Given *</InputLabel>
                     <Select
                       labelId="training-label"
-                      label="System Operations Training *"
+                      label="Plant Training Given *"
                       value={formData.training_completed}
                       onChange={(e) => setFormData({ ...formData, training_completed: e.target.value })}
                     >
@@ -1774,10 +1562,10 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
 
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <FormControl fullWidth size="small">
-                    <InputLabel id="app-demo-label">Monitoring App Demo *</InputLabel>
+                    <InputLabel id="app-demo-label">App Demo Given *</InputLabel>
                     <Select
                       labelId="app-demo-label"
-                      label="Monitoring App Demo *"
+                      label="App Demo Given *"
                       value={formData.app_demo_completed}
                       onChange={(e) => setFormData({ ...formData, app_demo_completed: e.target.value })}
                     >
@@ -1791,10 +1579,10 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
 
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <FormControl fullWidth size="small">
-                    <InputLabel id="app-cred-label">Monitoring App Login Shared?</InputLabel>
+                    <InputLabel id="app-cred-label">App Login Given?</InputLabel>
                     <Select
                       labelId="app-cred-label"
-                      label="Monitoring App Login Shared?"
+                      label="App Login Given?"
                       value={formData.monitoring_app_access_shared}
                       onChange={(e) => setFormData({ ...formData, monitoring_app_access_shared: e.target.value })}
                     >
@@ -1806,10 +1594,10 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
 
                 <Grid size={{ xs: 12, sm: 6 }}>
                   <FormControl fullWidth size="small">
-                    <InputLabel id="emergency-label">Emergency Helpline Sticker Provided?</InputLabel>
+                    <InputLabel id="emergency-label">Helpline Sticker Pasted?</InputLabel>
                     <Select
                       labelId="emergency-label"
-                      label="Emergency Helpline Sticker Provided?"
+                      label="Helpline Sticker Pasted?"
                       value={formData.emergency_contact_given}
                       onChange={(e) => setFormData({ ...formData, emergency_contact_given: e.target.value })}
                     >
@@ -1835,7 +1623,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
                   mb: 1.5,
                 }}
               >
-                3. Granular Multi-Component Warranty End Dates
+                Warranty Period
               </Typography>
               <Grid container spacing={2}>
                 <Grid size={{ xs: 6, sm: 3 }}>
@@ -1843,7 +1631,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
                     fullWidth
                     size="small"
                     type="number"
-                    label="Solar Modules (Yrs)"
+                    label="Solar Panels (years)"
                     value={formData.module_warranty_years}
                     onChange={(e) => {
                       const yrs = e.target.value;
@@ -1864,7 +1652,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
                     fullWidth
                     size="small"
                     type="number"
-                    label="Inverter (Yrs)"
+                    label="Inverter (years)"
                     value={formData.inverter_warranty_years}
                     onChange={(e) => {
                       const yrs = e.target.value;
@@ -1885,7 +1673,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
                     fullWidth
                     size="small"
                     type="number"
-                    label="Workmanship (Yrs)"
+                    label="Installation Work (years)"
                     value={formData.workmanship_warranty_years}
                     onChange={(e) => {
                       const yrs = e.target.value;
@@ -1906,7 +1694,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
                     fullWidth
                     size="small"
                     type="number"
-                    label="Free AMC (Yrs)"
+                    label="Free Service (years)"
                     value={formData.amc_warranty_years}
                     onChange={(e) => {
                       const yrs = e.target.value;
@@ -1938,7 +1726,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
                   mb: 1.5,
                 }}
               >
-                4. Statutory Document Pack Checklist
+                Documents Given to Customer
               </Typography>
               <Grid container spacing={1}>
                 {formData.documents_pack_checklist.map((doc) => (
@@ -1977,19 +1765,19 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
                   mb: 1.5,
                 }}
               >
-                5. Customer Acceptance Signoff & Photo Evidence
+                Customer Sign-Off
               </Typography>
               <Grid container spacing={2}>
                 <Grid size={{ xs: 12, sm: 4 }}>
                   <FormControl fullWidth size="small">
-                    <InputLabel id="cust-sig-label">Customer Signature Obtained? *</InputLabel>
+                    <InputLabel id="cust-sig-label">Customer Signed? *</InputLabel>
                     <Select
                       labelId="cust-sig-label"
-                      label="Customer Signature Obtained? *"
+                      label="Customer Signed? *"
                       value={formData.customer_signature}
                       onChange={(e) => setFormData({ ...formData, customer_signature: Number(e.target.value) })}
                     >
-                      <MenuItem value={1}>Yes (Signed Docket Acquired)</MenuItem>
+                      <MenuItem value={1}>Yes</MenuItem>
                       <MenuItem value={0}>No (Pending Signoff)</MenuItem>
                     </Select>
                   </FormControl>
@@ -1999,7 +1787,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
                   <TextField
                     fullWidth
                     size="small"
-                    label="Signatory Customer Name"
+                    label="Name of Person Who Signed"
                     value={formData.signature_signatory_name}
                     onChange={(e) => setFormData({ ...formData, signature_signatory_name: e.target.value })}
                   />
@@ -2009,7 +1797,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
                   <TextField
                     fullWidth
                     size="small"
-                    label="Signatory Phone"
+                    label="Phone Number"
                     value={formData.signature_phone}
                     onChange={(e) => setFormData({ ...formData, signature_phone: e.target.value })}
                   />
@@ -2019,7 +1807,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
                   <TextField
                     fullWidth
                     size="small"
-                    label="Scanned Signed Docket URL"
+                    label="Signed Paper (link)"
                     placeholder="https://.../docket.pdf"
                     value={formData.signed_docket_url}
                     onChange={(e) => setFormData({ ...formData, signed_docket_url: e.target.value })}
@@ -2030,7 +1818,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
                   <TextField
                     fullWidth
                     size="small"
-                    label="Handover Site Photo URL (Customer + Plant)"
+                    label="Handover Photo (link)"
                     placeholder="https://.../customer_handover.jpg"
                     value={formData.handover_photo_url}
                     onChange={(e) => setFormData({ ...formData, handover_photo_url: e.target.value })}
@@ -2038,171 +1826,14 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
                 </Grid>
 
                 {/* Customer Signature Capture (Draw or Upload) */}
-                <Grid size={{ xs: 12 }}>
-                  <SignatureCapture
-                    label="Customer Handover Signature (Draw or Upload)"
-                    value={formData.signature_data}
-                    signatoryName={formData.signature_signatory_name || project?.customer_name}
-                    onChange={(sig) => {
-                      setFormData((prev) => ({
-                        ...prev,
-                        signature_data: sig,
-                        customer_signature: sig ? 1 : prev.customer_signature,
-                      }));
-                    }}
-                    helperText="Sign with mouse/touchpad/finger on the pad or upload a photo of the signed physical docket"
-                  />
-                </Grid>
+
               </Grid>
             </Box>
 
             <Divider />
 
             {/* SECTION 6: CUSTOMER REVIEW LINK & NON-EDITABLE VERIFIED SUBMISSION */}
-            <Box>
-              <Typography
-                sx={{
-                  fontSize: "0.75rem",
-                  fontWeight: 800,
-                  color: "#111827",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.04em",
-                  mb: 1.5,
-                }}
-              >
-                6. Customer Satisfaction Review (Online Link & Verified Feedback)
-              </Typography>
 
-              {/* SHARE REVIEW LINK CARD INSIDE MODAL */}
-              <Box
-                sx={{
-                  p: 1.8,
-                  mb: 2,
-                  borderRadius: "10px",
-                  bgcolor: "#F8FAFC",
-                  border: `1px solid ${COLORS.border}`,
-                }}
-              >
-                <Typography sx={{ fontSize: "0.74rem", fontWeight: 700, color: "#111827", mb: 0.4 }}>
-                  Customer Online Review Link (Copy & Share via WhatsApp)
-                </Typography>
-                <Typography sx={{ fontSize: "0.7rem", color: "#111827", mb: 1 }}>
-                  Customer opens this link on their phone, selects stars, and writes their review. It automatically syncs here.
-                </Typography>
-                <Stack sx={{ minWidth: 0, alignItems: "stretch" }} spacing={1}>
-                  <TextField
-                    fullWidth
-                    size="small"
-                    value={reviewUrl}
-                    sx={{ minWidth: 0 }}
-                    InputProps={{
-                      readOnly: true,
-                      sx: { fontSize: "0.74rem", fontFamily: "monospace", bgcolor: "#FFFFFF", height: 36 },
-                    }}
-                  />
-                  <Button
-                    variant="outlined"
-                    size="small"
-                    onClick={handleCopyReviewLink}
-                    startIcon={<ContentCopyIcon sx={{ fontSize: 14 }} />}
-                    sx={{ fontSize: "0.72rem", fontWeight: 700, textTransform: "none", height: 36, px: 1.5, whiteSpace: "nowrap" }}
-                  >
-                    {copiedLink ? "Copied!" : "Copy Link"}
-                  </Button>
-                  <Button
-                    variant="contained"
-                    size="small"
-                    onClick={handleShareWhatsApp}
-                    startIcon={<WhatsAppIcon sx={{ fontSize: 15 }} />}
-                    sx={{
-                      fontSize: "0.72rem",
-                      fontWeight: 700,
-                      textTransform: "none",
-                      height: 36,
-                      px: 1.5,
-                      bgcolor: "#25D366",
-                      color: "#FFFFFF",
-                      "&:hover": { bgcolor: "#128C7E" },
-                      whiteSpace: "nowrap",
-                    }}
-                  >
-                    WhatsApp
-                  </Button>
-                </Stack>
-              </Box>
-
-              <Grid container spacing={2}>
-                <Grid size={{ xs: 12 }}>
-                  <Stack direction="row" spacing={1.5}  sx={{alignItems: "center", flexWrap: "wrap", gap: 1,  mb: 1 }}  >
-                    <Typography sx={{ fontSize: "0.82rem", fontWeight: 700, color: "#111827" }}>
-                      Customer Star Rating:
-                    </Typography>
-                    <Rating
-                      value={Number(formData.customer_rating) || 0}
-                      readOnly
-                      precision={1}
-                    />
-                    <Typography sx={{ fontSize: "0.82rem", fontWeight: 800, color: COLORS.secondary }}>
-                      {formData.customer_rating || 0} Star{Number(formData.customer_rating) > 1 ? "s" : ""}
-                    </Typography>
-                    <Chip
-                      icon={<LockOutlinedIcon sx={{ fontSize: "12px !important" }} />}
-                      label="Non-editable (Customer direct submission)"
-                      size="small"
-                      sx={{ fontSize: "0.65rem", fontWeight: 700, bgcolor: "#F1F5F9", color: COLORS.textMuted }}
-                    />
-                  </Stack>
-                </Grid>
-
-                <Grid size={{ xs: 12 }}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
-                    Customer Feedback / Testimonial (Non-Editable)
-                  </Typography>
-                  <TextField
-                    fullWidth
-                    multiline
-                    rows={3}
-                    placeholder="Awaiting customer review via public feedback link above..."
-                    value={formData.customer_feedback}
-                    InputProps={{
-                      readOnly: true,
-                    }}
-                    sx={{
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: "8px",
-                        bgcolor: "#F8FAFC",
-                        color: COLORS.textPrimary,
-                        fontStyle: formData.customer_feedback ? "italic" : "normal",
-                      },
-                    }}
-                  />
-                  <Typography sx={{ fontSize: "0.7rem", color: "#111827", mt: 0.5 }}>
-                    * Customer ratings and comments are submitted directly by the client to maintain compliance and authenticity.
-                  </Typography>
-                </Grid>
-
-                <Grid size={12}>
-                  <Typography sx={{ fontSize: "0.78rem", fontWeight: 700, color: "#111827", mb: 0.6 }}>
-                    Supervisor Handover Remarks (Internal Team Notes)
-                  </Typography>
-                  <TextField
-                    fullWidth
-                    multiline
-                    rows={4}
-                    placeholder="Internal audit notes, spare parts left on site, client special requests..."
-                    value={formData.remarks}
-                    onChange={(e) => setFormData({ ...formData, remarks: e.target.value })}
-                    sx={{
-                      "& .MuiOutlinedInput-root": {
-                        borderRadius: "8px",
-                        minHeight: "100px",
-                        alignItems: "flex-start",
-                      },
-                    }}
-                  />
-                </Grid>
-              </Grid>
-            </Box>
           </Stack>
         </DialogContent>
 
@@ -2226,7 +1857,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
               "&:hover": { backgroundColor: "#020617" },
             }}
           >
-            {saving ? <CircularProgress size={20} sx={{ color: "#FFF" }} /> : "Save Handover Dossier"}
+            {saving ? <CircularProgress size={20} sx={{ color: "#FFF" }} /> : "Save Handover Details"}
           </Button>
         </DialogActions>
       </Dialog>

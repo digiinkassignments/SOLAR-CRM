@@ -24,6 +24,12 @@ router.use(authMiddleware);
 router.get("/stats", projectController.getProjectStats);
 router.get("/completed-surveys", projectController.getCompletedSurveysHandler);
 router.get("/", projectController.getAllProjects);
+const procurement=require('../services/projectProcurement');
+const procurementHandler=fn=>async(req,res)=>{try{res.json({success:true,data:await fn(req)});}catch(e){res.status(e.status||500).json({message:e.status?e.message:'Could not save procurement. Please retry.'});}};
+const stockEnabled=req=>procurement.usesStock(req.db);
+router.get('/:id/procurement',procurementHandler(async req=>procurement.get(req.db,req.params.id,await stockEnabled(req))));
+router.put('/:id/procurement',allowProjectEditor,procurementHandler(async req=>procurement.save(req.db,req.params.id,req.body,req.user.id,await stockEnabled(req))));
+router.post('/:id/procurement/skip',allowProjectEditor,procurementHandler(req=>procurement.skip(req.db,req.params.id,req.user.id)));
 router.get("/:id", projectController.getProjectById);
 
 // Creation & Stage update

@@ -1,0 +1,31 @@
+const flow=require('./projectStageFlow'),ready=new WeakMap();
+const parse=v=>{try{return typeof v==='string'?JSON.parse(v):v;}catch{return null;}};
+async function ensure(db){if(!ready.has(db))ready.set(db,(async()=>{
+ await require('../models/projectModel').ensureProjectTables(db);
+ await require('./quotationEquipment').ensure(db);
+ await db.query(`CREATE TABLE IF NOT EXISTS project_procurement(project_id INT PRIMARY KEY,rows_json LONGTEXT NOT NULL,planned_installation_date DATE NULL,expected_delivery_date DATE NULL,panel_serial_numbers TEXT NULL,inverter_serial_number TEXT NULL,version INT NOT NULL DEFAULT 0,updated_by INT NULL,updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP) ENGINE=InnoDB`);
+ })().catch(e=>{ready.delete(db);throw e;}));return ready.get(db);}
+async function get(db,id,stock=false){await ensure(db);const [[project]]=await db.query('SELECT * FROM projects WHERE id=? AND is_deleted=0',[id]);if(!project)flow.fail('Project not found.',404);
+ const [[record]]=await db.query('SELECT * FROM project_procurement WHERE project_id=?',[id]);let rows=parse(record?.rows_json);
+ if(!rows){rows=[];if(project.quotation_id){const [[quote]]=await db.query('SELECT * FROM quotations WHERE id=?',[project.quotation_id]);
+ if(quote && ['Accepted','Approved','Converted'].includes(quote.status)){const bom=parse(quote.bom_lines_json)||[];rows=bom.filter(r=>r.include_in_pdf!==false&&r.quantity>0).map((r,i)=>({key:String(i),item:r.equipment,quantity:Number(r.quantity),unit:r.unit,supplier:'',expected_date:'',status:'To order',stock_item_id:null,stock_transaction_id:null}));
+ if(!rows.length){if(quote.panel_count)rows.push({key:'panels',item:[quote.panel_brand,quote.panel_model,'Solar panels'].filter(Boolean).join(' '),quantity:Number(quote.panel_count),status:'To order'});if(quote.inverter_capacity_kw)rows.push({key:'inverter',item:[quote.inverter_brand,quote.inverter_model,'Inverter'].filter(Boolean).join(' '),quantity:1,status:'To order'});}}}}
+ let items=[];if(stock){await require('../models/stockModel').getCategories(db);await require('./stockCorrections').ensure(db);const [list]=await db.query('SELECT id,item_code,name,current_stock,unit FROM stock_items WHERE is_active=1 ORDER BY name LIMIT 1000');items=list;}
+ return {...record,rows,version:record?.version||0,stock_enabled:stock,stock_items:items};}
+async function save(db,id,body,actor,stock){await ensure(db);await get(db,id,stock);const c=await db.getConnection();try{await c.beginTransaction();const [[project]]=await c.query('SELECT * FROM projects WHERE id=? AND is_deleted=0 FOR UPDATE',[id]);if(!project)flow.fail('Project not found.',404);const [[before]]=await c.query('SELECT * FROM project_procurement WHERE project_id=? FOR UPDATE',[id]);if(Number(body.version)!==Number(before?.version||0))flow.fail('Procurement changed. Reload before saving.',409);
+ const previous=parse(before?.rows_json)|| (await get(db,id,false)).rows;
+ if(!Array.isArray(body.rows)||body.rows.length!==previous.length)flow.fail('Reload the quotation checklist before saving.');
+ const rows=[];let sent=false;
+ for(let i=0;i<previous.length;i++){const old=previous[i],input=body.rows[i];if(String(input.key)!==String(old.key)||String(input.item)!==String(old.item)||Number(input.quantity)!==Number(old.quantity))flow.fail('The equipment list changed. Reload before saving.',409);if(!['To order','Ordered','Received','Sent to site'].includes(input.status))flow.fail('Choose a valid checklist status.');
+ const row={...old,supplier:String(input.supplier||'').slice(0,200),expected_date:input.expected_date||null,status:input.status,stock_item_id:old.stock_transaction_id?old.stock_item_id:stock?(input.stock_item_id||null):null};
+ if(old.stock_transaction_id){if(input.status!=='Sent to site'||Number(input.stock_item_id)!==Number(old.stock_item_id))flow.fail('Dispatched material is already recorded in stock. Use stock corrections to change it.');}
+ else if(stock&&row.status==='Sent to site'){if(!row.stock_item_id)flow.fail('Choose the stock item before sending material to site.');const issued=await require('../models/stockModel').createProjectDispatch(c,{item_id:row.stock_item_id,quantity:old.quantity,reference_id:id,reference_number:project.project_number,customer_id:project.customer_id,notes:'Procurement: '+old.item},actor);row.stock_transaction_id=issued.id;}
+ if(row.status==='Sent to site')sent=true;rows.push(row);}
+ const date=v=>{if(!v)return null;const d=require('./subsidyRules').dateOnly(v);if(!d)flow.fail('Enter a valid date.');return d;};
+ for(const row of rows)row.expected_date=date(row.expected_date);
+ await c.query(`INSERT INTO project_procurement(project_id,rows_json,planned_installation_date,expected_delivery_date,panel_serial_numbers,inverter_serial_number,updated_by,version) VALUES (?,?,?,?,?,?,?,1) ON DUPLICATE KEY UPDATE rows_json=VALUES(rows_json),planned_installation_date=VALUES(planned_installation_date),expected_delivery_date=VALUES(expected_delivery_date),panel_serial_numbers=VALUES(panel_serial_numbers),inverter_serial_number=VALUES(inverter_serial_number),updated_by=VALUES(updated_by),version=version+1`,[id,JSON.stringify(rows),date(body.planned_installation_date),date(body.expected_delivery_date),String(body.panel_serial_numbers||'').slice(0,20000),String(body.inverter_serial_number||'').slice(0,255),actor]);
+ await flow.advance(c,project,sent?'Installation In Progress':null,actor,'Procurement checklist saved.');await c.commit();return get(db,id,stock);
+ }catch(e){await c.rollback();throw e;}finally{c.release();}}
+async function skip(db,id,actor){await ensure(db);const c=await db.getConnection();try{await c.beginTransaction();const [[p]]=await c.query('SELECT * FROM projects WHERE id=? AND is_deleted=0 FOR UPDATE',[id]);if(!p)flow.fail('Project not found.',404);await flow.advance(c,p,'Installation In Progress',actor,'Procurement skipped.');await c.commit();}catch(e){await c.rollback();throw e;}finally{c.release();}}
+async function usesStock(db){const [tables]=await db.query("SHOW TABLES LIKE 'stock_items'");if(!tables.length)return false;const [[r]]=await db.query('SELECT COUNT(*) n FROM stock_items WHERE is_active=1');return Number(r.n)>0;}
+module.exports={ensure,get,save,skip,usesStock};

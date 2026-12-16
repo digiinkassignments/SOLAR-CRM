@@ -83,7 +83,7 @@ async function stage(db, project, target, actor, trackerId, note) {
 }
 async function syncLocked(db, project, tracker, actor) {
   const [[handover]] = await db.query(
-    `SELECT handover_status,handover_date FROM project_handover
+    `SELECT handover_status,handover_date,warranty_start_date FROM project_handover
     WHERE project_id=? AND is_deleted=0 LIMIT 1`,
     [project.id]
   );
@@ -126,7 +126,7 @@ async function syncLocked(db, project, tracker, actor) {
       credited ? tracker.utr_number : null,
       credited ? tracker.credited_by : null,
       credited ? tracker.credited_at : null,
-      handedOver ? handover.handover_date : null,
+      handedOver ? (handover.warranty_start_date || handover.handover_date) : null,
       project.id,
     ]
   );
@@ -134,7 +134,7 @@ async function syncLocked(db, project, tracker, actor) {
   // Handover is independent of the subsidy claim, but it never skips unfinished engineering work.
   if (rules.PROJECT_STAGES.indexOf(project.stage) < rules.PROJECT_STAGES.indexOf('Commissioning'))
     return;
-  if (project.stage === 'Commissioning')
+  if (['Commissioning','Final Check','Handover'].includes(project.stage))
     await stage(db, project, 'Handover Done', actor, tracker?.id, 'Customer handover completed.');
   if (tracker?.reopened && !credited) {
     await stage(
@@ -465,8 +465,7 @@ async function assertHandover(db, projectId, draft) {
     'SELECT stage,total_cost,amount_received FROM projects WHERE id=? AND is_deleted=0',
     [projectId]
   );
-  if (!project || rules.PROJECT_STAGES.indexOf(project.stage) < 5)
-    throw rules.invalid('Complete commissioning before customer handover.');
+  if (!project)throw rules.invalid('Project not found.',404);
   const [[saved]] = await db.query(
     'SELECT * FROM project_handover WHERE project_id=? AND is_deleted=0 LIMIT 1',
     [projectId]
@@ -478,30 +477,13 @@ async function assertHandover(db, projectId, draft) {
     draft?.contract_value != null ? Number(draft.contract_value) : Number(project.total_cost);
   const received =
     draft?.amount_paid != null ? Number(draft.amount_paid) : Number(project.amount_received);
-  if (
-    !Number.isFinite(contract) ||
-    !Number.isFinite(received) ||
-    !(contract > 0) ||
-    received < contract
-  )
-    throw rules.invalid(
-      'Handover requires a contract amount and cleared customer payment. Subsidy is excluded.'
-    );
-  if (
-    !rules.dateOnly(handover.handover_date) ||
-    handover.training_completed !== 'Completed' ||
-    handover.app_demo_completed !== 'Completed' ||
-    ![true, 1, '1'].includes(handover.customer_signature)
-  )
-    throw rules.invalid(
-      'Complete customer training, app onboarding, signature and handover date first.'
-    );
-  const [[inspection]] = await db.query(
-    'SELECT inspection_status FROM project_final_inspection WHERE project_id=? AND is_deleted=0 LIMIT 1',
-    [projectId]
-  );
-  if (inspection?.inspection_status !== 'Approved')
-    throw rules.invalid('Final inspection must be approved before handover.');
+  const missing=[];
+  if(!Number.isFinite(contract)||!Number.isFinite(received)||!(contract>0))missing.push('contract amount and full payment');
+  else if(received<contract)missing.push(`full payment (Rs. ${(contract-received).toLocaleString('en-IN')})`);
+  if(handover.training_completed !== 'Completed')missing.push('plant training');
+  if(handover.app_demo_completed !== 'Completed')missing.push('app demo');
+  if(missing.length)throw rules.invalid('Still pending: '+missing.join(', ')+'.');
+
 }
 module.exports = {
   save,

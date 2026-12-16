@@ -1,6 +1,8 @@
 // models/finalInspectionModel.js
 
+const preparedStageConnections = new WeakSet();
 const ensureFinalInspectionTable = async (db) => {
+  if (preparedStageConnections.has(db)) return;
   await db.query(`
     CREATE TABLE IF NOT EXISTS project_final_inspection (
       id INT AUTO_INCREMENT PRIMARY KEY,
@@ -214,6 +216,7 @@ const updateFinalInspection = async (db, projectId, data) => {
 };
 
 module.exports = {
+  markPrepared: db => preparedStageConnections.add(db),
   ensureFinalInspectionTable,
   getFinalInspection,
   createFinalInspection,

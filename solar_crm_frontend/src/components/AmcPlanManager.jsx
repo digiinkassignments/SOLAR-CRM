@@ -30,9 +30,9 @@ export default function AmcPlanManager({ onChanged }) {
   }
   const field = key => ({ value: form[key], onChange: e => setForm({ ...form, [key]: e.target.value }) });
   return <>
-    <Button variant="outlined" startIcon={<EditOutlinedIcon />} onClick={() => { setOpen(true); setForm(null); load(); }} sx={{ textTransform: 'none', whiteSpace: 'normal', flexShrink: 0 }}>{canEdit ? 'Edit AMC Plans' : 'View AMC Plans'}</Button>
+    <Button variant="outlined" startIcon={<EditOutlinedIcon />} onClick={() => { setOpen(true); setForm(null); load(); }} sx={{ textTransform: 'none', whiteSpace: 'normal', flexShrink: 0 }}>{canEdit ? 'Edit Service Plans' : 'View Service Plans'}</Button>
     <Dialog open={open} onClose={() => { if (!saving) setOpen(false); }} fullWidth maxWidth="md">
-      <DialogTitle>Company AMC plans</DialogTitle>
+      <DialogTitle>Company Service plans</DialogTitle>
       <DialogContent dividers>
         <Typography color="text.secondary" sx={{ mb: 2 }}>Create the plans your company offers. No plan is selected automatically. Changes apply to future selections; saved project contracts retain their agreed terms.</Typography>
         {error && <Alert severity="error" sx={{ mb: 2 }}>{error} {!form && <Button onClick={load}>Retry</Button>}</Alert>}
@@ -51,7 +51,7 @@ export default function AmcPlanManager({ onChanged }) {
           </Stack>
         </Box> : loading ? <CircularProgress size={24} /> : <Stack spacing={1.5}>
           {canEdit && <Button startIcon={<AddIcon />} variant="contained" onClick={() => { setError(''); setForm(blank()); }} sx={{ alignSelf: 'flex-start' }}>Create AMC plan</Button>}
-          {!plans.length && !error && <Alert severity="info">No company AMC plans yet. {canEdit ? 'Create your first plan to make it available in Warranty & AMC.' : 'Ask your company administrator to create plans.'}</Alert>}
+          {!plans.length && !error && <Alert severity="info">No company Service plans yet. {canEdit ? 'Create your first plan to make it available in Warranty & AMC.' : 'Ask your company administrator to create plans.'}</Alert>}
           {plans.map(plan => <Box key={plan.id} sx={{ border: '1px solid', borderColor: 'divider', borderRadius: 2, p: 2 }}>
             <Stack direction="row" useFlexGap flexWrap="wrap" spacing={1} alignItems="center">
               <Typography fontWeight={700} sx={{ flex: 1, overflowWrap: 'anywhere' }}>{plan.name}</Typography>

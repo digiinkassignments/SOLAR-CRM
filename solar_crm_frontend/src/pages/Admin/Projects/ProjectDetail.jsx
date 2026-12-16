@@ -1,3 +1,4 @@
+import Procurement from './tabs/Procurement';
 import { uiColors } from '../../../theme/tokens';
 import { portalRole, workspacePrefix } from '../../../utils/portalRoles';
 import { useState, useEffect, useCallback } from "react";
@@ -164,6 +165,8 @@ export default function ProjectDetail() {
   useEffect(() => {
     fetchProjectDetails();
   }, [fetchProjectDetails]);
+
+  useEffect(()=>{window.addEventListener('project-details-changed',fetchProjectDetails);return()=>window.removeEventListener('project-details-changed',fetchProjectDetails);},[fetchProjectDetails]);
 
   // Current stage index in 10-stage lifecycle
   const currentStageIndex = project ? getStageIndex(project.stage) : 0;
@@ -504,7 +507,7 @@ export default function ProjectDetail() {
             </Stack>
           </Box>
           <Box sx={{ mt: 3, pt: 2, borderTop: "1px solid", borderColor: "divider", display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr", xl: "2fr 1fr 1fr 1fr" }, gap: 2 }}>
-            <Box><Typography variant="caption">Current milestone</Typography><Typography  sx={{fontWeight: 700,  mt: 0.5 }}>{project.stage}</Typography><LinearProgress variant="determinate" value={progressPct} aria-label="Project workflow progress" sx={{ mt: 1, maxWidth: 260, bgcolor: "#F1F5F9", "& .MuiLinearProgress-bar": { bgcolor: "#F59E0B" } }} /></Box>
+            <Box><Typography variant="caption">Current milestone</Typography><Typography  sx={{fontWeight: 700,  mt: 0.5 }}>{getStageConfig(project.stage).label}</Typography><LinearProgress variant="determinate" value={progressPct} aria-label="Project workflow progress" sx={{ mt: 1, maxWidth: 260, bgcolor: "#F1F5F9", "& .MuiLinearProgress-bar": { bgcolor: "#F59E0B" } }} /></Box>
             <Box><Typography variant="caption">System size</Typography><Typography  sx={{fontWeight: 700,  mt: 0.5 }}>{Number(project.system_capacity_kw || 0).toFixed(2)} kW</Typography></Box>
             <Box><Typography variant="caption">Project owner</Typography><Typography  sx={{fontWeight: 600,  mt: 0.5 }}>{project.assigned_to_name || "Unassigned"}</Typography></Box>
             <Box><Typography variant="caption">Last stage update</Typography><Typography variant="body2" sx={{ mt: 0.5 }}>{formatDate(project.stage_updated_at || project.updated_at)}</Typography></Box>
@@ -545,7 +548,7 @@ export default function ProjectDetail() {
           <Box sx={{ borderBottom: 1, borderColor: "divider", px: 2, pt: 0.5, backgroundColor: "#FFFFFF" }}>
             <Tabs
               value={activeTab}
-              onChange={(e, val) => setActiveTab(val)}
+              onChange={(e, val) => {setActiveTab(val);fetchProjectDetails();}}
               variant="scrollable"
               scrollButtons="auto"
               allowScrollButtonsMobile
@@ -562,22 +565,23 @@ export default function ProjectDetail() {
                 "& .MuiTabs-indicator": { backgroundColor: COLORS.primary, height: 3 },
               }}
             >
-              <Tab label="Overview & Stages" iconPosition="start" />
-              <Tab label="Stage History" iconPosition="start" />
-              <Tab
-                label="Pre-Install Inspection"
+              <Tab value={0} label="Overview" iconPosition="start" />
+              <Tab value={1} label="History" iconPosition="start" />
+              <Tab value={2}
+                label="Site Check"
                 icon={<ChecklistIcon sx={{ fontSize: "1.1rem" }} />}
                 iconPosition="start"
               />
-              <Tab
-                label="Installation Progress"
+              <Tab value={8} label="Procurement" iconPosition="start" />
+              <Tab value={3}
+                label="Installation"
                 icon={<ConstructionIcon sx={{ fontSize: "1.1rem" }} />}
                 iconPosition="start"
               />
-              <Tab icon={<ElectricBoltIcon />} label="Commissioning" iconPosition="start" />
-              <Tab icon={<FactCheckIcon />} label="Final Inspection" iconPosition="start" />
-              <Tab icon={<HandshakeIcon />} label="Customer Handover" iconPosition="start" />
-              <Tab icon={<VerifiedIcon />} label="Warranty & AMC" iconPosition="start" />
+              <Tab value={4} icon={<ElectricBoltIcon />} label="Start-Up" iconPosition="start" />
+              <Tab value={5} icon={<FactCheckIcon />} label="Final Check" iconPosition="start" />
+              <Tab value={6} icon={<HandshakeIcon />} label="Handover" iconPosition="start" />
+              <Tab value={7} icon={<VerifiedIcon />} label="Warranty and Service" iconPosition="start" />
             </Tabs>
           </Box>
         </Paper>
@@ -842,7 +846,7 @@ export default function ProjectDetail() {
                 <Box sx={{ mb: 2.5 }}>
                   <Box sx={{ display: "flex", justifyContent: "space-between", mb: 0.5 }}>
                     <Typography sx={{ fontSize: "0.72rem", fontWeight: 700, color: "#111827" }}>
-                      Stage {currentStageIndex + 1} of 10: {stageConfig.label}
+                      Stage {currentStageIndex + 1} of {STAGES.length}: {stageConfig.label}
                     </Typography>
                     <Typography sx={{ fontSize: "0.72rem", fontWeight: 800, color: stageConfig.color }}>
                       {progressPct}% of workflow
@@ -873,7 +877,7 @@ export default function ProjectDetail() {
                     const nextStageCandidate = index + 1 < STAGES.length ? STAGES[index + 1] : null;
 
                     const matchingLog = project.stage_logs?.find(
-                      (l) => l.to_stage === stageName
+                      (l) => l.to_stage === stageName && l.from_stage !== l.to_stage
                     );
 
                     return (
@@ -934,7 +938,7 @@ export default function ProjectDetail() {
                                     : COLORS.textPrimary,
                                 }}
                               >
-                                {index + 1}. {stageName}
+                                {index + 1}. {getStageConfig(stageName).label}
                                 {isSkipped && <Chip size="small" label="Not applicable · Skipped" sx={{ ml: 1 }} />}
                                 {['Subsidy Applied','Subsidy Received'].includes(stageName) && <Chip size="small" sx={{ ml: 1 }} label="Auto-synced from Subsidy Tracker" />}
                               </Typography>
@@ -1041,7 +1045,7 @@ export default function ProjectDetail() {
                         <Typography sx={{ fontSize: "0.82rem", fontWeight: 700 }}>
                           {log.from_stage ? `${log.from_stage} → ` : ""}
                           <Box component="span" sx={{ color: "#2563EB" }}>
-                            {log.to_stage}
+                            {getStageConfig(log.to_stage).label}
                           </Box>
                         </Typography>
                       </Stack>
@@ -1073,6 +1077,7 @@ export default function ProjectDetail() {
           </Box>
         )}
 
+        {activeTab === 8 && <Procurement project={project} readOnly={!canEdit} onSaved={fetchProjectDetails}/>}
         {/* TAB 3: INSTALLATION PROGRESS */}
         {activeTab === 3 && (
           <Box sx={{ mt: 1 }}>
@@ -1208,7 +1213,7 @@ export default function ProjectDetail() {
                   mb: 0.8,
                 }}
               >
-                Remarks / Stage Transition Audit Notes
+                Notes (optional)
               </Typography>
               <TextField
                 fullWidth

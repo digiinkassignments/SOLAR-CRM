@@ -412,7 +412,7 @@ export default function ProjectsList() {
               slotProps={{ input: { startAdornment: <InputAdornment position="start"><SearchIcon fontSize="small" /></InputAdornment> } }} />
             <TextField select label="Project stage" size="small" value={selectedStage} onChange={e => { setSelectedStage(e.target.value); setPage(0); }} sx={{ flex: "1 1 220px", minWidth: 0 }}>
               <MenuItem value="All">All stages</MenuItem>
-              {STAGES.map(stage => <MenuItem key={stage} value={stage}>{stage}</MenuItem>)}
+              {STAGES.map(stage => <MenuItem key={stage} value={stage}>{getStageConfig(stage).label}</MenuItem>)}
             </TextField>
             <Button type="submit" variant="outlined">Search</Button>
             {hasActiveFilters && <Button onClick={handleClearFilters}>Clear filters</Button>}
@@ -805,7 +805,7 @@ export default function ProjectsList() {
                     >
                       {STAGES.map((stg, i) => (
                         <MenuItem key={stg} value={stg} disabled={i >= 6}>
-                          {i + 1}. {stg}
+                          {i + 1}. {getStageConfig(stg).label}
                         </MenuItem>
                       ))}
                     </TextField>

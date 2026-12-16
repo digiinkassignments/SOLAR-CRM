@@ -35,7 +35,7 @@ async function warrantySelection(db, body, existing) {
     return data;
   }
   if (body.amc_plan_id === '' || body.amc_plan_id === null) {
-    if (existing?.amc_plan_id || body.amc_plan) throw Object.assign(new Error('Select an active company AMC plan, or keep the existing contract.'), { status: 400 });
+    data.amc_plan_id=null;data.amc_plan_snapshot=null;data.amc_plan=null;data.visit_frequency=null;
     return data;
   }
   const id = Number(body.amc_plan_id);
@@ -54,4 +54,4 @@ async function warrantySelection(db, body, existing) {
   data.amc_plan_snapshot = { id, name: plan.name, coverage: plan.coverage, exclusions: plan.exclusions || '', annual_amount: Number(plan.annual_amount), visit_frequency: plan.visit_frequency, term_months: plan.term_months, version: plan.version };
   return data;
 }
-module.exports = { ensure, validate, warrantySelection, frequencies };
+module.exports = { markPrepared: db=>ready.set(db,Promise.resolve()), ensure, validate, warrantySelection, frequencies };
