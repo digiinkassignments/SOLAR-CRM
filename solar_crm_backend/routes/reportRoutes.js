@@ -387,7 +387,7 @@ router.get("/field-operations", verifyToken, async (req, res) => {
     let handoverMap = {};
 
     try {
-      const [rows] = await db.query(`SELECT project_id, status FROM project_inspections WHERE is_deleted = 0`);
+      const [rows] = await db.query(`SELECT project_id, overall_status AS status FROM project_inspections WHERE is_deleted = 0`);
       rows.forEach(r => { inspectionsMap[r.project_id] = r.status; });
     } catch (e) {}
 
@@ -409,7 +409,7 @@ router.get("/field-operations", verifyToken, async (req, res) => {
         FROM project_commissioning
         WHERE is_deleted = 0
       `);
-      rows.forEach(r => { commissioningMap[r.project_id] = r.overall_status || "Pass"; });
+      rows.forEach(r => { commissioningMap[r.project_id] = r.overall_status || "Not recorded"; });
     } catch (e) {}
 
     try {
@@ -444,30 +444,28 @@ router.get("/field-operations", verifyToken, async (req, res) => {
     };
 
     const rows = projects.map(p => {
-      const inspStatus = inspectionsMap[p.id] || (p.stage === "Pre-Install Inspection" ? "In Progress" : p.stage !== "Order Closed" && p.stage !== "Site Survey" ? "Completed" : "Pending");
+      const inspStatus = inspectionsMap[p.id] || "Not recorded";
       if (inspStatus === "Completed" || inspStatus === "Approved") inspectionsDone++;
 
       const log = logsMap[p.id];
-      let currentPhase = log?.phase || (p.stage === "Installation in Progress" ? "Mounting Structure" : null);
-      let installPercent = log ? Number(log.progress_percent) || 0 : p.stage === "Installation in Progress" ? 45 : (p.stage === "Testing & Commissioning" || p.stage === "Final Inspection" || p.stage === "Customer Handover" || p.stage === "Handover Done" || p.stage === "Warranty Period") ? 100 : 0;
+      let currentPhase = log?.phase || null;
+      let installPercent = log ? Number(log.progress_percent) || 0 : null;
 
-      if (p.stage === "Installation in Progress") {
+      if (["Installation in Progress", "Installation In Progress"].includes(p.stage)) {
         installationsActive++;
         if (currentPhase && phaseCounts[currentPhase] !== undefined) {
           phaseCounts[currentPhase]++;
-        } else {
-          phaseCounts["Mounting Structure"]++;
         }
       }
 
-      const commResult = commissioningMap[p.id] || (p.stage === "Testing & Commissioning" ? "Pending Test" : (p.stage === "Final Inspection" || p.stage === "Customer Handover" || p.stage === "Handover Done" || p.stage === "Warranty Period") ? "Pass" : "Not Started");
+      const commResult = commissioningMap[p.id] || "Not recorded";
       if (commResult === "Pending Test" || (p.stage === "Testing & Commissioning" && commResult !== "Pass")) {
         commissioningPending++;
       }
 
-      const finalInsp = finalInspectionMap[p.id] || (p.stage === "Final Inspection" ? "In Review" : (p.stage === "Customer Handover" || p.stage === "Handover Done" || p.stage === "Warranty Period") ? "Cleared" : "Pending");
+      const finalInsp = finalInspectionMap[p.id] || "Not recorded";
 
-      const hoStatus = handoverMap[p.id] || (p.stage === "Handover Done" || p.stage === "Warranty Period" ? "Signed" : p.stage === "Customer Handover" ? "In Progress" : "Pending");
+      const hoStatus = handoverMap[p.id] || "Not recorded";
       if (hoStatus === "Signed") {
         handoversComplete++;
       }

@@ -1,4 +1,9 @@
 // models/installationLogModel.js
+// mysql2 returns DATE columns as local Date objects. Preserve that calendar date
+// when a partial edit merges the saved row instead of slicing Date.toString().
+const dateOnly = value => value instanceof Date
+  ? `${value.getFullYear()}-${String(value.getMonth()+1).padStart(2,'0')}-${String(value.getDate()).padStart(2,'0')}`
+  : String(value).substring(0,10);
 
 const preparedStageConnections = new WeakSet();
 const ensureInstallationLogsTable = async (db) => {
@@ -188,7 +193,7 @@ const createLog = async (db, projectId, data, userId) => {
   const isSignoff = data.supervisor_signoff ? 1 : 0;
   const signoffTime = isSignoff ? toMysqlDatetime(data.supervisor_signoff_time || new Date()) : null;
   const cleanLogDate = data.log_date
-    ? String(data.log_date).substring(0, 10)
+    ? dateOnly(data.log_date)
     : new Date().toISOString().substring(0, 10);
 
   const [result] = await db.query(
@@ -248,7 +253,7 @@ const updateLog = async (db, logId, projectId, data) => {
   const isSignoff = data.supervisor_signoff ? 1 : 0;
   const signoffTime = isSignoff ? toMysqlDatetime(data.supervisor_signoff_time || new Date()) : null;
   const cleanLogDate = data.log_date
-    ? String(data.log_date).substring(0, 10)
+    ? dateOnly(data.log_date)
     : new Date().toISOString().substring(0, 10);
 
   await db.query(

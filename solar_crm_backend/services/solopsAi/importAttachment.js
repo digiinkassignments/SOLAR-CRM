@@ -1,0 +1,7 @@
+'use strict';
+const policy=require('./policy');
+const fields={customer_name:{type:'string',minLength:1,maxLength:150},mobile_number:{type:'string',minLength:10,maxLength:20},alternate_number:{type:'string',maxLength:20},email:{type:'string',maxLength:150},address:{type:'string',maxLength:500},city:{type:'string',maxLength:100},state:{type:'string',maxLength:100},pincode:{type:'string',maxLength:10},solar_requirement:{type:'string',enum:['Residential','Commercial','Industrial']},required_kw:{type:'number',minimum:0,maximum:100000},remark:{type:'string',maxLength:1500},lead_source:{type:'string',maxLength:100},assigned_to:{type:'integer',minimum:1,maximum:2147483647},next_action:{type:'string',maxLength:255},next_follow_up_date:{type:'string',pattern:'^\\d{4}-\\d{2}-\\d{2}$'},next_follow_up_time:{type:'string',pattern:'^([01]\\d|2[0-3]):[0-5]\\d$'}};
+const schema={type:'object',properties:{leads:{type:'array',minItems:1,maxItems:100,items:{type:'object',properties:fields,required:['customer_name','mobile_number'],additionalProperties:false}}},required:['leads'],additionalProperties:false};
+function validate(body){policy.validate(schema,body);if(!body.leads.length)policy.fail('Select 1–100 lead rows.');return body.leads;}
+async function preview(req){if(![1,2].includes(Number(req.user.role_id)))policy.fail('Only administrators and managers can import leads.',403);const rows=validate(req.body);return require('../duplicateImport').preview(req.db,rows,req.user);}
+module.exports={fields,schema,validate,preview};

@@ -1069,10 +1069,11 @@ const getAlerts = async (db = defaultDb, filters = {}) => {
 
 const resolveAlert = async (db = defaultDb, alertId, userId) => {
   await ensureStockTables(db);
-  await db.query(
+  const [result] = await db.query(
     "UPDATE stock_alerts SET is_resolved = 1, resolved_at = NOW(), resolved_by = ? WHERE id = ?",
     [userId || null, alertId]
   );
+  if (!result.affectedRows) throw Object.assign(new Error('Stock alert not found.'), { status: 404 });
   return true;
 };
 

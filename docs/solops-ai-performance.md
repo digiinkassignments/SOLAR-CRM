@@ -1,0 +1,13 @@
+# SolOps AI performance evidence
+
+18 December continuation: an isolated actual-HTTP benchmark recorded 40 ordinary lead reads with AI disabled (p50 18.42 ms, p95 21.92 ms), 40 with AI enabled but idle (p50 10.57 ms, p95 14.30 ms), and 20 ordinary reads alongside 20 AI adapter reads on an eight-connection pool (p50 206.99 ms, p95 210.23 ms). Zero errors and no additional business rows were observed. Provider latency is excluded; tenant/session fixture middleware is used, with real-session tests separate. Ordered warm-cache samples do not establish that AI improves latency, and these are not production SLOs. Evidence: `.tmp/solops-ai/local-performance.json`.
+
+The current approved schema check covers 155 business declarations plus workflow/pending-form helpers, with 95,559 business-schema bytes. Compatibility requests reporting zero input tokens are not useful cost measurements. Representative live multi-turn cost, sustained concurrency, provider quota and normal-CRM load acceptance remain open. One loaded local run timed out during a FIFO write and correctly became uncertain; it was not replayed.
+
+17 December 2026. A single successful synthetic dependent-workflow provider call measured 3,274 ms, 74,253 declaration bytes, 129 declarations (127 business tools plus chart/workflow helpers), 22,113 reported input tokens and 249 output tokens. This is one provider-call sample, not user-journey p50/p95, a throughput benchmark or a cost forecast. Evidence: `.tmp/solops-ai/live-provider-measurements.json`.
+
+Current role/category/plan authorization already filters declarations. No intent-based pruning was introduced without a measured reliable discovery path; missing tools must not be hidden to improve token counts. Broad administrator declarations remain large. Comparative before/after intent-discovery performance and selection accuracy remain open acceptance work.
+
+Retries in synthetic acceptance are bounded to three attempts with 2.5/8-second backoff on 429/503; production does not silently retry uncertain business writes or substitute another model. Original 17 provider-blocked cases passed on paced retry. This is recovery evidence, not proof of production availability or quota capacity.
+
+Current guards allow two simultaneous company AI requests and eight global active requests; workflow advancement also holds one advisory-lock connection. Database pool pressure under realistic concurrent multi-turn use is not yet benchmarked. Quotas, bounded response sizes, 25-second provider request timeout and cancellation remain enforced. AI-disabled behavior and lazy web panel loading have focused tests; no representative normal-CRM latency distribution has been collected.

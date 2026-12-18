@@ -206,11 +206,7 @@ const createPurchaseOrder = async (db = defaultDb, data, created_by = null) => {
   if (data.total_amount !== undefined && data.total_amount !== null) {
     totalAmount = parseFloat(data.total_amount) || 0.0;
   } else if (Array.isArray(data.items)) {
-    totalAmount = data.items.reduce((sum, item) => {
-      const qty = parseFloat(item.quantity || item.qty) || 0;
-      const rate = parseFloat(item.unit_price || item.rate || item.price) || 0;
-      return sum + qty * rate;
-    }, 0);
+    totalAmount = require('../services/procurementTotals')(data.items);
   }
 
   const initialStatus = data.status || "Draft";

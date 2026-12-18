@@ -1,3 +1,4 @@
+import SolopsAiLauncher from '../components/SolopsAi/Launcher';
 import { PwaBackButton } from "../components/PwaExperience";
 import CalendarShortcut from "../components/CalendarShortcut";
 import ReminderInbox from "../components/ReminderInbox";
@@ -132,7 +133,7 @@ export default function EngineerNavbar({
         {/* RIGHT ACTIONS */}
         <GlobalSearch />
         <Box sx={{ display: "flex", alignItems: "center", gap: 1, flexShrink: 0 }}>
-          <CalendarShortcut /><ReminderInbox />
+          <CalendarShortcut /><SolopsAiLauncher /><ReminderInbox />
             <Tooltip title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}>
             <IconButton onClick={toggleFullscreen} sx={{ display:{xs:"none",sm:document.documentElement.requestFullscreen?"inline-flex":"none"}, color: "#64748B" }}>
               {isFullscreen ? <FullscreenExitIcon /> : <FullscreenIcon />}

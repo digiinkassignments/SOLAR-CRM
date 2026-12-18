@@ -865,7 +865,7 @@ const sendQuotationEmail = async (req, res) => {
       `,
     });
 
-    if (quotation.lead_id) await require('../services/leadActivityEvents').safe(db,{key:'quotation:email:'+quotation.id+':'+require('crypto').randomUUID(),leadId:quotation.lead_id,type:'Quotation Sent',actorId:req.user.id,text:`Quotation ${quotation.quotation_number} email accepted by the configured mail server.`,relatedType:'quotation',relatedId:quotation.id,metadata:{channel:'email'}});
+    if (quotation.lead_id) await require('../services/leadActivityEvents').safe(pool,{key:'quotation:email:'+quotation.id+':'+require('crypto').randomUUID(),leadId:quotation.lead_id,type:'Quotation Sent',actorId:req.user.id,text:`Quotation ${quotation.quotation_number} email accepted by the configured mail server.`,relatedType:'quotation',relatedId:quotation.id,metadata:{channel:'email'}});
     return res.json({ success: true, message: `Quotation sent to ${requestedRecipient}.` });
   } catch (err) {
     console.error("sendQuotationEmail error:", err.code || err.message);

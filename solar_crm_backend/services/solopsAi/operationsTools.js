@@ -1,0 +1,14 @@
+'use strict';
+module.exports=({add,write,S,N,ID,E,DATE,AM,object,array})=>{
+ const statuses=E('Draft','Sent','Confirmed','Partial Delivery','Delivered','Cancelled');
+ add('purchase_orders','Find purchase orders using existing project scope and bounded pagination.','projects','GET','/api/procurement',{project_id:ID,status:statuses,search:S(100),page:{type:'integer',minimum:1,maximum:100},limit:{type:'integer',minimum:1,maximum:25}},[],{roles:AM});
+ add('purchase_order_get','Read an actual purchase order, its items, vendor and linked project. Manager project scope is enforced before reading.','projects','GET','/api/procurement/:id',{},[],{roles:AM});
+ add('purchase_order_summary','Read procurement totals calculated by the existing purchase-order service.','projects','GET','/api/procurement/stats',{},[],{roles:AM});
+ const details={id:ID,operation:E('create','update'),project_id:ID,vendor_name:S(150),vendor_phone:S(20),vendor_email:S(150),items:array(object({name:S(200),description:S(500),quantity:N(.01,1000000),unit_price:N(0,100000000),unit:S(30)},['name','quantity','unit_price']),50),expected_delivery_date:DATE,notes:S(2000)};
+ const body=Object.keys(details).filter(k=>!['id','operation'].includes(k));
+ write('purchase_order_save','Create a draft purchase order or edit its explicitly supplied vendor/items/planning details. Totals come from the existing service; delivery and status use a separate confirmed operation.','projects','POST','/api/procurement',details,['operation'],{roles:AM,variantArgument:'operation',variants:{create:{method:'POST',path:'/api/procurement',body,fixed:{status:'Draft'}},update:{method:'PUT',path:'/api/procurement/:id',body}},requiredByVariant:{create:['project_id','vendor_name','items'],update:['id']},snapshot:'purchase_order_get',snapshotWhen:{operation:'update'}});
+ write('purchase_order_status','Set an explicitly requested purchase-order state. Delivered or partially delivered must reflect actual received goods; this does not automatically create stock receipts.','projects','PUT','/api/procurement/:id/status',{status:statuses,actual_delivery_date:DATE},['status'],{roles:AM,snapshot:'purchase_order_get',attestation:true});
+ const reports=['overview','analytics','projects','financials','field-operations','warranty-amc','engineers'];
+ const variants=Object.fromEntries(reports.map(report=>[report,{method:'GET',path:'/api/reports/'+report,query:['from','to','start_date','end_date']}]));
+ add('business_report','Retrieve an existing executive, sales analytics, project, financial, field operations, warranty or engineer report. Use report_query for custom field aggregations. These are actual CRM calculations, not model estimates.','reports','GET','/api/reports/overview',{report:E(...reports),from:DATE,to:DATE,start_date:DATE,end_date:DATE},['report'],{roles:AM,feature:'has_reports',variantArgument:'report',variants});
+};

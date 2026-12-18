@@ -47,6 +47,9 @@ app.post('/api/auth/refresh/logout', require('./services/sessionSecurity').origi
 app.post('/api/auth/refresh', require('./services/sessionSecurity').originGuard, (req,res,next)=>require('./services/sessionSecurity').refresh(req,res).catch(next));
 app.use('/api/announcements/public', require('./routes/announcementPublicRoutes'));
 app.use(require('./middleware/sessionGuard'));
+// Tenant-level AI owns its entry guard; each business tool re-enters the existing
+// authenticated API including portal, manager, engineer and record-level guards.
+app.use('/api/solops-ai', require('./routes/solopsAiRoutes'));
 app.use(async(req,res,next)=>{try{if(req.captureAuditBefore)await req.captureAuditBefore();next();}catch(e){next(e);}});
 app.use('/api/audit', require('./routes/auditRoutes'));
 app.use('/api/auth/sessions', require('./routes/sessionRoutes'));
@@ -90,7 +93,9 @@ app.use('/api/profile', profileRoutes);
 app.use('/api/settings', settingsRoutes);
 app.use('/api/announcements', require('./routes/announcementRoutes'));
 app.use('/api/integrations', require('./routes/integrationRoutes'));
-app.use('/api/solar-chatbot', require('./routes/solarChatbotRoutes'));
+// Historical simulations remain owner-private via /solops-ai/legacy-history.
+// Retired mutation/provider routes must not bypass the new access/usage policy.
+app.use('/api/solar-chatbot', (_req,res)=>res.status(410).json({success:false,message:'Open SolOps AI from the navbar. Previous simulations remain in your private Archive.'}));
 // Assistant is disabled globally; do not load provider routes or make AI calls.
 app.use('/api/assistant', (_req, res) => res.status(410).json({ message: 'CRM AI assistant is disabled.' }));
 app.use('/api/leads', leadRoutes);

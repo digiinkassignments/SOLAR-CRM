@@ -37,7 +37,10 @@ async function build(db, params = {}) {
   const byEngineer = Object.fromEntries(logs.map(l => [l.created_by, l]));
   const engineerScorecard = engineers.map(e => ({ ...e, logs_count:Number(byEngineer[e.id]?.logs_count||0), hours_logged:Number(byEngineer[e.id]?.hours_logged||0), last_log_date:byEngineer[e.id]?.last_log_date||null, idle:Number(e.active_projects)>0 && !byEngineer[e.id] }));
   const subsidy = await safe(db, `SELECT portal_status,COUNT(*) count,COALESCE(SUM(expected_subsidy),0) pending_amount FROM subsidy_applications s JOIN projects p ON p.id=s.project_id AND p.is_deleted=0 WHERE COALESCE(p.subsidy_applicable,1)=1 GROUP BY portal_status`, []);
-  const invoices = await safe(db, `SELECT i.id,i.invoice_number,i.customer_name,i.gross_total AS total_amount,i.amount_paid AS paid_amount,i.due_date FROM invoices i WHERE i.is_deleted=0 AND COALESCE(i.is_test,0)=0${managerScope.linked(db,'i.lead_id')}`, []);
+  const [invoiceColumns] = await db.query('SHOW COLUMNS FROM invoices');
+  const invoiceNames = new Set(invoiceColumns.map(c=>c.Field));
+  const invoiceVisible = [invoiceNames.has('is_deleted')?'COALESCE(i.is_deleted,0)=0':'1=1',invoiceNames.has('is_test')?'COALESCE(i.is_test,0)=0':'1=1'].join(' AND ');
+  const invoices = await safe(db, `SELECT i.id,i.invoice_number,i.customer_name,i.gross_total AS total_amount,i.amount_paid AS paid_amount,i.due_date FROM invoices i WHERE ${invoiceVisible}${managerScope.linked(db,'i.lead_id')}`, []);
   const overdueInvoices = invoices.filter(i => Number(i.total_amount || 0) > Number(i.paid_amount || 0) && i.due_date && new Date(i.due_date).getTime() < now.getTime());
   const delayed = stageAgeing.filter(p => p.delayed).sort((a,b)=>b.age_days-a.age_days).slice(0,10);
   const insights = [];

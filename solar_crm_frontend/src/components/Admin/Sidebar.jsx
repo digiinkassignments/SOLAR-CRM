@@ -116,7 +116,7 @@ const Sidebar = ({ mobileOpen, handleDrawerToggle, collapsed = false, sidebarWid
     { title: "Reports", icon: <AssessmentOutlinedIcon />, path: "/reports", featureKey: "feature_reports", requiredPermission: "reports:view" },
     ...(Number(user?.role_id) === 1 && !isManager && !portal ? [{ title: "Login & Sessions", icon: <DevicesOutlinedIcon />, path: "/login-sessions", featureKey: null, requiredPermission: null }] : []),
     ...(Number(user?.role_id) === 1 && !isManager && !portal ? [{ title: "Audit activity", icon: <HistoryOutlinedIcon />, path: "/audit", featureKey: null, requiredPermission: null }] : []),
-    ...([1,2].includes(Number(user?.role_id)) && !portal ? [{title:"AI Chatbot",icon:<ChatBubbleOutlineIcon />,path:"/ai-chatbot",featureKey:null,requiredPermission:null}] : []),
+    ...([1,2].includes(Number(user?.role_id)) && !portal ? [{title:"SolOps AI",icon:<ChatBubbleOutlineIcon />,path:"/ai-chatbot",featureKey:null,requiredPermission:null}] : []),
     ...([1,2].includes(Number(user?.role_id)) && !portal ? [{title:"Announcement",icon:<CampaignOutlinedIcon/>,path:"/announcements",featureKey:null,requiredPermission:null}] : []),
     { title: "Settings", icon: <SettingsOutlinedIcon />, path: "/settings", featureKey: null, requiredPermission: "settings:view" },
   ];

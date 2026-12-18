@@ -1,0 +1,22 @@
+'use strict';
+const {chromium}=require('../.tmp/project-ui/node_modules/playwright'),assert=require('node:assert/strict');
+(async()=>{const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true});let checks=0;
+try{for(const width of [390,1440]){const page=await browser.newPage({viewport:{width,height:950}});let uploads=0,provider=0,uncertain=false;
+ await page.addInitScript(()=>localStorage.setItem('token','qa.token'));
+ await page.route('**/api/**',async route=>{const request=route.request(),p=new URL(request.url()).pathname;if(!p.startsWith('/api/'))return route.continue();let data=[];
+  if(p.endsWith('/settings'))data={enabled:true,actions:true,read_only:false,configured:true,voice:false};
+  if(p.endsWith('/messages'))provider++;
+  if(p==='/api/surveys/123/documents'||p==='/api/field-work/entries/123/files'){uploads++;assert.match(request.headers()['content-type'],/^multipart\/form-data; boundary=/);assert.match(request.postDataBuffer().toString(),/synthetic.png/);if(uncertain)return route.fulfill({status:503,json:{message:'Synthetic unavailable'}});return route.fulfill({json:{success:true,data:{id:456},message:'Evidence saved.'}});}
+  return route.fulfill({json:{success:true,data}});
+ });
+ await page.goto((process.env.SOLOPS_AI_UI_ORIGIN||'http://127.0.0.1:4208')+'/tests/fixtures/solops-ai.html');await page.getByRole('button',{name:'Open SolOps AI',exact:true}).click();
+ await page.getByRole('button',{name:'Attach photo / document'}).click();await page.getByLabel('Survey ID', {exact:true}).fill('123');
+ const file={name:'synthetic.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=','base64')};
+ await page.locator('input[type=file]').setInputFiles(file);assert.equal(uploads,0);checks++;
+ await page.getByRole('button',{name:'Upload to selected record'}).click();await page.getByText('Evidence saved.',{exact:true}).waitFor();assert.equal(uploads,1);assert.equal(provider,0);checks+=2;
+ await page.getByLabel('Attach to',{exact:true}).click();await page.getByRole('option',{name:'My field-work draft'}).click();await page.getByLabel('Field-work draft entry ID',{exact:true}).fill('123');
+ await page.locator('input[type=file]').setInputFiles(file);await page.getByRole('button',{name:'Upload to selected record'}).click();await page.getByText('Evidence saved.',{exact:true}).waitFor();assert.equal(uploads,2);checks++;
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false);checks++;
+ uncertain=true;await page.locator('input[type=file]').setInputFiles(file);await page.getByRole('button',{name:'Upload to selected record'}).click();await page.getByText(/Upload completion could not be verified/).waitFor();assert.equal(await page.getByRole('button',{name:'Upload to selected record'}).isDisabled(),true);assert.equal(uploads,3);assert.equal(provider,0);checks+=2;
+ await page.screenshot({path:'.tmp/solops-ai/evidence-'+width+'.png'});await page.close();
+}console.log('PASS '+checks+' evidence UI checks; mocked upload API, real multipart form, no provider.');}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

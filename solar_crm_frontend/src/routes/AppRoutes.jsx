@@ -1,3 +1,4 @@
+import SolopsAiWorkspace from '../components/SolopsAi/Host';
 import LeadUndoNotice from '../components/LeadUndoNotice';
 import WorkspaceRouteBoundary, {lazy} from '../components/WorkspaceRouteBoundary';
 const CalendarTaskPage = lazy(() => import("../pages/Calendar/CalendarTaskPage"));
@@ -33,7 +34,7 @@ const Leads = lazy(() => import("../pages/Leads/Leads"));
 const TodayFollowups = lazy(() => import("../pages/Leads/TodayFollowups"));
 const BirthdayEvents = lazy(() => import("../pages/Leads/BirthdayEvents"));
 const Reports = lazy(() => import("../pages/Reports/ReportsCenter"));
-const SolarChatbot = lazy(() => import("../pages/Chatbot/SolarChatbot"));
+const SolarChatbot = lazy(() => import("../components/SolopsAi/Page"));
 const Settings = lazy(() => import("../pages/Settings/Settings"));
 const Profile = lazy(() => import("../pages/Profile/Profile"));
 const ManagerDashboard = lazy(() => import("../pages/Manager/ManagerDashboard"));
@@ -151,6 +152,7 @@ function CalendarLayout(){const {user}=useAuth();return Number(user?.role_id)===
 const AppRoutes = () => {
   return (
     <BrowserRouter>
+      <SolopsAiWorkspace />
       <WorkspaceLoadingScreen />
       <LeadUndoNotice />
       <WorkspaceRouteBoundary fullscreen>

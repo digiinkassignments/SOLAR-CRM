@@ -196,8 +196,8 @@ const resolveAlert = async (req, res) => {
     await stockModel.resolveAlert(req.db, id, userId);
     return res.json({ success: true, message: "Stock alert resolved successfully." });
   } catch (error) {
-    console.error("resolveAlert error:", error);
-    return res.status(500).json({ success: false, message: error.message });
+    if (!error.status) console.error("resolveAlert error:", error);
+    return res.status(error.status || 500).json({ success: false, message: error.message });
   }
 };
 

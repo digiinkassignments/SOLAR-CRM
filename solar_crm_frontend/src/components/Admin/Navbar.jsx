@@ -1,3 +1,4 @@
+import SolopsAiLauncher from '../SolopsAi/Launcher';
 import { PwaBackButton } from "../PwaExperience";
 import CalendarShortcut from "../CalendarShortcut";
 import {portalRole} from "../../utils/portalRoles";
@@ -41,7 +42,7 @@ const API_BASE_URL =
 // Dynamic Breadcrumbs and Page Title Mapping
 const getPageMetadata = (pathname) => {
   if (pathname.includes("/announcements")) return {title:"Announcement",breadcrumb:"Announcement"};
-  if (pathname.includes("/ai-chatbot")) return {title:"AI Chatbot",breadcrumb:"AI Chatbot"};
+  if (pathname.includes("/ai-chatbot")) return {title:"SolOps AI",breadcrumb:"SolOps AI"};
   if (pathname === "/sessions") return {title:"Login & Sessions",breadcrumb:"Login & Sessions"};
   if (pathname.includes("/calendar")) return {title:"Calendar",breadcrumb:"Calendar"};
   if (pathname.startsWith("/team")) return { title: "Sales Team", breadcrumb: "Team" };
@@ -270,7 +271,7 @@ const Navbar = ({ handleDrawerToggle, handleToggleCollapse, collapsed, sidebarWi
                 </IconButton>
               </Tooltip>
             )}
-            <Box sx={{ display: { xs: 'none', sm: 'flex' } }}><CalendarShortcut /></Box><ReminderInbox />
+            <Box sx={{ display: { xs: 'none', sm: 'flex' } }}><CalendarShortcut /></Box><SolopsAiLauncher /><ReminderInbox />
             <Tooltip title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}>
               <IconButton
                 onClick={toggleFullscreen}

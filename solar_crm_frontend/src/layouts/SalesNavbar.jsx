@@ -1,3 +1,4 @@
+import SolopsAiLauncher from '../components/SolopsAi/Launcher';
 import { PwaBackButton } from "../components/PwaExperience";
 import CalendarShortcut from "../components/CalendarShortcut";
 import { uiColors } from '../theme/tokens';
@@ -210,7 +211,7 @@ const SalesNavbar = ({ handleDrawerToggle, handleToggleCollapse, collapsed, side
 
           {/* RIGHT SECTION: Profile Trigger + Fullscreen */}
           <Box sx={{ display: "flex", alignItems: "center", gap: { xs: 0, sm: 1 }, flexShrink: 0 }}>
-            <CalendarShortcut /><ReminderInbox />
+            <CalendarShortcut /><SolopsAiLauncher /><ReminderInbox />
             <Tooltip title={isFullscreen ? "Exit Fullscreen" : "Fullscreen"}>
               <IconButton
                 onClick={toggleFullscreen}
