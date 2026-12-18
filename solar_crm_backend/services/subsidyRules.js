@@ -28,10 +28,6 @@ function invalid(message, status = 422) {
   return Object.assign(new Error(message), { status });
 }
 function assertManualStage(stage) {
-  if (stage === 'Subsidy Received')
-    throw invalid('Subsidy Received is controlled by the Subsidy Tracker', 409);
-  if (stage === 'Subsidy Applied')
-    throw invalid('Subsidy Applied is controlled by the Subsidy Tracker', 409);
   if (!PROJECT_STAGES.includes(stage)) throw invalid('Unknown project stage.');
 }
 function dateOnly(value) {

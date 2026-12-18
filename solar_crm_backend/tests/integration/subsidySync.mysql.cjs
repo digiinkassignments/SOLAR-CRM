@@ -277,9 +277,9 @@ const checks = [];
   const ownList = await (await request(3, '/api/subsidy/list')).json();
   assert(!ownList.data.subsidies.some((row) => String(row.lead_id) === '104'));
   checks.push('sales sees only own application records and masked credit details');
-  for (const url of ['/api/projects/101/stage', '/api/projects/101'])
-    assert.equal((await request(1, url, 'PUT', { stage: 'Subsidy Received' })).status, 409);
-  checks.push('stage and general-edit APIs reject manual received stage even for Super Admin');
+  assert.equal((await request(1, '/api/projects/101/stage', 'PUT', { stage: 'Subsidy Received' })).status, 200);
+  assert.equal((await request(1, '/api/projects/101', 'PUT', { stage: 'Subsidy Applied' })).status, 409);
+  checks.push('dedicated stage API allows manual subsidy milestones; general edits still cannot change lifecycle');
   assert.equal((await request(7, '/api/subsidy/101')).status, 200);
   await db.query('UPDATE projects SET assigned_to=4 WHERE id=101');
   assert.equal((await request(4, '/api/subsidy/101')).status, 200);

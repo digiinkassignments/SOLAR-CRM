@@ -244,7 +244,7 @@ const createProject = async (db = defaultDb, data, created_by = null) => {
 
   const initialStage = data.stage || "Order Closed";
   require('../services/subsidyRules').assertManualStage(initialStage);
-  if (['Handover Done', 'Warranty Period'].includes(initialStage))
+  if (['Handover Done', 'Subsidy Applied', 'Subsidy Received', 'Warranty Period'].includes(initialStage))
     throw require('../services/subsidyRules').invalid('Create the project before completing handover.');
 
   const totalCost = data.total_cost !== undefined && data.total_cost !== "" ? parseFloat(data.total_cost) : 0;
@@ -362,7 +362,7 @@ const updateProjectStage = async (db = defaultDb, projectId, newStage, changedBy
   }
 
   const fromStage = rows[0].stage;
-  if (['Handover Done', 'Warranty Period'].includes(newStage))
+  if (['Handover Done', 'Subsidy Applied', 'Subsidy Received', 'Warranty Period'].includes(newStage))
     await require('../services/subsidySync').assertHandover(db, numericId);
   if (newStage === 'Warranty Period') {
     const [[eligibility]] = await db.query(`SELECT subsidy_applicable FROM projects WHERE id=?`, [numericId]);
@@ -370,6 +370,12 @@ const updateProjectStage = async (db = defaultDb, projectId, newStage, changedBy
       throw require('../services/subsidyRules').invalid('Warranty stage is advanced automatically after subsidy credit. Warranty coverage starts at handover.', 409);
   }
 
+  if (['Subsidy Applied','Subsidy Received'].includes(newStage)) {
+    const [[eligibility]] = await db.query('SELECT subsidy_applicable FROM projects WHERE id=?', [numericId]);
+    if (Number(eligibility?.subsidy_applicable) === 0)
+      throw require('../services/subsidyRules').invalid('Subsidy is not applicable to this project.',409);
+    notes = 'Manual project stage update; Subsidy Tracker and credit receipt unchanged.' + (notes ? ' ' + notes : '');
+  }
   // Update projects table
   await db.query(
     `UPDATE projects SET stage = ?, stage_updated_at = NOW() WHERE id = ?`,

@@ -26,6 +26,9 @@ import {
   Stack,
   Checkbox,
   Rating,
+  Radio,
+  RadioGroup,
+  FormLabel,
   FormHelperText,
   Paper,
   FormControlLabel,
@@ -1477,21 +1480,11 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
                 </Grid>
 
                 <Grid size={{ xs: 12, sm: 6 }}>
-                  <FormControl fullWidth size="small">
-                    <InputLabel id="handover-manager-label">Handover Done By *</InputLabel>
-                    <Select
-                      labelId="handover-manager-label"
-                      label="Handover Done By *"
-                      value={formData.handover_manager}
-                      onChange={(e) => setFormData({ ...formData, handover_manager: e.target.value })}
-                    >
-                      <MenuItem value="Vikram Rathore (Project Lead)">Vikram Rathore (Project Lead)</MenuItem>
-                      <MenuItem value="Rakesh Singh Shekhawat (QC Engineer)">Rakesh Singh Shekhawat (QC Engineer)</MenuItem>
-                      <MenuItem value="Adtiya Sethi (Super Admin)">Adtiya Sethi (Super Admin)</MenuItem>
-                      <MenuItem value="Harshit (Project Manager)">Harshit (Project Manager)</MenuItem>
-                      <MenuItem value="Amit Verma (Site Supervisor)">Amit Verma (Site Supervisor)</MenuItem>
-                    </Select>
-                  </FormControl>
+                  <TextField fullWidth size="small" required label="Handover Done By"
+                    placeholder="Enter the person's name" value={formData.handover_manager}
+                    onChange={(e) => setFormData({ ...formData, handover_manager: e.target.value })}
+                    slotProps={{ htmlInput: { maxLength: 100 } }}
+                    helperText="Enter the actual person who performed this handover." />
                 </Grid>
 
                 <Grid size={{ xs: 12, sm: 6 }}>
@@ -1544,36 +1537,24 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
               </Typography>
               <Grid container spacing={2}>
                 <Grid size={{ xs: 12, sm: 6 }}>
-                  <FormControl fullWidth size="small">
-                    <InputLabel id="training-label">Plant Training Given *</InputLabel>
-                    <Select
-                      labelId="training-label"
-                      label="Plant Training Given *"
-                      value={formData.training_completed}
+                  <FormControl fullWidth required>
+                    <FormLabel id="training-label">Plant Training Given</FormLabel>
+                    <RadioGroup row aria-labelledby="training-label" value={formData.training_completed}
                       onChange={(e) => setFormData({ ...formData, training_completed: e.target.value })}
-                    >
-                      <MenuItem value="">-- Select Status --</MenuItem>
-                      <MenuItem value="Completed">Completed</MenuItem>
-                      <MenuItem value="Partial">Partial</MenuItem>
-                      <MenuItem value="Pending">Pending</MenuItem>
-                    </Select>
+                      sx={{ flexWrap: 'wrap', columnGap: 1 }}>
+                      {['Pending', 'Partial', 'Completed'].map(status => <FormControlLabel key={status} value={status} control={<Radio size="small" />} label={status} />)}
+                    </RadioGroup>
                   </FormControl>
                 </Grid>
 
                 <Grid size={{ xs: 12, sm: 6 }}>
-                  <FormControl fullWidth size="small">
-                    <InputLabel id="app-demo-label">App Demo Given *</InputLabel>
-                    <Select
-                      labelId="app-demo-label"
-                      label="App Demo Given *"
-                      value={formData.app_demo_completed}
+                  <FormControl fullWidth required>
+                    <FormLabel id="app-demo-label">App Demo Given</FormLabel>
+                    <RadioGroup row aria-labelledby="app-demo-label" value={formData.app_demo_completed}
                       onChange={(e) => setFormData({ ...formData, app_demo_completed: e.target.value })}
-                    >
-                      <MenuItem value="">-- Select Status --</MenuItem>
-                      <MenuItem value="Completed">Completed</MenuItem>
-                      <MenuItem value="Partial">Partial</MenuItem>
-                      <MenuItem value="Pending">Pending</MenuItem>
-                    </Select>
+                      sx={{ flexWrap: 'wrap', columnGap: 1 }}>
+                      {['Pending', 'Partial', 'Completed'].map(status => <FormControlLabel key={status} value={status} control={<Radio size="small" />} label={status} />)}
+                    </RadioGroup>
                   </FormControl>
                 </Grid>
 

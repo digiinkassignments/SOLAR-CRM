@@ -46,6 +46,11 @@ async function save(req, res, create) {
     if (create && existing) throw Object.assign(new Error('Already exists. Use PUT.'), { status: 409 });
     if (!create && !existing) throw Object.assign(new Error('Save a handover record first.'), { status: 404 });
     const payload = { ...existing, ...req.body, signature_data:existing?.signature_data||null };
+    if (payload.handover_manager != null) {
+      if (typeof payload.handover_manager !== 'string' || payload.handover_manager.trim().length > 100)
+        throw rules.invalid('Handover Done By must be a name of at most 100 characters.');
+      payload.handover_manager = payload.handover_manager.trim();
+    }
     const date=require('../services/subsidyRules').dateOnly;
     if(!existing && payload.amc_warranty_years==null)payload.amc_warranty_years=Number(project.subsidy_applicable)!==0?5:1;
     if(payload.handover_status==='Completed'&&!date(payload.handover_date))payload.handover_date=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Kolkata'});

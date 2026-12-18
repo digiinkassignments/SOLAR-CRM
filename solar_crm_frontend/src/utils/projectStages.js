@@ -89,7 +89,7 @@ export const STAGE_CONFIG = {
     bg: "#ECFEFF",
     border: "#A5F3FC",
     dot: "#06B6D4",
-    description: "Claim submitted on PM Surya Ghar Portal; updated automatically from the Subsidy Tracker",
+    description: "Claim submitted on PM Surya Ghar Portal; auto-synced or manually updated as a project milestone",
   },
   "Subsidy Received": {
     label: "Subsidy Received",
@@ -99,7 +99,7 @@ export const STAGE_CONFIG = {
     bg: "#F0FDF4",
     border: "#BBF7D0",
     dot: "#22C55E",
-    description: "DBT credit verified and automatically synced from the Subsidy Tracker",
+    description: "Auto-synced from verified tracker credit, or manually set as a project milestone; receipt details stay in the tracker",
   },
   "Handover Done": {
     label: "Handover Done",

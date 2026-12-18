@@ -177,8 +177,8 @@ export default function ProjectDetail() {
   const handleOpenStageDialog = () => {
     const nextIdx = currentStageIndex + 1;
     const defaultNext = nextIdx < STAGES.length ? STAGES[nextIdx] : project.stage;
-    setNextStage(['Subsidy Applied','Subsidy Received','Warranty Period'].includes(defaultNext)
-      ? (['Subsidy Applied','Subsidy Received','Warranty Period'].includes(project.stage) ? '' : project.stage)
+    setNextStage(['Warranty Period'].includes(defaultNext)
+      ? (['Warranty Period'].includes(project.stage) ? '' : project.stage)
       : defaultNext);
     setStageNotes("");
     setStageDialogOpen(true);
@@ -940,7 +940,7 @@ export default function ProjectDetail() {
                               >
                                 {index + 1}. {getStageConfig(stageName).label}
                                 {isSkipped && <Chip size="small" label="Not applicable · Skipped" sx={{ ml: 1 }} />}
-                                {['Subsidy Applied','Subsidy Received'].includes(stageName) && <Chip size="small" sx={{ ml: 1 }} label="Auto-synced from Subsidy Tracker" />}
+                                {['Subsidy Applied','Subsidy Received'].includes(stageName) && <Chip size="small" sx={{ ml: 1 }} label="Auto-sync + manual stage change" />}
                               </Typography>
 
                               {isCurrent && (
@@ -961,7 +961,7 @@ export default function ProjectDetail() {
                               )}
                             </Box>
 
-                            {stageName === 'Subsidy Received' && !isCompleted && !isSkipped && <Typography variant="body2" sx={{ mt: 0.75 }}>Waiting: {project.subsidy_tracker ? `tracker at ${project.subsidy_tracker.portal_status.replaceAll('_', ' ')}, day ${project.subsidy_tracker.days_in_stage || 0}` : 'Tracker not created'}</Typography>}
+                            {stageName === 'Subsidy Received' && !isCompleted && !isCurrent && !isSkipped && <Typography variant="body2" sx={{ mt: 0.75 }}>Waiting: {project.subsidy_tracker ? `tracker at ${project.subsidy_tracker.portal_status.replaceAll('_', ' ')}, day ${project.subsidy_tracker.days_in_stage || 0}` : 'Tracker not created'}</Typography>}
 
                             <Typography sx={{ fontSize: "0.72rem", color: "#111827", mt: 0.3 }}>
                               {itemConfig.description}
@@ -974,7 +974,7 @@ export default function ProjectDetail() {
                               </Typography>
                             )}
 
-                            {isCurrent && nextStageCandidate && canEdit && !['Subsidy Applied', 'Subsidy Received', 'Warranty Period'].includes(nextStageCandidate) && (
+                            {isCurrent && nextStageCandidate && canEdit && !['Warranty Period'].includes(nextStageCandidate) && (
                               <Box sx={{ mt: 1.2 }}>
                                 <Button
                                   size="small"
@@ -1175,16 +1175,17 @@ export default function ProjectDetail() {
                   mb: 0.8,
                 }}
               >
-                Select New Execution Stage (1-10) *
+                Select New Execution Stage *
               </Typography>
               <FormControl fullWidth size="small">
                 <Select
+                  inputProps={{ 'aria-label': 'New execution stage' }}
                   value={nextStage}
                   onChange={(e) => setNextStage(e.target.value)}
                   sx={{ borderRadius: "8px" }}
                 >
-                  {STAGES.filter(stg => !['Subsidy Applied', 'Subsidy Received', 'Warranty Period'].includes(stg)).map((stg) => (
-                    <MenuItem key={stg} value={stg} disabled={["Subsidy Applied", "Subsidy Received", "Warranty Period"].includes(stg)} sx={{ fontSize: "0.82rem" }}>
+                  {STAGES.filter(stg => stg !== 'Warranty Period' && !(Number(project.subsidy_applicable) === 0 && ['Subsidy Applied', 'Subsidy Received'].includes(stg))).map((stg) => (
+                    <MenuItem key={stg} value={stg} disabled={stg === "Warranty Period"} sx={{ fontSize: "0.82rem" }}>
                       <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                         <Box
                           sx={{
@@ -1204,6 +1205,9 @@ export default function ProjectDetail() {
               </FormControl>
             </Box>
 
+            {['Subsidy Applied', 'Subsidy Received'].includes(nextStage) && <Alert severity="info">
+              This changes the project milestone only. Subsidy Tracker auto-sync remains active. Credit amount, date and UTR are managed separately in the tracker.
+            </Alert>}
             <Box>
               <Typography
                 sx={{

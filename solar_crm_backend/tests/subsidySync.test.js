@@ -22,9 +22,9 @@ test('handover precedes subsidy applied and received in the execution lifecycle'
     'Warranty Period',
   ]);
 });
-test('manual subsidy stages cannot bypass the tracker', () => {
+test('manual project subsidy milestones are selectable independently of receipt validation', () => {
   for (const stage of ['Subsidy Received', 'Subsidy Applied'])
-    assert.throws(() => rules.assertManualStage(stage), { status: 409 });
+    assert.doesNotThrow(() => rules.assertManualStage(stage));
   assert.doesNotThrow(() => rules.assertManualStage('Commissioning'));
 });
 test('credit accepts a complete receipt after commissioning', () => {
