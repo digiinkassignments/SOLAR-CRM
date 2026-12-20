@@ -134,8 +134,10 @@ async function syncLocked(db, project, tracker, actor) {
   // Handover is independent of the subsidy claim, but it never skips unfinished engineering work.
   if (rules.PROJECT_STAGES.indexOf(project.stage) < rules.PROJECT_STAGES.indexOf('Commissioning'))
     return;
-  if (['Commissioning','Final Check','Handover'].includes(project.stage))
-    await stage(db, project, 'Handover Done', actor, tracker?.id, 'Customer handover completed.');
+  if (['Commissioning','Final Check'].includes(project.stage))
+    await stage(db, project, 'Handover', actor, tracker?.id, 'Handover completed.');
+  if (project.stage === 'Handover')
+    await stage(db, project, Number(project.subsidy_applicable) !== 0 ? 'Subsidy Applied' : 'Warranty Period', actor, tracker?.id, 'Handover completed.');
   if (tracker?.reopened && !credited) {
     await stage(
       db,
@@ -462,7 +464,7 @@ async function initializeProject(db, projectId) {
 async function assertHandover(db, projectId, draft) {
   await prepare(db);
   const [[project]] = await db.query(
-    'SELECT stage,total_cost,amount_received FROM projects WHERE id=? AND is_deleted=0',
+    'SELECT id,lead_id,stage,total_cost,amount_received FROM projects WHERE id=? AND is_deleted=0',
     [projectId]
   );
   if (!project)throw rules.invalid('Project not found.',404);
@@ -473,16 +475,10 @@ async function assertHandover(db, projectId, draft) {
   const handover = { ...saved, ...draft };
   if (!draft && handover.handover_status !== 'Completed')
     throw rules.invalid('Complete the customer handover record first.');
-  const contract =
-    draft?.contract_value != null ? Number(draft.contract_value) : Number(project.total_cost);
-  const received =
-    draft?.amount_paid != null ? Number(draft.amount_paid) : Number(project.amount_received);
-  const missing=[];
-  if(!Number.isFinite(contract)||!Number.isFinite(received)||!(contract>0))missing.push('contract amount and full payment');
-  else if(received<contract)missing.push(`full payment (Rs. ${(contract-received).toLocaleString('en-IN')})`);
-  if(handover.training_completed !== 'Completed')missing.push('plant training');
-  if(handover.app_demo_completed !== 'Completed')missing.push('app demo');
-  if(missing.length)throw rules.invalid('Still pending: '+missing.join(', ')+'.');
+  const payment = await require('./handoverCompletion').load(db, project, saved);
+  const result = require('./handoverCompletion').completion(handover, payment);
+  if (!result.allowed) throw rules.invalid(result.message);
+  return payment;
 
 }
 module.exports = {

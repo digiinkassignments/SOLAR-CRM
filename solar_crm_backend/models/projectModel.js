@@ -244,7 +244,7 @@ const createProject = async (db = defaultDb, data, created_by = null) => {
 
   const initialStage = data.stage || "Order Closed";
   require('../services/subsidyRules').assertManualStage(initialStage);
-  if (['Handover Done', 'Subsidy Applied', 'Subsidy Received', 'Warranty Period'].includes(initialStage))
+  if (['Subsidy Applied', 'Subsidy Received', 'Warranty Period'].includes(initialStage))
     throw require('../services/subsidyRules').invalid('Create the project before completing handover.');
 
   const totalCost = data.total_cost !== undefined && data.total_cost !== "" ? parseFloat(data.total_cost) : 0;
@@ -362,7 +362,7 @@ const updateProjectStage = async (db = defaultDb, projectId, newStage, changedBy
   }
 
   const fromStage = rows[0].stage;
-  if (['Handover Done', 'Subsidy Applied', 'Subsidy Received', 'Warranty Period'].includes(newStage))
+  if (['Subsidy Applied', 'Subsidy Received', 'Warranty Period'].includes(newStage))
     await require('../services/subsidySync').assertHandover(db, numericId);
   if (newStage === 'Warranty Period') {
     const [[eligibility]] = await db.query(`SELECT subsidy_applicable FROM projects WHERE id=?`, [numericId]);
@@ -388,7 +388,6 @@ const updateProjectStage = async (db = defaultDb, projectId, newStage, changedBy
      VALUES (?, ?, ?, ?, ?)`,
     [numericId, fromStage, newStage, changedBy, notes || null]
   );
-  if (newStage === 'Handover Done') await require('../services/subsidySync').syncProject(db,numericId,changedBy);
 
   return {
     success: true,

@@ -57,6 +57,7 @@ import LockOutlinedIcon from "@mui/icons-material/LockOutlined";
 
 const COLORS = {
   primary: uiColors.primary,
+  primaryHover: uiColors.primaryDark,
   secondary: "#F59E0B",
   success: "#10B981",
   error: "#EF4444",
@@ -116,10 +117,10 @@ const DEFAULT_DOSSIER_CHECKLIST = [
   { id: "om_manual", label: "User Manual and Safety Guide", checked: false, required: false },
 ];
 
-export default function CustomerHandover({ project, projectId, readOnly = false, allowInvoiceLookup = true }) {
+export default function CustomerHandover({ project, projectId, readOnly = false }) {
   const targetProjectId = project?.id || projectId;
 
-  // Sensible default dates: Handover 2 days after Final Inspection (12 Nov 2026)
+  // New handovers start with today?s date.
   const defaultHandoverDate = new Date().toLocaleDateString("en-CA");
   const finalInspectionDate = ""; // Final inspection date is not part of the project summary response.
 
@@ -130,9 +131,12 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
   const [financials, setFinancials] = useState({
     contractValue: 0,
     amountPaid: 0,
+    totalReceived: 0,
+    customerPayments: 0,
+    loanDisbursed: 0,
+    loaded: false,
     balanceDue: 0,
     paymentStatus: "Pending",
-    invoiceNumber: "",
   });
 
   const [bannerAlert, setBannerAlert] = useState(null);
@@ -251,64 +255,32 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
         });
       }
 
-      // 2. Synchronize Commercial Contract & Payment Details (Prioritize project & handover fields)
-      let gross = 0;
-      let paid = 0;
-      let balance = 0;
-      let payStatus = "Pending";
-      let invNum = "PROJECT-CONTRACT";
-
-      if (record && record.contract_value != null && Number(record.contract_value) > 0) {
-        gross = Number(record.contract_value);
-        paid = Number(record.amount_paid) || 0;
-        balance = Math.max(0, gross - paid);
-        payStatus = record.payment_status || (balance <= 0 ? "Paid" : (paid > 0 ? "Partially Paid" : "Pending"));
-      } else if (project && project.total_cost != null && Number(project.total_cost) > 0) {
-        gross = Number(project.total_cost);
-        paid = Number(project.amount_received) || 0;
-        balance = Math.max(0, gross - paid);
-        payStatus = project.payment_status || (balance <= 0 ? "Paid" : (paid > 0 ? "Partially Paid" : "Pending"));
+      // Use the same project-scoped totals as the server completion gate.
+      // Never substitute a loosely matched customer invoice for a zero contract.
+      const totals = res.data?.financials;
+      if (!totals || !['contract_value', 'customer_payments', 'loan_disbursed', 'total_received', 'balance_due', 'project_received']
+        .every(key => totals[key] != null && Number.isFinite(Number(totals[key])) && Number(totals[key]) >= 0)) {
+        throw new Error("Payment details are unavailable. Refresh before completing handover.");
       }
-
-      // If no direct project contract cost is set, fallback to matching invoices
-      if (gross === 0 && !readOnly && allowInvoiceLookup) {
-        try {
-          const invRes = await axios.get(getApiUrl(`/invoices`), { headers: getAuthHeader() });
-          const invList = invRes.data?.data || invRes.data?.invoices || [];
-          const phone = (project?.customer_phone || "").replace(/\D/g, "");
-          const name = (project?.customer_name || "").toLowerCase();
-
-          const match = invList.find((i) => {
-            const invPhone = (i.customer_phone || "").replace(/\D/g, "");
-            const invName = (i.customer_name || "").toLowerCase();
-            return (phone && invPhone && invPhone === phone) || (name && invName && invName.includes(name));
-          });
-
-          if (match) {
-            gross = parseFloat(match.net_payable_amount || match.gross_total || 0);
-            paid = parseFloat(match.amount_paid || 0);
-            balance = parseFloat(match.balance_due || (gross - paid));
-            payStatus = match.payment_status || (balance <= 0 ? "Paid" : "Partially Paid");
-            invNum = match.invoice_number;
-          }
-        } catch (e) {
-          // ignore
-        }
-      }
-
       setFinancials({
-        contractValue: gross,
-        amountPaid: paid,
-        balanceDue: balance,
-        paymentStatus: payStatus,
-        invoiceNumber: invNum,
+        contractValue: Number(totals.contract_value),
+        amountPaid: Number(totals.project_received),
+        customerPayments: Number(totals.customer_payments),
+        loanDisbursed: Number(totals.loan_disbursed),
+        totalReceived: Number(totals.total_received),
+        balanceDue: Number(totals.balance_due),
+        loanSynced: Number(totals.loan_synced) || 0,
+        paymentStatus: Number(totals.balance_due) === 0 ? "Paid" : "Pending",
+        loaded: true,
       });
     } catch (err) {
       console.error("fetchHandover error:", err);
+      setFinancials(prev => ({ ...prev, loaded: false }));
+      setBannerAlert({ severity: "error", message: err.response?.data?.message || err.message || "Unable to load handover details." });
     } finally {
       setLoading(false);
     }
-  }, [targetProjectId, project, defaultHandoverDate, readOnly, allowInvoiceLookup]);
+  }, [targetProjectId, project, defaultHandoverDate]);
 
   useEffect(() => {
     fetchHandoverAndFinancials();
@@ -335,8 +307,8 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
       const prevPaid = Number(paymentFormData.amount_paid) || 0;
       const additional = Number(paymentFormData.new_collection) || 0;
       const totalPaid = prevPaid + additional;
-      const balance = Math.max(0, contractVal - totalPaid);
-      const status = contractVal > 0 && balance === 0 ? "Completed" : (totalPaid > 0 ? "Partial" : "Pending");
+      const balance = Math.max(0, contractVal - totalPaid - Math.max(0, financials.loanDisbursed - financials.loanSynced));
+      const status = balance === 0 ? "Completed" : (totalPaid > 0 ? "Partial" : "Pending");
 
       // 1. Update project commercial fields
       await axios.put(
@@ -362,19 +334,14 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
         { headers: getAuthHeader() }
       );
 
-      setFinancials({
-        contractValue: contractVal,
-        amountPaid: totalPaid,
-        balanceDue: balance,
-        paymentStatus: status === "Completed" ? "Paid" : status,
-        invoiceNumber: financials.invoiceNumber || "DIRECT-CONTRACT",
-      });
+      await fetchHandoverAndFinancials();
+      window.dispatchEvent(new Event("project-details-changed"));
 
       setPaymentDialogOpen(false);
       setBannerAlert({
         severity: "success",
         message: balance === 0
-          ? "Payment updated: 100% Cleared! Customer Handover is now commercially unlocked."
+          ? "Payment updated. No balance due."
           : `Payment updated: ₹${additional.toLocaleString("en-IN")} recorded. Remaining balance: ₹${balance.toLocaleString("en-IN")}.`,
       });
     } catch (err) {
@@ -424,15 +391,14 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
     });
   };
 
-  // Safety Gate: Block "Completed" status if training, app demo, or customer signature is incomplete
-  const canCompleteHandover = useMemo(() => {
-    const isPaymentCleared = financials.balanceDue <= 0 && (financials.contractValue > 0 || financials.amountPaid > 0);
-    return (
-      formData.training_completed === "Completed" &&
-      formData.app_demo_completed === "Completed" &&
-      isPaymentCleared
-    );
-  }, [formData.training_completed, formData.app_demo_completed, financials.balanceDue, financials.contractValue, financials.amountPaid]);
+  const pendingRequirements = useMemo(() => [
+    formData.training_completed !== "Completed" && "plant training",
+    formData.app_demo_completed !== "Completed" && "app demo",
+    !financials.loaded && "payment details unavailable",
+    financials.loaded && financials.balanceDue > 0 && `payment of Rs. ${financials.balanceDue.toLocaleString("en-IN")}`,
+  ].filter(Boolean), [formData.training_completed, formData.app_demo_completed, financials.loaded, financials.balanceDue]);
+  const canCompleteHandover = pendingRequirements.length === 0;
+  const pendingMessage = canCompleteHandover ? "Nothing pending" : `Still pending: ${pendingRequirements.join(", ")}.`;
 
   const [copiedLink, setCopiedLink] = useState(false);
 
@@ -483,22 +449,9 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
       return;
     }
 
-    // 2. Safety Gate & Commercial Hold Check: Cannot mark as Completed if balance pending or requirements incomplete
-    if (formData.handover_status === "Completed") {
-      if (financials.balanceDue > 0) {
-        setBannerAlert({
-          severity: "error",
-          message: `Commercial Hold Block: Handover cannot be completed and documents cannot be released until 100% Payment is received! Pending Balance: ₹${financials.balanceDue.toLocaleString("en-IN")}.`,
-        });
-        return;
-      }
-      if (!canCompleteHandover) {
-        setBannerAlert({
-          severity: "error",
-          message: `Still pending: ${[formData.training_completed !== 'Completed' && 'plant training',formData.app_demo_completed !== 'Completed' && 'app demo',financials.balanceDue>0 && `full payment (Rs. ${financials.balanceDue.toLocaleString('en-IN')})`].filter(Boolean).join(', ')}.`,
-        });
-        return;
-      }
+    if (formData.handover_status === "Completed" && !canCompleteHandover) {
+      setBannerAlert({ severity: "error", message: pendingMessage });
+      return;
     }
 
     setSaving(true);
@@ -522,7 +475,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
 
       setBannerAlert({
         severity: "success",
-        message: "Customer Handover dossier updated successfully!",
+        message: "Handover details saved.",
       });
       setDialogOpen(false);
       fetchHandoverAndFinancials();
@@ -577,7 +530,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
       <Paper
         elevation={0}
         sx={{
-          p: 2.5,
+          p: { xs: 2, sm: 3 },
           mb: 3,
           borderRadius: "14px",
           border: `1px solid ${COLORS.border}`,
@@ -592,7 +545,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
           sx={{justifyContent: "space-between", alignItems: { xs: "flex-start", sm: "center" },  mb: 2 }}
         >
           <Box>
-            <Stack direction="row"  spacing={1.5} sx={{alignItems: "center",  mb: 0.5 }}>
+            <Stack direction="row"  spacing={1.5} sx={{alignItems: "center", flexWrap: "wrap", rowGap: 1, mb: 0.5 }}>
               <Box
                 sx={{
                   backgroundColor: "#FEF3C7",
@@ -637,7 +590,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
               borderRadius: "8px",
               px: 2.5,
               py: 0.9,
-              "&:hover": { backgroundColor: "#020617" },
+              "&:hover": { backgroundColor: uiColors.primaryDark },
             }}
           >
             Update Handover
@@ -645,7 +598,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
         </Stack>
 
         <Alert severity="info" sx={{ mt: 2 }}>
-          Current project milestone: {project?.stage || "Not recorded"}. Check Stage History for saved changes and dates.
+          Current project step: {project?.stage === "Handover Done" ? "Handover" : project?.stage || "Not recorded"}. See History for dates.
         </Alert>
       </Paper>
 
@@ -663,7 +616,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
       <Paper
         elevation={0}
         sx={{
-          p: 2.5,
+          p: { xs: 2, sm: 3 },
           mb: 3,
           borderRadius: "14px",
           border: `1px solid ${financials.balanceDue > 0 ? "#FCA5A5" : "#A7F3D0"}`,
@@ -671,7 +624,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
         }}
       >
         <Grid container spacing={2} alignItems="center">
-          <Grid size={{ xs: 12, md: 3 }}>
+          <Grid size={{ xs: 12, md: 12 }}>
             <Stack sx={{ alignItems: "center" }} direction="row" spacing={1.5} >
               <Box
                 sx={{
@@ -684,31 +637,36 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
               </Box>
               <Box>
                 <Typography sx={{ fontSize: "0.72rem", fontWeight: 800, color: "#111827", textTransform: "uppercase" }}>
-                  Payment Clearance Gate
+                  Payment Check
                 </Typography>
                 <Typography variant="subtitle2" sx={{ fontWeight: 800, color: "#111827" }}>
-                  {financials.balanceDue > 0 ? "Commercial Hold" : "Payment Cleared (100%)"}
+                  {financials.balanceDue > 0 ? "Payment pending" : (financials.loaded ? "No balance due" : "Payment details unavailable")}
                 </Typography>
               </Box>
             </Stack>
           </Grid>
 
-          <Grid size={{ xs: 6, sm: 3, md: 2 }}>
-            <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>Total Amount</Typography>
+          <Grid size={{ xs: 6, sm: 4, md: 3 }}>
+            <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>Final amount</Typography>
             <Typography variant="body1" sx={{ fontWeight: 800, color: "#111827" }}>
               ₹{financials.contractValue.toLocaleString("en-IN")}
             </Typography>
           </Grid>
 
-          <Grid size={{ xs: 6, sm: 3, md: 2 }}>
-            <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>Paid</Typography>
+          <Grid size={{ xs: 6, sm: 4, md: 3 }}>
+            <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>Total received</Typography>
             <Typography variant="body1" sx={{ fontWeight: 800, color: "#16A34A" }}>
-              ₹{financials.amountPaid.toLocaleString("en-IN")}
+              ₹{financials.totalReceived.toLocaleString("en-IN")}
             </Typography>
           </Grid>
 
-          <Grid size={{ xs: 6, sm: 3, md: 2 }}>
-            <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>Balance</Typography>
+          <Grid size={{ xs: 6, sm: 4, md: 3 }}>
+            <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>Loan disbursed</Typography>
+            <Typography sx={{ fontWeight: 800 }}>Rs. {financials.loanDisbursed.toLocaleString("en-IN")}</Typography>
+          </Grid>
+
+          <Grid size={{ xs: 6, sm: 4, md: 3 }}>
+            <Typography sx={{ fontSize: "0.72rem", color: "#111827" }}>Balance due</Typography>
             <Typography
               variant="body1"
               sx={{
@@ -720,11 +678,11 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
             </Typography>
           </Grid>
 
-          <Grid size={{ xs: 12, md: 4 }} sx={{ textAlign: { xs: "left", md: "right" } }}>
-            <Stack sx={{ justifyContent: { xs: "flex-start", md: "flex-end" }, alignItems: "center" }} direction="row" spacing={1}  >
+          <Grid size={{ xs: 12, md: 12 }} sx={{ textAlign: { xs: "left", md: "right" } }}>
+            <Stack sx={{ justifyContent: { xs: "flex-start", md: "flex-end" }, alignItems: "center" }} direction={{ xs: "column", sm: "row" }} spacing={1}  >
               <Chip
                 icon={financials.balanceDue > 0 ? <WarningAmberIcon /> : <CheckCircleIcon />}
-                label={financials.balanceDue > 0 ? `₹${financials.balanceDue.toLocaleString("en-IN")} Pending` : "Cleared for Handover"}
+                label={financials.balanceDue > 0 ? `₹${financials.balanceDue.toLocaleString("en-IN")} Pending` : (financials.loaded ? "No balance due" : "Payment details unavailable")}
                 size="small"
                 sx={{
                   fontWeight: 800,
@@ -736,14 +694,15 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
                 variant="outlined"
                 size="small"
                 onClick={handleOpenPaymentDialog}
+                disabled={!financials.loaded}
                 sx={{
                   textTransform: "none",
                   fontWeight: 700,
                   fontSize: "0.75rem",
-                  borderColor: "#2563EB",
-                  color: "#2563EB",
-                  bgcolor: "#EFF6FF",
-                  "&:hover": { bgcolor: "#DBEAFE", borderColor: "#1D4ED8" },
+                  borderColor: COLORS.primary,
+                  color: COLORS.primary,
+                  bgcolor: "#FFF7ED",
+                  "&:hover": { bgcolor: "#FFEDD5", borderColor: COLORS.primary },
                 }}
               >
                 Add Payment
@@ -752,7 +711,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
           </Grid>
         </Grid>
 
-        {financials.balanceDue > 0 ? (
+        {!financials.loaded ? <Alert severity="warning" sx={{ mt: 2 }}>Payment details unavailable. Refresh before completing handover.</Alert> : financials.balanceDue > 0 ? (
           <Alert
             severity="error"
             action={
@@ -769,7 +728,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
               backgroundColor: "#FEF2F2",
             }}
           >
-            <strong>⚠️ Payment Pending:</strong> Handover cannot be completed, and warranty cards are not given, until full payment is received. Balance: <strong>₹{financials.balanceDue.toLocaleString("en-IN")}</strong>.
+            Payment pending: Rs. {financials.balanceDue.toLocaleString("en-IN")}. Record the remaining payment before completing handover.
           </Alert>
         ) : (
           <Alert
@@ -783,7 +742,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
               backgroundColor: "#F0FDF4",
             }}
           >
-            ✓ 100% Commercial Clearance Approved: Full project cost has been received. Project is commercially eligible for official document handover and signoff.
+            Full payment received. Handover can be completed.
           </Alert>
         )}
       </Paper>
@@ -1283,8 +1242,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
                   fullWidth
                   size="small"
                   type="number"
-                  label="Total Contract Amount (₹) *"
-                  required
+                  label="Final amount (₹)"
                   value={paymentFormData.contract_value}
                   onChange={(e) => setPaymentFormData({ ...paymentFormData, contract_value: e.target.value })}
                   InputProps={{
@@ -1297,7 +1255,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
                   fullWidth
                   size="small"
                   type="number"
-                  label="Amount Received So Far (₹)"
+                  label="Total received so far (₹)"
                   value={paymentFormData.amount_paid}
                   onChange={(e) => setPaymentFormData({ ...paymentFormData, amount_paid: e.target.value })}
                   InputProps={{
@@ -1359,7 +1317,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
                           Math.max(
                             0,
                             (Number(paymentFormData.contract_value) || 0) -
-                            ((Number(paymentFormData.amount_paid) || 0) + (Number(paymentFormData.new_collection) || 0))
+                            ((Number(paymentFormData.amount_paid) || 0) + (Number(paymentFormData.new_collection) || 0) + Math.max(0, financials.loanDisbursed - financials.loanSynced))
                           ) === 0
                             ? "#16A34A"
                             : "#DC2626",
@@ -1368,7 +1326,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
                       ₹{Math.max(
                         0,
                         (Number(paymentFormData.contract_value) || 0) -
-                        ((Number(paymentFormData.amount_paid) || 0) + (Number(paymentFormData.new_collection) || 0))
+                        ((Number(paymentFormData.amount_paid) || 0) + (Number(paymentFormData.new_collection) || 0) + Math.max(0, financials.loanDisbursed - financials.loanSynced))
                       ).toLocaleString("en-IN")}
                     </Typography>
                   </Stack>
@@ -1376,7 +1334,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
               </Grid>
             </Grid>
           </DialogContent>
-          <DialogActions sx={{ px: 3, py: 2 }}>
+          <DialogActions sx={{ px: { xs: 2, sm: 3 }, py: 2, gap: 1, flexWrap: "wrap" }}>
             <Button onClick={() => setPaymentDialogOpen(false)} disabled={updatingPayment} sx={{ textTransform: "none", color: COLORS.textSecondary }}>
               Cancel
             </Button>
@@ -1399,7 +1357,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
         maxWidth="md"
         fullWidth
         PaperProps={{
-          sx: { borderRadius: "16px", p: 1 },
+          sx: { borderRadius: "16px", p: { xs: 0, sm: 1 }, m: { xs: 1, sm: 4 }, width: { xs: "calc(100% - 16px)", sm: "100%" }, maxHeight: "calc(100% - 32px)" },
         }}
       >
         <DialogTitle
@@ -1445,7 +1403,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
                     type="date"
                     required
                     value={formData.handover_date}
-                    helperText="Confirm that final inspection is complete before handover"
+                    helperText="Final check should be done before handover"
                     onChange={(e) => handleHandoverDateChange(e.target.value)}
                   />
                 </Grid>
@@ -1460,7 +1418,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
                     type="date"
                     required
                     value={formData.warranty_start_date}
-                    helperText="Must be on or after Handover Date"
+                    helperText="Cannot be before the handover date"
                     onChange={(e) => handleWarrantyStartDateChange(e.target.value)}
                   />
                 </Grid>
@@ -1474,7 +1432,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
                     size="small"
                     type="date"
                     value={formData.first_service_due_date}
-                    helperText="Auto 90 days after Handover"
+                    helperText="Set automatically, 90 days after handover"
                     onChange={(e) => setFormData({ ...formData, first_service_due_date: e.target.value })}
                   />
                 </Grid>
@@ -1499,21 +1457,13 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
                       <MenuItem value="Pending">Pending</MenuItem>
                       <MenuItem value="In Progress">In Progress</MenuItem>
                       <MenuItem value="Completed" disabled={!canCompleteHandover}>
-                        Completed {
-                          financials.balanceDue > 0
-                            ? `(Blocked: ₹${financials.balanceDue.toLocaleString("en-IN")} Pending)`
-                            : (!canCompleteHandover ? "(Training or app demo pending)" : "")
-                        }
+                        Completed
                       </MenuItem>
                       <MenuItem value="On Hold">On Hold</MenuItem>
                     </Select>
-                    {!canCompleteHandover && (
-                      <FormHelperText sx={{ color: financials.balanceDue > 0 ? "#DC2626" : "#D97706", fontWeight: 600 }}>
-                        {financials.balanceDue > 0
-                          ? `⚠️ Commercial Hold: 100% Payment required before marking Completed (₹${financials.balanceDue.toLocaleString("en-IN")} pending).`
-                          : `Still pending: ${[formData.training_completed!=="Completed"&&"plant training",formData.app_demo_completed!=="Completed"&&"app demo"].filter(Boolean).join(", ")}.`}
-                      </FormHelperText>
-                    )}
+                    <FormHelperText sx={{ color: canCompleteHandover ? "success.main" : "warning.dark", fontWeight: 600, overflowWrap: "anywhere" }}>
+                      {pendingMessage}
+                    </FormHelperText>
                   </FormControl>
                 </Grid>
               </Grid>
@@ -1751,10 +1701,10 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
               <Grid container spacing={2}>
                 <Grid size={{ xs: 12, sm: 4 }}>
                   <FormControl fullWidth size="small">
-                    <InputLabel id="cust-sig-label">Customer Signed? *</InputLabel>
+                    <InputLabel id="cust-sig-label">Customer Signed?</InputLabel>
                     <Select
                       labelId="cust-sig-label"
-                      label="Customer Signed? *"
+                      label="Customer Signed?"
                       value={formData.customer_signature}
                       onChange={(e) => setFormData({ ...formData, customer_signature: Number(e.target.value) })}
                     >
@@ -1818,7 +1768,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
           </Stack>
         </DialogContent>
 
-        <DialogActions sx={{ px: 3, py: 2 }}>
+        <DialogActions sx={{ px: { xs: 2, sm: 3 }, py: 2, gap: 1, flexWrap: "wrap" }}>
           <Button
             onClick={() => setDialogOpen(false)}
             disabled={saving}
@@ -1835,7 +1785,7 @@ export default function CustomerHandover({ project, projectId, readOnly = false,
               fontWeight: 700,
               backgroundColor: COLORS.primary,
               px: 3,
-              "&:hover": { backgroundColor: "#020617" },
+              "&:hover": { backgroundColor: uiColors.primaryDark },
             }}
           >
             {saving ? <CircularProgress size={20} sx={{ color: "#FFF" }} /> : "Save Handover Details"}

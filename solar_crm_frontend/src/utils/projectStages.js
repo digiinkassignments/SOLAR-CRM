@@ -12,7 +12,6 @@ export const STAGES = [
   "Commissioning",
   "Final Check",
   "Handover",
-  "Handover Done",
   "Subsidy Applied",
   "Subsidy Received",
   "Warranty Period",
@@ -20,7 +19,7 @@ export const STAGES = [
 
 export const STAGE_CONFIG = {
  "Final Check":{label:"Final Check",shortLabel:"Final Check",step:7,color:"#0D9488",bg:"#F0FDFA",border:"#99F6E4",dot:"#14B8A6",description:"Final checks before handover"},
- "Handover":{label:"Handover",shortLabel:"Handover",step:8,color:"#EA580C",bg:"#FFF7ED",border:"#FED7AA",dot:"#F97316",description:"Training, app demo and customer payment"},
+ "Handover":{label:"Handover",shortLabel:"Handover",step:8,color:"#EA580C",bg:"#FFF7ED",border:"#FED7AA",dot:"#F97316",description:"Training, app demo, papers and full payment"},
   "Order Closed": {
     label: "Order Closed",
     shortLabel: "Order Closed",
@@ -79,52 +78,42 @@ export const STAGE_CONFIG = {
     bg: "#EEF2FF",
     border: "#C7D2FE",
     dot: "#6366F1",
-    description: "DISCOM inspection, bi-directional net meter installation & plant grid sync",
+    description: "Net meter, DISCOM check and plant start",
   },
   "Subsidy Applied": {
     label: "Subsidy Applied",
     shortLabel: "Subsidy Filed",
-    step: 10,
+    step: 9,
     color: "#0891B2",
     bg: "#ECFEFF",
     border: "#A5F3FC",
     dot: "#06B6D4",
-    description: "Claim submitted on PM Surya Ghar Portal; auto-synced or manually updated as a project milestone",
+    description: "Subsidy claim sent on the PM Surya Ghar portal",
   },
   "Subsidy Received": {
     label: "Subsidy Received",
     shortLabel: "Subsidy Credited",
-    step: 11,
+    step: 10,
     color: "#16A34A",
     bg: "#F0FDF4",
     border: "#BBF7D0",
     dot: "#22C55E",
-    description: "Auto-synced from verified tracker credit, or manually set as a project milestone; receipt details stay in the tracker",
-  },
-  "Handover Done": {
-    label: "Handover Done",
-    shortLabel: "Handover Done",
-    step: 9,
-    color: "#059669",
-    bg: "#ECFDF5",
-    border: "#A7F3D0",
-    dot: "#10B981",
-    description: "System documentation, customer training, warranty cards & sign-off",
+    description: "Subsidy credited to the customer's bank. Receipt details stay in the Subsidy tracker",
   },
   "Warranty Period": {
     label: "Warranty and Service",
     shortLabel: "Warranty and Service",
-    step: 12,
+    step: 11,
     color: "#0D9488",
     bg: "#F0FDFA",
     border: "#99F6E4",
     dot: "#14B8A6",
-    description: "Warranty coverage starts at handover; AMC and scheduled service continue independently of subsidy",
+    description: "Warranty starts at handover. Service plan and visits continue on their own",
   },
 };
 
 export const getStageIndex = (stageName) => {
-  const idx = STAGES.indexOf(stageName);
+  const idx = STAGES.indexOf(stageName === "Handover Done" ? "Handover" : stageName);
   return idx !== -1 ? idx : 0;
 };
 
@@ -134,7 +123,7 @@ export const getProgressPercent = (stageName) => {
 };
 
 export const getStageConfig = (stageName) => {
-  return STAGE_CONFIG[stageName] || {
+  return STAGE_CONFIG[stageName === "Handover Done" ? "Handover" : stageName] || {
     label: stageName || "Order Closed",
     shortLabel: stageName || "Order Closed",
     step: 1,

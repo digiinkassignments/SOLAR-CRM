@@ -54,7 +54,7 @@ async function migrateLegacy(db) {
     await connection.query(`UPDATE projects p LEFT JOIN subsidy_applications s ON s.project_id=p.id
       SET p.subsidy_legacy_manual=IF(COALESCE(s.portal_status,'')<>'subsidy_credited',1,0),
       p.stage=CASE WHEN p.stage IN ('Subsidy Applied','Subsidy Received','Handover Done')
-        THEN 'Handover Done' ELSE p.stage END
+        THEN 'Handover' ELSE p.stage END
       WHERE p.is_deleted=0 AND p.stage IN ('Subsidy Applied','Subsidy Received','Handover Done','Warranty Period')`);
     await connection.query(
       "INSERT INTO subsidy_sync_migrations(migration_key) VALUES ('option_a_v1')"

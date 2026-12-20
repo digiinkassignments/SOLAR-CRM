@@ -163,7 +163,7 @@ const getEngineerDashboardStatsController = async (req, res) => {
 
     // Active Projects assigned to Engineer
     const [[activeProjectsRow]] = await db.query(
-      `SELECT COUNT(*) as count FROM projects WHERE assigned_to = ? AND stage NOT IN ('Handover Done', 'Warranty Period') AND is_deleted = 0`,
+      `SELECT COUNT(*) as count FROM projects p WHERE p.assigned_to = ? AND NOT (p.stage IN ('Handover Done','Subsidy Applied','Subsidy Received','Warranty Period','Warranty and Service') OR EXISTS (SELECT 1 FROM project_handover h WHERE h.project_id=p.id AND h.is_deleted=0 AND h.handover_status='Completed')) AND p.is_deleted = 0`,
       [engineerId]
     ).catch(() => [[{ count: 0 }]]);
 

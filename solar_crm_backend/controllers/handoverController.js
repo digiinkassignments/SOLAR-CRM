@@ -17,7 +17,10 @@ exports.get = async (req, res) => {
     await ensureHandoverTable(req.db);
     const pid = await resolveNumericProjectId(req.db, req.params.id);
     const data = await getHandover(req.db, pid);
-    res.json({ handover: data });
+    const [[project]] = await req.db.query('SELECT id,lead_id,total_cost,amount_received FROM projects WHERE id=? AND is_deleted=0', [pid]);
+    if (!project) return res.status(404).json({ message: 'Project not found.' });
+    const financials = await require('../services/handoverCompletion').load(req.db, project, data);
+    res.json({ handover: data, financials });
   } catch (err) { console.error(err); res.status(500).json({ message: 'Server error' }); }
 };
 
@@ -65,6 +68,9 @@ async function save(req, res, create) {
       await sync.assertHandover(connection, pid, payload);
       payload.warranty_start_date = rules.dateOnly(payload.warranty_start_date) || rules.dateOnly(payload.handover_date);
     }
+    const financials = await require('../services/handoverCompletion').load(connection, project, existing);
+    Object.assign(payload, { contract_value: financials.contract_value, amount_paid: financials.total_received,
+      balance_due: financials.balance_due, payment_status: financials.balance_due === 0 ? 'Paid' : financials.total_received > 0 ? 'Partially Paid' : 'Pending' });
     const calendar=require('../services/projectWarranty');
     for(const [years,end,fallback] of [['module_warranty_years','module_warranty_end',25],['inverter_warranty_years','inverter_warranty_end',5],['workmanship_warranty_years','workmanship_warranty_end',5],['amc_warranty_years','amc_warranty_end',1]]){
       payload[years]=payload[years]??fallback;
@@ -79,7 +85,7 @@ async function save(req, res, create) {
     const data = await getHandover(connection, pid);
     await require('../services/projectStageFlow').advance(connection,project,null,req.user.id,'Handover details saved.');
     await connection.commit();
-    res.status(create ? 201 : 200).json({ message: 'Handover saved', handover: data });
+    res.status(create ? 201 : 200).json({ message: 'Handover saved', handover: data, financials });
   } catch (err) {
     if (connection) await connection.rollback();
     if (!err.status) console.error('Handover save:', err.code || err.message);

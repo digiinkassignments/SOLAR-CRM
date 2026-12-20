@@ -31,7 +31,7 @@ async function build(db, params = {}) {
   for (const l of leads) { const key = l.lead_source || 'Other'; const row = sourceMap[key] ||= { source:key, leads:0, won:0, lost:0, revenue:0 }; row.leads++; if (l.status === 'Won') { row.won++; row.revenue += Number(l.quotation_amount)||0; } if (['Lost','Invalid'].includes(l.status)) row.lost++; }
   const funnel = {}; for (const stage of ['New Lead','Contacted','Qualified','Site Survey Scheduled','Site Survey Done','Quotation Sent','Negotiation','Won','Lost']) funnel[stage] = leads.filter(l => l.status === stage).length;
   const engineers = await safe(db, `SELECT u.id,u.full_name,COUNT(DISTINCT p.id) active_projects,COALESCE(SUM(p.system_capacity_kw),0) capacity_kw
-    FROM users u LEFT JOIN projects p ON p.assigned_to=u.id AND p.is_deleted=0 AND p.stage NOT IN ('Handover Done','Warranty Period')
+    FROM users u LEFT JOIN projects p ON p.assigned_to=u.id AND p.is_deleted=0 AND NOT (p.stage IN ('Handover Done','Subsidy Applied','Subsidy Received','Warranty Period','Warranty and Service') OR EXISTS (SELECT 1 FROM project_handover h WHERE h.project_id=p.id AND h.is_deleted=0 AND h.handover_status='Completed'))
     WHERE u.role_id=4 AND u.is_deleted=0 GROUP BY u.id,u.full_name ORDER BY active_projects DESC`, []);
   const logs = await safe(db, `SELECT created_by,COUNT(*) logs_count,COALESCE(SUM(hours_worked),0) hours_logged,MAX(log_date) last_log_date FROM installation_logs WHERE is_deleted=0 GROUP BY created_by`, []);
   const byEngineer = Object.fromEntries(logs.map(l => [l.created_by, l]));

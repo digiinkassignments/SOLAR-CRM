@@ -7,7 +7,6 @@ const PROJECT_STAGES = Object.freeze([
   'Commissioning',
   'Final Check',
   'Handover',
-  'Handover Done',
   'Subsidy Applied',
   'Subsidy Received',
   'Warranty Period',
@@ -105,6 +104,7 @@ function validateTransition(previous, next, { commissioningDate, timeZone, isAdm
 }
 function plannedStages(projectStage, tracker, handedOver, applicable = true) {
   if (!handedOver) return [];
+  if (projectStage === 'Handover Done') projectStage = 'Handover';
   if (!applicable) return projectStage === 'Warranty Period' ? [] : ['Warranty Period'];
   if (tracker?.portal_status === 'subsidy_credited') {
     if (projectStage === 'Warranty Period') return [];
@@ -114,7 +114,7 @@ function plannedStages(projectStage, tracker, handedOver, applicable = true) {
   }
   if (
     ['bank_details_submitted', 'rejected'].includes(tracker?.portal_status) &&
-    projectStage === 'Handover Done'
+    ['Handover', 'Handover Done'].includes(projectStage)
   )
     return ['Subsidy Applied'];
   return [];

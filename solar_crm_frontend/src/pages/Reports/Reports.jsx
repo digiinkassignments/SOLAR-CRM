@@ -294,12 +294,17 @@ const TH = ({ children, align = "left" }) => (
 );
 
 const funnelStages = [
-    { label: "Pre-Install Inspection", stages: ["Pre-Install Inspection"] },
-    { label: "Installation in Progress", stages: ["Installation in Progress"] },
-    { label: "Testing & Commissioning", stages: ["Testing & Commissioning"] },
-    { label: "Final Inspection", stages: ["Final Inspection"] },
-    { label: "Customer Handover", stages: ["Customer Handover", "Handover Done", "Warranty Period"] },
+    { label: "Site Check", stages: ["Site Check", "Pre-Install Inspection"] },
+    { label: "Installation", stages: ["Installation", "Installation in Progress", "Installation In Progress"] },
+    { label: "Start-Up", stages: ["Commissioning", "Testing & Commissioning"] },
+    { label: "Final Check", stages: ["Final Check", "Final Inspection"] },
+    { label: "Handover", stages: ["Handover", "Customer Handover", "Handover Done", "Subsidy Applied", "Subsidy Received", "Warranty Period", "Warranty and Service"] },
   ];
+
+// Historical stage names remain readable; a pending Handover is not completed.
+const hasCompletedHandover = (project) => Number(project.handover_completed) === 1
+  || project.handover_status === "Completed"
+  || ["Handover Done", "Subsidy Applied", "Subsidy Received", "Warranty Period", "Warranty and Service"].includes(project.stage);
 
 const isManager = (u) => Number(u.role_id) === 2 || u.role_name === "Manager" || u.role === "Manager";
 const isSalesRep = (u) => Number(u.role_id) === 3 || u.role_name === "Sales" || u.role === "Sales";
@@ -506,7 +511,7 @@ const Reports = () => {
     const now = new Date();
 
     filteredProjects.forEach((p) => {
-      if (p.stage === "Handover Done" || p.stage === "Warranty Period") {
+      if (hasCompletedHandover(p)) {
         completed++;
       } else {
         inProgress++;
@@ -1355,7 +1360,7 @@ const Reports = () => {
                 <StatCard label="Inspections Done" value={fieldOpsStats.inspDone} caption="Verified site readiness" icon={<CheckCircleOutlineRoundedIcon sx={{ fontSize: 18 }} />} color={C.primary} softColor={C.primarySoft} />
                 <StatCard label="Installations Active" value={fieldOpsStats.installActive} caption="Underway on roof" icon={<BuildCircleOutlinedIcon sx={{ fontSize: 18 }} />} color={C.warning} softColor={C.warningSoft} />
                 <StatCard label="Commissioning Pending" value={fieldOpsStats.commPending} caption="Awaiting electrical sync" icon={<PendingOutlinedIcon sx={{ fontSize: 18 }} />} color={C.danger} softColor={C.dangerSoft} />
-                <StatCard label="Handovers Complete" value={fieldOpsStats.handoversDone} caption="Signed customer certificates" icon={<VerifiedOutlinedIcon sx={{ fontSize: 18 }} />} color={C.success} softColor={C.successSoft} />
+                <StatCard label="Handovers Complete" value={fieldOpsStats.handoversDone} caption="Completed customer handovers" icon={<VerifiedOutlinedIcon sx={{ fontSize: 18 }} />} color={C.success} softColor={C.successSoft} />
               </Box>
 
               {/* Phase-wise Installation Progress Bar Chart */}

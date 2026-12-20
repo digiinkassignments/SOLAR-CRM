@@ -45,7 +45,7 @@ async function overview(db, params = {}) {
     SUM(status='Won') won, SUM(status='Lost') lost, COALESCE(SUM(CASE WHEN status='Won' THEN quotation_amount ELSE 0 END),0) revenue
     FROM leads l WHERE l.is_deleted=0 AND COALESCE(l.is_test,0)=0${managerScope.lead(db,'l')} AND ${date('l.created_at')}`, args);
   const [projectRows] = await db.query(`SELECT COUNT(*) total, COALESCE(SUM(system_capacity_kw),0) capacity,
-    SUM(stage='Handover Done') handed_over FROM projects p WHERE p.is_deleted=0 AND COALESCE(p.is_test,0)=0${managerScope.linked(db,'p.lead_id')} AND ${date('p.created_at')}`, args);
+    SUM((p.stage IN ('Handover Done','Subsidy Applied','Subsidy Received','Warranty Period','Warranty and Service') OR EXISTS (SELECT 1 FROM project_handover h WHERE h.project_id=p.id AND h.is_deleted=0 AND h.handover_status='Completed'))) handed_over FROM projects p WHERE p.is_deleted=0 AND COALESCE(p.is_test,0)=0${managerScope.linked(db,'p.lead_id')} AND ${date('p.created_at')}`, args);
   const [invoiceRows] = await db.query(`SELECT COALESCE(SUM(gross_total),0) invoiced,
     COALESCE(SUM(CASE WHEN COALESCE(gst_applicable,1)=0 OR gst_mode='none' THEN 0 ELSE COALESCE(gst_amount,0) END),0) gst,
     COALESCE(SUM(amount_paid),0) collected, COALESCE(SUM(GREATEST(COALESCE(balance_due,0),0)),0) outstanding
