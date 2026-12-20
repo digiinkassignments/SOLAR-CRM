@@ -15,7 +15,7 @@ async function access(req){
  const [[actor]]=await req.db.query('SELECT u.id,u.role_id,u.full_name,r.role_name,r.permissions FROM users u JOIN roles r ON r.id=u.role_id WHERE u.id=? AND u.is_deleted=0 AND u.status=\'Active\'',[req.user.id]);
  if(!actor||Number(actor.role_id)!==Number(req.user.role_id))policy.fail('Your access changed. Sign in again.',401);
  req.portalRole=require('../services/portalRoles').portalRole(actor.role_name);
- req.user={...req.user,...actor};req.planFeatures=plan;
+ req.user={...req.user,...actor,portal_role:req.portalRole};req.planFeatures=plan;
  if(!registry.ALL.includes(policy.role(req)))policy.fail('This account role is not enabled for SolOps AI.',403);
  await store.ensure(req.db);
 }
@@ -29,6 +29,10 @@ router.use((req,res,next)=>{
 });
 const wrap=fn=>async(req,res)=>{try{res.json({success:true,data:await fn(req,res)});}catch(e){if(!res.headersSent)res.status(e.status||503).json({success:false,message:e.status?policy.redact(e.message):'SolOps AI is unavailable. Check the original record before repeating an action.'});}};
 const enabled=async(req,res,next)=>{try{const cfg=await store.config(req.db);if(!cfg.enabled||!cfg.roles.includes(policy.role(req)))policy.fail('SolOps AI is disabled for your role.',403);next();}catch(e){res.status(e.status||503).json({success:false,message:e.status?e.message:'AI controls unavailable.'});}};
+router.use('/attachments',enabled,require('./solopsAiAttachments'));
+router.use('/artifacts',enabled,require('./solopsAiArtifacts'));
+router.use('/branding',enabled,require('./solopsAiBranding'));
+router.use(require('../services/solopsAi/localRecordImports').routes({enabled,wrap,store,executor,workflows}));
 router.get('/settings',wrap(async req=>{
  const cfg=await store.config(req.db);let configured=false,model='';try{const p=provider.configuration();configured=true;model=p.model;}catch{}
  const [usage]=await req.db.query('SELECT day,user_id,requests,input_tokens,output_tokens FROM solops_ai_usage WHERE day=? AND user_id=?',[store.day(),Number(req.user.role_id)===1?0:req.user.id]);

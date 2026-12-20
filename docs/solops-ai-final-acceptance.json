@@ -1,0 +1,192 @@
+{
+  "as_of": "2026-12-20",
+  "scope": "Web CRM, responsive PWA and backend; Flutter excluded and unchanged in this continuation",
+  "registry": {
+    "internal": 230,
+    "provider": 227,
+    "local_only": 3,
+    "local_positive": 230,
+    "local_rejected": 0,
+    "local_missing": 0,
+    "live_passed": 227,
+    "live_exact_arguments": 30
+  },
+  "operation_registrations": 433,
+  "operation_classifications": {
+    "public-system-only": 57,
+    "manual-security-boundary": 41,
+    "covered-exact": 278,
+    "reviewed-source-limitation": 39,
+    "covered-local-action": 10,
+    "existing-workflowtool-shared-semantics": 6,
+    "covered-local-upload": 2
+  },
+  "backend_top_level": {
+    "tests": 686,
+    "passed": 686,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 11.4421016,
+    "evidence": ".tmp/solops-ai/backend-final-frozen-dec20.log"
+  },
+  "existing_crm_mysql": {
+    "suites_passed": 27,
+    "suites_failed": 0,
+    "suites_unexecuted": 0,
+    "all_evidence_dates": "2026-12-20",
+    "heterogeneous_checks_or_groups": 720,
+    "unique_assertions": false
+  },
+  "actual_ai_source_api": {
+    "assertions_passed": 257,
+    "node_exit_code": 0
+  },
+  "separate_source_suites": {
+    "real_session_disclosure_images": 116,
+    "persistence": 58,
+    "concurrency": 13,
+    "private_attachments": 34,
+    "initialization": 8,
+    "inventory_extension": 34,
+    "counts_overlap": true
+  },
+  "gemini": {
+    "synthetic_only": true,
+    "individual_cases_passed_across_runs": 227,
+    "individual_strict_argument_cases": 30,
+    "individual_writes_usually_confirmation_previews": true,
+    "eight_module_conversations_passed": 8,
+    "confirmed_persisted_field_assertions": 42,
+    "live_dependent_cases_passed": 3,
+    "confirmed_create_assign_followup_passed": true,
+    "initial_powershell_wrapper_status_not_used_as_business_verdict": true
+  },
+  "web": {
+    "focused_scripts_passed": 10,
+    "targeted_legacy_scripts_passed": 16,
+    "production_build_passed": true,
+    "build_seconds": 30.03,
+    "production_worker_passed": true,
+    "pwa_widths": [
+      320,
+      390,
+      430,
+      768,
+      1440
+    ],
+    "role_shells": 5,
+    "physical_ios_or_real_microphone_certified": false,
+    "source_lint_errors": 791,
+    "source_lint_warnings": 59,
+    "new_normalized_lint_findings": 0
+  },
+  "source_performance": {
+    "synthetic_only": true,
+    "provider_excluded": true,
+    "fixture_auth": "Existing handler auth with isolated fixture tenant/session; separate real-session suite covers sessionGuard",
+    "pool_limit": 8,
+    "ai_disabled": {
+      "samples": 40,
+      "p50_ms": 15.493400000001202,
+      "p95_ms": 24.207000000000335,
+      "max_ms": 27.199099999999817
+    },
+    "ai_enabled_idle": {
+      "samples": 40,
+      "p50_ms": 14.344300000000658,
+      "p95_ms": 21.130199999999604,
+      "max_ms": 23.434299999998984
+    },
+    "under_twenty_ai_reads": {
+      "samples": 20,
+      "p50_ms": 295.2589000000007,
+      "p95_ms": 323.9230000000007,
+      "max_ms": 324.8582999999999
+    },
+    "errors": 0
+  },
+  "node_status_evidence": {
+    "api-frozen-final-dec20": {
+      "fixture": "solopsAiApi.mysql.cjs",
+      "started": "2026-12-20T15:20:31.140Z",
+      "finished": "2026-12-20T15:21:08.401Z",
+      "exit_code": 0,
+      "signal": null,
+      "log": ".tmp/solops-ai/api-frozen-final-dec20.log",
+      "scope": "Reviewed isolated QA fixture; no environment values logged"
+    },
+    "auth-release-final-dec20": {
+      "fixture": "solopsAiAuth.mysql.cjs",
+      "started": "2026-12-20T15:16:27.582Z",
+      "finished": "2026-12-20T15:16:37.615Z",
+      "exit_code": 0,
+      "signal": null,
+      "log": ".tmp/solops-ai/auth-release-final-dec20.log",
+      "scope": "Reviewed isolated QA fixture; no environment values logged"
+    },
+    "persistence-release-final-dec20": {
+      "fixture": "solopsAi.mysql.cjs",
+      "started": "2026-12-20T15:16:37.730Z",
+      "finished": "2026-12-20T15:16:40.462Z",
+      "exit_code": 0,
+      "signal": null,
+      "log": ".tmp/solops-ai/persistence-release-final-dec20.log",
+      "scope": "Reviewed isolated QA fixture; no environment values logged"
+    },
+    "concurrency-release-final-dec20": {
+      "fixture": "solopsAiSecurity.mysql.cjs",
+      "started": "2026-12-20T15:16:40.585Z",
+      "finished": "2026-12-20T15:16:42.032Z",
+      "exit_code": 0,
+      "signal": null,
+      "log": ".tmp/solops-ai/concurrency-release-final-dec20.log",
+      "scope": "Reviewed isolated QA fixture; no environment values logged"
+    },
+    "attachments-release-final-dec20": {
+      "fixture": "solopsAiAttachments.mysql.cjs",
+      "started": "2026-12-20T15:16:42.238Z",
+      "finished": "2026-12-20T15:16:45.379Z",
+      "exit_code": 0,
+      "signal": null,
+      "log": ".tmp/solops-ai/attachments-release-final-dec20.log",
+      "scope": "Reviewed isolated QA fixture; no environment values logged"
+    },
+    "initialization-release-final-dec20": {
+      "fixture": "solopsAiInitialization.mysql.cjs",
+      "started": "2026-12-20T15:16:45.565Z",
+      "finished": "2026-12-20T15:16:46.558Z",
+      "exit_code": 0,
+      "signal": null,
+      "log": ".tmp/solops-ai/initialization-release-final-dec20.log",
+      "scope": "Reviewed isolated QA fixture; no environment values logged"
+    },
+    "inventory-release-final-dec20": {
+      "fixture": "solopsAiInventory.mysql.cjs",
+      "started": "2026-12-20T15:16:46.729Z",
+      "finished": "2026-12-20T15:16:55.523Z",
+      "exit_code": 0,
+      "signal": null,
+      "log": ".tmp/solops-ai/inventory-release-final-dec20.log",
+      "scope": "Reviewed isolated QA fixture; no environment values logged"
+    }
+  },
+  "remaining_limitations": [
+    "Eight reviewed source operations deliberately unsupported; full matrix lists remaining source limitations and manual security boundaries",
+    "Pre-existing whole-source frontend lint debt remains; complete historical browser matrix not claimed green",
+    "Physical iOS, real microphone recognition and real external email/WhatsApp delivery not certified",
+    "Local handler load is not a production-load SLO"
+  ],
+  "release": {
+    "production_ready_approved": false,
+    "github_push": false,
+    "vps_deployment": false,
+    "production_initialization": false,
+    "real_data_provider_enablement": false,
+    "required_additive_ai_tables": 9,
+    "gates": [
+      "Authorized production provider-data policy review",
+      "Verified staging backup and additive initialization approval",
+      "Staging acceptance and separate release approval"
+    ]
+  }
+}

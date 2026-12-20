@@ -189,7 +189,7 @@ async function lockedPhones(db, phones, work) {
     // One leased connection per request avoids exhausting a five-connection tenant pool.
     const lease = new Proxy(connection, {
       get(target, key) {
-        if (key === 'deferCustomerLink') return true;
+        if (key === 'deferCustomerLink' || key === 'isTransactionLease') return true;
         if (key === 'getConnection') return async () => lease;
         if (key === 'release') return () => {};
         const value = Reflect.get(target, key, target);

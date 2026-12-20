@@ -6,6 +6,7 @@ function fixture({ failUpdate = false } = {}) {
   const c = {
     beginTransaction: async () => state.events.push('begin'), commit: async () => state.events.push('commit'), rollback: async () => state.events.push('rollback'), release: () => state.events.push('release'),
     query: async (sql, params) => {
+      if (sql.includes('FROM customer_credit_notes')) return [[{ amount: 0 }]];
       if (sql.startsWith('SELECT * FROM invoices')) return [[{ id: 1, net_payable_amount: 1000, amount_paid: state.paid }]];
       if (sql.startsWith('SELECT * FROM invoice_payment_requests')) return [[...(state.previous ? [state.previous] : [])]];
       if (sql.startsWith('INSERT INTO invoice_payments')) { state.receipts++; return [{ insertId: state.receipts }]; }

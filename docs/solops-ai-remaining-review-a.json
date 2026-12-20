@@ -1,0 +1,458 @@
+{
+  "generated": "2026-12-18",
+  "scope": "Read-only source audit. No business or provider execution implied. Safe locally implementable gaps remain genuine gaps until actual source execution tests pass.",
+  "reviewed": 38,
+  "operations": [
+    {
+      "method": "GET",
+      "path": "/api/audit/coverage",
+      "disposition": "safe-capability-missing",
+      "capability": "audit_capture_health",
+      "reason": "Company admin only through parent auditRoutes sessionUser guard. Read bounded capture counts; table/trigger names are internal metadata, so minimize provider projection.",
+      "source_refs": [
+        "solar_crm_backend/routes/auditRecordRoutes.js:54",
+        "solar_crm_backend/routes/auditRoutes.js:5"
+      ],
+      "registration_source": "solar_crm_backend/routes/auditRecordRoutes.js:54"
+    },
+    {
+      "method": "POST",
+      "path": "/api/audit/coverage/refresh",
+      "disposition": "manual-security-boundary",
+      "capability": null,
+      "reason": "Invokes auditDatabase.install and creates/repairs database audit triggers. This is privileged database maintenance, not a missing conversational business operation. Production migrations are not authorized.",
+      "source_refs": [
+        "solar_crm_backend/routes/auditRecordRoutes.js:88",
+        "solar_crm_backend/services/auditDatabase.js"
+      ],
+      "registration_source": "solar_crm_backend/routes/auditRecordRoutes.js:88"
+    },
+    {
+      "method": "GET",
+      "path": "/api/audit/records",
+      "disposition": "safe-capability-missing",
+      "capability": "audit_history",
+      "reason": "Company admin only through parent auditRoutes sessionUser guard. Group request events and committed row changes with bounded page/date/actor/module filters and ID detail. Positive allowlist excludes IP, raw request bodies, old/new secret values, database users, connection IDs and internal route metadata from provider; local details may navigate source UI.",
+      "source_refs": [
+        "solar_crm_backend/routes/auditRecordRoutes.js:95",
+        "solar_crm_backend/routes/auditRoutes.js:5"
+      ],
+      "registration_source": "solar_crm_backend/routes/auditRecordRoutes.js:95"
+    },
+    {
+      "method": "GET",
+      "path": "/api/audit/records/export",
+      "disposition": "safe-local-download-missing",
+      "capability": "audit_export",
+      "reason": "Company admin only through parent auditRoutes sessionUser guard. Authenticated CSV bridge must preserve filters, 10000-row source bound, no-store and formula escaping; never send artifact contents to provider.",
+      "source_refs": [
+        "solar_crm_backend/routes/auditRecordRoutes.js:127",
+        "solar_crm_backend/routes/auditRoutes.js:5"
+      ],
+      "registration_source": "solar_crm_backend/routes/auditRecordRoutes.js:127"
+    },
+    {
+      "method": "GET",
+      "path": "/api/audit/records/:id",
+      "disposition": "safe-capability-missing",
+      "capability": "audit_history",
+      "reason": "Company admin only through parent auditRoutes sessionUser guard. Group request events and committed row changes with bounded page/date/actor/module filters and ID detail. Positive allowlist excludes IP, raw request bodies, old/new secret values, database users, connection IDs and internal route metadata from provider; local details may navigate source UI.",
+      "source_refs": [
+        "solar_crm_backend/routes/auditRecordRoutes.js:183",
+        "solar_crm_backend/routes/auditRoutes.js:5"
+      ],
+      "registration_source": "solar_crm_backend/routes/auditRecordRoutes.js:183"
+    },
+    {
+      "method": "GET",
+      "path": "/api/audit",
+      "disposition": "safe-capability-missing",
+      "capability": "audit_history",
+      "reason": "Company admin only through parent auditRoutes sessionUser guard. Group request events and committed row changes with bounded page/date/actor/module filters and ID detail. Positive allowlist excludes IP, raw request bodies, old/new secret values, database users, connection IDs and internal route metadata from provider; local details may navigate source UI.",
+      "source_refs": [
+        "solar_crm_backend/routes/auditRoutes.js:55",
+        "solar_crm_backend/routes/auditRoutes.js:5"
+      ],
+      "registration_source": "solar_crm_backend/routes/auditRoutes.js:55"
+    },
+    {
+      "method": "GET",
+      "path": "/api/audit/export",
+      "disposition": "safe-local-download-missing",
+      "capability": "audit_export",
+      "reason": "Company admin only through parent auditRoutes sessionUser guard. Authenticated CSV bridge must preserve filters, 10000-row source bound, no-store and formula escaping; never send artifact contents to provider.",
+      "source_refs": [
+        "solar_crm_backend/routes/auditRoutes.js:88",
+        "solar_crm_backend/routes/auditRoutes.js:5"
+      ],
+      "registration_source": "solar_crm_backend/routes/auditRoutes.js:88"
+    },
+    {
+      "method": "GET",
+      "path": "/api/audit/:id",
+      "disposition": "safe-capability-missing",
+      "capability": "audit_history",
+      "reason": "Company admin only through parent auditRoutes sessionUser guard. Group request events and committed row changes with bounded page/date/actor/module filters and ID detail. Positive allowlist excludes IP, raw request bodies, old/new secret values, database users, connection IDs and internal route metadata from provider; local details may navigate source UI.",
+      "source_refs": [
+        "solar_crm_backend/routes/auditRoutes.js:152",
+        "solar_crm_backend/routes/auditRoutes.js:5"
+      ],
+      "registration_source": "solar_crm_backend/routes/auditRoutes.js:152"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/sessions",
+      "disposition": "manual-security-boundary",
+      "capability": null,
+      "reason": "Security-session workspace exposes session IDs, device/IP/geolocation and employee security information. Existing AI transport intentionally excludes /api/auth. Keep navigation to security UI; do not relax transport to label this covered.",
+      "source_refs": [
+        "solar_crm_backend/routes/sessionRoutes.js:1",
+        "solar_crm_backend/routes/sessionRoutes.js:55"
+      ],
+      "registration_source": "solar_crm_backend/routes/sessionRoutes.js:55"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/sessions/current",
+      "disposition": "manual-security-boundary",
+      "capability": null,
+      "reason": "Security-session workspace exposes session IDs, device/IP/geolocation and employee security information. Existing AI transport intentionally excludes /api/auth. Keep navigation to security UI; do not relax transport to label this covered.",
+      "source_refs": [
+        "solar_crm_backend/routes/sessionRoutes.js:1",
+        "solar_crm_backend/routes/sessionRoutes.js:55"
+      ],
+      "registration_source": "solar_crm_backend/routes/sessionRoutes.js:184"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/profile",
+      "disposition": "manual-security-boundary",
+      "capability": null,
+      "reason": "Changes login username and recovery/contact email as well as name/phone. Full source payload requires all four fields and affects account identity. Not a file operation or ordinary business-profile edit.",
+      "source_refs": [
+        "solar_crm_backend/controllers/profileController.js:49"
+      ],
+      "registration_source": "solar_crm_backend/routes/profileRoutes.js:45"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/profile/photo",
+      "disposition": "safe-local-upload-missing",
+      "capability": "branding_image_upload",
+      "reason": "User-provided image upload is locally implementable through exact existing multer/sharp service with original authenticated self/admin permissions. General record evidence is not this profile/company-image mutation. Never fabricate a path or mark generic evidence upload as equivalent.",
+      "source_refs": [
+        "solar_crm_backend/routes/profileRoutes.js:65",
+        "solar_crm_backend/routes/settingsRoutes.js:54",
+        "solar_crm_backend/middleware/uploadMiddleware.js:132"
+      ],
+      "registration_source": "solar_crm_backend/routes/profileRoutes.js:65"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/profile/photo",
+      "disposition": "safe-capability-missing",
+      "capability": "own_profile_photo_remove",
+      "reason": "Authenticated own-photo removal is safely supported. Needs explicit confirmation and current has-photo snapshot, then exact source route. No file upload is necessary.",
+      "source_refs": [
+        "solar_crm_backend/routes/profileRoutes.js:77",
+        "solar_crm_backend/controllers/profileController.js:235"
+      ],
+      "registration_source": "solar_crm_backend/routes/profileRoutes.js:77"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/settings/logo",
+      "disposition": "safe-local-upload-missing",
+      "capability": "branding_image_upload",
+      "reason": "User-provided image upload is locally implementable through exact existing multer/sharp service with original authenticated self/admin permissions. General record evidence is not this profile/company-image mutation. Never fabricate a path or mark generic evidence upload as equivalent.",
+      "source_refs": [
+        "solar_crm_backend/routes/profileRoutes.js:65",
+        "solar_crm_backend/routes/settingsRoutes.js:54",
+        "solar_crm_backend/middleware/uploadMiddleware.js:132"
+      ],
+      "registration_source": "solar_crm_backend/routes/settingsRoutes.js:54"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/settings/gst-rules/:type",
+      "disposition": "safe-capability-missing",
+      "capability": "customer_type_tax_policy_update",
+      "reason": "Admin-only versioned source update accepts customer type, gst_applicable boolean, version, optional reason. Residential exemption additionally requires explicit CA attestation and acknowledgement_name. AI must never infer this attestation. Preview current rule/version and retain source 409 protection.",
+      "source_refs": [
+        "solar_crm_backend/services/customerTypeGstRules.js:validate",
+        "solar_crm_backend/services/customerTypeGstRules.js:update"
+      ],
+      "registration_source": "solar_crm_backend/routes/settingsRoutes.js:84"
+    },
+    {
+      "method": "POST",
+      "path": "/api/integrations/meta_ads/preview",
+      "disposition": "safe-capability-missing",
+      "capability": "meta_mapping_preview",
+      "reason": "Admin-only deterministic mapping preview with validated settings, form_id and up to 100 field_data sample answers; creates no lead. Typed nonsecret mapping settings needed; do not accept credentials or expose stored page tickets.",
+      "source_refs": [
+        "solar_crm_backend/routes/metaLeadAdsRoutes.js:84"
+      ],
+      "registration_source": "solar_crm_backend/routes/metaLeadAdsRoutes.js:84"
+    },
+    {
+      "method": "POST",
+      "path": "/api/integrations/aisensy/media",
+      "disposition": "safe-local-upload-missing",
+      "capability": "whatsapp_campaign_image_upload",
+      "reason": "Admin-only upload processes actual JPG/PNG/WebP up to 5MB and 25MP, writes randomized JPEG under tenant host. Distinct from private record evidence; preserve public-image consent and avoid external transmission in QA.",
+      "source_refs": [
+        "solar_crm_backend/routes/aisensyRoutes.js:7"
+      ],
+      "registration_source": "solar_crm_backend/routes/aisensyRoutes.js:7"
+    },
+    {
+      "method": "POST",
+      "path": "/api/integrations/aisensy/test",
+      "disposition": "safe-capability-missing",
+      "capability": "aisensy_test_message",
+      "reason": "Admin-only actual external test send requires saved encrypted key, configured automation campaign, consent true, recipient, kind, UUID request_id and bounded string values. Source suppression and duplicate request protection apply. Test only mocked delivery locally unless separate real-recipient permission exists.",
+      "source_refs": [
+        "solar_crm_backend/routes/aisensyRoutes.js:25"
+      ],
+      "registration_source": "solar_crm_backend/routes/aisensyRoutes.js:25"
+    },
+    {
+      "method": "POST",
+      "path": "/api/integrations/:provider/verify",
+      "disposition": "safe-capability-missing",
+      "capability": "provider_connection_check",
+      "reason": "Admin-only fixed provider enum meta_ads/whatsapp/google_ads. Meta/WhatsApp verifies identity and marks verified_at; Google response merely instructs webhook test and does not verify delivery. Existing meta check is not equivalent for WhatsApp. No arbitrary provider/path or credential transmission.",
+      "source_refs": [
+        "solar_crm_backend/routes/integrationRoutes.js:324"
+      ],
+      "registration_source": "solar_crm_backend/routes/integrationRoutes.js:324"
+    },
+    {
+      "method": "POST",
+      "path": "/api/leads/:id/delete-request",
+      "disposition": "safe-capability-missing",
+      "capability": "lead_delete_with_undo",
+      "reason": "Admin/manager exact linked-record eligibility, owned UUID idempotency, immediate soft hide plus deferred lifecycle removal after 10 seconds. Show exact consequence and undo window before confirmation. Existing undo capability does not implement initiation.",
+      "source_refs": [
+        "solar_crm_backend/services/leadDeleteUndo.js:request"
+      ],
+      "registration_source": "solar_crm_backend/routes/leadRoutes.js:57"
+    },
+    {
+      "method": "POST",
+      "path": "/api/leads/:id/whatsapp-opened",
+      "disposition": "local-ui-telemetry-only",
+      "capability": null,
+      "reason": "Records a browser WhatsApp chat-open action, explicitly not sent/delivered confirmation. Only emit from actual user opening CRM-generated link; model must not synthesize evidence that UI interaction occurred.",
+      "source_refs": [
+        "solar_crm_backend/services/leadActivityEvents.js:whatsappOpened"
+      ],
+      "registration_source": "solar_crm_backend/routes/leadRoutes.js:65"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/leads/bulk-reassign",
+      "disposition": "safe-capability-missing",
+      "capability": "employee_lead_transfer",
+      "reason": "Admin/manager employee-wide transfer requires from_user_id and to_user_id; manager both users in own team. Different affected set from existing explicit-ID leads_bulk_assign. Needs bounded affected-record enumeration and snapshot/recheck or repeated exact-ID composition with truthful partial results.",
+      "source_refs": [
+        "solar_crm_backend/controllers/leadController.js:500",
+        "solar_crm_backend/models/leadModel.js:bulkReassignLeads"
+      ],
+      "registration_source": "solar_crm_backend/routes/leadRoutes.js:75"
+    },
+    {
+      "method": "POST",
+      "path": "/api/leads/bulk-import/preview",
+      "disposition": "safe-local-import-missing",
+      "capability": "lead_import_duplicate_preview",
+      "reason": "Admin/manager actual duplicateImport.preview consumes leads array, not multipart itself. Existing local spreadsheet parsing should invoke this source preview before create/import; generic record evidence does not cover it.",
+      "source_refs": [
+        "solar_crm_backend/routes/leadRoutes.js:81",
+        "solar_crm_backend/services/duplicateImport.js"
+      ],
+      "registration_source": "solar_crm_backend/routes/leadRoutes.js:81"
+    },
+    {
+      "method": "POST",
+      "path": "/api/leads/bulk-delete",
+      "disposition": "safe-capability-missing",
+      "capability": "lead_archive_or_remove",
+      "reason": "Admin/manager lifecycle delete with accessible records and linked-record plan; bulk route is exact wrapper setting action delete. Group these as one capability with explicit IDs and current delete preview, not separate redundant tools. Source distinguishes owned removal versus business archival; return actual result.",
+      "source_refs": [
+        "solar_crm_backend/routes/leadRoutes.js:102",
+        "solar_crm_backend/routes/leadRoutes.js:132",
+        "solar_crm_backend/services/leadLifecycle.js"
+      ],
+      "registration_source": "solar_crm_backend/routes/leadRoutes.js:102"
+    },
+    {
+      "method": "POST",
+      "path": "/api/leads/events/send-wish",
+      "disposition": "safe-capability-missing",
+      "capability": "lead_occasion_greeting",
+      "reason": "Scoped admin/manager/sales lead; birthday/anniversary; email actually sends from tenant mailbox and needs explicit send confirmation. WhatsApp branch only logs prepared greeting and returns wa.me link; never label sent. Require explicit text/company branding instead of hardcoded source fallback; omit arbitrary image URLs until secure selected image bridge.",
+      "source_refs": [
+        "solar_crm_backend/controllers/leadController.js:844"
+      ],
+      "registration_source": "solar_crm_backend/routes/leadRoutes.js:115"
+    },
+    {
+      "method": "GET",
+      "path": "/api/leads/:id/quotation-pdf",
+      "disposition": "safe-local-download-missing",
+      "capability": "lead_document_download",
+      "reason": "Role-scoped leadAccess and existing exact PDF generator; needs authenticated local blob/artifact bridge. JSON table download is not evidence that these document endpoints work. Do not send PDF contents to provider.",
+      "source_refs": [
+        "solar_crm_backend/routes/leadRoutes.js:118",
+        "solar_crm_backend/controllers/pdfController.js"
+      ],
+      "registration_source": "solar_crm_backend/routes/leadRoutes.js:118"
+    },
+    {
+      "method": "GET",
+      "path": "/api/leads/:id/invoice-pdf",
+      "disposition": "safe-local-download-missing",
+      "capability": "lead_document_download",
+      "reason": "Role-scoped leadAccess and existing exact PDF generator; needs authenticated local blob/artifact bridge. JSON table download is not evidence that these document endpoints work. Do not send PDF contents to provider.",
+      "source_refs": [
+        "solar_crm_backend/routes/leadRoutes.js:118",
+        "solar_crm_backend/controllers/pdfController.js"
+      ],
+      "registration_source": "solar_crm_backend/routes/leadRoutes.js:119"
+    },
+    {
+      "method": "GET",
+      "path": "/api/leads/reference/:reference",
+      "disposition": "existing-handler-alias",
+      "capability": "lead_get",
+      "reason": "Decodes signed lead reference then invokes getLeadById exact same handler as covered GET /leads/:id; local reference resolution can navigate existing capability. Not an additional business mutation. Signature route remains unexercised unless tested.",
+      "source_refs": [
+        "solar_crm_backend/routes/leadRoutes.js:121"
+      ],
+      "registration_source": "solar_crm_backend/routes/leadRoutes.js:121"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/leads/:id/logs/:entryId",
+      "disposition": "source-intentionally-unsupported",
+      "capability": null,
+      "reason": "leadActivityTimeline.editRemark always throws 403 to preserve immutable activity. Do not implement simulated edit or bypass immutable timeline. Add a new supported remark instead if requested.",
+      "source_refs": [
+        "solar_crm_backend/controllers/leadController.js:913",
+        "solar_crm_backend/services/leadActivityTimeline.js:83"
+      ],
+      "registration_source": "solar_crm_backend/routes/leadRoutes.js:131"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/leads/:id",
+      "disposition": "safe-capability-missing",
+      "capability": "lead_archive_or_remove",
+      "reason": "Admin/manager lifecycle delete with accessible records and linked-record plan; bulk route is exact wrapper setting action delete. Group these as one capability with explicit IDs and current delete preview, not separate redundant tools. Source distinguishes owned removal versus business archival; return actual result.",
+      "source_refs": [
+        "solar_crm_backend/routes/leadRoutes.js:102",
+        "solar_crm_backend/routes/leadRoutes.js:132",
+        "solar_crm_backend/services/leadLifecycle.js"
+      ],
+      "registration_source": "solar_crm_backend/routes/leadRoutes.js:132"
+    },
+    {
+      "method": "POST",
+      "path": "/api/duplicates/merge",
+      "disposition": "safe-capability-missing",
+      "capability": "duplicate_lead_merge",
+      "reason": "Admin-only exact source merge requires distinct active source_id/target_id, confirm true, optional reason <=1000, same normalized primary mobile and no separate customer accounts. Transaction locks leads, migrates related records/files, archives source and audits. Needs dual-record plus relation snapshot; source dynamic FK migration is not an excuse to simulate or auto-confirm.",
+      "source_refs": [
+        "solar_crm_backend/routes/duplicateRoutes.js:17",
+        "solar_crm_backend/controllers/duplicateController.js:merge"
+      ],
+      "registration_source": "solar_crm_backend/routes/duplicateRoutes.js:17"
+    },
+    {
+      "method": "POST",
+      "path": "/api/deals/close-order",
+      "disposition": "unsafe-legacy-source-not-exposed",
+      "capability": null,
+      "reason": "Legacy source directly upserts project_orders and changes lead to Deal Won with incomplete scoped-lead/quotation/payment/workflow guards and startup DDL. Do not expose as-is or bypass modern quotation/receipt gates. Use modern supported quotation/order workflow; separate source remediation would change unrelated legacy functionality.",
+      "source_refs": [
+        "solar_crm_backend/controllers/dealController.js:4",
+        "solar_crm_backend/models/dealModel.js:closeOrder"
+      ],
+      "registration_source": "solar_crm_backend/routes/dealRoutes.js:10"
+    },
+    {
+      "method": "GET",
+      "path": "/api/deals/order/:leadId",
+      "disposition": "unsafe-legacy-source-not-exposed",
+      "capability": null,
+      "reason": "Actual getOrderByLeadId invokes ensureDealTable on every read. That helper attempts ALTER TABLE leads MODIFY status and startup CREATE TABLE, in addition to missing scoped record guard. Cannot expose as a harmless read under no production DDL/no unrelated CRM change constraints. Needs separate source maintenance decision; not an external provider blocker.",
+      "source_refs": [
+        "solar_crm_backend/controllers/dealController.js:34",
+        "solar_crm_backend/models/dealModel.js:getOrderByLeadId",
+        "solar_crm_backend/models/dealModel.js:ensureDealTable"
+      ],
+      "registration_source": "solar_crm_backend/routes/dealRoutes.js:11"
+    },
+    {
+      "method": "GET",
+      "path": "/api/subsidy/sync-report",
+      "disposition": "safe-capability-missing",
+      "capability": "subsidy_reconciliation_view",
+      "reason": "Fresh admin/Application Manager only (can_edit), exact subsidyReconciliation.report; positive allowlist report excluding personal financial identifiers. Read capability missing locally.",
+      "source_refs": [
+        "solar_crm_backend/routes/subsidyRoutes.js:17",
+        "solar_crm_backend/middleware/subsidyAccess.js"
+      ],
+      "registration_source": "solar_crm_backend/routes/subsidyRoutes.js:17"
+    },
+    {
+      "method": "POST",
+      "path": "/api/subsidy/upload-doc",
+      "disposition": "safe-local-upload-missing",
+      "capability": "subsidy_verified_document_upload",
+      "reason": "Fresh admin/Application Manager; source requires actual multipart req.file plus lead_id (numeric lead, project-N or tracker-N) and document_type, resolves real association and stores customer_documents metadata from randomized source upload. Needs exact existing secure multipart service bridge; generic private AI attachment does not satisfy source verified subsidy document requirements. Never fabricate file_url or document identity.",
+      "source_refs": [
+        "solar_crm_backend/controllers/subsidyController.js:110",
+        "solar_crm_backend/middleware/subsidyAccess.js"
+      ],
+      "registration_source": "solar_crm_backend/routes/subsidyRoutes.js:25"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/subsidy/verify-doc/:docId",
+      "disposition": "safe-capability-missing",
+      "capability": "subsidy_document_review",
+      "reason": "Fresh admin/Application Manager source accepts pending/verified/rejected plus rejection_reason. Must first fetch actual authorized customer document and preview association/current state; explicit user attestation after actual document review. AI cannot infer verified from private attachment upload.",
+      "source_refs": [
+        "solar_crm_backend/controllers/subsidyController.js:182"
+      ],
+      "registration_source": "solar_crm_backend/routes/subsidyRoutes.js:26"
+    },
+    {
+      "method": "POST",
+      "path": "/api/subsidy/reject",
+      "disposition": "existing-service-composition-missing",
+      "capability": "subsidy_save",
+      "reason": "Source is sync.save({...body,portal_status:rejected}) plus trackerDetails. Existing subsidy_save already calls same business service, but exact rejection_category/stage/fix fields must be validated/exposed and tested before claiming equivalent coverage. No redundant tool needed if source schema extension covers all validated fields.",
+      "source_refs": [
+        "solar_crm_backend/controllers/subsidyController.js:221",
+        "solar_crm_backend/services/subsidySync.js"
+      ],
+      "registration_source": "solar_crm_backend/routes/subsidyRoutes.js:27"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/subsidy/resolve-fix/:id",
+      "disposition": "safe-capability-missing",
+      "capability": "subsidy_rejection_resolution",
+      "reason": "Fresh admin/Application Manager; source updates rejection fix by ID and may report success for nonexistent ID. Adapter must preflight actual rejection associated with accessible tracker and explicit completed-fix attestation, snapshot and source invocation. Do not use nonexistent ID as positive execution.",
+      "source_refs": [
+        "solar_crm_backend/controllers/subsidyController.js:247",
+        "solar_crm_backend/models/subsidyModel.js:resolveRejectionFixTask"
+      ],
+      "registration_source": "solar_crm_backend/routes/subsidyRoutes.js:28"
+    }
+  ]
+}

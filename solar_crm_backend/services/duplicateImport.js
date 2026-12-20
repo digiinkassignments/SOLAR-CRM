@@ -40,6 +40,7 @@ async function run(db, rows, user, body) {
     duplicates.fail('Choose Skip, Update existing or Create anyway.');
   const model = require('../models/leadModel');
   await model.ensureLeadEventColumns(db);
+  await require('./leadActivityTimeline').ensure(db);
   const result = { imported: 0, updated: 0, skipped: 0, failed: 0, errors: [], duplicates: [] };
   for (let i = 0; i < rows.length; i++) {
     const data = { ...rows[i], status: 'New Lead' };

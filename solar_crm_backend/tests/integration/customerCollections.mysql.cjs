@@ -182,8 +182,8 @@ const checks = [];
   checks.push('directory totals and both invoice balances');
   r = await request('/directory', { id: 2, role_id: 2, client_id: 11 });
   assert.equal(r.status, 200, JSON.stringify(r.data));
-  assert.equal(r.data.data.rows.length, 2);
-  checks.push('manager team scope');
+  assert.equal(r.data.data.rows.length, 3);
+  checks.push('manager company-wide customer read scope');
   r = await request('/2/collections', { id: 3, role_id: 3, client_id: 11 });
   assert.equal(r.status, 404);
   checks.push('sales cross-customer denial');
@@ -219,7 +219,9 @@ const checks = [];
     { record_key: 'invoice-1', due_date: '2026-12-01' },
     'PUT'
   );
-  assert.equal(r.status, 200, JSON.stringify(r.data));
+  assert.equal(r.status, 409, JSON.stringify(r.data));
+  assert.match(r.data.message, /Issued invoice dates are locked/);
+  checks.push('issued invoice due dates stay locked; use collection follow-up date');
   const pay = {
     amount: '100',
     record_key: 'invoice-1',
@@ -264,10 +266,11 @@ const checks = [];
     reference: 'QA-CN',
     request_key: 'qa-credit-request-111',
   });
-  assert.equal(r.status, 200, JSON.stringify(r.data));
+  assert.equal(r.status, 400, JSON.stringify(r.data));
+  assert.match(r.data.message, /full remaining invoice amount/);
   r = await request('/1/collections');
-  assert.equal(r.data.data.ledger.balance_due, 400);
-  checks.push('credit notes reduce final amount');
+  assert.equal(r.data.data.ledger.balance_due, 500);
+  checks.push('partial correction credit is rejected without changing balance');
   r = await request('/directory?balance=outstanding&export=csv');
   assert.equal(r.status, 200);
   assert.match(r.data, /QA Customer 1/);
@@ -306,6 +309,8 @@ const checks = [];
   checks.push('concurrent overpayment rejected');
 
   const quotePayload = {
+    customer_type: 'Residential',
+    status: 'Draft',
     customer_name: 'QA Quote',
     customer_phone: '9876543210',
     system_capacity_kw: 3,
@@ -332,7 +337,7 @@ const checks = [];
   checks.push('quotation create/edit schedule and invalid schedule rejection');
   r = await request('/api/reports/financials');
   assert.equal(r.status, 200, JSON.stringify(r.data));
-  assert.equal(r.data.data.ledgerSummary.outstanding, 420);
+  assert.equal(r.data.data.ledgerSummary.outstanding, 520); // Invoice500 + opening20; rejected partial credit changes neither.
   assert.equal(r.data.data.ledgerSummary.refundDue, 250);
   checks.push('reports share the customer invoice ledger');
   // Structured quotation dates create an invoice plan once and survive repeat reads.

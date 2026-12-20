@@ -111,9 +111,9 @@ function rendered(c,r,brand={company_name:'',company_logo_url:'',website:c.base_
   return {...templates.render(c,r,brand,{...options,unsubscribe,trackingUrl:c.tracking?`${c.base_url}/api/announcements/public/open/${r.token}.gif`:''}),unsubscribe};
 }
 async function processTenant(db, options={}) {
-  await ensure(db);const lock=await db.getConnection();let acquired=false,sent=0;
+  await ensure(db);const lock=await db.getConnection();let acquired=false,sent=0,lockName;
   try {
-    const [[database]]=await lock.query('SELECT DATABASE() AS name');const lockName='announcement:'+crypto.createHash('sha256').update(database.name).digest('hex').slice(0,40);
+    const [[database]]=await lock.query('SELECT DATABASE() AS name');lockName='announcement:'+crypto.createHash('sha256').update(database.name).digest('hex').slice(0,40);
     const [[got]]=await lock.query('SELECT GET_LOCK(?,0) AS acquired',[lockName]);if(!got.acquired)return {sent};acquired=true;
     // A crash after SMTP acceptance is never replayed automatically.
     await db.query("UPDATE crm_announcement_recipients SET status='uncertain',error_code='WORKER_INTERRUPTED' WHERE status='sending' AND last_attempt_at<DATE_SUB(UTC_TIMESTAMP(),INTERVAL 15 MINUTE)");
@@ -140,7 +140,7 @@ async function processTenant(db, options={}) {
     }
     await db.query("UPDATE crm_announcement_campaigns c SET status='completed' WHERE status='queued' AND NOT EXISTS(SELECT 1 FROM crm_announcement_recipients r WHERE r.campaign_id=c.id AND r.status IN ('queued','sending'))");
     return {sent};
-  }finally{if(acquired)await lock.query('SELECT RELEASE_ALL_LOCKS()');lock.release();}
+  }finally{try{if(acquired)await lock.query('SELECT RELEASE_LOCK(?)',[lockName]);}finally{lock.release();}}
 }
 async function event(db,recipientId,eventType,eventKey,at) {
   if(!['open','delivered','bounce','failed','complaint','unsubscribe'].includes(eventType))return;

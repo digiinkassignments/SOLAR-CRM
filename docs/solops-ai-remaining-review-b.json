@@ -1,0 +1,475 @@
+{
+  "generated": "2026-12-18",
+  "methodology": "Read-only exact source review of current safe-but-missing registrations outside review A. Local missing operations stay missing, no source tests or provider inference implied. Safety restrictions are explicit and are not equivalence claims.",
+  "reviewed": 39,
+  "operations": [
+    {
+      "method": "POST",
+      "path": "/api/announcements/preview",
+      "disposition": "safe-capability-missing",
+      "capability": "announcement_render_preview",
+      "reason": "Actual company-brand HTML/subject preview resolves an authorized sample recipient and source rendering. Existing template save does not call this endpoint. Needs local safe sandbox preview; recipient sample and rendered content are confidential and must not enter live Gemini without per-request approved policy.",
+      "source_refs": [
+        "solar_crm_backend/routes/announcementRoutes.js:7"
+      ],
+      "registration_source": "solar_crm_backend/routes/announcementRoutes.js:7"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/announcements/templates/:id",
+      "disposition": "safe-capability-missing",
+      "capability": "announcement_saved_asset_remove",
+      "reason": "Group template/group removal with explicit discriminator, existing Admin/Manager announcements actor guard, existence preflight and current revision/contact snapshot. Source template delete blindly succeeds for missing ID; group delete transaction deletes contacts. Verify affected record exists, report actual deletion, never send a campaign or imply group deletion cancels queued campaigns.",
+      "source_refs": [
+        "solar_crm_backend/routes/announcementRoutes.js:11",
+        "solar_crm_backend/routes/announcementRoutes.js:15"
+      ],
+      "registration_source": "solar_crm_backend/routes/announcementRoutes.js:11"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/announcements/groups/:id",
+      "disposition": "safe-capability-missing",
+      "capability": "announcement_saved_asset_remove",
+      "reason": "Group template/group removal with explicit discriminator, existing Admin/Manager announcements actor guard, existence preflight and current revision/contact snapshot. Source template delete blindly succeeds for missing ID; group delete transaction deletes contacts. Verify affected record exists, report actual deletion, never send a campaign or imply group deletion cancels queued campaigns.",
+      "source_refs": [
+        "solar_crm_backend/routes/announcementRoutes.js:11",
+        "solar_crm_backend/routes/announcementRoutes.js:15"
+      ],
+      "registration_source": "solar_crm_backend/routes/announcementRoutes.js:15"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/announcements/settings",
+      "disposition": "mixed-security-settings-missing",
+      "capability": "announcement_rate_limit",
+      "reason": "Admin-only endpoint accepts per_minute 1..60 and sendgrid_public_key. Public-key change controls webhook authenticity and stays manual security configuration. A safe rate-only adapter must preserve current key byte-for-byte, snapshot current setting, and never clear omitted key (source clears when blank). Existing tools do not implement this.",
+      "source_refs": [
+        "solar_crm_backend/routes/announcementRoutes.js:20"
+      ],
+      "registration_source": "solar_crm_backend/routes/announcementRoutes.js:20"
+    },
+    {
+      "method": "GET",
+      "path": "/api/field-work/check-consumer-number",
+      "disposition": "safe-minimized-capability-missing",
+      "capability": "consumer_number_duplicate_check",
+      "reason": "Source checks all nondeleted leads/surveys and returns matching person name/status without assigned-work predicate. Safe bounded wrapper may return exists boolean only, after original field-work role check, or scoped authorized matching record. Do not disclose arbitrary other-team identities; do not label this external blocker.",
+      "source_refs": [
+        "solar_crm_backend/routes/fieldWorkRoutes.js:131"
+      ],
+      "registration_source": "solar_crm_backend/routes/fieldWorkRoutes.js:131"
+    },
+    {
+      "method": "GET",
+      "path": "/api/field-work/files/:fileId",
+      "disposition": "safe-local-download-missing",
+      "capability": "field_evidence_download",
+      "reason": "Exact private source file access enforces resource scope and engineer Draft/review restrictions, safe stored filename and no-store. Existing upload/private-general download is not this route. Add authenticated local blob download, never provider file transmission.",
+      "source_refs": [
+        "solar_crm_backend/routes/fieldWorkRoutes.js:640"
+      ],
+      "registration_source": "solar_crm_backend/routes/fieldWorkRoutes.js:640"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/lead-config/lead-sources/:id",
+      "disposition": "safe-capability-missing",
+      "capability": "master_option_remove",
+      "reason": "Admin/Manager source deactivates if active leads reference name, otherwise hard deletes. Existing deactivate PUT is not semantically equivalent to DELETE. Group option removal, preview exact option/reference count and hard versus soft consequence; source must recheck references. Historical deleted-lead references and required built-in statuses need conservative guard; do not silently remove core options.",
+      "source_refs": [
+        "solar_crm_backend/controllers/leadConfigController.js:151",
+        "solar_crm_backend/controllers/leadConfigController.js:304"
+      ],
+      "registration_source": "solar_crm_backend/routes/leadConfigRoutes.js:25"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/lead-config/pipeline-statuses/:id",
+      "disposition": "safe-capability-missing",
+      "capability": "master_option_remove",
+      "reason": "Admin/Manager source deactivates if active leads reference name, otherwise hard deletes. Existing deactivate PUT is not semantically equivalent to DELETE. Group option removal, preview exact option/reference count and hard versus soft consequence; source must recheck references. Historical deleted-lead references and required built-in statuses need conservative guard; do not silently remove core options.",
+      "source_refs": [
+        "solar_crm_backend/controllers/leadConfigController.js:151",
+        "solar_crm_backend/controllers/leadConfigController.js:304"
+      ],
+      "registration_source": "solar_crm_backend/routes/leadConfigRoutes.js:31"
+    },
+    {
+      "method": "POST",
+      "path": "/api/subscription/payment-request",
+      "disposition": "manual-platform-billing-boundary",
+      "capability": null,
+      "reason": "Writes platform master payment_requests, selects SaaS plan and asserts UTR/payment note for manual platform verification. Keep actual subscription/payment UI and user verification; company CRM AI must not auto-claim payment, change plans or bypass subscription restrictions. Existing subscription status remains readonly.",
+      "source_refs": [
+        "solar_crm_backend/routes/subscriptionRoutes.js:59"
+      ],
+      "registration_source": "solar_crm_backend/routes/subscriptionRoutes.js:59"
+    },
+    {
+      "method": "POST",
+      "path": "/api/quotations/gst-preview",
+      "disposition": "safe-capability-missing",
+      "capability": "quotation_tax_preview",
+      "reason": "Exact deterministic quotationGstPolicy.preview resolves current or new document policy and calculates server pricing. Typed draft inputs, optional accessible quotation_id and explicit customer type; no save/issue/CA attestation inferred. Invoice preview is a different service and not equivalent.",
+      "source_refs": [
+        "solar_crm_backend/services/quotationGstPolicy.js:preview"
+      ],
+      "registration_source": "solar_crm_backend/routes/quotationRoutes.js:52"
+    },
+    {
+      "method": "POST",
+      "path": "/api/quotations/bulk-delete",
+      "disposition": "safe-guarded-destructive-capability-missing",
+      "capability": "quotation_draft_remove",
+      "reason": "Source hard-deletes quotations including issued records without governance writeGuard. Safe AI subset should restrict exact accessible Drafts, no linked invoices/projects/accepted records, preflight all IDs and snapshot versions, explicit permanent consequence. Bulk source may overstate affectedRows fallback; verify actual result. Do not expose issued deletion or equate revision/status change to removal.",
+      "source_refs": [
+        "solar_crm_backend/controllers/quotationController.js:550",
+        "solar_crm_backend/controllers/quotationController.js:581"
+      ],
+      "registration_source": "solar_crm_backend/routes/quotationRoutes.js:69"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/quotations/:id",
+      "disposition": "safe-guarded-destructive-capability-missing",
+      "capability": "quotation_draft_remove",
+      "reason": "Source hard-deletes quotations including issued records without governance writeGuard. Safe AI subset should restrict exact accessible Drafts, no linked invoices/projects/accepted records, preflight all IDs and snapshot versions, explicit permanent consequence. Bulk source may overstate affectedRows fallback; verify actual result. Do not expose issued deletion or equate revision/status change to removal.",
+      "source_refs": [
+        "solar_crm_backend/controllers/quotationController.js:550",
+        "solar_crm_backend/controllers/quotationController.js:581"
+      ],
+      "registration_source": "solar_crm_backend/routes/quotationRoutes.js:70"
+    },
+    {
+      "method": "POST",
+      "path": "/api/invoices/bulk-delete",
+      "disposition": "existing-service-composition-missing",
+      "capability": "invoice_draft_remove",
+      "reason": "Bulk handler invokes invoiceBilling.remove with per-record restrictions/audit; existing single draft-remove can compose exact reviewed IDs with explicit per-record confirmations/results. Confirm all drafts remain unissued; not equivalent merely because registry has single endpoint.",
+      "source_refs": [
+        "solar_crm_backend/routes/invoiceRoutes.js:42",
+        "solar_crm_backend/services/invoiceBilling.js:bulkRemove"
+      ],
+      "registration_source": "solar_crm_backend/routes/invoiceRoutes.js:42"
+    },
+    {
+      "method": "GET",
+      "path": "/api/surveys/:surveyId/documents",
+      "disposition": "safe-local-list-missing",
+      "capability": "survey_evidence_list",
+      "reason": "Source lists private document metadata only after exact lead scope or assigned engineer checks. Existing secure survey upload is not the metadata listing route; local Evidence panel should list categories/size/name/date with no provider content.",
+      "source_refs": [
+        "solar_crm_backend/routes/surveyDocuments.js:45"
+      ],
+      "registration_source": "solar_crm_backend/routes/surveyDocuments.js:45"
+    },
+    {
+      "method": "GET",
+      "path": "/api/surveys/:surveyId/documents/:documentId",
+      "disposition": "safe-local-download-missing",
+      "capability": "survey_evidence_download",
+      "reason": "Authenticated source validates survey ownership, document-survey relation and stored UUID/mime; no-store private file download. Local blob bridge missing; private-general evidence download is a separate store.",
+      "source_refs": [
+        "solar_crm_backend/routes/surveyDocuments.js:76"
+      ],
+      "registration_source": "solar_crm_backend/routes/surveyDocuments.js:76"
+    },
+    {
+      "method": "POST",
+      "path": "/api/surveys/lead/:leadId/approve-to-project",
+      "disposition": "existing-handler-alias",
+      "capability": "survey_convert_project",
+      "reason": "Exact approveSurveyToProjectHandler selects latest survey by lead then same approveSurveyAndCreateProject service as covered ID conversion. Source role1/2/4 with scoped lead or assigned engineer. Resolve real latest survey, preserve verdict/evidence/initial-stage gates, then existing tool composition; do not claim separate signature execution without test.",
+      "source_refs": [
+        "solar_crm_backend/controllers/surveyController.js:approveSurveyToProjectHandler"
+      ],
+      "registration_source": "solar_crm_backend/routes/surveyRoutes.js:87"
+    },
+    {
+      "method": "POST",
+      "path": "/api/surveys/upload-photos",
+      "disposition": "safe-local-upload-missing",
+      "capability": "legacy_survey_photo_upload",
+      "reason": "Source accepts actual multipart photos and returns legacy public upload paths without binding survey. Existing private survey evidence has stronger storage semantics and is not same source path. Do not synthesize returned paths; source integration needed if legacy completed-survey photos are required. Private attachments alone do not set completion photo evidence.",
+      "source_refs": [
+        "solar_crm_backend/routes/surveyRoutes.js:89",
+        "solar_crm_backend/controllers/surveyController.js:uploadPhotosHandler"
+      ],
+      "registration_source": "solar_crm_backend/routes/surveyRoutes.js:89"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/loans/:id",
+      "disposition": "safe-guarded-destructive-capability-missing",
+      "capability": "loan_application_remove",
+      "reason": "Source blindly hard-deletes solar_loans by ID and returns success for nonexistent record; router only verifyToken, source manager facade limits some cases. Safe subset needs current loan existence, original allowed portal roles, linked scoped customer/lead, conservative unprocessed draft-only state, document/financial dependency checks and exact snapshot. Do not delete sanctioned/disbursed applications as routine cleanup.",
+      "source_refs": [
+        "solar_crm_backend/controllers/loanController.js:203",
+        "solar_crm_backend/models/loanModel.js:516"
+      ],
+      "registration_source": "solar_crm_backend/routes/loanRoutes.js:24"
+    },
+    {
+      "method": "POST",
+      "path": "/api/loans/:id/upload-doc",
+      "disposition": "source-verification-hazard-local-upload",
+      "capability": null,
+      "reason": "Actual multipart upload source stores every uploaded loan document as verification_status Verified automatically and updates sanction_letter_url for Sanction Letter. A generic AI bridge would falsely certify evidence from upload alone, violating explicit human attestation requirement. Requires deliberate verified-human workflow or separate source fix; current private-general evidence remains unverified. No fake file paths.",
+      "source_refs": [
+        "solar_crm_backend/controllers/loanController.js:222",
+        "solar_crm_backend/models/loanModel.js:523"
+      ],
+      "registration_source": "solar_crm_backend/routes/loanRoutes.js:25"
+    },
+    {
+      "method": "POST",
+      "path": "/api/stock/items/bulk-import",
+      "disposition": "safe-local-import-missing",
+      "capability": "stock_item_import",
+      "reason": "Admin/Manager source consumes items array, returns row outcomes. Add bounded user spreadsheet parsing/column mapping/duplicate preview and actual batch confirmation, original item pricing/FIFO defaults; importing opening quantity must use current source semantics. Existing create-item only is not complete bulk endpoint proof.",
+      "source_refs": [
+        "solar_crm_backend/controllers/stockController.js:216",
+        "solar_crm_backend/models/stockModel.js:bulkImportItems"
+      ],
+      "registration_source": "solar_crm_backend/routes/stockRoutes.js:63"
+    },
+    {
+      "method": "POST",
+      "path": "/api/stock/items/bulk-delete",
+      "disposition": "safe-guarded-destructive-capability-missing",
+      "capability": "stock_item_remove",
+      "reason": "Admin/Manager source soft-deactivates items with transactions; otherwise hard-deletes alerts, lots, FIFO state/baselines/item. Preview exact item and ledger consequences, restrict no financial opening value loss, check source existence. Bulk swallows row failures and returns aggregate success counts, so actual per-item outcome verification needed. Existing item update/deactivate does not cover hard-delete semantics.",
+      "source_refs": [
+        "solar_crm_backend/models/stockModel.js:712",
+        "solar_crm_backend/models/stockModel.js:732"
+      ],
+      "registration_source": "solar_crm_backend/routes/stockRoutes.js:64"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/stock/items/:id",
+      "disposition": "safe-guarded-destructive-capability-missing",
+      "capability": "stock_item_remove",
+      "reason": "Admin/Manager source soft-deactivates items with transactions; otherwise hard-deletes alerts, lots, FIFO state/baselines/item. Preview exact item and ledger consequences, restrict no financial opening value loss, check source existence. Bulk swallows row failures and returns aggregate success counts, so actual per-item outcome verification needed. Existing item update/deactivate does not cover hard-delete semantics.",
+      "source_refs": [
+        "solar_crm_backend/models/stockModel.js:712",
+        "solar_crm_backend/models/stockModel.js:732"
+      ],
+      "registration_source": "solar_crm_backend/routes/stockRoutes.js:67"
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/:id/inspection",
+      "disposition": "existing-handler-alias",
+      "capability": "site_check_save",
+      "reason": "createInspection and updateInspection are the exact same save function. Covered PUT saves/upserts site check through projectStageFlow transaction with same cleaning and stage gates. POST route is a source alias, not missing business capability; endpoint itself still needs routing test if claimed executed.",
+      "source_refs": [
+        "solar_crm_backend/controllers/inspectionController.js:32"
+      ],
+      "registration_source": "solar_crm_backend/routes/inspectionRoutes.js:9"
+    },
+    {
+      "method": "POST",
+      "path": "/api/projects/:id/installation-logs/:logId/photos",
+      "disposition": "safe-local-upload-missing",
+      "capability": "installation_log_photo_upload",
+      "reason": "Actual original multipart photos up to10 x10MB linked to log. Must verify accessible project and log-project association before upload, magic-byte/reencode source guard, actual files and physical-work attestation; private-general upload does not populate installation photo proof. Legacy storage/public-path hazard must stay explicit.",
+      "source_refs": [
+        "solar_crm_backend/routes/installationLogRoutes.js:47"
+      ],
+      "registration_source": "solar_crm_backend/routes/installationLogRoutes.js:47"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reports/explorer/export",
+      "disposition": "safe-local-download-missing",
+      "capability": "crm_generated_artifact_download",
+      "reason": "Reuse exact role/tenant/record-scoped source export via fixed kind and authenticated local blob download. Explorer dataset/catalogue permissions,10000-row limit; billing finance rights; customer export masking must remain. Report job download also needs explicit job.client_id tenant equality because in-memory get checks owner ID only. Never expose filenames/internal paths or send artifact bytes to Gemini.",
+      "source_refs": [
+        "solar_crm_backend/routes/reportExplorerRoutes.js:6",
+        "solar_crm_backend/routes/reportRoutes.js:36",
+        "solar_crm_backend/services/reportExportJobs.js:get",
+        "solar_crm_backend/controllers/customerDeletionController.js:export"
+      ],
+      "registration_source": "solar_crm_backend/routes/reportExplorerRoutes.js:6"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reports/billing-tax/export",
+      "disposition": "safe-local-download-missing",
+      "capability": "crm_generated_artifact_download",
+      "reason": "Reuse exact role/tenant/record-scoped source export via fixed kind and authenticated local blob download. Explorer dataset/catalogue permissions,10000-row limit; billing finance rights; customer export masking must remain. Report job download also needs explicit job.client_id tenant equality because in-memory get checks owner ID only. Never expose filenames/internal paths or send artifact bytes to Gemini.",
+      "source_refs": [
+        "solar_crm_backend/routes/reportExplorerRoutes.js:6",
+        "solar_crm_backend/routes/reportRoutes.js:36",
+        "solar_crm_backend/services/reportExportJobs.js:get",
+        "solar_crm_backend/controllers/customerDeletionController.js:export"
+      ],
+      "registration_source": "solar_crm_backend/routes/reportRoutes.js:36"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reports/exports",
+      "disposition": "safe-capability-missing",
+      "capability": "report_export_jobs",
+      "reason": "Group fixed report type creation, own bounded job/status/audit reads and failed-only retry. Original report roles/has_reports feature retained. Explicit client_id equality + actor ownership required on memory jobs; source get checks only user ID and same user IDs recur across tenants. Positive projection must drop filenames and raw errors. Background export is not completed download; no simulated success before actual job completion.",
+      "source_refs": [
+        "solar_crm_backend/routes/reportRoutes.js:42",
+        "solar_crm_backend/services/reportExportJobs.js:create",
+        "solar_crm_backend/services/reportExportJobs.js:get"
+      ],
+      "registration_source": "solar_crm_backend/routes/reportRoutes.js:42"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reports/exports",
+      "disposition": "safe-capability-missing",
+      "capability": "report_export_jobs",
+      "reason": "Group fixed report type creation, own bounded job/status/audit reads and failed-only retry. Original report roles/has_reports feature retained. Explicit client_id equality + actor ownership required on memory jobs; source get checks only user ID and same user IDs recur across tenants. Positive projection must drop filenames and raw errors. Background export is not completed download; no simulated success before actual job completion.",
+      "source_refs": [
+        "solar_crm_backend/routes/reportRoutes.js:42",
+        "solar_crm_backend/services/reportExportJobs.js:create",
+        "solar_crm_backend/services/reportExportJobs.js:get"
+      ],
+      "registration_source": "solar_crm_backend/routes/reportRoutes.js:47"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reports/exports/audit",
+      "disposition": "safe-capability-missing",
+      "capability": "report_export_jobs",
+      "reason": "Group fixed report type creation, own bounded job/status/audit reads and failed-only retry. Original report roles/has_reports feature retained. Explicit client_id equality + actor ownership required on memory jobs; source get checks only user ID and same user IDs recur across tenants. Positive projection must drop filenames and raw errors. Background export is not completed download; no simulated success before actual job completion.",
+      "source_refs": [
+        "solar_crm_backend/routes/reportRoutes.js:42",
+        "solar_crm_backend/services/reportExportJobs.js:create",
+        "solar_crm_backend/services/reportExportJobs.js:get"
+      ],
+      "registration_source": "solar_crm_backend/routes/reportRoutes.js:50"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reports/exports/xlsx",
+      "disposition": "safe-local-artifact-missing",
+      "capability": "report_table_xlsx",
+      "reason": "Source converts supplied sheets through fixed Python script, not a new CRM dataset query. Local bounded real queried table export may reuse source with sanitized sheet names/cells, formula injection protection and runtime availability checks. Do not allow model-invented business values or arbitrary filenames/scripts. No external service blocker.",
+      "source_refs": [
+        "solar_crm_backend/routes/reportRoutes.js:54",
+        "solar_crm_backend/scripts/generate_report_xlsx.py"
+      ],
+      "registration_source": "solar_crm_backend/routes/reportRoutes.js:54"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reports/exports/:id",
+      "disposition": "safe-capability-missing",
+      "capability": "report_export_jobs",
+      "reason": "Group fixed report type creation, own bounded job/status/audit reads and failed-only retry. Original report roles/has_reports feature retained. Explicit client_id equality + actor ownership required on memory jobs; source get checks only user ID and same user IDs recur across tenants. Positive projection must drop filenames and raw errors. Background export is not completed download; no simulated success before actual job completion.",
+      "source_refs": [
+        "solar_crm_backend/routes/reportRoutes.js:42",
+        "solar_crm_backend/services/reportExportJobs.js:create",
+        "solar_crm_backend/services/reportExportJobs.js:get"
+      ],
+      "registration_source": "solar_crm_backend/routes/reportRoutes.js:62"
+    },
+    {
+      "method": "POST",
+      "path": "/api/reports/exports/:id/retry",
+      "disposition": "safe-capability-missing",
+      "capability": "report_export_jobs",
+      "reason": "Group fixed report type creation, own bounded job/status/audit reads and failed-only retry. Original report roles/has_reports feature retained. Explicit client_id equality + actor ownership required on memory jobs; source get checks only user ID and same user IDs recur across tenants. Positive projection must drop filenames and raw errors. Background export is not completed download; no simulated success before actual job completion.",
+      "source_refs": [
+        "solar_crm_backend/routes/reportRoutes.js:42",
+        "solar_crm_backend/services/reportExportJobs.js:create",
+        "solar_crm_backend/services/reportExportJobs.js:get"
+      ],
+      "registration_source": "solar_crm_backend/routes/reportRoutes.js:67"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reports/exports/:id/download",
+      "disposition": "safe-local-download-missing",
+      "capability": "crm_generated_artifact_download",
+      "reason": "Reuse exact role/tenant/record-scoped source export via fixed kind and authenticated local blob download. Explorer dataset/catalogue permissions,10000-row limit; billing finance rights; customer export masking must remain. Report job download also needs explicit job.client_id tenant equality because in-memory get checks owner ID only. Never expose filenames/internal paths or send artifact bytes to Gemini.",
+      "source_refs": [
+        "solar_crm_backend/routes/reportExplorerRoutes.js:6",
+        "solar_crm_backend/routes/reportRoutes.js:36",
+        "solar_crm_backend/services/reportExportJobs.js:get",
+        "solar_crm_backend/controllers/customerDeletionController.js:export"
+      ],
+      "registration_source": "solar_crm_backend/routes/reportRoutes.js:73"
+    },
+    {
+      "method": "GET",
+      "path": "/api/reports/pack",
+      "disposition": "safe-capability-missing",
+      "capability": "report_pack_view",
+      "reason": "Fixed executive/sales/projects/financial report pack returns actual JSON sections bounded500rows each, not CSV and not async export job. Group existing report workspace read variant with finite pack enum, original report role/manager scope and positive field projection. Do not claim all rows/counts from this bounded pack.",
+      "source_refs": [
+        "solar_crm_backend/routes/reportRoutes.js:138"
+      ],
+      "registration_source": "solar_crm_backend/routes/reportRoutes.js:138"
+    },
+    {
+      "method": "GET",
+      "path": "/api/customers/:id/export",
+      "disposition": "safe-local-download-missing",
+      "capability": "crm_generated_artifact_download",
+      "reason": "Reuse exact role/tenant/record-scoped source export via fixed kind and authenticated local blob download. Explorer dataset/catalogue permissions,10000-row limit; billing finance rights; customer export masking must remain. Report job download also needs explicit job.client_id tenant equality because in-memory get checks owner ID only. Never expose filenames/internal paths or send artifact bytes to Gemini.",
+      "source_refs": [
+        "solar_crm_backend/routes/reportExplorerRoutes.js:6",
+        "solar_crm_backend/routes/reportRoutes.js:36",
+        "solar_crm_backend/services/reportExportJobs.js:get",
+        "solar_crm_backend/controllers/customerDeletionController.js:export"
+      ],
+      "registration_source": "solar_crm_backend/routes/customerRoutes.js:41"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customers/:id/credit-notes",
+      "disposition": "existing-service-composition-missing",
+      "capability": "invoice_credit",
+      "reason": "Finance/Admin source verifies accessible customer and invoiceForCustomer, then invokes same invoiceBilling.credit as existing invoice_credit. Resolve exact customer-owned invoice first, existing credit tool with confirmation and expected version; no redundant credit tool. Direct endpoint remains untested unless source integration exercised.",
+      "source_refs": [
+        "solar_crm_backend/routes/customerCollectionRoutes.js:163"
+      ],
+      "registration_source": "solar_crm_backend/routes/customerCollectionRoutes.js:163"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customers/bulk-import",
+      "disposition": "safe-local-import-missing",
+      "capability": "customer_import",
+      "reason": "Admin/Manager/Finance customerWorkspace source accepts100rows and request_key16..80; locks normalized phone values and idempotent batch rows hash; preview duplicateImport customer mode. Local Name/phone/contact/opening mappings need actual source columns, per-row outcomes and current customer creation business rules. Generic lead spreadsheet or evidence attachment does not cover customer import.",
+      "source_refs": [
+        "solar_crm_backend/routes/customerWorkspaceRoutes.js:15",
+        "solar_crm_backend/services/customerWorkspace.js:importCustomers"
+      ],
+      "registration_source": "solar_crm_backend/routes/customerWorkspaceRoutes.js:15"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customers/bulk-import/preview",
+      "disposition": "safe-local-import-missing",
+      "capability": "customer_import",
+      "reason": "Admin/Manager/Finance customerWorkspace source accepts100rows and request_key16..80; locks normalized phone values and idempotent batch rows hash; preview duplicateImport customer mode. Local Name/phone/contact/opening mappings need actual source columns, per-row outcomes and current customer creation business rules. Generic lead spreadsheet or evidence attachment does not cover customer import.",
+      "source_refs": [
+        "solar_crm_backend/routes/customerWorkspaceRoutes.js:15",
+        "solar_crm_backend/services/customerWorkspace.js:importCustomers"
+      ],
+      "registration_source": "solar_crm_backend/routes/customerWorkspaceRoutes.js:22"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customers/bulk-convert-to-project",
+      "disposition": "existing-service-composition-missing",
+      "capability": "customer_project",
+      "reason": "Bulk loops exact createProjectFromCustomer used by existing single customer_project; bounded100IDs, source returns created/skipped/errors, each current source customer visibility and completed-design gates. Can compose existing tool across reviewed IDs; report per-customer partial failure and existing project reuse truthfully. Not a new redundant capability.",
+      "source_refs": [
+        "solar_crm_backend/controllers/customerController.js:222",
+        "solar_crm_backend/services/createProjectFromCustomer.js"
+      ],
+      "registration_source": "solar_crm_backend/routes/customerRoutes.js:52"
+    }
+  ]
+}

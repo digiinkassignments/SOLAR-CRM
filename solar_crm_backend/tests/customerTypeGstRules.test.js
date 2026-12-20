@@ -5,7 +5,8 @@ const { validate, update, handler } = require('../services/customerTypeGstRules'
 test('GST rule validation accepts only known types and explicit booleans', () => {
   const body = { gst_applicable: false, version: 1, reason: ' CA confirmed ' };
   assert.equal(validate('Residential', body), 'CA confirmed');
-  for (const input of [null, [], {}, { ...body, reason: {} }, { ...body, reason: ' ' }, { ...body, reason: 'x'.repeat(1001) }, { ...body, gst_applicable: 'false' }, { ...body, version: 0 }]) {
+  for (const reason of [undefined, '', ' ']) assert.equal(validate('Residential', {...body, reason}), '');
+  for (const input of [null, [], {}, { ...body, reason: {} }, { ...body, reason: 'x'.repeat(1001) }, { ...body, gst_applicable: 'false' }, { ...body, version: 0 }]) {
     assert.throws(() => validate('Residential', input), error => error.status === 400);
   }
   assert.throws(() => validate('Unknown', body), error => error.status === 400);

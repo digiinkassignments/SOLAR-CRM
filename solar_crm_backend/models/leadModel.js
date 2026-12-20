@@ -497,7 +497,8 @@ const getTeamFollowupsList = async (managerId, db = defaultDb) => {
 const updateLead = async (id, data, updatedBy, db = defaultDb) => {
   await require('../services/leadActivityTimeline').ensure(db);
   await ensureLeadEventColumns(db);
-  if (db.getConnection) {
+  // Duplicate-phone leases return themselves; their caller owns commit and rollback.
+  if (db.getConnection && db.isTransactionLease !== true) {
     const connection = await db.getConnection();
     try {
       await connection.beginTransaction();

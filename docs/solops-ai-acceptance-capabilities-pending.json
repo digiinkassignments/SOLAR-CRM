@@ -1,0 +1,67 @@
+{
+  "provider_disclosure": "Explicitly approved by owner for schema metadata and synthetic QA only; current approved schema hashes are recorded in tests/fixtures/solopsAiApprovedSchemas.json. No approval for real CRM data.",
+  "capabilities": [
+    {
+      "name": "audit_history_view",
+      "description": "Read bounded administrator audit activity, committed row-change metadata or capture totals. Raw submitted values, IP addresses, database identifiers, credentials and internal routes are excluded. Does not repair database triggers."
+    },
+    {
+      "name": "my_profile_photo_remove",
+      "description": "Remove your own current profile photo after explicit confirmation. Cannot alter login identity, another employee or company branding."
+    },
+    {
+      "name": "customer_tax_policy_save",
+      "description": "Save an explicit versioned customer-type GST policy as company administrator. Residential exemption requires the user supplied CA confirmation and acknowledgement name; AI cannot attest tax advice. Existing documents are unchanged."
+    },
+    {
+      "name": "meta_mapping_preview",
+      "description": "Preview default Meta lead field mapping against explicit sample answers without saving settings or creating a lead. Form-specific stored mappings are not changed by this default-mapping preview."
+    },
+    {
+      "name": "provider_connection_check",
+      "description": "Check an already enabled Meta or WhatsApp connection using its existing provider identity. Google Ads returns instructions for a real webhook test and does not certify delivery. Cannot change credentials."
+    },
+    {
+      "name": "aisensy_test_message",
+      "description": "Send one explicit opted-in AiSensy test using an existing saved automation campaign and recipient. Requires user consent and confirmation; acceptance is not delivery. Source suppression and request deduplication apply."
+    },
+    {
+      "name": "lead_delete_request",
+      "description": "Request removal of an exact eligible lead with the source ten-second undo window. The source checks linked business records and actor scope; confirmation starts the countdown. Does not force removal of protected records."
+    },
+    {
+      "name": "lead_lifecycle_delete",
+      "description": "Delete or archive one eligible accessible lead using the existing linked-record lifecycle checks. The current source deletion plan is shown before confirmation; protected business records cannot be forced."
+    },
+    {
+      "name": "lead_occasion_greeting",
+      "description": "Prepare a WhatsApp birthday/anniversary link or send an explicitly requested email greeting through the company mailbox. WhatsApp link preparation is not sending. Exact user message and subject are required; no fabricated image evidence."
+    },
+    {
+      "name": "duplicate_lead_merge",
+      "description": "Merge two explicit active duplicate leads with the same primary phone through the original transactional service. Preserves related records and rejects separate customer accounts. Irreversible source merge requires explicit confirmation; inspect both records first."
+    },
+    {
+      "name": "subsidy_reconciliation_view",
+      "description": "Read subsidy/project synchronization issues without changing tracker or project stages. Restricted to current company administrator and Application Manager. No bank, Aadhaar or document content is returned."
+    },
+    {
+      "name": "subsidy_document_review",
+      "description": "Record an explicit human review of an existing subsidy document as pending, verified or rejected. Requires the actual document ID and user attestation; uploading a file alone never verifies it."
+    },
+    {
+      "name": "subsidy_fix_resolve",
+      "description": "Mark an existing subsidy rejection fix task resolved after explicit human confirmation that the fix was completed. Does not mark subsidy credited, verify documents or change project stages."
+    }
+  ],
+  "locally_unexposed": [
+    {
+      "operation": "GET /api/deals/order/:leadId",
+      "reason": "Source read unconditionally attempts ALTER TABLE leads in ensureDealTable; no production DDL authority."
+    },
+    {
+      "operation": "PATCH /api/leads/bulk-reassign",
+      "reason": "Unbounded changing cohort cannot be bound atomically to an AI preview. Compose existing exact-ID assignments after search; no cohort source mutation exposed."
+    }
+  ]
+}

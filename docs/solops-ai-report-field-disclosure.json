@@ -1,0 +1,17 @@
+{
+  "approved": "2026-12-18",
+  "approval": "Owner explicitly approved report field metadata and synthetic tests in this conversation.",
+  "scope": [
+    "Existing authorised report dataset IDs",
+    "Query field names and types",
+    "Synthetic QA conversations and results"
+  ],
+  "excluded": [
+    "Actual customer/business record values",
+    "SQL expressions",
+    "Credentials",
+    "Uploaded files"
+  ],
+  "tool_input_schemas_changed": false,
+  "real_data_provider_policy_changed": false
+}

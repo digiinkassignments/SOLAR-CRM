@@ -28,7 +28,7 @@ function missingFields(tool,args,user){
  for(const key of tool.parameters.properties.custom_fields?.required||[])if(args.custom_fields?.[key]===undefined||args.custom_fields?.[key]==='')missing.push({name:'custom_fields.'+key,label:tool.parameters.properties.custom_fields.properties[key].description,schema:tool.parameters.properties.custom_fields.properties[key]});
  return missing;
 }
-async function snapshot(req,tool,args,dispatch,signal){
+async function sourceSnapshot(req,tool,args,dispatch,signal){
  if(tool.snapshotWhen&&Object.entries(tool.snapshotWhen).some(([key,value])=>args[key]!==value))return null;
  if(tool.snapshots){
   const reader=await resolve(req,tool.snapshots);policy.authorise(req,reader,await store.config(req.db));const facts=[];
@@ -39,11 +39,25 @@ async function snapshot(req,tool,args,dispatch,signal){
  if(!tool.snapshot)return null;
  const reader=await resolve(req,tool.snapshot);policy.authorise(req,reader,await store.config(req.db));
  const readArgs=tool.snapshotArguments?Object.fromEntries(Object.entries(tool.snapshotArguments).map(([key,input])=>[key,args[input]])):{id:args.id};
+ Object.assign(readArgs,tool.snapshotFixedArguments||{});
  const facts=await dispatch(req,reader,readArgs,signal);
  if(tool.snapshotArguments){const identity=tool.snapshotIdentity?facts?.data?.[tool.snapshotIdentity]:facts?.data;if(!identity?.id||Number(identity.id)!==Number(args.id))policy.fail('The selected record does not match the current source. Refresh before continuing.',409);}
  return {hash:policy.hash(facts),facts:policy.redact(facts)};
 }
+async function snapshot(req,tool,args,dispatch,signal){
+ const source=await sourceSnapshot(req,tool,args,dispatch,signal);
+ const acceptance=await require('./acceptanceAccess').snapshot(req,tool,args),final=await require('./finalAccess').snapshot(req,tool,args);
+ if(acceptance===null&&final===null)return source;
+ const affected={...(acceptance!==null?{acceptance}:{}),...(final!==null?{final}:{} )};
+ const facts=source?{source:source.facts,affected}:affected;
+ return {hash:policy.hash(source?{source:source.hash,affected}:affected),facts:policy.redact(facts)};
+}
 async function recordAccess(req,tool,args){
+ await require('./financeAccess')(req,tool,args);
+ await require('./lifecycleAccess')(req,tool,args);
+ await require('./acceptanceAccess')(req,tool,args);
+ await require('./localRecordImports').access(req,tool,args);
+ await require('./finalAccess')(req,tool,args);
  if(tool.name==='company_branding_save'){
   const [columns]=await req.db.query('SHOW COLUMNS FROM settings');const available=new Set(columns.map(column=>column.Field));
   if(Object.keys(args).some(key=>!available.has(key)))policy.fail('A requested company field is unavailable in this company database. Review company Settings before continuing.',409);
@@ -74,7 +88,7 @@ async function prepare(req,chat,name,raw,dispatch=transport.dispatch,signal){
  }
  if(name==='lead_create'&&Number(req.user.role_id)===3)delete args.assigned_to;
  const missing=missingFields(tool,args,req.user),id=randomUUID(),before=missing.length?null:await snapshot(req,tool,args,dispatch,signal);
- const payload={args,config_version:cfg.version,role:policy.role(req)};
+ const payload={args,config_version:cfg.version,role:policy.role(req),...(policy.uuid(req.aiCorrelation)?{origin_run_id:req.aiCorrelation}:{})};
  await req.db.query('INSERT INTO solops_ai_actions(id,conversation_id,owner_id,tool_name,payload_json,payload_hash,snapshot_hash,state,expires_ms) VALUES(?,?,?,?,?,?,?,?,?)',[id,chat,req.user.id,name,JSON.stringify(payload),policy.hash(payload),before?.hash||null,missing.length?'draft':'pending',Date.now()+600000]);
  // One current conversational draft. Superseded previews cannot remain executable.
  await req.db.query("UPDATE solops_ai_actions SET state='cancelled' WHERE conversation_id=? AND owner_id=? AND id<>? AND state IN('draft','pending')",[chat,req.user.id,id]);

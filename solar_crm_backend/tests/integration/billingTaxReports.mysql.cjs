@@ -10,14 +10,14 @@ try{
 for(const table of tables)await pool.query('DROP TABLE IF EXISTS gst6_'+table);
 await db.query('CREATE TABLE roles(id INT PRIMARY KEY,role_name VARCHAR(50),permissions JSON)');
 await db.query('CREATE TABLE users(id INT PRIMARY KEY,role_id INT,full_name VARCHAR(100),status VARCHAR(20),is_deleted INT DEFAULT 0,manager_id INT)');
-await db.query('CREATE TABLE leads(id INT PRIMARY KEY,assigned_to INT,is_deleted INT DEFAULT 0)');
+await db.query('CREATE TABLE leads(id INT PRIMARY KEY,assigned_to INT,is_deleted INT DEFAULT 0,lead_source VARCHAR(80))');
 await db.query(`CREATE TABLE invoices(id INT PRIMARY KEY,invoice_number VARCHAR(80),customer_name VARCHAR(100),customer_type VARCHAR(30),gst_applicable INT,gst_mode VARCHAR(30),gst_amount DECIMAL(12,2),gross_total DECIMAL(12,2),document_type VARCHAR(40),status VARCHAR(30),is_deleted INT DEFAULT 0,is_test INT DEFAULT 0,invoice_date DATE,issued_at DATETIME,created_at DATETIME,created_by INT,lead_id INT)`);
 await db.query(`CREATE TABLE quotations(id INT PRIMARY KEY,quotation_number VARCHAR(80),customer_name VARCHAR(100),customer_type VARCHAR(30),gst_applicable INT,gst_mode VARCHAR(30),gst_amount DECIMAL(12,2),total_amount DECIMAL(12,2),status VARCHAR(30),is_deleted INT DEFAULT 0,is_test INT DEFAULT 0,quotation_date DATE,created_at DATETIME,created_by INT,lead_id INT)`);
 await db.query('CREATE TABLE customer_credit_notes(id INT PRIMARY KEY,invoice_id INT,credit_number VARCHAR(80),reference VARCHAR(80),credit_date DATE,amount DECIMAL(12,2),snapshot_json LONGTEXT,recorded_by INT)');
 await db.query('CREATE TABLE crm_invoice_billing_audit(id INT PRIMARY KEY,invoice_id INT,actor_id INT,action VARCHAR(40))');
 await db.query(`INSERT INTO roles VALUES (1,'Super Admin','[]'),(2,'Manager','[]'),(3,'Sales','["reports:view"]'),(6,'Finance','[]'),(7,'Engineer','[]')`);
 await db.query(`INSERT INTO users VALUES(10,1,'Admin','Active',0,NULL),(11,6,'Finance issuer','Active',0,NULL),(20,2,'Manager','Active',0,NULL),(30,3,'Team rep','Active',0,20),(31,3,'Other rep','Active',0,NULL),(70,7,'Engineer','Active',0,NULL)`);
-await db.query('INSERT INTO leads VALUES(1,30,0),(2,31,0)');
+await db.query("INSERT INTO leads VALUES(1,30,0,'Website'),(2,31,0,'Website')");
 const insert=async(id,type,gst,amount,final,status='Issued',lead=1,title='Tax Invoice')=>db.query(`INSERT INTO invoices VALUES(?,?,?,?,?,?,?,?,?,?,0,0,'2026-11-27','2026-11-27 05:00:00','2026-11-27 04:00:00',10,?)`,[id,'I-'+id,'Customer '+id,type,gst,gst?'solar_composite':'none',amount,final,title,status,lead]);
 await insert(1,'Commercial',1,8900,108900);await insert(2,'Residential',0,9000,100000,'Issued',1,'Invoice');
 await insert(3,'Commercial',1,8900,108900,'Draft');await insert(4,'Industrial',1,890,10890);await insert(5,null,1,111,1111);

@@ -64,6 +64,20 @@ async function rejects(fn,status){await assert.rejects(fn,e=>e.status===status);
  const retryChat=await store.create(r),retryBody={request_id:crypto.randomUUID(),message:'Synthetic retry read',context:{}};
  await rejects(()=>agent.run(r,retryChat.id,retryBody,()=>{},null,{provider:async()=>{throw Object.assign(Error('Synthetic unavailable'),{status:503});}}),503);
  const retried=await agent.run(r,retryChat.id,{...retryBody,retry:true},()=>{},null,{provider:async()=>({content:{parts:[{text:'Synthetic retry completed'}]}})});ok(retried.text==='Synthetic retry completed','Explicit retry of failed non-mutating run succeeds with same request ID');
+ // Force the same timestamp second: an older completed action must not block
+ // retry of a later read, while this run's own uncertain action must still block.
+ const sameSecond=await store.create(r);r.aiCorrelation=crypto.randomUUID();
+ const previous=await executor.prepare(r,sameSecond.id,'lead_create',ready,dispatch);
+ await executor.confirm(r,sameSecond.id,previous.id,previous.payload_hash,false,dispatch);
+ const failedRead={request_id:crypto.randomUUID(),message:'Synthetic read after confirmed write',context:{}};
+ await rejects(()=>agent.run(r,sameSecond.id,failedRead,()=>{},null,{provider:async()=>{throw Object.assign(Error('Synthetic rate limit'),{status:429});}}),429);
+ await db.query('UPDATE solops_ai_actions a JOIN solops_ai_runs r ON r.id=? SET a.created_at=r.created_at WHERE a.id=?',[failedRead.request_id,previous.id]);
+ const readRetry=await agent.run(r,sameSecond.id,{...failedRead,retry:true},()=>{},null,{provider:async()=>({content:{parts:[{text:'Safe read retry'}]}})});
+ ok(readRetry.text==='Safe read retry','Exact originating run avoids false retry block from a same-second prior completed write');
+ const ownChat=await store.create(r),ownRun={request_id:crypto.randomUUID(),message:'Synthetic own uncertain guard',context:{}};
+ await rejects(()=>agent.run(r,ownChat.id,ownRun,()=>{},null,{provider:async()=>{throw Object.assign(Error('Synthetic failure'),{status:503});}}),503);
+ r.aiCorrelation=ownRun.request_id;const own=await executor.prepare(r,ownChat.id,'lead_create',ready,dispatch);await db.query("UPDATE solops_ai_actions SET state='uncertain' WHERE id=?",[own.id]);
+ await rejects(()=>agent.run(r,ownChat.id,{...ownRun,retry:true},()=>{},null,{provider:async()=>{throw Error('Must not call provider');}}),409);
  await store.append(r,retryChat.id,crypto.randomUUID(),'user',{text:'find this distinct body text'});ok((await store.list({...r,query:{search:'distinct body text'}})).some(c=>c.id===retryChat.id),'History searches own message text');ok(!(await store.list({...req(2,2),query:{search:'distinct body text'}})).some(c=>c.id===retryChat.id),'Body search does not reveal another owner conversation');
  const cfg2=await store.config(db);await store.saveConfig({...r,body:{version:cfg2.version,user_daily_limit:1}});const limited=await store.config(db);await rejects(()=>store.reserve(r,limited),429);
  console.log('PASS '+checks+' disposable local MySQL checks. Provider and business dispatch are mocked; no customer data/messages used.');

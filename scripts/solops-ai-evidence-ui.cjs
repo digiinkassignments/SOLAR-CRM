@@ -6,7 +6,9 @@ try{for(const width of [390,1440]){const page=await browser.newPage({viewport:{w
  await page.route('**/api/**',async route=>{const request=route.request(),p=new URL(request.url()).pathname;if(!p.startsWith('/api/'))return route.continue();let data=[];
   if(p.endsWith('/settings'))data={enabled:true,actions:true,read_only:false,configured:true,voice:false};
   if(p.endsWith('/messages'))provider++;
-  if(p==='/api/surveys/123/documents'||p==='/api/field-work/entries/123/files'){uploads++;assert.match(request.headers()['content-type'],/^multipart\/form-data; boundary=/);assert.match(request.postDataBuffer().toString(),/synthetic.png/);if(uncertain)return route.fulfill({status:503,json:{message:'Synthetic unavailable'}});return route.fulfill({json:{success:true,data:{id:456},message:'Evidence saved.'}});}
+  if(p.startsWith('/api/solops-ai/attachments/project/123/')&&request.method()==='GET')return route.fulfill({headers:{'Content-Type':'image/png'},body:Buffer.from('Synthetic authenticated file')});
+  if(p==='/api/solops-ai/attachments/project/123'&&request.method()==='GET')return route.fulfill({json:{success:true,data:[{id:'11111111-1111-4111-8111-111111111111',original_name:'Saved synthetic evidence.png',size_bytes:32}]}});
+  if(p==='/api/surveys/123/documents'||p==='/api/field-work/entries/123/files'||p==='/api/solops-ai/attachments/project/123'){uploads++;assert.match(request.headers()['content-type'],/^multipart\/form-data; boundary=/);assert.match(request.postDataBuffer().toString(),/synthetic.png/);if(uncertain)return route.fulfill({status:503,json:{message:'Synthetic unavailable'}});return route.fulfill({json:{success:true,data:{id:456},message:'Evidence saved.'}});}
   return route.fulfill({json:{success:true,data}});
  });
  await page.goto((process.env.SOLOPS_AI_UI_ORIGIN||'http://127.0.0.1:4208')+'/tests/fixtures/solops-ai.html');await page.getByRole('button',{name:'Open SolOps AI',exact:true}).click();
@@ -18,5 +20,13 @@ try{for(const width of [390,1440]){const page=await browser.newPage({viewport:{w
  await page.locator('input[type=file]').setInputFiles(file);await page.getByRole('button',{name:'Upload to selected record'}).click();await page.getByText('Evidence saved.',{exact:true}).waitFor();assert.equal(uploads,2);checks++;
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false);checks++;
  uncertain=true;await page.locator('input[type=file]').setInputFiles(file);await page.getByRole('button',{name:'Upload to selected record'}).click();await page.getByText(/Upload completion could not be verified/).waitFor();assert.equal(await page.getByRole('button',{name:'Upload to selected record'}).isDisabled(),true);assert.equal(uploads,3);assert.equal(provider,0);checks+=2;
+ uncertain=false;await page.getByLabel('Attach to',{exact:true}).click();await page.getByRole('option',{name:'Project evidence',exact:true}).click();await page.getByLabel('Project ID',{exact:true}).fill('123');
+ await page.locator('input[type=file]').setInputFiles({...file,buffer:Buffer.from('pretending to be a PNG')});await page.getByText('Choose an actual JPG, PNG, WebP or PDF file.',{exact:true}).waitFor();assert.equal(uploads,3);checks++;
+ await page.locator('input[type=file]').setInputFiles(file);await page.getByRole('img',{name:'Selected evidence preview',exact:true}).waitFor();assert.equal(uploads,3);checks++;
+ await page.getByRole('button',{name:'Upload to selected record'}).click();await page.getByText('Evidence saved.',{exact:true}).waitFor();assert.equal(uploads,4);assert.equal(provider,0);checks++;
+ await page.getByRole('button',{name:'Show saved evidence',exact:true}).click();await page.getByText('Saved synthetic evidence.png',{exact:true}).waitFor();assert.equal(provider,0);checks++;
+ const downloaded=page.waitForEvent('download');await page.getByRole('button',{name:'Download',exact:true}).click();assert.equal((await downloaded).suggestedFilename(),'Saved synthetic evidence.png');assert.equal(provider,0);checks++;
+ await page.locator('input[type=file]').setInputFiles(file);await page.getByRole('img',{name:'Selected evidence preview',exact:true}).waitFor();await page.getByLabel('Project ID',{exact:true}).fill('124');assert.equal(await page.getByRole('img',{name:'Selected evidence preview',exact:true}).count(),0);assert.equal(await page.getByText('Saved synthetic evidence.png',{exact:true}).count(),0);assert.equal(await page.getByRole('button',{name:'Upload to selected record'}).isDisabled(),true);checks++;
+ assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2),false);checks++;
  await page.screenshot({path:'.tmp/solops-ai/evidence-'+width+'.png'});await page.close();
 }console.log('PASS '+checks+' evidence UI checks; mocked upload API, real multipart form, no provider.');}finally{await browser.close();}})().catch(e=>{console.error(e);process.exitCode=1;});

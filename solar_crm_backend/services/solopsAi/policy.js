@@ -29,7 +29,14 @@ function bounded(value,max=24000){const result=redact(value);return JSON.stringi
 function validate(schema, value, at = 'arguments', partial = false) {
   if (schema.type === 'object') {
     if (!value || Array.isArray(value) || typeof value !== 'object') fail(at + ' must contain named fields.');
-    if (Object.keys(value).some(k => !Object.hasOwn(schema.properties || {},k))) fail(at + ': unsupported field.');
+    const unknown = Object.keys(value).filter(k => !Object.hasOwn(schema.properties || {},k));
+    if (unknown.length) {
+      // Name only bounded, ordinary field identifiers, never arbitrary supplied
+      // keys/values (which can contain credentials or injected instructions).
+      const label = key => /^[A-Za-z_][A-Za-z0-9_]{0,63}$/.test(key) && !privateKey.test(key) ? key : '[redacted field]';
+      fail(at + ': unsupported field(s): ' + unknown.slice(0, 8).map(label).join(', ') +
+        '. Allowed fields: ' + Object.keys(schema.properties || {}).slice(0, 50).map(label).join(', ') + '.');
+    }
     for (const [k,v] of Object.entries(value)) validate(schema.properties[k],v,at+'.'+k,partial);
     if (!partial) for (const key of schema.required || []) if (value[key] === undefined || value[key] === null || value[key] === '') fail('Required: '+at+'.'+key);
   } else if (schema.type === 'array') {

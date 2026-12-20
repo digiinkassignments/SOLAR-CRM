@@ -64,6 +64,7 @@ const meta=await model.getLeads({lead_source:'Meta Ads'},2,2,scoped);assert.deep
 const daily=await model.getDateWiseFollowups({filter:'today',date:'2026-12-11'},2,2,scoped);assert.deepEqual(daily.data.map(x=>x.id).sort(),[101,102,103,104,107].sort());checks++;
 const followups=await model.getTeamFollowupsList(2,scoped);assert.deepEqual(followups.map(x=>x.id).sort(),[101,102,103,104,107].sort());checks++;
 // Guard and real assignment route: no reason, foreign owner's Meta lead can be reassigned into the manager's team.
+await require(path.join(root,'services/field/workflow')).ensure(db);await require(path.join(root,'models/surveyModel')).ensureSurveyTable(db);
 app.use('/api/leads',require(path.join(root,'routes/leadRoutes')));
 r=await request('/leads/102/assign',{assigned_to:3});assert.equal(r.status,200,JSON.stringify(r));checks++;
 const [[assigned]]=await db.query('SELECT assigned_to FROM leads WHERE id=102');assert.equal(assigned.assigned_to,3);checks++;

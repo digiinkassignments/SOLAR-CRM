@@ -1,0 +1,410 @@
+{
+  "provider_disclosure": "Explicitly approved by owner for schema metadata and synthetic QA only; current approved schema hashes are recorded in tests/fixtures/solopsAiApprovedSchemas.json. No approval for real CRM data.",
+  "capabilities": [
+    {
+      "name": "announcement_saved_asset_remove",
+      "description": "Remove one existing saved email template or manual recipient group after reviewing its current content or membership fingerprint. Does not send email or cancel an already created campaign.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "kind": {
+            "type": "string",
+            "maxLength": 255,
+            "enum": [
+              "template",
+              "group"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "kind"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "quotation_tax_preview",
+      "description": "Calculate quotation GST and commercial totals through the existing quotation tax policy service without saving or issuing a quotation. Explicit supplied amounts are required; existing quotation access and locked tax treatment remain enforced.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "lead_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "customer_name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "customer_phone": {
+            "type": "string",
+            "maxLength": 20
+          },
+          "customer_email": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "customer_address": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "state": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "pincode": {
+            "type": "string",
+            "maxLength": 10
+          },
+          "customer_type": {
+            "type": "string",
+            "maxLength": 255,
+            "enum": [
+              "Residential",
+              "Commercial",
+              "Industrial"
+            ]
+          },
+          "system_capacity_kw": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 9999.99
+          },
+          "system_type": {
+            "type": "string",
+            "maxLength": 255,
+            "enum": [
+              "On-Grid",
+              "Off-Grid",
+              "Hybrid"
+            ]
+          },
+          "panel_brand": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "panel_model": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "panel_type": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "panel_wattage_wp": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 2000
+          },
+          "panel_count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "panel_dcr": {
+            "type": "boolean"
+          },
+          "inverter_brand": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "inverter_model": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "inverter_capacity_kw": {
+            "type": "number",
+            "minimum": 0.01,
+            "maximum": 100000
+          },
+          "inverter_phase": {
+            "type": "string",
+            "maxLength": 255,
+            "enum": [
+              "single",
+              "three"
+            ]
+          },
+          "structure_type": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "base_price": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "structure_installation_cost": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "discount_amount": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "subsidy_amount": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100000000
+          },
+          "gst_mode": {
+            "type": "string",
+            "maxLength": 255,
+            "enum": [
+              "solar_composite",
+              "itemised",
+              "none"
+            ]
+          },
+          "gst_rate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "valid_until": {
+            "type": "string",
+            "maxLength": 10,
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "quotation_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "gst_applicable": {
+            "type": "boolean"
+          },
+          "gst_override_reason": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "customer_type",
+          "base_price",
+          "structure_installation_cost",
+          "discount_amount",
+          "subsidy_amount",
+          "gst_mode",
+          "gst_rate"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "consumer_number_check",
+      "description": "Check whether an explicitly supplied electricity consumer number is already used. Returns only an existence flag, without disclosing another customer identity, lead status or survey details. Does not reserve or change the number.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "consumer_number": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "lead_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        },
+        "required": [
+          "consumer_number"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "survey_document_list",
+      "description": "List saved document metadata for one accessible survey. Original assigned-engineer or scoped lead access is enforced. Does not read document contents, verify evidence or generate file paths.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "surveyId": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          }
+        },
+        "required": [
+          "surveyId"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "announcement_render_preview",
+      "description": "Render an explicitly supplied email subject and safe HTML using company branding and one authorized sample recipient. Preview only: no email is sent and no campaign or recipient list changes. Returns rendered plain text and subject only; use the existing Announcement screen for the visual HTML preview.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "subject": {
+            "type": "string",
+            "maxLength": 255
+          },
+          "html": {
+            "type": "string",
+            "maxLength": 12000
+          },
+          "kind": {
+            "type": "string",
+            "maxLength": 255,
+            "enum": [
+              "leads",
+              "customers"
+            ]
+          },
+          "selection": {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "maxLength": 255,
+                "enum": [
+                  "all",
+                  "mine",
+                  "groups"
+                ]
+              },
+              "group_ids": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 2147483647
+                },
+                "maxItems": 30
+              }
+            },
+            "required": [
+              "mode"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "name",
+          "subject",
+          "html",
+          "kind",
+          "selection"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "subsidy_rejection_record",
+      "description": "Record an explicitly reported subsidy rejection with its actual category, reason and Application Manager fix task. Original tracker transition rules and project synchronization apply. Does not submit a portal application, verify documents or record subsidy credit.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "lead_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "project_id": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "consumer_number": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "rejection_category": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "rejection_reason": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "fix_task": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "portal_notes": {
+            "type": "string",
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "lead_id",
+          "rejection_category",
+          "rejection_reason",
+          "fix_task"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "announcement_rate_limit",
+      "description": "Change only the company email sending rate from one to sixty emails per minute. Preserves the existing delivery-event verification key exactly; cannot configure, disclose or clear security keys. Does not send a campaign.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "per_minute": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 60
+          }
+        },
+        "required": [
+          "per_minute"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
+  "amendment": {
+    "name": "report_workspace",
+    "add_variant": {
+      "view": "pack",
+      "method": "GET",
+      "path": "/api/reports/pack",
+      "query": [
+        "type"
+      ],
+      "type_enum": [
+        "executive",
+        "sales",
+        "projects",
+        "financial"
+      ]
+    },
+    "preflight": "finalAccess rejects unsupported pack types; projectReportPack bounds samples50 and labels source500 limit."
+  },
+  "integration_requirements": [
+    "finalAccess preflight at prepare and confirmation",
+    "Merge finalAccess.snapshot into action snapshot hash",
+    "Only announcement_rate_limit invokes trusted finalAccess.body; preserve stored public verification key byte-for-byte without provider disclosure",
+    "announcement_render_preview never returns HTML; original Announcement screen remains visual preview"
+  ],
+  "excluded": [
+    "Legacy public/auto-verified file uploads",
+    "Ungoverned hard deletion of issued quotations/loans/stock financial evidence",
+    "Report jobs with unsafe global owner-only storage",
+    "Model-invented XLSX business values"
+  ]
+}

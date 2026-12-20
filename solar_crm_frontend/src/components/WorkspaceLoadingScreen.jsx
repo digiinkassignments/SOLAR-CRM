@@ -19,7 +19,10 @@ export default function WorkspaceLoadingScreen() {
   const booted = useRef(false);
   const publicPage = pathname === '/' || /^\/(enquire|login|forgot-password|reset-password)(\/|$)/.test(pathname) || /^\/(quote|invoice)\//.test(pathname);
   useLayoutEffect(() => {
-    if (visible || publicPage || !token) document.getElementById('workspace-boot')?.remove();
+    // React owns loading after commit. In StrictMode the initial layout effects
+    // replay before the intermediate visible=true state commits; waiting for that
+    // state can leave the static HTML overlay above a fully rendered workspace.
+    document.getElementById('workspace-boot')?.remove();
   }, [visible, publicPage, token]);
 
   useEffect(() => {

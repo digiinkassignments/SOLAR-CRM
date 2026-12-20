@@ -55,6 +55,7 @@ function validate(type, body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) invalid('Enter the GST rule details.');
   if (typeof body.gst_applicable !== 'boolean') invalid('Choose Charged or Not charged.');
   if (!Number.isSafeInteger(body.version) || body.version < 1) invalid('Refresh the rules before saving.');
+  if (body.reason != null && typeof body.reason !== 'string') invalid('Enter a text reason.');
   const reason = typeof body.reason === 'string' ? body.reason.trim() : '';
   if (reason.length > 1000) invalid('Enter a reason of up to 1,000 characters.');
   return reason;

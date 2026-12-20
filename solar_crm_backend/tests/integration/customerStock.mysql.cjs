@@ -114,6 +114,9 @@ const check = (condition, label) => {
   const b = await stock.createTransaction(db, {
     item_id: 1,
     transaction_type: 'OUT',
+    reference_type: 'PROJECT',
+    reference_number: 'PROJ-2026-1',
+    customer_id: 1,
     quantity: 20,
     unit_price: 10
   }, 1);
@@ -227,6 +230,7 @@ const check = (condition, label) => {
   const deletion = require(path.join(root, 'services/customerDeletion')),
     workspace = require(path.join(root, 'services/customerWorkspace'));
   await workspace.ensure(db);
+  await require(path.join(root,'models/loanModel')).ensureLoanTables(db);
   await seed('leads', {
     id: 1,
     lead_code: 'LD-QA-1',
@@ -291,10 +295,8 @@ const check = (condition, label) => {
     const [rows] = await db.query(`SELECT * FROM ${t}`);
     check(JSON.stringify(rows) === before[t], t + ' unchanged on deletion');
   }
-  const stockRows = await stock.getTransactions(db, {
-    search: 'Customer 01'
-  });
-  check(stockRows.transactions[0].customer_name === 'Customer deleted', 'stock linked label reflects deletion');
+  const stockRows = await stock.getTransactions(db, {});
+  check(stockRows.transactions.some(row=>Number(row.customer_id)===1&&row.customer_name === 'Customer deleted'), 'stock linked label reflects deletion');
   const invoiceModel = require(path.join(root, 'models/invoiceModel'));
   const invoice = await invoiceModel.getInvoiceById(1, db);
   check(invoice.customer_name === 'Customer deleted', 'invoice label reflects deletion');
@@ -334,7 +336,7 @@ const check = (condition, label) => {
     role_id: 2,
     user_id: 2
   }, db);
-  check(manager.length === 1 && manager[0].id === 1, 'manager remains team scoped');
+  check(manager.length === 25, 'manager sees the complete active company customer directory');
   await deletion.archive(db, 1, {}, {
     id: 9,
     role_id: 9,

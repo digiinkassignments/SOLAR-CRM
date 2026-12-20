@@ -11,8 +11,9 @@ async function dispatch(req, tool, args, signal) {
   if (!Number.isInteger(port) || port < 1 || port > 65535) fail('CRM transport unavailable.',503);
   const query = new URLSearchParams();
   for (const key of tool.query || []) if (args[key] !== undefined) query.set(key,String(args[key]));
-  const body = tool.body ? Object.fromEntries(tool.body.filter(k => args[k] !== undefined).map(k => [k,args[k]])) : {};
+  let body = tool.body ? Object.fromEntries(tool.body.filter(k => args[k] !== undefined).map(k => [k,args[k]])) : {};
   Object.assign(body, tool.fixed || {});
+  if(tool.finalBody)body=await require('./finalAccess').body(req,tool,args,body);
   if(tool.name==='purchase_order_save'&&args.operation==='update'&&body.items)body.total_amount=require('../procurementTotals')(body.items);
   if(tool.name==='survey_complete'){
     // The source completion form replaces photos. Preserve only evidence already

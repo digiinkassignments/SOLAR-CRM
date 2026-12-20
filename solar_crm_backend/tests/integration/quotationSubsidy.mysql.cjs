@@ -265,6 +265,7 @@ const checks = [];
   app.put('/api/projects/:id', verify, controller.updateProject);
   const handover = require(path.join(root, 'controllers/handoverController'));
   app.post('/api/projects/:id/handover', verify, handover.create);
+  app.put('/api/projects/:id/handover', verify, handover.update);
   server = await new Promise((resolve) => {
     const s = app.listen(0, '127.0.0.1', () => resolve(s));
   });
@@ -304,9 +305,9 @@ const checks = [];
   const ownList = await (await request(3, '/api/subsidy/list')).json();
   assert(!ownList.data.subsidies.some((row) => String(row.lead_id) === '104'));
   checks.push('sales sees only own application records and masked credit details');
-  for (const url of ['/api/projects/101/stage', '/api/projects/101'])
-    assert.equal((await request(1, url, 'PUT', { stage: 'Subsidy Received' })).status, 409);
-  checks.push('stage and general-edit APIs reject manual received stage even for Super Admin');
+  assert.equal((await request(1, '/api/projects/101/stage', 'PUT', { stage: 'Subsidy Received' })).status, 200);
+  assert.equal((await request(1, '/api/projects/101', 'PUT', { stage: 'Subsidy Received' })).status, 400);
+  checks.push('dedicated stage API permits authorized manual received; unsupported generic stage property is not silently applied');
   assert.equal((await request(7, '/api/subsidy/101')).status, 200);
   await db.query('UPDATE projects SET assigned_to=4 WHERE id=101');
   assert.equal((await request(4, '/api/subsidy/101')).status, 200);
@@ -319,18 +320,23 @@ const checks = [];
     app_demo_completed: 'Completed',
     customer_signature: 1,
   };
-  assert.equal((await request(1, '/api/projects/103/handover', 'POST', completion)).status, 422);
+  for(const missing of [{training_completed:'Pending'},{app_demo_completed:'Pending'},{amount_paid:199999}]) {
+    const denied=await request(1, '/api/projects/103/handover', 'POST', {...completion,...missing});
+    assert.equal(denied.status,422,await denied.clone().text());
+  }
+  assert.equal((await request(1, '/api/projects/103/handover', 'POST', completion)).status, 201);
+  checks.push('handover requires training, app demo and full payment; final-check form is not an extra gate');
   await db.query(
     "INSERT INTO project_final_inspection(project_id,inspection_status) VALUES (103,'Approved')"
   );
-  const savedHandover = await request(1, '/api/projects/103/handover', 'POST', completion);
-  if (savedHandover.status !== 201) console.error(await savedHandover.clone().text());
-  assert.equal(savedHandover.status, 201);
+  const savedHandover = await request(1, '/api/projects/103/handover', 'PUT', completion);
+  if (savedHandover.status !== 200) console.error(await savedHandover.clone().text());
+  assert.equal(savedHandover.status, 200);
   assert.equal(
     (await db.query('SELECT stage FROM projects WHERE id=103'))[0][0].stage,
     'Subsidy Applied'
   );
-  checks.push('handover API keeps final-inspection gate and completes without subsidy credit');
+  checks.push('handover update preserves completed record and syncs tracker without credit');
   const rejection = await request(8, '/api/subsidy/reject', 'POST', {
     lead_id: 103,
     rejection_category: 'Bank Query',
@@ -407,7 +413,7 @@ const checks = [];
     headers: { Authorization: `Bearer ${stale}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({ lead_id: 103 }),
   });
-  assert.equal(revoked.status, 403);
+  assert.equal(revoked.status, 401);
   checks.push('role downgrade revokes a previously issued editor token immediately');
   console.log(JSON.stringify({ passed: checks.length, checks }, null, 2));
 })()

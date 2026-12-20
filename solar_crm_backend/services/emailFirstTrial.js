@@ -91,7 +91,10 @@ local raw=redis.call('GET',KEYS[1]); if not raw then return 0 end
 local s=cjson.decode(raw); if s.state=='verified' then return 1 end
 if s.state~='code' or s.attempts>=5 then return 0 end
 if s.existing or s.hash~=ARGV[1] then
- s.attempts=s.attempts+1; redis.call('SET',KEYS[1],cjson.encode(s),'KEEPTTL'); return -1
+  -- Preserve expiry atomically without requiring Redis 6's KEEPTTL option.
+  -- A session without a valid expiry must never gain a new verification window.
+  local ttl=redis.call('PTTL',KEYS[1]); if ttl<=0 then return 0 end
+  s.attempts=s.attempts+1; redis.call('SET',KEYS[1],cjson.encode(s),'PX',ttl); return -1
 end
 s.state='verified'; s.hash=nil; s.attempts=nil; redis.call('SET',KEYS[1],cjson.encode(s),'EX',1800); return 1`;
 async function verify(input, ip, id) {

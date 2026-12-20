@@ -1,69 +1,92 @@
-# SolOps AI implementation and verification report
+# SolOps AI web CRM and PWA acceptance report
 
-18 December 2026. Local branch `feature/solops-ai-agent`. **Incomplete acceptance; no production enablement, migration, GitHub push or VPS deployment.**
+20 December 2026. Local branch `feature/solops-ai-agent`. **Scoped local AI acceptance has passed. Production release and real-data AI use remain unapproved.** No GitHub push, VPS deployment, production initialization or real-data AI enablement has been performed in this continuation. Flutter/native remains untouched and outside scope. Pre-existing native changes already in the workspace were preserved; this continuation made no native edits, builds or tests.
 
-## Web/PWA scope
+## Capability and operation coverage
 
-Per owner instruction on 18 December 2026, this work targets the web frontend, responsive installed PWA and backend only. Leave Flutter/native code unchanged; do not revert previous work or run further native builds/tests. Native acceptance is excluded from this release. See [PWA scope](iphone-pwa.md). Historical native evidence below is retained for traceability only.
+The preserved registry contains **227 provider business capabilities (104 reads, 123 writes), three local-only import actions, and 230 internal business registrations**. Workflow, chart and pending-form helpers are separate. Every registered business capability has positive isolated source-operation evidence. That evidence includes HTTP/controller/service execution; it is not a claim that all writes were confirmed through live inference or that every role/state combination was exercised.
 
-## Current verified implementation
+The 20 December static mounted-operation audit found **433 registrations / 432 distinct signatures**: 278 exact adapter routes, six reviewed shared-handler specializations, ten local action bridges, two local upload routes, 57 system/public routes, 41 manual security boundaries and 39 reviewed source limitations. There are no unreviewed adapter gaps. Route matching does not certify every optional parameter, and reviewed limitations are **not** implemented operations. See the [operation matrix](solops-ai-operation-coverage.md).
 
-The registry now has **160 provider business tools plus one local-only import action (161 internal entries)**. Approved schema compatibility includes the workflow and new pending-form helpers. 155 business tools have individual live inference evidence across separate original/retry/addition runs; write cases stop at confirmation. Actual business writes are tested separately through existing local HTTP handlers. This is not a coordinated production acceptance run.
+The final eight requested routes remain explicitly unsupported, with source evidence and safe alternatives in [eight operation decisions](solops-ai-eight-operation-dispositions.md):
 
-This continuation adds seven project/survey, ten field/service and six procurement/report capabilities, followed by five grouped workspace capabilities. The actual HTTP suite passed 132 base assertions, and 133 with the optional five-tool live block. The four draft-retention regression assertions now pass in the current 133-check run. A prior emulator-loaded run timed out before reaching them; uncertainty was reported without replay. Focused current unit/contract/security/disclosure tests: **188 passed, zero failed**.
+- Employee-wide transfer: the source selects an unbounded changing lead cohort without exact-ID confirmation and atomic drift checks. Use reviewed explicit-ID assignment batches.
+- Two master-option hard deletions: source historical-reference/race protections are insufficient. Use the existing source/status deactivation actions.
+- Five background report-job routes: process-global job ownership and recovery/storage are not safely tenant-bound. Use existing authorized immediate private downloads.
 
-Live multi-turn customer, project, quotation, inventory, loan, purchase-order, survey and invoice cases have individual successful actual-save/read-back evidence across runs. Earlier invoice/name-omission and loan/draft-retention failures are retained in logs. The latest coordinated eight-module run passed customer, project, invoice, inventory and purchase order (5/8); quotation and survey hit provider 429, and loan failed exact persisted-bank fidelity. The separate isolated loan retry passed. This mixed result is not coordinated acceptance. The new helper merges only validated own-draft fields, cancellation invalidates the preview, and all writes still require a fresh explicit confirmation.
+These are existing source-service limitations, not external blockers. No unsafe adapter was added to inflate coverage. Other security-sensitive administration and unsupported source variants remain individually identified in the matrix.
 
-Secure web evidence uploads and native photo/document uploads reuse existing private survey/field-work services; file bytes are never sent to Gemini. Actual upload authorization, invalid bytes, ownership, submitted-state and deduplication checks passed. Web evidence UI: 14 checks at 390/1440 pixels. Native photo source analysis passed. Android system PDF/image selection is implemented without a dependency or permission change, with an 8 MB bounded background reader. Four widget safety tests pass (selection, cancellation, session change, invalid bytes). Further native work is excluded by the current owner instruction.
+## Live Gemini and actual business execution
 
-The previously blocked eight operations now pass with actual prerequisite fixtures. Controlled local SMTP/WhatsApp adapters captured dispatch; this does not certify external delivery. Tests exposed and fixed quotation email's missing recipient schema, its undefined database reference after SMTP acceptance, and nonexistent stock alerts returning success.
+Across recorded approved synthetic runs, **227/227 individual business-capability cases passed**. Read cases execute authorized data reads; write cases normally stop at explicit confirmation previews. Only 30 individual cases separately record strict exact-argument fidelity. The complete 227-schema batch passed compatibility previously; compatibility is not business execution. No new business schemas were added during this continuation.
 
-Global web/native assistant, private history, dynamic required/custom fields, verified charts/results, explicit bound write confirmation, persisted workflows, role/tenant/session controls and uncertainty protection are implemented. A report-page context mismatch (`rows/limit` versus the actual `records/pageSize` contract) was corrected during the current continuation.
+The fresh coordinated eight-module run on 20 December passed customer, project, invoice, quotation, inventory, loan, purchase order and survey, with **42 explicit persisted-field assertions after actual confirmed source writes**. All eight case records passed and the fixture reached its final 228-assertion PASS marker; evidence: `.tmp/solops-ai/live-eight-dec20.log` and `eight-modules-dec20.json`. Inventory cannot infer a reference type, loan bank names retain their exact supplied values, and earlier draft values remain intact. Provider 429/503 retries are bounded and reuse the request ID; uncertain writes are never automatically replayed.
 
-Latest master-data source run: **156 local HTTP assertions passed**, including actual create/edit/deactivate, dropdown resolution, version conflicts and company branding persistence. Missing database branding columns now reject preparation rather than silently reporting success. All five master live attempts were blocked by provider connection errors (503); no alternate model or fabricated result was used.
+Fresh 20 December live dependent verification: **3/3 passed**, with real isolated source reads and approved synthetic data:
 
-## Verification layers ? do not sum overlapping counts
+- July/August Won-lead sales: exact customer-name filter, dates and persisted totals (1200 / 1700), with an actual verified chart. Two invalid chart calls were rejected before Gemini corrected its arguments; no chart data was invented.
+- Delayed project: actual lookup followed by project detail and responsible employee association; no completion or reassignment.
+- Pending payment: exact customer, real explicit confirmation, unsent reminder link, unchanged paid amount and replay protection; no external message.
 
-| Layer | Result | Scope |
+Fresh 20 December live dependent lead workflow also passed: a synthetic lead was created, assigned to employee 3, and given exactly one follow-up through three actual explicit confirmations. Persisted local lead ID 1998, assignment and follow-up count were read back. The fixture reached its final 237-assertion PASS marker. These IDs are disposable QA evidence, not production records (`live-lead-workflow-dec20.log`, `live-workflow-final.json`).
+
+The same run passed **28 dependent source assertions** (67 total fast-path assertions including fixture/base checks). These overlap other tests and must not be added as unique acceptance cases. Evidence: `.tmp/solops-ai/live-dependent-dec20.log`, `dependent-workflows-live.json`, and [dependent source report](solops-ai-dependent-source-acceptance.md).
+
+## Changes verified
+
+- Inventory/loan conversational value grounding, missing-field collection and exact-value retention.
+- Exact run-to-action association prevents an unrelated completed action in the same timestamp second from blocking a safe read retry. Legacy/uncertain actions remain conservative. This uses existing payload JSON, not a schema migration.
+- Compact authorized report-field directory stays within disclosure bounds and excludes SQL/sample values. Existing dataset/field metadata disclosure was separately approved.
+- Chart paths support exact result-root and existing data-relative paths, rejecting ambiguous/missing arrays and nonnumeric data.
+- Strict argument-validation errors name bounded safe unsupported field identifiers and allowed fields. Invalid schema keywords are still rejected, with no silent argument dropping; secret/injected keys and supplied values are excluded from feedback.
+- Bulk-import notifications use the request tenant database. Duplicate import/phone-edit updates recognize their server-owned leased connection, avoid recursive pool acquisition, and keep schema preparation outside the outer transaction. An injected post-update audit failure rolled the actual lead update back; pool ownership and tenant notification arguments also have focused regressions.
+- Warranty updates convert MySQL Date objects to their existing local calendar date, retaining the original string handling and server-generated certificate rules.
+- Invoice SQL placeholder mismatch and malformed GST-reason handling were corrected without changing optional-reason or tax-policy business rules.
+- Signup wrong-attempt persistence preserves its existing expiry atomically across supported Redis command variants, without resetting the attempt limit or verification window.
+- Announcement worker releases only its own named lock and always returns its pooled connection, including unlock failure.
+- Three AI attachment components now invalidate requests and clean up previews using stable lifecycle ownership; all affected browser checks and focused lint pass.
+- Web speech callbacks are invalidated on close/stop/account change; delayed callbacks cannot edit another draft. Typing fallback and transcript limits remain enforced. The boot overlay is removed when React owns loading, including Strict Mode replay.
+
+Current handover training/demo/payment rules, manual and automatic subsidy stages, issued-document locks, FIFO and financial calculations are preserved. Stale fixture contracts were reconciled to those rules rather than restoring retired workflows or weakening assertions.
+
+## Coordinated test evidence
+
+Counts below are separate, overlapping suites. Do not sum them as unique coverage. The initial PowerShell live-suite wrappers returned status 1 while expected negative-case source errors were redirected to stderr; those wrapper statuses are not claimed as green process evidence. The case assertions and final PASS markers are recorded separately. The final source/API log also retains an existing background report-export timer warning after its disposable pool closes; the 257 assertions and actual Node exit code are successful. Background jobs remain explicitly unsupported. The final local runner (`scripts/solops-ai-run-local.cjs`) captures the actual Node child exit code and a separate status JSON, without treating expected stderr output as a fixture failure.
+
+| Layer | Result | Evidence date / boundary |
 |---|---|---|
-| Current schema compatibility | 160 business declarations + workflow + pending-form passed | Metadata compatibility only |
-| Original live per-tool inference | 111 individually passed across initial/retry runs | Initial 94 + all 17 paced retries; data or unconfirmed previews |
-| Added tools individual live inference | All 44 additions passed across recorded runs | 16 prior edits/inventory, 17 project/field, 6 procurement/report, 5 workspace; reads or unconfirmed previews |
-| Expanded actual business execution | 120 positive operations | Actual handlers, synthetic fixtures, controlled local communication adapters |
-| Inventory extension | 34 checks; seven tools positive | Actual handlers/FIFO/paging/roles/negative validations |
-| Focused unit/contract/security/disclosure | 188 passed | Fresh current-source run |
-| Actual API, projects, field work, procurement, reports and evidence | 156 current local assertions passed | Overlapping runs; includes draft retention, cancellation, scoped directory and all five quotation review variants |
-| Actual session authentication | 45 passed in fresh rerun | Real sessionGuard/JWT/session persistence; password login also observed separately in native admin runtime |
-| Persistence integration | 54 passed | Real local DB, mocked provider/business transport |
-| Concurrent action/workflow security | 13 passed | Real local DB locks/ownership/state |
-| Initialization | 8 passed | Concurrent/idempotent/history/index/advisory-lock/fail-closed checks |
-| Live dependent workflow | Passed; persisted synthetic lead #993, assigned to employee 3, one follow-up | Actual three confirmed source operations; created IDs verified in DB |
-| Real browser/backend journey | 10 new browser checks passed | Actual HTTP/session/business DB; deterministic provider, not live Gemini; overlaps 45 auth checks |
-| PWA service-worker privacy/update | Passed | Actual worker/cache tests: no CRM API/upload caching; explicit update activation |
-| Web evidence upload UI | 14 passed at 390/1440px | Real multipart, mocked source API, no provider |
-| Spreadsheet attachment browser | 8 passed at 390/1440px | Real CSV/XLSX parsing, mocked CRM API; no Gemini |
-| Focused responsive browser suite | 36 passed | Mocked APIs |
-| Broad browser suite | 36 pass / 33 fail / 17 timeout initially | See baseline report; not a green full suite |
-| Split quotation/report browser cases | 41 pass / one timeout across 42 paired executions | Same assertions split into bounded cases; baseline/current overlap |
-| Source-only frontend lint | Current 791 errors/59 warnings; baseline 793/60 | No introduced normalized lint signatures; existing debt remains |
-| Web production build | Passed | Existing chunk-size warning remains |
-| Native analysis/build | Fresh debug APK built/installed; full mobile suite 72 passed | Latest PDF-capable source compiled; historical evidence; further native work excluded |
-| Native runtime | Partial actual runtime evidence | Boot recovered; actual synthetic password login, admin navbar panel and authenticated expandable lead table observed. Historical partial evidence only; native acceptance excluded |
+| Complete backend top-level tests | 686 total; 686 passed; 0 failed; 0 skipped | 20 December, `backend-final-frozen-dec20.log`; 11.442 seconds, isolated local Redis enabled |
+| Focused report/chart/strict-feedback checks | 7 passed | 20 December; included in the full unit run |
+| Live eight-module conversations | 8/8 passed; 42 persisted-field assertions | 20 December; actual confirmed source writes |
+| Live create/assign/follow-up | Passed; three actual confirmed operations | 20 December; exact IDs, assignment and follow-up verified |
+| Live dependent workflows | 3 passed | 20 December; actual synthetic source services |
+| Coordinated AI source API, dependent flows and performance | 257 assertions passed; actual Node exit 0 | 20 December, `api-frozen-final-dec20.status.json` |
+| Existing CRM MySQL regressions | 27/27 suites; 720 heterogeneous checks/groups | All fresh on 20 December; [Database regression report](solops-ai-existing-mysql-regression.md) |
+| Real sessions, disclosure, private attachments, source image processing | 116 passed | 20 December, `auth-release-final-dec20.log`; actual isolated HTTP/DB/filesystem |
+| Persistence and same-second retry protection | 58 passed | 20 December, `persistence-release-final-dec20.log`; actual isolated DB |
+| Concurrent action/workflow security | 13 passed | 20 December, `concurrency-release-final-dec20.log`; actual isolated DB locks |
+| General private attachments | 34 passed | 20 December, `attachments-release-final-dec20.log`; actual isolated DB/filesystem |
+| Controlled nine-table initialization | 8 passed | 20 December, `initialization-release-final-dec20.log`; disposable QA only |
+| Inventory extension | 34 passed | 20 December, `inventory-release-final-dec20.log`; actual source/FIFO/roles |
+| Production web build | Passed, 30.03 seconds | 20 December; existing bundle-size warning |
+| Built service worker | Passed | 20 December: manifest/icons, public-only cache, private API/upload exclusion, offline/reconnect, explicit update |
+| Responsive AI browser | All 10 focused scripts passed | 20 December: panel36, history6, evidence28, parsing8, imports20, artifacts26, branding14, full report8, voice33, plus actual boot regression |
+| Formerly inconclusive browser cases | All 16 targeted legacy scripts passed | 20 December; not the entire historical CRM browser matrix |
+| Responsive built PWA | Passed | Final 20 December build: five widths, five role shells, iPhone emulation, standalone and short login |
+| Frontend source lint | 791 errors / 59 warnings, pre-existing normalized signatures | 20 December; zero new normalized findings; changed upload components and AI Workspace clean |
 
-Detailed per-tool evidence: [coverage](solops-ai-coverage.md), [JSON audit](solops-ai-tool-audit.json), [positive operations](solops-ai-positive-operations.md), [inventory](solops-ai-inventory-extension.md), [authentication/disclosure](solops-ai-auth-disclosure.md), [browser baseline](solops-ai-browser-baseline.md), [native runtime](solops-ai-native-runtime.md).
+The Redis opt-in tests were also executed rather than left skipped. The first isolated run found a genuine runtime-compatibility defect: failed OTP attempts used `SET ... KEEPTTL`, unsupported by the installed Redis 3.0.504, so the attempt counter did not persist. The Lua script now atomically reads the existing positive TTL and writes with `PX` for that same duration, failing closed on invalid expiry. The original five-attempt lockout and expiry remain unchanged. Strengthened assertions verify exactly five persisted attempts and no expiry extension/removal. Targeted signup tests: **12/12 passed**; the final complete backend run with this isolated Redis: **686/686 passed, no skips**. No real emails or signup provisioning were used. The earlier failed run is retained as diagnostic evidence, not credited as passing.
 
-## Remaining acceptance gates
+## Remaining review and release gates
 
-The entire CRM is wider than this registry. The regenerated [427-registration operation audit](solops-ai-operation-coverage.md) maps all 161 internal actions and records **146 safe endpoint registrations still missing**, down from the original 205 backlog. Two explicit local upload routes are separately credited. Endpoint matches do not certify every parameter or state. Remaining master/settings/lifecycle/export/collection/integration operations are still implementation work, not external blockers. Coordinated web/PWA major-module workflows, exhaustive role/state permutations and performance acceptance remain incomplete.
+Production readiness is **not approved**. The targeted local AI, regression, source-execution, browser and PWA suites listed here passed. Whole-source frontend lint still has documented pre-existing debt, and the entire older browser matrix is not claimed green; the 16 requested inconclusive cases and all observed AI-introduced findings were resolved. The eight unsafe source operations remain deliberately unavailable to AI, with alternatives documented above. These are recorded limitations, not hidden passing results.
 
-The latest broad backend run has 528 tests: 503 passed, 14 failed and 11 skipped. The 14 failing test names match the previously documented baseline set. Existing DB-suite and browser baseline issues remain documented; that broader DB/browser matrix has not been fully rerun in this continuation. No broad unrelated business-rule changes were made to force old tests to pass. Full regression acceptance remains open.
+Before production provider use, an authorized review must cover account tier/terms, retention/logging, region, privacy notices and permitted business-data disclosure. Synthetic/schema approval does not authorize real customer transmission; production disclosure remains fail-closed. Physical iOS/microphone recognition quality and real email/WhatsApp delivery are not certified by synthetic adapter/local transport checks. Local performance is not a production-load SLO. Fresh source-handler measurements with pool limit eight and no provider RPC were: 40 normal reads with AI disabled (p50 15.49 / p95 24.21 ms), 40 with AI enabled but idle (14.34 / 21.13 ms), and 20 normal reads concurrent with 20 AI source reads (295.26 / 323.92 ms; max 324.86 ms), zero errors. These measurements use fixture authentication; the separate 116-check suite covers real sessions. No production capacity or provider latency guarantee is inferred.
 
-Production Gemini transmission now fails closed until an external-provider data policy is reviewed and recorded. Synthetic approval is not real-data approval. Contact/free-text/document minimization is implemented but is not anonymization. Account billing tier, applicable terms, logging/retention, region and customer notices require authorized review. Do not populate approval variables as a test workaround.
+Rollout requires a verified staging backup and an explicitly reviewed additive initialization of **nine tenant-local AI tables**, staging role/session/plan/privacy checks, then separate release authorization. No destructive business migration is required. Existing conversation/execution history must survive rollback, and uncertain actions must not be replayed. See [rollout procedure](solops-ai-rollout.md).
 
-## Migration and artifacts
+Machine-readable consolidated results: [final acceptance JSON](solops-ai-final-acceptance.json).
 
-Eight additive tables now have a controlled staging initializer. Normal production requests verify preinitialized tables instead of unexpectedly issuing DDL. See [rollout](solops-ai-rollout.md). No production initialization was performed. Preserve conversation/execution audit on rollback; uncertain writes must never be replayed automatically.
+Current detailed evidence: [capability matrix](solops-ai-coverage.md), [operation matrix](solops-ai-operation-coverage.md), [backend investigation](solops-ai-backend-regression-investigation.md), [web evidence](solops-ai-web-final-evidence.md). Representative current screenshots: [mobile AI panel](../.tmp/solops-ai/panel-360.png), [desktop AI panel](../.tmp/solops-ai/panel-1440.png), [mobile evidence](../.tmp/solops-ai/evidence-390.png), [desktop evidence](../.tmp/solops-ai/evidence-1440.png). Screenshots use local synthetic fixtures.
 
-All 25 regenerated tracked GST artifacts were inspected and remain preserved: [artifact decisions](solops-ai-artifact-review.md). No blanket restore/staging was performed because their prior dirty state was not captured.
-
-Actual-browser synthetic screenshots: `.tmp/solops-ai/real-http-required-fields.png`, `real-http-confirmation.png`, `real-http-result-1440.png`, `real-http-result-390.png`. Generated QA records, logs, screenshots and build artifacts stay local.
+Earlier reports are retained separately in [historical reports](solops-ai-release-history.md); their old totals do not override this report.

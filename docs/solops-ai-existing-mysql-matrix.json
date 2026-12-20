@@ -1,0 +1,267 @@
+{
+  "updated": "2026-12-20",
+  "scope": "All27 suites executed20December with hardened synthetic isolation across serialized runs; heterogeneous scenario checks/groups, not unique assertions",
+  "passedSuites": 27,
+  "failedSuites": 0,
+  "unexecutedSuites": 0,
+  "recordedChecksOrGroups": 720,
+  "suites": [
+    {
+      "suite": "tenantMail",
+      "label": "Tenant SMTP/mail",
+      "status": "passed",
+      "recordedChecksOrGroups": 29,
+      "evidenceDate": "2026-12-20",
+      "log": ".tmp/solops-ai/nonai-tenantMail.log",
+      "logModifiedAtUtc": "2026-12-20T15:17:33.554Z",
+      "elapsedMs": 1475
+    },
+    {
+      "suite": "metaLeadAds",
+      "label": "Meta lead integration",
+      "status": "passed",
+      "recordedChecksOrGroups": 17,
+      "evidenceDate": "2026-12-20",
+      "log": ".tmp/solops-ai/nonai-metaLeadAds.log",
+      "logModifiedAtUtc": "2026-12-20T15:17:42.321Z",
+      "elapsedMs": 8763
+    },
+    {
+      "suite": "stockFifo",
+      "label": "FIFO stock",
+      "status": "passed",
+      "recordedChecksOrGroups": 41,
+      "evidenceDate": "2026-12-20",
+      "log": ".tmp/solops-ai/nonai-stockFifo.log",
+      "logModifiedAtUtc": "2026-12-20T15:17:45.729Z",
+      "elapsedMs": 3406
+    },
+    {
+      "suite": "projectStages",
+      "label": "Project stages",
+      "status": "passed",
+      "recordedChecksOrGroups": 38,
+      "evidenceDate": "2026-12-20",
+      "log": ".tmp/solops-ai/nonai-projectStages.log",
+      "logModifiedAtUtc": "2026-12-20T15:17:51.951Z",
+      "elapsedMs": 6219
+    },
+    {
+      "suite": "handoverManualStage",
+      "label": "Handover and manual subsidy stages",
+      "status": "passed",
+      "recordedChecksOrGroups": 10,
+      "evidenceDate": "2026-12-20",
+      "log": ".tmp/solops-ai/nonai-handoverManualStage.log",
+      "logModifiedAtUtc": "2026-12-20T15:17:56.405Z",
+      "elapsedMs": 4450
+    },
+    {
+      "suite": "subsidySync",
+      "label": "Subsidy synchronization",
+      "status": "passed",
+      "recordedChecksOrGroups": 18,
+      "evidenceDate": "2026-12-20",
+      "log": ".tmp/solops-ai/nonai-subsidySync.log",
+      "logModifiedAtUtc": "2026-12-20T15:18:00.358Z",
+      "elapsedMs": 3949
+    },
+    {
+      "suite": "calculatorFix",
+      "label": "Calculator",
+      "status": "passed",
+      "recordedChecksOrGroups": 50,
+      "evidenceDate": "2026-12-20",
+      "log": ".tmp/solops-ai/nonai-calculatorFix.log",
+      "logModifiedAtUtc": "2026-12-20T15:18:02.097Z",
+      "elapsedMs": 1739
+    },
+    {
+      "suite": "managerConversion",
+      "label": "Manager conversion",
+      "status": "passed",
+      "recordedChecksOrGroups": 16,
+      "evidenceDate": "2026-12-20",
+      "log": ".tmp/solops-ai/nonai-managerConversion.log",
+      "logModifiedAtUtc": "2026-12-20T15:18:10.244Z",
+      "elapsedMs": 8145
+    },
+    {
+      "suite": "managerCustomers",
+      "label": "Manager customer visibility",
+      "status": "passed",
+      "recordedChecksOrGroups": 27,
+      "evidenceDate": "2026-12-20",
+      "log": ".tmp/solops-ai/nonai-managerCustomers.log",
+      "logModifiedAtUtc": "2026-12-20T15:18:21.281Z",
+      "elapsedMs": 11034
+    },
+    {
+      "suite": "announcements",
+      "label": "Announcements",
+      "status": "passed",
+      "recordedChecksOrGroups": 37,
+      "evidenceDate": "2026-12-20",
+      "log": ".tmp/solops-ai/nonai-announcements.log",
+      "logModifiedAtUtc": "2026-12-20T15:18:27.654Z",
+      "elapsedMs": 6370
+    },
+    {
+      "suite": "solarChatbot",
+      "label": "Legacy solar chatbot, mocked provider",
+      "status": "passed",
+      "recordedChecksOrGroups": 22,
+      "evidenceDate": "2026-12-20",
+      "log": ".tmp/solops-ai/nonai-solarChatbot.log",
+      "logModifiedAtUtc": "2026-12-20T15:18:32.733Z",
+      "elapsedMs": 5073
+    },
+    {
+      "suite": "stockReferenceFields",
+      "label": "Stock reference/customer fields",
+      "status": "passed",
+      "recordedChecksOrGroups": 52,
+      "evidenceDate": "2026-12-20",
+      "log": ".tmp/solops-ai/nonai-stockReferenceFields.log",
+      "logModifiedAtUtc": "2026-12-20T15:18:36.852Z",
+      "elapsedMs": 4118
+    },
+    {
+      "suite": "managerVisibility",
+      "label": "Manager Meta lead/customer visibility",
+      "status": "passed",
+      "recordedChecksOrGroups": 38,
+      "evidenceDate": "2026-12-20",
+      "log": ".tmp/solops-ai/nonai-managerVisibility.log",
+      "logModifiedAtUtc": "2026-12-20T15:18:55.933Z",
+      "elapsedMs": 19077
+    },
+    {
+      "suite": "crmAssistant",
+      "label": "Legacy CRM assistant, mocked provider",
+      "status": "passed",
+      "recordedChecksOrGroups": 90,
+      "evidenceDate": "2026-12-20",
+      "log": ".tmp/solops-ai/nonai-crmAssistant.log",
+      "logModifiedAtUtc": "2026-12-20T15:19:39.552Z",
+      "elapsedMs": 43600
+    },
+    {
+      "suite": "quotationSubsidy",
+      "label": "Quotation/subsidy lifecycle",
+      "status": "passed",
+      "recordedChecksOrGroups": 21,
+      "evidenceDate": "2026-12-20",
+      "log": ".tmp/solops-ai/nonai-quotationSubsidy.log",
+      "logModifiedAtUtc": "2026-12-20T14:52:10.480Z"
+    },
+    {
+      "suite": "applicationProjects",
+      "label": "Application Manager project workspace",
+      "status": "passed",
+      "recordedChecksOrGroups": 15,
+      "evidenceDate": "2026-12-20",
+      "log": ".tmp/solops-ai/nonai-applicationProjects.log",
+      "logModifiedAtUtc": "2026-12-20T15:09:07.857Z"
+    },
+    {
+      "suite": "customerStock",
+      "label": "Customer/stock corrections and retention",
+      "status": "passed",
+      "recordedChecksOrGroups": 37,
+      "evidenceDate": "2026-12-20",
+      "log": ".tmp/solops-ai/nonai-customerStock.log",
+      "logModifiedAtUtc": "2026-12-20T14:52:22.288Z"
+    },
+    {
+      "suite": "customerCollections",
+      "label": "Customer collection ledger",
+      "status": "passed",
+      "recordedChecksOrGroups": 18,
+      "evidenceDate": "2026-12-20",
+      "log": ".tmp/solops-ai/nonai-customerCollections.log",
+      "logModifiedAtUtc": "2026-12-20T14:52:33.703Z"
+    },
+    {
+      "suite": "aisensy",
+      "label": "AiSensy automation, mocked delivery",
+      "status": "passed",
+      "recordedChecksOrGroups": 44,
+      "evidenceDate": "2026-12-20",
+      "log": ".tmp/solops-ai/nonai-aisensy.log",
+      "logModifiedAtUtc": "2026-12-20T14:52:41.908Z"
+    },
+    {
+      "suite": "billingTaxReports",
+      "label": "Billing tax reports",
+      "status": "passed",
+      "recordedChecksOrGroups": 1,
+      "evidenceDate": "2026-12-20",
+      "log": ".tmp/solops-ai/nonai-billingTaxReports.log",
+      "logModifiedAtUtc": "2026-12-20T15:00:22.962Z"
+    },
+    {
+      "suite": "customerTypeGstRules",
+      "label": "Customer-type GST policy",
+      "status": "passed",
+      "recordedChecksOrGroups": 6,
+      "evidenceDate": "2026-12-20",
+      "log": ".tmp/solops-ai/nonai-customerTypeGstRules.log",
+      "logModifiedAtUtc": "2026-12-20T15:00:34.154Z"
+    },
+    {
+      "suite": "duplicateRecords",
+      "label": "Duplicates/imports/merge/concurrency",
+      "status": "passed",
+      "recordedChecksOrGroups": 28,
+      "evidenceDate": "2026-12-20",
+      "log": ".tmp/solops-ai/nonai-duplicateRecords.log",
+      "logModifiedAtUtc": "2026-12-20T15:14:25.937Z"
+    },
+    {
+      "suite": "gstRelease",
+      "label": "GST import/opening/invoice ledger",
+      "status": "passed",
+      "recordedChecksOrGroups": 4,
+      "evidenceDate": "2026-12-20",
+      "log": ".tmp/solops-ai/nonai-gstRelease.log",
+      "logModifiedAtUtc": "2026-12-20T15:01:06.026Z"
+    },
+    {
+      "suite": "invoiceBilling",
+      "label": "Invoice billing/GST",
+      "status": "passed",
+      "recordedChecksOrGroups": 16,
+      "evidenceDate": "2026-12-20",
+      "log": ".tmp/solops-ai/nonai-invoiceBilling.log",
+      "logModifiedAtUtc": "2026-12-20T15:08:36.762Z"
+    },
+    {
+      "suite": "leadPhase6",
+      "label": "Lead lifecycle/activity",
+      "status": "passed",
+      "recordedChecksOrGroups": 18,
+      "evidenceDate": "2026-12-20",
+      "log": ".tmp/solops-ai/nonai-leadPhase6.log",
+      "logModifiedAtUtc": "2026-12-20T15:02:03.370Z"
+    },
+    {
+      "suite": "quotationGstPolicy",
+      "label": "Quotation GST/equipment/issue",
+      "status": "passed",
+      "recordedChecksOrGroups": 13,
+      "evidenceDate": "2026-12-20",
+      "log": ".tmp/solops-ai/nonai-quotationGstPolicy.log",
+      "logModifiedAtUtc": "2026-12-20T15:12:33.140Z"
+    },
+    {
+      "suite": "reportBuilder",
+      "label": "Report builder/API",
+      "status": "passed",
+      "recordedChecksOrGroups": 14,
+      "evidenceDate": "2026-12-20",
+      "log": ".tmp/solops-ai/nonai-reportBuilder.log",
+      "logModifiedAtUtc": "2026-12-20T15:02:21.298Z"
+    }
+  ]
+}

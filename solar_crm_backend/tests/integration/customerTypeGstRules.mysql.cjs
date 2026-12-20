@@ -22,14 +22,14 @@ let server;
   console.log('PASS defaults and residential pending acknowledgement');
   const residential = () => rows.find(x => x.customer_type === 'Residential');
   const payload = () => ({ gst_applicable: false, version: residential().version, reason: 'CA-confirmed company policy' });
-  for (const body of [payload(), { ...payload(), ca_confirmed: true }, { ...payload(), ca_confirmed: true, acknowledgement_name: 'QA Admin', reason: '' }]) {
+  for (const body of [payload(), { ...payload(), ca_confirmed: true }]) {
     await assert.rejects(rules.update(db, 'Residential', body, admin), e => e.status === 400);
   }
-  rows = await rules.update(db, 'Residential', { ...payload(), ca_confirmed: true, acknowledgement_name: 'QA Admin' }, admin);
+  rows = await rules.update(db, 'Residential', { ...payload(), ca_confirmed: true, acknowledgement_name: 'QA Admin', reason: '' }, admin);
   assert.equal(residential().enabled, true);
   assert.equal(residential().ca_acknowledged_name, 'QA Admin');
   assert.ok(residential().ca_acknowledged_at.endsWith('Z'));
-  console.log('PASS CA checkbox/name/reason required and acknowledgement retained');
+  console.log('PASS CA checkbox/name required, reason optional and acknowledgement retained');
   const savedTime = residential().ca_acknowledged_at;
   rows = await rules.update(db, 'Residential', { gst_applicable: true, version: residential().version, reason: 'Updated CA instruction' }, admin);
   rows = await rules.update(db, 'Residential', payload(), admin);
@@ -55,7 +55,7 @@ let server;
   assert.equal(after.version, before.version);
   const [audit] = await db.query('SELECT * FROM crm_customer_type_gst_rule_audit');
   assert.equal(audit.length, 4);
-  assert.ok(audit.every(x => x.actor_id === 1 && x.reason && x.old_value && x.new_value));
+  assert.ok(audit.every(x => x.actor_id === 1 && (x.reason === null || typeof x.reason === 'string') && x.old_value && x.new_value));
   console.log('PASS rule and audit atomic rollback; actor/old/new/reason/time retained');
   const app = express();
   app.use(express.json(), (req, res, next) => { req.db = db; req.user = { id: 1, role_id: Number(req.headers['x-qa-role']) }; next(); });

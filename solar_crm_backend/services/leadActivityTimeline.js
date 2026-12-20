@@ -2,7 +2,7 @@ const ensured = new WeakSet();
 
 async function ensure(db) {
   // Prepare pools before beginning transactions; a connection must never run DDL here.
-  if (!db.getConnection) return;
+  if (!db.getConnection || db.isTransactionLease === true) return;
   if (ensured.has(db)) return;
   await db.query(`CREATE TABLE IF NOT EXISTS crm_lead_activity_audit (id BIGINT AUTO_INCREMENT PRIMARY KEY,lead_id BIGINT NOT NULL,event_type VARCHAR(80) NOT NULL,actor_id BIGINT NULL,payload JSON NULL,original_activity_id BIGINT NULL UNIQUE,created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,INDEX lead_audit (lead_id,id)) ENGINE=InnoDB`);
   // The legacy activity table is retained so existing history remains visible.

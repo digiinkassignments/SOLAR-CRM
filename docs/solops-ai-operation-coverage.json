@@ -1,15 +1,16 @@
 {
   "unmapped_registered_tools": [],
-  "generated": "2026-12-17",
+  "generated": "2026-12-20",
   "methodology": "Static Acorn AST traversal of actual app.js app.use mounts and nested router.use(require(...)) mounts. Each literal route declaration is listed, including direct app routes. Does not execute application startup or connect to a database/provider. Counts are endpoint registrations, not user features. Matching route signatures do not certify every accepted body/query field. Unmounted route files are excluded. Middleware and static file mounts are documented separately.",
-  "registry_tools": 161,
-  "endpoint_registrations": 427,
-  "distinct_endpoint_signatures": 426,
+  "registry_tools": 230,
+  "endpoint_registrations": 433,
+  "distinct_endpoint_signatures": 432,
   "classification_counts": {
-    "public-system-only": 51,
+    "public-system-only": 57,
     "manual-security-boundary": 41,
-    "safe-but-missing": 146,
-    "covered-exact": 181,
+    "covered-exact": 278,
+    "reviewed-source-limitation": 39,
+    "covered-local-action": 10,
     "existing-workflowtool-shared-semantics": 6,
     "covered-local-upload": 2
   },
@@ -38,6 +39,24 @@
       "file": "solar_crm_backend/routes/solopsAiRoutes.js",
       "parent": "solar_crm_backend/app.js",
       "line": 52
+    },
+    {
+      "prefix": "/api/solops-ai/attachments",
+      "file": "solar_crm_backend/routes/solopsAiAttachments.js",
+      "parent": "solar_crm_backend/routes/solopsAiRoutes.js",
+      "line": 32
+    },
+    {
+      "prefix": "/api/solops-ai/artifacts",
+      "file": "solar_crm_backend/routes/solopsAiArtifacts.js",
+      "parent": "solar_crm_backend/routes/solopsAiRoutes.js",
+      "line": 33
+    },
+    {
+      "prefix": "/api/solops-ai/branding",
+      "file": "solar_crm_backend/routes/solopsAiBranding.js",
+      "parent": "solar_crm_backend/routes/solopsAiRoutes.js",
+      "line": 34
     },
     {
       "prefix": "/api/audit",
@@ -387,9 +406,11 @@
         "solar_crm_backend/services/leadActivityLinks.js",
         "solar_crm_backend/services/leadActivityDocument.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "lead_related_activity"
+      ]
     }
   ],
   "operations": [
@@ -728,9 +749,183 @@
     },
     {
       "method": "GET",
+      "path": "/api/solops-ai/attachments/:type/:id",
+      "file": "solar_crm_backend/routes/solopsAiAttachments.js",
+      "line": 41,
+      "handlers": [
+        "wrap(async(req,res)=>{await access(req);const own=Number(req.user.role_id)===4?' AND uploaded_by=?':'';const [data]=await req.db.query('SELECT id,category,original_name,mime,size_bytes,created_at FROM solops_ai_attachments WHERE target_type"
+      ],
+      "route_services": [
+        "../services/solopsAi/policy",
+        "../services/solopsAi/store",
+        "../services/field/workflow",
+        "../services/salesWorkflow",
+        "../services/customerWorkspace",
+        "../services/solopsAi/attachmentSchema"
+      ],
+      "implementation_refs": [],
+      "service_dependencies": [
+        "../services/solopsAi/policy",
+        "../services/solopsAi/store",
+        "../services/field/workflow",
+        "../services/salesWorkflow",
+        "../services/customerWorkspace",
+        "../services/solopsAi/attachmentSchema"
+      ],
+      "classification": "public-system-only",
+      "reason": "Assistant control/history/confirmation transport, not a separate CRM business tool.",
+      "mapped_tools": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/solops-ai/attachments/:type/:id",
+      "file": "solar_crm_backend/routes/solopsAiAttachments.js",
+      "line": 42,
+      "handlers": [
+        "reserveUpload",
+        "wrap(async(req,res)=>{ await access(req); upload(req,res,error=>{if(error)return res.status(400).json({success:false,message:'Choose one photo or PDF up to 8 MB.'}); wrap(async()=>{ const directory=await access(req);if(!req.file?.size)fail("
+      ],
+      "route_services": [
+        "../services/solopsAi/policy",
+        "../services/solopsAi/store",
+        "../services/field/workflow",
+        "../services/salesWorkflow",
+        "../services/customerWorkspace",
+        "../services/solopsAi/attachmentSchema"
+      ],
+      "implementation_refs": [],
+      "service_dependencies": [
+        "../services/solopsAi/policy",
+        "../services/solopsAi/store",
+        "../services/field/workflow",
+        "../services/salesWorkflow",
+        "../services/customerWorkspace",
+        "../services/solopsAi/attachmentSchema"
+      ],
+      "classification": "public-system-only",
+      "reason": "Assistant control/history/confirmation transport, not a separate CRM business tool.",
+      "mapped_tools": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/solops-ai/attachments/:type/:id/:fileId",
+      "file": "solar_crm_backend/routes/solopsAiAttachments.js",
+      "line": 65,
+      "handlers": [
+        "wrap(async(req,res)=>{const directory=await access(req);if(!/^[a-f0-9-]{36}$/.test(req.params.fileId))fail('File not found.',404);const [[file]]=await req.db.query('SELECT * FROM solops_ai_attachments WHERE id=? AND target_type=? AND target"
+      ],
+      "route_services": [
+        "../services/solopsAi/policy",
+        "../services/solopsAi/store",
+        "../services/field/workflow",
+        "../services/salesWorkflow",
+        "../services/customerWorkspace",
+        "../services/solopsAi/attachmentSchema"
+      ],
+      "implementation_refs": [],
+      "service_dependencies": [
+        "../services/solopsAi/policy",
+        "../services/solopsAi/store",
+        "../services/field/workflow",
+        "../services/salesWorkflow",
+        "../services/customerWorkspace",
+        "../services/solopsAi/attachmentSchema"
+      ],
+      "classification": "public-system-only",
+      "reason": "Assistant control/history/confirmation transport, not a separate CRM business tool.",
+      "mapped_tools": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/solops-ai/artifacts/report_query",
+      "file": "solar_crm_backend/routes/solopsAiArtifacts.js",
+      "line": 38,
+      "handlers": [
+        "async(req,res)=>{ try{ const tool=require('../services/solopsAi/registry').registry.report_query; policy.authorise(req,tool,await require('../services/solopsAi/store').config(req.db)); policy.validate(tool.parameters,req.body); const result"
+      ],
+      "route_services": [
+        "../services/solopsAi/policy",
+        "../services/solopsAi/registry",
+        "../services/solopsAi/store"
+      ],
+      "implementation_refs": [
+        {
+          "file": "solar_crm_backend/services/solopsAi/registry.js",
+          "symbol": "registry",
+          "line": 8
+        },
+        {
+          "file": "solar_crm_backend/services/solopsAi/store.js",
+          "symbol": "config",
+          "line": 14
+        }
+      ],
+      "service_dependencies": [
+        "../services/solopsAi/policy",
+        "../services/solopsAi/registry",
+        "../services/solopsAi/store"
+      ],
+      "classification": "public-system-only",
+      "reason": "Assistant control/history/confirmation transport, not a separate CRM business tool.",
+      "mapped_tools": []
+    },
+    {
+      "method": "GET",
+      "path": "/api/solops-ai/artifacts/:type/:id",
+      "file": "solar_crm_backend/routes/solopsAiArtifacts.js",
+      "line": 47,
+      "handlers": [
+        "async(req,res)=>{ try{ const spec=target(req.params.type,req.params.id,req.query); policy.authorise(req,{name:'local_artifact_download',risk:'read',...spec},await require('../services/solopsAi/store').config(req.db)); const result=await dow"
+      ],
+      "route_services": [
+        "../services/solopsAi/policy",
+        "../services/solopsAi/registry",
+        "../services/solopsAi/store"
+      ],
+      "implementation_refs": [
+        {
+          "file": "solar_crm_backend/services/solopsAi/store.js",
+          "symbol": "config",
+          "line": 14
+        }
+      ],
+      "service_dependencies": [
+        "../services/solopsAi/policy",
+        "../services/solopsAi/registry",
+        "../services/solopsAi/store"
+      ],
+      "classification": "public-system-only",
+      "reason": "Assistant control/history/confirmation transport, not a separate CRM business tool.",
+      "mapped_tools": []
+    },
+    {
+      "method": "POST",
+      "path": "/api/solops-ai/branding/:kind",
+      "file": "solar_crm_backend/routes/solopsAiBranding.js",
+      "line": 7,
+      "handlers": [
+        "async(req,res)=>{ try{ const kind=req.params.kind;if(!['profile_photo','company_logo','marketing_image'].includes(kind))policy.fail('Choose a supported image destination.',404); policy.authorise(req,{name:'local_brand_image',category:'overv"
+      ],
+      "route_services": [
+        "../services/solopsAi/policy",
+        "../services/solopsAi/registry",
+        "../services/solopsAi/store"
+      ],
+      "implementation_refs": [],
+      "service_dependencies": [
+        "../services/solopsAi/policy",
+        "../services/solopsAi/registry",
+        "../services/solopsAi/store"
+      ],
+      "classification": "public-system-only",
+      "reason": "Assistant control/history/confirmation transport, not a separate CRM business tool.",
+      "mapped_tools": []
+    },
+    {
+      "method": "GET",
       "path": "/api/solops-ai/settings",
       "file": "solar_crm_backend/routes/solopsAiRoutes.js",
-      "line": 32,
+      "line": 36,
       "handlers": [
         "wrap(async req=>{ const cfg=await store.config(req.db);let configured=false,model='';try{const p=provider.configuration();configured=true;model=p.model;}catch{} const [usage]=await req.db.query('SELECT day,user_id,requests,input_tokens,outp"
       ],
@@ -742,6 +937,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -755,6 +951,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -767,7 +964,7 @@
       "method": "PUT",
       "path": "/api/solops-ai/settings",
       "file": "solar_crm_backend/routes/solopsAiRoutes.js",
-      "line": 37,
+      "line": 41,
       "handlers": [
         "wrap(store.saveConfig)"
       ],
@@ -779,6 +976,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -792,6 +990,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -804,7 +1003,7 @@
       "method": "GET",
       "path": "/api/solops-ai/knowledge",
       "file": "solar_crm_backend/routes/solopsAiRoutes.js",
-      "line": 38,
+      "line": 42,
       "handlers": [
         "wrap(async req=>{await require('../services/solarChatbot').ensure(req.db);const [rows]=await req.db.query('SELECT id,title,content,active FROM solar_ai_knowledge ORDER BY updated_at DESC LIMIT 30');return rows;})"
       ],
@@ -816,6 +1015,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -835,6 +1035,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -847,7 +1048,7 @@
       "method": "PUT",
       "path": "/api/solops-ai/knowledge/:id",
       "file": "solar_crm_backend/routes/solopsAiRoutes.js",
-      "line": 39,
+      "line": 43,
       "handlers": [
         "wrap(async req=>{ if(Number(req.user.role_id)!==1)policy.fail('Only your company administrator can manage knowledge.',403); if(!policy.uuid(req.params.id)||typeof req.body.title!=='string'||!req.body.title.trim()||req.body.title.length>150|"
       ],
@@ -859,6 +1060,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -872,6 +1074,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -884,7 +1087,7 @@
       "method": "DELETE",
       "path": "/api/solops-ai/knowledge/:id",
       "file": "solar_crm_backend/routes/solopsAiRoutes.js",
-      "line": 44,
+      "line": 48,
       "handlers": [
         "wrap(async req=>{if(Number(req.user.role_id)!==1)policy.fail('Administrator access required.',403);await req.db.query('DELETE FROM solar_ai_knowledge WHERE id=?',[req.params.id]);return {removed:true};})"
       ],
@@ -896,6 +1099,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -909,6 +1113,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -921,7 +1126,7 @@
       "method": "POST",
       "path": "/api/solops-ai/verify-provider",
       "file": "solar_crm_backend/routes/solopsAiRoutes.js",
-      "line": 45,
+      "line": 49,
       "handlers": [
         "wrap(async req=>{if(Number(req.user.role_id)!==1)policy.fail('Administrator access required.',403);req.aiUsageDay=store.day();await store.reserve(req,await store.config(req.db),2);const result=await provider.verify();await store.usage(req,r"
       ],
@@ -933,6 +1138,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -946,6 +1152,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -958,7 +1165,7 @@
       "method": "GET",
       "path": "/api/solops-ai/tools",
       "file": "solar_crm_backend/routes/solopsAiRoutes.js",
-      "line": 46,
+      "line": 50,
       "handlers": [
         "enabled",
         "wrap(async req=>{ const cfg=await store.config(req.db),tools=[];for(const name of Object.keys(registry.registry)){try{const t=await executor.resolve(req,name);policy.authorise(req,t,cfg);tools.push({name,description:t.description,category:t"
@@ -971,6 +1178,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -984,6 +1192,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -996,7 +1205,7 @@
       "method": "GET",
       "path": "/api/solops-ai/conversations",
       "file": "solar_crm_backend/routes/solopsAiRoutes.js",
-      "line": 49,
+      "line": 53,
       "handlers": [
         "enabled",
         "wrap(store.list)"
@@ -1009,6 +1218,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -1022,6 +1232,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -1034,7 +1245,7 @@
       "method": "POST",
       "path": "/api/solops-ai/conversations",
       "file": "solar_crm_backend/routes/solopsAiRoutes.js",
-      "line": 50,
+      "line": 54,
       "handlers": [
         "enabled",
         "wrap(store.create)"
@@ -1047,6 +1258,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -1060,6 +1272,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -1072,7 +1285,7 @@
       "method": "GET",
       "path": "/api/solops-ai/conversations/:id",
       "file": "solar_crm_backend/routes/solopsAiRoutes.js",
-      "line": 51,
+      "line": 55,
       "handlers": [
         "enabled",
         "wrap(async req=>({...await store.detail(req,req.params.id),workflow:workflows.view(await workflows.current(req,req.params.id))}))"
@@ -1085,6 +1298,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -1098,6 +1312,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -1110,7 +1325,7 @@
       "method": "GET",
       "path": "/api/solops-ai/conversations/:id/workflow",
       "file": "solar_crm_backend/routes/solopsAiRoutes.js",
-      "line": 52,
+      "line": 56,
       "handlers": [
         "enabled",
         "wrap(async req=>workflows.view(await workflows.current(req,req.params.id)))"
@@ -1123,6 +1338,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -1136,6 +1352,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -1148,7 +1365,7 @@
       "method": "POST",
       "path": "/api/solops-ai/conversations/:id/workflow/cancel",
       "file": "solar_crm_backend/routes/solopsAiRoutes.js",
-      "line": 53,
+      "line": 57,
       "handlers": [
         "enabled",
         "wrap(req=>workflows.cancel(req,req.params.id))"
@@ -1161,6 +1378,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -1174,6 +1392,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -1186,7 +1405,7 @@
       "method": "POST",
       "path": "/api/solops-ai/conversations/:id/workflow/continue",
       "file": "solar_crm_backend/routes/solopsAiRoutes.js",
-      "line": 54,
+      "line": 58,
       "handlers": [
         "enabled",
         "wrap(async req=>{const results=[];for(let i=0;i<8;i++){const r=await workflows.next(req,req.params.id);if(!r)break;results.push(r);if(r.kind!=='data')break;}const result={text:'Review saved workflow progress. Each change still requires conf"
@@ -1199,6 +1418,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -1212,6 +1432,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -1224,7 +1445,7 @@
       "method": "PATCH",
       "path": "/api/solops-ai/conversations/:id",
       "file": "solar_crm_backend/routes/solopsAiRoutes.js",
-      "line": 55,
+      "line": 59,
       "handlers": [
         "enabled",
         "wrap(async req=>{await store.conversation(req,req.params.id);if(typeof req.body.title!=='string'||!req.body.title.trim()||req.body.title.length>150)policy.fail('Enter a title up to 150 characters.');await req.db.query('UPDATE solops_ai_conv"
@@ -1237,6 +1458,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -1250,6 +1472,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -1262,7 +1485,7 @@
       "method": "DELETE",
       "path": "/api/solops-ai/conversations/:id",
       "file": "solar_crm_backend/routes/solopsAiRoutes.js",
-      "line": 56,
+      "line": 60,
       "handlers": [
         "enabled",
         "wrap(req=>store.remove(req,req.params.id))"
@@ -1275,6 +1498,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -1288,6 +1512,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -1300,7 +1525,7 @@
       "method": "POST",
       "path": "/api/solops-ai/conversations/:id/messages",
       "file": "solar_crm_backend/routes/solopsAiRoutes.js",
-      "line": 57,
+      "line": 61,
       "handlers": [
         "enabled",
         "async(req,res)=>{ const controller=new AbortController();res.on('close',()=>{if(!res.writableEnded)controller.abort();}); const streaming=req.headers.accept==='text/event-stream'; if(streaming){res.setHeader('Content-Type','text/event-strea"
@@ -1313,6 +1538,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -1326,6 +1552,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -1338,7 +1565,7 @@
       "method": "POST",
       "path": "/api/solops-ai/conversations/:id/actions/:action/confirm",
       "file": "solar_crm_backend/routes/solopsAiRoutes.js",
-      "line": 67,
+      "line": 71,
       "handlers": [
         "enabled",
         "wrap(async req=>{ if(req.body.confirmed!==true)policy.fail('Review the preview and use the confirmation control.'); const result=await executor.confirm(req,req.params.id,req.params.action,req.body.payload_hash,req.body.attested); await stor"
@@ -1351,6 +1578,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -1364,6 +1592,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -1376,7 +1605,7 @@
       "method": "POST",
       "path": "/api/solops-ai/conversations/:id/actions/:action/cancel",
       "file": "solar_crm_backend/routes/solopsAiRoutes.js",
-      "line": 72,
+      "line": 76,
       "handlers": [
         "enabled",
         "wrap(async req=>{await store.conversation(req,req.params.id);const [r]=await req.db.query(\"UPDATE solops_ai_actions SET state='cancelled' WHERE id=? AND conversation_id=? AND owner_id=? AND state IN('draft','pending')\",[req.params.action,re"
@@ -1389,6 +1618,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -1402,6 +1632,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -1414,7 +1645,7 @@
       "method": "POST",
       "path": "/api/solops-ai/conversations/:id/actions/:action/fields",
       "file": "solar_crm_backend/routes/solopsAiRoutes.js",
-      "line": 73,
+      "line": 77,
       "handlers": [
         "enabled",
         "wrap(async req=>{ await store.conversation(req,req.params.id);const old=await executor.publicAction(req,req.params.id,req.params.action); if(!['draft','pending'].includes(old.state)||Number(old.expires_ms)<Date.now())policy.fail('Draft is e"
@@ -1427,6 +1658,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -1440,6 +1672,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -1452,7 +1685,7 @@
       "method": "GET",
       "path": "/api/solops-ai/legacy-history",
       "file": "solar_crm_backend/routes/solopsAiRoutes.js",
-      "line": 85,
+      "line": 89,
       "handlers": [
         "enabled",
         "wrap(async req=>{try{const [rows]=await req.db.query('SELECT id,customer_label,updated_at FROM solar_ai_chats WHERE owner_id=? ORDER BY updated_at DESC LIMIT 50',[req.user.id]);return rows;}catch(e){if(e.code==='ER_NO_SUCH_TABLE')return [];"
@@ -1465,6 +1698,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -1478,6 +1712,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -1490,7 +1725,7 @@
       "method": "GET",
       "path": "/api/solops-ai/legacy-history/:id",
       "file": "solar_crm_backend/routes/solopsAiRoutes.js",
-      "line": 86,
+      "line": 90,
       "handlers": [
         "enabled",
         "wrap(async req=>{if(!policy.uuid(req.params.id))policy.fail('Archive not found.',404);const [[row]]=await req.db.query('SELECT id,customer_label FROM solar_ai_chats WHERE id=? AND owner_id=?',[req.params.id,req.user.id]);if(!row)policy.fail"
@@ -1503,6 +1738,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -1516,6 +1752,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -1528,7 +1765,7 @@
       "method": "POST",
       "path": "/api/solops-ai/conversations/:id/import/leads/preview",
       "file": "solar_crm_backend/routes/solopsAiRoutes.js",
-      "line": 87,
+      "line": 91,
       "handlers": [
         "enabled",
         "wrap(async req=>{ await store.conversation(req,req.params.id); return require('../services/solopsAi/importAttachment').preview(req); })"
@@ -1541,6 +1778,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -1560,6 +1798,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -1572,7 +1811,7 @@
       "method": "POST",
       "path": "/api/solops-ai/conversations/:id/import/leads/prepare",
       "file": "solar_crm_backend/routes/solopsAiRoutes.js",
-      "line": 91,
+      "line": 95,
       "handlers": [
         "enabled",
         "wrap(async req=>{ await store.conversation(req,req.params.id); const checked=await require('../services/solopsAi/importAttachment').preview(req); if(checked.data.some(row=>row.error))policy.fail('Correct invalid rows before preparing the im"
@@ -1585,6 +1824,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -1604,6 +1844,7 @@
         "../services/solopsAi/provider",
         "../services/solopsAi/workflows",
         "../services/portalRoles",
+        "../services/solopsAi/localRecordImports",
         "../services/solarChatbot",
         "../services/solopsAi/agent",
         "../services/solopsAi/importAttachment"
@@ -1627,9 +1868,11 @@
       "service_dependencies": [
         "../services/auditDatabase"
       ],
-      "classification": "safe-but-missing",
-      "reason": "Role-scoped audit viewing/export can be added with field minimization; existing tools do not invoke this route. Do not expose unrestricted logs or credentials.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "audit_history_view"
+      ]
     },
     {
       "method": "POST",
@@ -1646,8 +1889,20 @@
       "service_dependencies": [
         "../services/auditDatabase"
       ],
-      "classification": "safe-but-missing",
-      "reason": "Role-scoped audit viewing/export can be added with field minimization; existing tools do not invoke this route. Do not expose unrestricted logs or credentials.",
+      "source_review": {
+        "method": "POST",
+        "path": "/api/audit/coverage/refresh",
+        "disposition": "manual-security-boundary",
+        "capability": null,
+        "reason": "Invokes auditDatabase.install and creates/repairs database audit triggers. This is privileged database maintenance, not a missing conversational business operation. Production migrations are not authorized.",
+        "source_refs": [
+          "solar_crm_backend/routes/auditRecordRoutes.js:88",
+          "solar_crm_backend/services/auditDatabase.js"
+        ],
+        "registration_source": "solar_crm_backend/routes/auditRecordRoutes.js:88"
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "Invokes auditDatabase.install and creates/repairs database audit triggers. This is privileged database maintenance, not a missing conversational business operation. Production migrations are not authorized.",
       "mapped_tools": []
     },
     {
@@ -1665,9 +1920,11 @@
       "service_dependencies": [
         "../services/auditDatabase"
       ],
-      "classification": "safe-but-missing",
-      "reason": "Role-scoped audit viewing/export can be added with field minimization; existing tools do not invoke this route. Do not expose unrestricted logs or credentials.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "audit_history_view"
+      ]
     },
     {
       "method": "GET",
@@ -1684,8 +1941,8 @@
       "service_dependencies": [
         "../services/auditDatabase"
       ],
-      "classification": "safe-but-missing",
-      "reason": "A safe generated-artifact/download bridge can reuse this exact role-scoped source export. Existing table JSON downloads do not prove this endpoint or its filters.",
+      "classification": "covered-local-action",
+      "reason": "Authenticated local audit_changes download. Not a provider declaration. Per-action positive execution evidence remains separate from static routing.",
       "mapped_tools": []
     },
     {
@@ -1703,9 +1960,11 @@
       "service_dependencies": [
         "../services/auditDatabase"
       ],
-      "classification": "safe-but-missing",
-      "reason": "Role-scoped audit viewing/export can be added with field minimization; existing tools do not invoke this route. Do not expose unrestricted logs or credentials.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "audit_history_view"
+      ]
     },
     {
       "method": "GET",
@@ -1722,9 +1981,11 @@
       "service_dependencies": [
         "../services/auditLedger"
       ],
-      "classification": "safe-but-missing",
-      "reason": "Role-scoped audit viewing/export can be added with field minimization; existing tools do not invoke this route. Do not expose unrestricted logs or credentials.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "audit_history_view"
+      ]
     },
     {
       "method": "GET",
@@ -1741,8 +2002,8 @@
       "service_dependencies": [
         "../services/auditLedger"
       ],
-      "classification": "safe-but-missing",
-      "reason": "A safe generated-artifact/download bridge can reuse this exact role-scoped source export. Existing table JSON downloads do not prove this endpoint or its filters.",
+      "classification": "covered-local-action",
+      "reason": "Authenticated local audit_events download. Not a provider declaration. Per-action positive execution evidence remains separate from static routing.",
       "mapped_tools": []
     },
     {
@@ -1760,9 +2021,11 @@
       "service_dependencies": [
         "../services/auditLedger"
       ],
-      "classification": "safe-but-missing",
-      "reason": "Role-scoped audit viewing/export can be added with field minimization; existing tools do not invoke this route. Do not expose unrestricted logs or credentials.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "audit_history_view"
+      ]
     },
     {
       "method": "GET",
@@ -1781,8 +2044,20 @@
         "../services/loginSessions",
         "../services/sessionSecurity"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
+      "source_review": {
+        "method": "GET",
+        "path": "/api/auth/sessions",
+        "disposition": "manual-security-boundary",
+        "capability": null,
+        "reason": "Security-session workspace exposes session IDs, device/IP/geolocation and employee security information. Existing AI transport intentionally excludes /api/auth. Keep navigation to security UI; do not relax transport to label this covered.",
+        "source_refs": [
+          "solar_crm_backend/routes/sessionRoutes.js:1",
+          "solar_crm_backend/routes/sessionRoutes.js:55"
+        ],
+        "registration_source": "solar_crm_backend/routes/sessionRoutes.js:55"
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "Security-session workspace exposes session IDs, device/IP/geolocation and employee security information. Existing AI transport intentionally excludes /api/auth. Keep navigation to security UI; do not relax transport to label this covered.",
       "mapped_tools": []
     },
     {
@@ -1802,8 +2077,20 @@
         "../services/loginSessions",
         "../services/sessionSecurity"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
+      "source_review": {
+        "method": "GET",
+        "path": "/api/auth/sessions/current",
+        "disposition": "manual-security-boundary",
+        "capability": null,
+        "reason": "Security-session workspace exposes session IDs, device/IP/geolocation and employee security information. Existing AI transport intentionally excludes /api/auth. Keep navigation to security UI; do not relax transport to label this covered.",
+        "source_refs": [
+          "solar_crm_backend/routes/sessionRoutes.js:1",
+          "solar_crm_backend/routes/sessionRoutes.js:55"
+        ],
+        "registration_source": "solar_crm_backend/routes/sessionRoutes.js:184"
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "Security-session workspace exposes session IDs, device/IP/geolocation and employee security information. Existing AI transport intentionally excludes /api/auth. Keep navigation to security UI; do not relax transport to label this covered.",
       "mapped_tools": []
     },
     {
@@ -1888,9 +2175,11 @@
         "../services/calendar/schedule",
         "../services/calendar/tasks"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "calendar_employee_choices"
+      ]
     },
     {
       "method": "GET",
@@ -2061,9 +2350,11 @@
         "../services/calendar/schedule",
         "../services/calendar/tasks"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "meeting_delivery_retry"
+      ]
     },
     {
       "method": "POST",
@@ -2649,9 +2940,11 @@
         "solar_crm_backend/services/loginSessions.js",
         "solar_crm_backend/services/passwords.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "File-backed operation requires a real user attachment, secure upload validation and exact source-service reuse. No AI attachment bridge currently proves this endpoint; never fabricate evidence or file references.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "my_business_profile"
+      ]
     },
     {
       "method": "PUT",
@@ -2679,8 +2972,19 @@
         "solar_crm_backend/services/loginSessions.js",
         "solar_crm_backend/services/passwords.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "File-backed operation requires a real user attachment, secure upload validation and exact source-service reuse. No AI attachment bridge currently proves this endpoint; never fabricate evidence or file references.",
+      "source_review": {
+        "method": "PUT",
+        "path": "/api/profile",
+        "disposition": "manual-security-boundary",
+        "capability": null,
+        "reason": "Changes login username and recovery/contact email as well as name/phone. Full source payload requires all four fields and affects account identity. Not a file operation or ordinary business-profile edit.",
+        "source_refs": [
+          "solar_crm_backend/controllers/profileController.js:49"
+        ],
+        "registration_source": "solar_crm_backend/routes/profileRoutes.js:45"
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "Changes login username and recovery/contact email as well as name/phone. Full source payload requires all four fields and affects account identity. Not a file operation or ordinary business-profile edit.",
       "mapped_tools": []
     },
     {
@@ -2746,8 +3050,8 @@
         "solar_crm_backend/services/loginSessions.js",
         "solar_crm_backend/services/passwords.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "File-backed operation requires a real user attachment, secure upload validation and exact source-service reuse. No AI attachment bridge currently proves this endpoint; never fabricate evidence or file references.",
+      "classification": "covered-local-action",
+      "reason": "Explicit local profile image upload. Not a provider declaration. Per-action positive execution evidence remains separate from static routing.",
       "mapped_tools": []
     },
     {
@@ -2776,9 +3080,11 @@
         "solar_crm_backend/services/loginSessions.js",
         "solar_crm_backend/services/passwords.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "File-backed operation requires a real user attachment, secure upload validation and exact source-service reuse. No AI attachment bridge currently proves this endpoint; never fabricate evidence or file references.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "my_profile_photo_remove"
+      ]
     },
     {
       "method": "GET",
@@ -2795,9 +3101,11 @@
       "service_dependencies": [
         "../services/tenantMail"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "company_controls_read"
+      ]
     },
     {
       "method": "PUT",
@@ -2833,9 +3141,11 @@
       "service_dependencies": [
         "../services/tenantMail"
       ],
-      "classification": "safe-but-missing",
-      "reason": "Non-secret company/master settings require typed allowlisted fields, existing admin permission, preview and version checks. These fields are not yet exposed; security/secret subfields must remain manual.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "company_email_action"
+      ]
     },
     {
       "method": "POST",
@@ -2852,9 +3162,11 @@
       "service_dependencies": [
         "../services/tenantMail"
       ],
-      "classification": "safe-but-missing",
-      "reason": "Non-secret company/master settings require typed allowlisted fields, existing admin permission, preview and version checks. These fields are not yet exposed; security/secret subfields must remain manual.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "company_email_action"
+      ]
     },
     {
       "method": "POST",
@@ -2871,9 +3183,11 @@
       "service_dependencies": [
         "../services/tenantMail"
       ],
-      "classification": "safe-but-missing",
-      "reason": "Non-secret company/master settings require typed allowlisted fields, existing admin permission, preview and version checks. These fields are not yet exposed; security/secret subfields must remain manual.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "company_email_action"
+      ]
     },
     {
       "method": "GET",
@@ -2984,8 +3298,8 @@
         "../services/customerTypeGstRules",
         "solar_crm_backend/services/loginSessions.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "File-backed operation requires a real user attachment, secure upload validation and exact source-service reuse. No AI attachment bridge currently proves this endpoint; never fabricate evidence or file references.",
+      "classification": "covered-local-action",
+      "reason": "Explicit local company logo upload. Not a provider declaration. Per-action positive execution evidence remains separate from static routing.",
       "mapped_tools": []
     },
     {
@@ -3018,9 +3332,11 @@
         "../services/customerTypeGstRules",
         "solar_crm_backend/services/loginSessions.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "company_controls_read"
+      ]
     },
     {
       "method": "PUT",
@@ -3052,9 +3368,11 @@
         "../services/customerTypeGstRules",
         "solar_crm_backend/services/loginSessions.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "Non-secret company/master settings require typed allowlisted fields, existing admin permission, preview and version checks. These fields are not yet exposed; security/secret subfields must remain manual.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "lead_alert_preferences_save"
+      ]
     },
     {
       "method": "GET",
@@ -3081,9 +3399,11 @@
         "../services/customerTypeGstRules",
         "solar_crm_backend/services/loginSessions.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "company_controls_read"
+      ]
     },
     {
       "method": "GET",
@@ -3110,9 +3430,11 @@
         "../services/customerTypeGstRules",
         "solar_crm_backend/services/loginSessions.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "company_controls_read"
+      ]
     },
     {
       "method": "PUT",
@@ -3139,9 +3461,11 @@
         "../services/customerTypeGstRules",
         "solar_crm_backend/services/loginSessions.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "Non-secret company/master settings require typed allowlisted fields, existing admin permission, preview and version checks. These fields are not yet exposed; security/secret subfields must remain manual.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "customer_tax_policy_save"
+      ]
     },
     {
       "method": "GET",
@@ -3174,9 +3498,11 @@
         "solar_crm_backend/services/loginSessions.js",
         "solar_crm_backend/services/invoiceBilling.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "company_controls_read"
+      ]
     },
     {
       "method": "PUT",
@@ -3209,9 +3535,11 @@
         "solar_crm_backend/services/loginSessions.js",
         "solar_crm_backend/services/invoiceBilling.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "Non-secret company/master settings require typed allowlisted fields, existing admin permission, preview and version checks. These fields are not yet exposed; security/secret subfields must remain manual.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "invoice_document_title"
+      ]
     },
     {
       "method": "GET",
@@ -3263,9 +3591,11 @@
         "../services/tenantMail",
         "../services/announcementTemplates"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "announcement_render_preview"
+      ]
     },
     {
       "method": "POST",
@@ -3311,9 +3641,11 @@
         "../services/tenantMail",
         "../services/announcementTemplates"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "announcement_template_save"
+      ]
     },
     {
       "method": "PUT",
@@ -3334,9 +3666,11 @@
         "../services/tenantMail",
         "../services/announcementTemplates"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "announcement_template_save"
+      ]
     },
     {
       "method": "DELETE",
@@ -3357,9 +3691,11 @@
         "../services/tenantMail",
         "../services/announcementTemplates"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "announcement_saved_asset_remove"
+      ]
     },
     {
       "method": "POST",
@@ -3405,9 +3741,11 @@
         "../services/tenantMail",
         "../services/announcementTemplates"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "announcement_group_update"
+      ]
     },
     {
       "method": "GET",
@@ -3428,9 +3766,11 @@
         "../services/tenantMail",
         "../services/announcementTemplates"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "announcement_group_view"
+      ]
     },
     {
       "method": "DELETE",
@@ -3451,9 +3791,11 @@
         "../services/tenantMail",
         "../services/announcementTemplates"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "announcement_saved_asset_remove"
+      ]
     },
     {
       "method": "POST",
@@ -3552,9 +3894,11 @@
         "../services/tenantMail",
         "../services/announcementTemplates"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "announcement_test_email"
+      ]
     },
     {
       "method": "PUT",
@@ -3575,9 +3919,11 @@
         "../services/tenantMail",
         "../services/announcementTemplates"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "announcement_rate_limit"
+      ]
     },
     {
       "method": "GET",
@@ -3735,9 +4081,11 @@
         "../services/metaLeadQueue",
         "../services/duplicateRecords"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "meta_lead_discovery"
+      ]
     },
     {
       "method": "POST",
@@ -3758,9 +4106,11 @@
         "../services/metaLeadQueue",
         "../services/duplicateRecords"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "meta_lead_discovery"
+      ]
     },
     {
       "method": "POST",
@@ -3804,9 +4154,11 @@
         "../services/metaLeadQueue",
         "../services/duplicateRecords"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "meta_lead_repair"
+      ]
     },
     {
       "method": "POST",
@@ -3827,9 +4179,11 @@
         "../services/metaLeadQueue",
         "../services/duplicateRecords"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "meta_lead_repair"
+      ]
     },
     {
       "method": "POST",
@@ -3850,9 +4204,11 @@
         "../services/metaLeadQueue",
         "../services/duplicateRecords"
       ],
-      "classification": "safe-but-missing",
-      "reason": "File-backed operation requires a real user attachment, secure upload validation and exact source-service reuse. No AI attachment bridge currently proves this endpoint; never fabricate evidence or file references.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "meta_mapping_preview"
+      ]
     },
     {
       "method": "POST",
@@ -3871,8 +4227,19 @@
         "../services/aisensy",
         "../services/aisensyAutomations"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
+      "source_review": {
+        "method": "POST",
+        "path": "/api/integrations/aisensy/media",
+        "disposition": "safe-local-upload-missing",
+        "capability": "whatsapp_campaign_image_upload",
+        "reason": "Admin-only upload processes actual JPG/PNG/WebP up to 5MB and 25MP, writes randomized JPEG under tenant host. Distinct from private record evidence; preserve public-image consent and avoid external transmission in QA.",
+        "source_refs": [
+          "solar_crm_backend/routes/aisensyRoutes.js:7"
+        ],
+        "registration_source": "solar_crm_backend/routes/aisensyRoutes.js:7"
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "Admin-only upload processes actual JPG/PNG/WebP up to 5MB and 25MP, writes randomized JPEG under tenant host. Distinct from private record evidence; preserve public-image consent and avoid external transmission in QA.",
       "mapped_tools": []
     },
     {
@@ -3936,9 +4303,11 @@
         "../services/aisensy",
         "../services/aisensyAutomations"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "aisensy_test_message"
+      ]
     },
     {
       "method": "PUT",
@@ -3994,9 +4363,11 @@
         "../services/metaLeadIntake",
         "../services/duplicateRecords"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "provider_connection_check"
+      ]
     },
     {
       "method": "POST",
@@ -4069,9 +4440,11 @@
         "solar_crm_backend/services/leadActivityLinks.js",
         "solar_crm_backend/services/leadActivityDocument.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "lead_related_activity"
+      ]
     },
     {
       "method": "GET",
@@ -4145,9 +4518,11 @@
         "../services/leadStatusActions",
         "solar_crm_backend/services/loginSessions.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "lead_delete_undo"
+      ]
     },
     {
       "method": "POST",
@@ -4182,9 +4557,11 @@
         "../services/leadStatusActions",
         "solar_crm_backend/services/loginSessions.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "lead_delete_request"
+      ]
     },
     {
       "method": "GET",
@@ -4505,8 +4882,19 @@
         "../services/leadStatusActions",
         "solar_crm_backend/services/loginSessions.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
+      "source_review": {
+        "method": "POST",
+        "path": "/api/leads/:id/whatsapp-opened",
+        "disposition": "local-ui-telemetry-only",
+        "capability": null,
+        "reason": "Records a browser WhatsApp chat-open action, explicitly not sent/delivered confirmation. Only emit from actual user opening CRM-generated link; model must not synthesize evidence that UI interaction occurred.",
+        "source_refs": [
+          "solar_crm_backend/services/leadActivityEvents.js:whatsappOpened"
+        ],
+        "registration_source": "solar_crm_backend/routes/leadRoutes.js:65"
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "Records a browser WhatsApp chat-open action, explicitly not sent/delivered confirmation. Only emit from actual user opening CRM-generated link; model must not synthesize evidence that UI interaction occurred.",
       "mapped_tools": []
     },
     {
@@ -4554,9 +4942,9 @@
         "solar_crm_backend/services/leadReference.js",
         "solar_crm_backend/services/leadCardActivity.js",
         "solar_crm_backend/services/leadAlerts.js",
+        "solar_crm_backend/services/leadActivityTimeline.js",
         "solar_crm_backend/services/leadStateSummary.js",
         "solar_crm_backend/services/leadActivityEvents.js",
-        "solar_crm_backend/services/leadActivityTimeline.js",
         "solar_crm_backend/services/duplicateImport.js",
         "solar_crm_backend/services/greetingMail.js"
       ],
@@ -4612,9 +5000,9 @@
         "solar_crm_backend/services/leadReference.js",
         "solar_crm_backend/services/leadCardActivity.js",
         "solar_crm_backend/services/leadAlerts.js",
+        "solar_crm_backend/services/leadActivityTimeline.js",
         "solar_crm_backend/services/leadStateSummary.js",
         "solar_crm_backend/services/leadActivityEvents.js",
-        "solar_crm_backend/services/leadActivityTimeline.js",
         "solar_crm_backend/services/duplicateImport.js",
         "solar_crm_backend/services/greetingMail.js"
       ],
@@ -4651,7 +5039,7 @@
         {
           "file": "solar_crm_backend/controllers/leadController.js",
           "symbol": "bulkReassign",
-          "line": 500
+          "line": 502
         }
       ],
       "service_dependencies": [
@@ -4670,14 +5058,23 @@
         "solar_crm_backend/services/leadReference.js",
         "solar_crm_backend/services/leadCardActivity.js",
         "solar_crm_backend/services/leadAlerts.js",
+        "solar_crm_backend/services/leadActivityTimeline.js",
         "solar_crm_backend/services/leadStateSummary.js",
         "solar_crm_backend/services/leadActivityEvents.js",
-        "solar_crm_backend/services/leadActivityTimeline.js",
         "solar_crm_backend/services/duplicateImport.js",
         "solar_crm_backend/services/greetingMail.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
+      "source_review": {
+        "method": "PATCH",
+        "path": "/api/leads/bulk-reassign",
+        "disposition": "reviewed-source-limitation",
+        "reason": "Unsupported employee-wide transfer: source selects a changing, unbounded open-lead cohort inside a transaction without locking the selection or accepting the exact confirmed IDs. A lead assigned after preview can be moved without appearing in the approved payload. Source/destination existence and current active status are not validated by this controller.",
+        "source_evidence": "controllers/leadController.js:bulkReassignController; models/leadModel.js:bulkReassignLeads",
+        "safe_alternative": "Search the employee's visible leads, review explicit IDs, then use existing leads_bulk_assign in bounded batches with a fresh confirmation per batch. This does not claim atomic whole-employee transfer.",
+        "reopening_criteria": "Source service must validate both active users/team, bind exact expected IDs/count/version, lock and recheck the cohort atomically, and reject drift before moving any lead."
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "Unsupported employee-wide transfer: source selects a changing, unbounded open-lead cohort inside a transaction without locking the selection or accepting the exact confirmed IDs. A lead assigned after preview can be moved without appearing in the approved payload. Source/destination existence and current active status are not validated by this controller.",
       "mapped_tools": []
     },
     {
@@ -4719,8 +5116,20 @@
         "../services/leadStatusActions",
         "solar_crm_backend/services/loginSessions.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "File-backed operation requires a real user attachment, secure upload validation and exact source-service reuse. No AI attachment bridge currently proves this endpoint; never fabricate evidence or file references.",
+      "source_review": {
+        "method": "POST",
+        "path": "/api/leads/bulk-import/preview",
+        "disposition": "safe-local-import-missing",
+        "capability": "lead_import_duplicate_preview",
+        "reason": "Admin/manager actual duplicateImport.preview consumes leads array, not multipart itself. Existing local spreadsheet parsing should invoke this source preview before create/import; generic record evidence does not cover it.",
+        "source_refs": [
+          "solar_crm_backend/routes/leadRoutes.js:81",
+          "solar_crm_backend/services/duplicateImport.js"
+        ],
+        "registration_source": "solar_crm_backend/routes/leadRoutes.js:81"
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "Admin/manager actual duplicateImport.preview consumes leads array, not multipart itself. Existing local spreadsheet parsing should invoke this source preview before create/import; generic record evidence does not cover it.",
       "mapped_tools": []
     },
     {
@@ -4750,7 +5159,7 @@
         {
           "file": "solar_crm_backend/controllers/leadController.js",
           "symbol": "bulkImport",
-          "line": 551
+          "line": 553
         }
       ],
       "service_dependencies": [
@@ -4769,9 +5178,9 @@
         "solar_crm_backend/services/leadReference.js",
         "solar_crm_backend/services/leadCardActivity.js",
         "solar_crm_backend/services/leadAlerts.js",
+        "solar_crm_backend/services/leadActivityTimeline.js",
         "solar_crm_backend/services/leadStateSummary.js",
         "solar_crm_backend/services/leadActivityEvents.js",
-        "solar_crm_backend/services/leadActivityTimeline.js",
         "solar_crm_backend/services/duplicateImport.js",
         "solar_crm_backend/services/greetingMail.js"
       ],
@@ -4815,9 +5224,11 @@
         "../services/leadStatusActions",
         "solar_crm_backend/services/loginSessions.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "lead_lifecycle_delete"
+      ]
     },
     {
       "method": "GET",
@@ -4865,15 +5276,17 @@
         "solar_crm_backend/services/leadReference.js",
         "solar_crm_backend/services/leadCardActivity.js",
         "solar_crm_backend/services/leadAlerts.js",
+        "solar_crm_backend/services/leadActivityTimeline.js",
         "solar_crm_backend/services/leadStateSummary.js",
         "solar_crm_backend/services/leadActivityEvents.js",
-        "solar_crm_backend/services/leadActivityTimeline.js",
         "solar_crm_backend/services/duplicateImport.js",
         "solar_crm_backend/services/greetingMail.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "manager_team_followups"
+      ]
     },
     {
       "method": "GET",
@@ -4901,7 +5314,7 @@
         {
           "file": "solar_crm_backend/controllers/leadController.js",
           "symbol": "getDateWiseFollowups",
-          "line": 792
+          "line": 794
         }
       ],
       "service_dependencies": [
@@ -4920,9 +5333,9 @@
         "solar_crm_backend/services/leadReference.js",
         "solar_crm_backend/services/leadCardActivity.js",
         "solar_crm_backend/services/leadAlerts.js",
+        "solar_crm_backend/services/leadActivityTimeline.js",
         "solar_crm_backend/services/leadStateSummary.js",
         "solar_crm_backend/services/leadActivityEvents.js",
-        "solar_crm_backend/services/leadActivityTimeline.js",
         "solar_crm_backend/services/duplicateImport.js",
         "solar_crm_backend/services/greetingMail.js"
       ],
@@ -4958,7 +5371,7 @@
         {
           "file": "solar_crm_backend/controllers/leadController.js",
           "symbol": "getBirthdayEvents",
-          "line": 818
+          "line": 820
         }
       ],
       "service_dependencies": [
@@ -4977,15 +5390,17 @@
         "solar_crm_backend/services/leadReference.js",
         "solar_crm_backend/services/leadCardActivity.js",
         "solar_crm_backend/services/leadAlerts.js",
+        "solar_crm_backend/services/leadActivityTimeline.js",
         "solar_crm_backend/services/leadStateSummary.js",
         "solar_crm_backend/services/leadActivityEvents.js",
-        "solar_crm_backend/services/leadActivityTimeline.js",
         "solar_crm_backend/services/duplicateImport.js",
         "solar_crm_backend/services/greetingMail.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "lead_occasion_events"
+      ]
     },
     {
       "method": "POST",
@@ -5013,7 +5428,7 @@
         {
           "file": "solar_crm_backend/controllers/leadController.js",
           "symbol": "sendClientWish",
-          "line": 844
+          "line": 846
         }
       ],
       "service_dependencies": [
@@ -5032,15 +5447,17 @@
         "solar_crm_backend/services/leadReference.js",
         "solar_crm_backend/services/leadCardActivity.js",
         "solar_crm_backend/services/leadAlerts.js",
+        "solar_crm_backend/services/leadActivityTimeline.js",
         "solar_crm_backend/services/leadStateSummary.js",
         "solar_crm_backend/services/leadActivityEvents.js",
-        "solar_crm_backend/services/leadActivityTimeline.js",
         "solar_crm_backend/services/duplicateImport.js",
         "solar_crm_backend/services/greetingMail.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "lead_occasion_greeting"
+      ]
     },
     {
       "method": "GET",
@@ -5081,8 +5498,20 @@
         "../services/leadStatusActions",
         "solar_crm_backend/services/loginSessions.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
+      "source_review": {
+        "method": "GET",
+        "path": "/api/leads/:id/quotation-pdf",
+        "disposition": "safe-local-download-missing",
+        "capability": "lead_document_download",
+        "reason": "Role-scoped leadAccess and existing exact PDF generator; needs authenticated local blob/artifact bridge. JSON table download is not evidence that these document endpoints work. Do not send PDF contents to provider.",
+        "source_refs": [
+          "solar_crm_backend/routes/leadRoutes.js:118",
+          "solar_crm_backend/controllers/pdfController.js"
+        ],
+        "registration_source": "solar_crm_backend/routes/leadRoutes.js:118"
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "Role-scoped leadAccess and existing exact PDF generator; needs authenticated local blob/artifact bridge. JSON table download is not evidence that these document endpoints work. Do not send PDF contents to provider.",
       "mapped_tools": []
     },
     {
@@ -5124,8 +5553,20 @@
         "../services/leadStatusActions",
         "solar_crm_backend/services/loginSessions.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
+      "source_review": {
+        "method": "GET",
+        "path": "/api/leads/:id/invoice-pdf",
+        "disposition": "safe-local-download-missing",
+        "capability": "lead_document_download",
+        "reason": "Role-scoped leadAccess and existing exact PDF generator; needs authenticated local blob/artifact bridge. JSON table download is not evidence that these document endpoints work. Do not send PDF contents to provider.",
+        "source_refs": [
+          "solar_crm_backend/routes/leadRoutes.js:118",
+          "solar_crm_backend/controllers/pdfController.js"
+        ],
+        "registration_source": "solar_crm_backend/routes/leadRoutes.js:119"
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "Role-scoped leadAccess and existing exact PDF generator; needs authenticated local blob/artifact bridge. JSON table download is not evidence that these document endpoints work. Do not send PDF contents to provider.",
       "mapped_tools": []
     },
     {
@@ -5166,8 +5607,19 @@
         "../services/leadStatusActions",
         "solar_crm_backend/services/loginSessions.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
+      "source_review": {
+        "method": "GET",
+        "path": "/api/leads/reference/:reference",
+        "disposition": "existing-handler-alias",
+        "capability": "lead_get",
+        "reason": "Decodes signed lead reference then invokes getLeadById exact same handler as covered GET /leads/:id; local reference resolution can navigate existing capability. Not an additional business mutation. Signature route remains unexercised unless tested.",
+        "source_refs": [
+          "solar_crm_backend/routes/leadRoutes.js:121"
+        ],
+        "registration_source": "solar_crm_backend/routes/leadRoutes.js:121"
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "Decodes signed lead reference then invokes getLeadById exact same handler as covered GET /leads/:id; local reference resolution can navigate existing capability. Not an additional business mutation. Signature route remains unexercised unless tested.",
       "mapped_tools": []
     },
     {
@@ -5215,9 +5667,9 @@
         "solar_crm_backend/services/leadReference.js",
         "solar_crm_backend/services/leadCardActivity.js",
         "solar_crm_backend/services/leadAlerts.js",
+        "solar_crm_backend/services/leadActivityTimeline.js",
         "solar_crm_backend/services/leadStateSummary.js",
         "solar_crm_backend/services/leadActivityEvents.js",
-        "solar_crm_backend/services/leadActivityTimeline.js",
         "solar_crm_backend/services/duplicateImport.js",
         "solar_crm_backend/services/greetingMail.js"
       ],
@@ -5272,9 +5724,9 @@
         "solar_crm_backend/services/leadReference.js",
         "solar_crm_backend/services/leadCardActivity.js",
         "solar_crm_backend/services/leadAlerts.js",
+        "solar_crm_backend/services/leadActivityTimeline.js",
         "solar_crm_backend/services/leadStateSummary.js",
         "solar_crm_backend/services/leadActivityEvents.js",
-        "solar_crm_backend/services/leadActivityTimeline.js",
         "solar_crm_backend/services/duplicateImport.js",
         "solar_crm_backend/services/greetingMail.js"
       ],
@@ -5444,7 +5896,7 @@
         {
           "file": "solar_crm_backend/controllers/leadController.js",
           "symbol": "addFollowup",
-          "line": 593
+          "line": 595
         }
       ],
       "service_dependencies": [
@@ -5463,9 +5915,9 @@
         "solar_crm_backend/services/leadReference.js",
         "solar_crm_backend/services/leadCardActivity.js",
         "solar_crm_backend/services/leadAlerts.js",
+        "solar_crm_backend/services/leadActivityTimeline.js",
         "solar_crm_backend/services/leadStateSummary.js",
         "solar_crm_backend/services/leadActivityEvents.js",
-        "solar_crm_backend/services/leadActivityTimeline.js",
         "solar_crm_backend/services/duplicateImport.js",
         "solar_crm_backend/services/greetingMail.js"
       ],
@@ -5501,7 +5953,7 @@
         {
           "file": "solar_crm_backend/controllers/leadController.js",
           "symbol": "getFollowups",
-          "line": 665
+          "line": 667
         }
       ],
       "service_dependencies": [
@@ -5520,9 +5972,9 @@
         "solar_crm_backend/services/leadReference.js",
         "solar_crm_backend/services/leadCardActivity.js",
         "solar_crm_backend/services/leadAlerts.js",
+        "solar_crm_backend/services/leadActivityTimeline.js",
         "solar_crm_backend/services/leadStateSummary.js",
         "solar_crm_backend/services/leadActivityEvents.js",
-        "solar_crm_backend/services/leadActivityTimeline.js",
         "solar_crm_backend/services/duplicateImport.js",
         "solar_crm_backend/services/greetingMail.js"
       ],
@@ -5558,7 +6010,7 @@
         {
           "file": "solar_crm_backend/controllers/leadController.js",
           "symbol": "getActivityLogs",
-          "line": 702
+          "line": 704
         }
       ],
       "service_dependencies": [
@@ -5577,9 +6029,9 @@
         "solar_crm_backend/services/leadReference.js",
         "solar_crm_backend/services/leadCardActivity.js",
         "solar_crm_backend/services/leadAlerts.js",
+        "solar_crm_backend/services/leadActivityTimeline.js",
         "solar_crm_backend/services/leadStateSummary.js",
         "solar_crm_backend/services/leadActivityEvents.js",
-        "solar_crm_backend/services/leadActivityTimeline.js",
         "solar_crm_backend/services/duplicateImport.js",
         "solar_crm_backend/services/greetingMail.js"
       ],
@@ -5629,9 +6081,11 @@
         "solar_crm_backend/services/leadActivityLinks.js",
         "solar_crm_backend/services/leadActivityDocument.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "lead_related_activity"
+      ]
     },
     {
       "method": "PATCH",
@@ -5659,7 +6113,7 @@
         {
           "file": "solar_crm_backend/controllers/leadController.js",
           "symbol": "editActivityRemark",
-          "line": 913
+          "line": 915
         }
       ],
       "service_dependencies": [
@@ -5678,14 +6132,26 @@
         "solar_crm_backend/services/leadReference.js",
         "solar_crm_backend/services/leadCardActivity.js",
         "solar_crm_backend/services/leadAlerts.js",
+        "solar_crm_backend/services/leadActivityTimeline.js",
         "solar_crm_backend/services/leadStateSummary.js",
         "solar_crm_backend/services/leadActivityEvents.js",
-        "solar_crm_backend/services/leadActivityTimeline.js",
         "solar_crm_backend/services/duplicateImport.js",
         "solar_crm_backend/services/greetingMail.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
+      "source_review": {
+        "method": "PATCH",
+        "path": "/api/leads/:id/logs/:entryId",
+        "disposition": "source-intentionally-unsupported",
+        "capability": null,
+        "reason": "leadActivityTimeline.editRemark always throws 403 to preserve immutable activity. Do not implement simulated edit or bypass immutable timeline. Add a new supported remark instead if requested.",
+        "source_refs": [
+          "solar_crm_backend/controllers/leadController.js:913",
+          "solar_crm_backend/services/leadActivityTimeline.js:83"
+        ],
+        "registration_source": "solar_crm_backend/routes/leadRoutes.js:131"
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "leadActivityTimeline.editRemark always throws 403 to preserve immutable activity. Do not implement simulated edit or bypass immutable timeline. Add a new supported remark instead if requested.",
       "mapped_tools": []
     },
     {
@@ -5722,9 +6188,11 @@
         "../services/leadStatusActions",
         "solar_crm_backend/services/loginSessions.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "lead_lifecycle_delete"
+      ]
     },
     {
       "method": "GET",
@@ -5746,9 +6214,11 @@
         "solar_crm_backend/services/duplicateRecords.js",
         "solar_crm_backend/services/customerWorkspace.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "duplicate_record_view"
+      ]
     },
     {
       "method": "GET",
@@ -5771,9 +6241,11 @@
         "solar_crm_backend/services/duplicateRecords.js",
         "solar_crm_backend/services/customerWorkspace.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "duplicate_record_view"
+      ]
     },
     {
       "method": "POST",
@@ -5796,9 +6268,11 @@
         "solar_crm_backend/services/duplicateRecords.js",
         "solar_crm_backend/services/customerWorkspace.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "duplicate_lead_merge"
+      ]
     },
     {
       "method": "GET",
@@ -5915,9 +6389,11 @@
         "../services/leadActivityEvents",
         "../services/surveyConversion"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "field_work_choices"
+      ]
     },
     {
       "method": "GET",
@@ -5942,9 +6418,11 @@
         "../services/leadActivityEvents",
         "../services/surveyConversion"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "field_work_choices"
+      ]
     },
     {
       "method": "GET",
@@ -5969,9 +6447,11 @@
         "../services/leadActivityEvents",
         "../services/surveyConversion"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "consumer_number_check"
+      ]
     },
     {
       "method": "GET",
@@ -6284,8 +6764,8 @@
         "../services/leadActivityEvents",
         "../services/surveyConversion"
       ],
-      "classification": "safe-but-missing",
-      "reason": "File-backed operation requires a real user attachment, secure upload validation and exact source-service reuse. No AI attachment bridge currently proves this endpoint; never fabricate evidence or file references.",
+      "classification": "covered-local-action",
+      "reason": "Authenticated local field_file download. Not a provider declaration. Per-action positive execution evidence remains separate from static routing.",
       "mapped_tools": []
     },
     {
@@ -6307,9 +6787,11 @@
         "../services/leadActivityEvents",
         "../services/followupMail"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "sales_workflow_settings"
+      ]
     },
     {
       "method": "PUT",
@@ -6330,9 +6812,11 @@
         "../services/leadActivityEvents",
         "../services/followupMail"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "sales_workflow_settings_save"
+      ]
     },
     {
       "method": "GET",
@@ -6353,9 +6837,11 @@
         "../services/leadActivityEvents",
         "../services/followupMail"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "sales_workflow_view"
+      ]
     },
     {
       "method": "POST",
@@ -6376,9 +6862,11 @@
         "../services/leadActivityEvents",
         "../services/followupMail"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "sales_discussion_record"
+      ]
     },
     {
       "method": "GET",
@@ -6399,9 +6887,11 @@
         "../services/leadActivityEvents",
         "../services/followupMail"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "sales_workflow_view"
+      ]
     },
     {
       "method": "GET",
@@ -6592,9 +7082,11 @@
       "service_dependencies": [
         "solar_crm_backend/services/loginSessions.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "manager_company_overview"
+      ]
     },
     {
       "method": "GET",
@@ -6944,8 +7436,17 @@
         "solar_crm_backend/services/loginSessions.js",
         "solar_crm_backend/services/leadStages.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
+      "source_review": {
+        "method": "DELETE",
+        "path": "/api/lead-config/lead-sources/:id",
+        "disposition": "reviewed-source-limitation",
+        "reason": "Unsupported irreversible option deletion: source counts only non-deleted leads and then hard-deletes the option without a transaction/lock or version guard. Deleted/history records are excluded from the decision, and an assignment can race the count.",
+        "source_evidence": "controllers/leadConfigController.js:deleteLeadSource/deletePipelineStatus; custom_lead_sources lookup; leads.lead_source active-only count",
+        "safe_alternative": "lead_source_save operation=deactivate preserves the option and existing historical values; existing source permissions and explicit confirmation remain required.",
+        "reopening_criteria": "Require a documented option-deletion policy, historical-reference checks, transactional reference checks and exact version-bound confirmation before exposing deletion."
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "Unsupported irreversible option deletion: source counts only non-deleted leads and then hard-deletes the option without a transaction/lock or version guard. Deleted/history records are excluded from the decision, and an assignment can race the count.",
       "mapped_tools": []
     },
     {
@@ -7073,8 +7574,17 @@
         "solar_crm_backend/services/loginSessions.js",
         "solar_crm_backend/services/leadStages.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
+      "source_review": {
+        "method": "DELETE",
+        "path": "/api/lead-config/pipeline-statuses/:id",
+        "disposition": "reviewed-source-limitation",
+        "reason": "Unsupported irreversible option deletion: source counts only non-deleted leads and then hard-deletes the option without a transaction/lock or version guard. Deleted/history records are excluded from the decision, and an assignment can race the count.",
+        "source_evidence": "controllers/leadConfigController.js:deleteLeadSource/deletePipelineStatus; custom_lead_statuses lookup; leads.status active-only count",
+        "safe_alternative": "pipeline_option_save operation=deactivate preserves the option and existing historical values; existing source permissions and explicit confirmation remain required.",
+        "reopening_criteria": "Require a documented option-deletion policy, historical-reference checks, transactional reference checks and exact version-bound confirmation before exposing deletion."
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "Unsupported irreversible option deletion: source counts only non-deleted leads and then hard-deletes the option without a transaction/lock or version guard. Deleted/history records are excluded from the decision, and an assignment can race the count.",
       "mapped_tools": []
     },
     {
@@ -7129,9 +7639,11 @@
       "service_dependencies": [
         "solar_crm_backend/services/portalRoles.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "company_role_directory"
+      ]
     },
     {
       "method": "GET",
@@ -7153,9 +7665,11 @@
       "service_dependencies": [
         "solar_crm_backend/services/portalRoles.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "company_role_directory"
+      ]
     },
     {
       "method": "POST",
@@ -7275,9 +7789,11 @@
       "service_dependencies": [
         "solar_crm_backend/services/loginSessions.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "notifications_unread"
+      ]
     },
     {
       "method": "PATCH",
@@ -7766,9 +8282,11 @@
       "route_services": [],
       "implementation_refs": [],
       "service_dependencies": [],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "subscription_overview"
+      ]
     },
     {
       "method": "POST",
@@ -7781,8 +8299,19 @@
       "route_services": [],
       "implementation_refs": [],
       "service_dependencies": [],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
+      "source_review": {
+        "method": "POST",
+        "path": "/api/subscription/payment-request",
+        "disposition": "manual-platform-billing-boundary",
+        "capability": null,
+        "reason": "Writes platform master payment_requests, selects SaaS plan and asserts UTR/payment note for manual platform verification. Keep actual subscription/payment UI and user verification; company CRM AI must not auto-claim payment, change plans or bypass subscription restrictions. Existing subscription status remains readonly.",
+        "source_refs": [
+          "solar_crm_backend/routes/subscriptionRoutes.js:59"
+        ],
+        "registration_source": "solar_crm_backend/routes/subscriptionRoutes.js:59"
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "Writes platform master payment_requests, selects SaaS plan and asserts UTR/payment note for manual platform verification. Keep actual subscription/payment UI and user verification; company CRM AI must not auto-claim payment, change plans or bypass subscription restrictions. Existing subscription status remains readonly.",
       "mapped_tools": []
     },
     {
@@ -7796,9 +8325,11 @@
       "route_services": [],
       "implementation_refs": [],
       "service_dependencies": [],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "subscription_overview"
+      ]
     },
     {
       "method": "GET",
@@ -7886,9 +8417,11 @@
         "../services/solar/stateValues",
         "../services/solar/cashflowSettings"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "calculator_state_save"
+      ]
     },
     {
       "method": "POST",
@@ -7950,9 +8483,11 @@
         "solar_crm_backend/services/solar/cashflowSettings.js",
         "solar_crm_backend/services/field/workflow.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "calculator_record_save"
+      ]
     },
     {
       "method": "GET",
@@ -8251,9 +8786,11 @@
         "../services/leadActivityEvents",
         "solar_crm_backend/services/loginSessions.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "quotation_equipment_limits"
+      ]
     },
     {
       "method": "POST",
@@ -8294,9 +8831,11 @@
         "../services/leadActivityEvents",
         "solar_crm_backend/services/loginSessions.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "quotation_tax_preview"
+      ]
     },
     {
       "method": "POST",
@@ -8746,8 +9285,20 @@
         "solar_crm_backend/services/leadActivityEvents.js",
         "solar_crm_backend/services/tenantMail.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
+      "source_review": {
+        "method": "POST",
+        "path": "/api/quotations/bulk-delete",
+        "disposition": "safe-guarded-destructive-capability-missing",
+        "capability": "quotation_draft_remove",
+        "reason": "Source hard-deletes quotations including issued records without governance writeGuard. Safe AI subset should restrict exact accessible Drafts, no linked invoices/projects/accepted records, preflight all IDs and snapshot versions, explicit permanent consequence. Bulk source may overstate affectedRows fallback; verify actual result. Do not expose issued deletion or equate revision/status change to removal.",
+        "source_refs": [
+          "solar_crm_backend/controllers/quotationController.js:550",
+          "solar_crm_backend/controllers/quotationController.js:581"
+        ],
+        "registration_source": "solar_crm_backend/routes/quotationRoutes.js:69"
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "Source hard-deletes quotations including issued records without governance writeGuard. Safe AI subset should restrict exact accessible Drafts, no linked invoices/projects/accepted records, preflight all IDs and snapshot versions, explicit permanent consequence. Bulk source may overstate affectedRows fallback; verify actual result. Do not expose issued deletion or equate revision/status change to removal.",
       "mapped_tools": []
     },
     {
@@ -8798,8 +9349,20 @@
         "solar_crm_backend/services/leadActivityEvents.js",
         "solar_crm_backend/services/tenantMail.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
+      "source_review": {
+        "method": "DELETE",
+        "path": "/api/quotations/:id",
+        "disposition": "safe-guarded-destructive-capability-missing",
+        "capability": "quotation_draft_remove",
+        "reason": "Source hard-deletes quotations including issued records without governance writeGuard. Safe AI subset should restrict exact accessible Drafts, no linked invoices/projects/accepted records, preflight all IDs and snapshot versions, explicit permanent consequence. Bulk source may overstate affectedRows fallback; verify actual result. Do not expose issued deletion or equate revision/status change to removal.",
+        "source_refs": [
+          "solar_crm_backend/controllers/quotationController.js:550",
+          "solar_crm_backend/controllers/quotationController.js:581"
+        ],
+        "registration_source": "solar_crm_backend/routes/quotationRoutes.js:70"
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "Source hard-deletes quotations including issued records without governance writeGuard. Safe AI subset should restrict exact accessible Drafts, no linked invoices/projects/accepted records, preflight all IDs and snapshot versions, explicit permanent consequence. Bulk source may overstate affectedRows fallback; verify actual result. Do not expose issued deletion or equate revision/status change to removal.",
       "mapped_tools": []
     },
     {
@@ -8876,9 +9439,11 @@
         "solar_crm_backend/services/loginSessions.js",
         "solar_crm_backend/services/invoiceBilling.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "invoice_calculation_preview"
+      ]
     },
     {
       "method": "PATCH",
@@ -8907,9 +9472,11 @@
         "solar_crm_backend/services/loginSessions.js",
         "solar_crm_backend/services/invoiceBilling.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "invoice_draft_update"
+      ]
     },
     {
       "method": "POST",
@@ -9204,8 +9771,20 @@
         "solar_crm_backend/services/loginSessions.js",
         "solar_crm_backend/services/invoiceBilling.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
+      "source_review": {
+        "method": "POST",
+        "path": "/api/invoices/bulk-delete",
+        "disposition": "existing-service-composition-missing",
+        "capability": "invoice_draft_remove",
+        "reason": "Bulk handler invokes invoiceBilling.remove with per-record restrictions/audit; existing single draft-remove can compose exact reviewed IDs with explicit per-record confirmations/results. Confirm all drafts remain unissued; not equivalent merely because registry has single endpoint.",
+        "source_refs": [
+          "solar_crm_backend/routes/invoiceRoutes.js:42",
+          "solar_crm_backend/services/invoiceBilling.js:bulkRemove"
+        ],
+        "registration_source": "solar_crm_backend/routes/invoiceRoutes.js:42"
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "Bulk handler invokes invoiceBilling.remove with per-record restrictions/audit; existing single draft-remove can compose exact reviewed IDs with explicit per-record confirmations/results. Confirm all drafts remain unissued; not equivalent merely because registry has single endpoint.",
       "mapped_tools": []
     },
     {
@@ -9235,9 +9814,11 @@
         "solar_crm_backend/services/loginSessions.js",
         "solar_crm_backend/services/invoiceBilling.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "invoice_draft_remove"
+      ]
     },
     {
       "method": "GET",
@@ -9326,9 +9907,11 @@
       "service_dependencies": [
         "../services/leadActivityEvents"
       ],
-      "classification": "safe-but-missing",
-      "reason": "File-backed operation requires a real user attachment, secure upload validation and exact source-service reuse. No AI attachment bridge currently proves this endpoint; never fabricate evidence or file references.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "survey_document_list"
+      ]
     },
     {
       "method": "POST",
@@ -9364,8 +9947,8 @@
       "service_dependencies": [
         "../services/leadActivityEvents"
       ],
-      "classification": "safe-but-missing",
-      "reason": "File-backed operation requires a real user attachment, secure upload validation and exact source-service reuse. No AI attachment bridge currently proves this endpoint; never fabricate evidence or file references.",
+      "classification": "covered-local-action",
+      "reason": "Authenticated local survey_document download. Not a provider declaration. Per-action positive execution evidence remains separate from static routing.",
       "mapped_tools": []
     },
     {
@@ -9567,8 +10150,19 @@
         "solar_crm_backend/services/surveyBooking.js",
         "solar_crm_backend/services/leadActivityEvents.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
+      "source_review": {
+        "method": "POST",
+        "path": "/api/surveys/lead/:leadId/approve-to-project",
+        "disposition": "existing-handler-alias",
+        "capability": "survey_convert_project",
+        "reason": "Exact approveSurveyToProjectHandler selects latest survey by lead then same approveSurveyAndCreateProject service as covered ID conversion. Source role1/2/4 with scoped lead or assigned engineer. Resolve real latest survey, preserve verdict/evidence/initial-stage gates, then existing tool composition; do not claim separate signature execution without test.",
+        "source_refs": [
+          "solar_crm_backend/controllers/surveyController.js:approveSurveyToProjectHandler"
+        ],
+        "registration_source": "solar_crm_backend/routes/surveyRoutes.js:87"
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "Exact approveSurveyToProjectHandler selects latest survey by lead then same approveSurveyAndCreateProject service as covered ID conversion. Source role1/2/4 with scoped lead or assigned engineer. Resolve real latest survey, preserve verdict/evidence/initial-stage gates, then existing tool composition; do not claim separate signature execution without test.",
       "mapped_tools": []
     },
     {
@@ -9648,8 +10242,20 @@
         "solar_crm_backend/services/surveyBooking.js",
         "solar_crm_backend/services/leadActivityEvents.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "File-backed operation requires a real user attachment, secure upload validation and exact source-service reuse. No AI attachment bridge currently proves this endpoint; never fabricate evidence or file references.",
+      "source_review": {
+        "method": "POST",
+        "path": "/api/surveys/upload-photos",
+        "disposition": "safe-local-upload-missing",
+        "capability": "legacy_survey_photo_upload",
+        "reason": "Source accepts actual multipart photos and returns legacy public upload paths without binding survey. Existing private survey evidence has stronger storage semantics and is not same source path. Do not synthesize returned paths; source integration needed if legacy completed-survey photos are required. Private attachments alone do not set completion photo evidence.",
+        "source_refs": [
+          "solar_crm_backend/routes/surveyRoutes.js:89",
+          "solar_crm_backend/controllers/surveyController.js:uploadPhotosHandler"
+        ],
+        "registration_source": "solar_crm_backend/routes/surveyRoutes.js:89"
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "Source accepts actual multipart photos and returns legacy public upload paths without binding survey. Existing private survey evidence has stronger storage semantics and is not same source path. Do not synthesize returned paths; source integration needed if legacy completed-survey photos are required. Private attachments alone do not set completion photo evidence.",
       "mapped_tools": []
     },
     {
@@ -9677,8 +10283,20 @@
       "service_dependencies": [
         "solar_crm_backend/services/loginSessions.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
+      "source_review": {
+        "method": "POST",
+        "path": "/api/deals/close-order",
+        "disposition": "unsafe-legacy-source-not-exposed",
+        "capability": null,
+        "reason": "Legacy source directly upserts project_orders and changes lead to Deal Won with incomplete scoped-lead/quotation/payment/workflow guards and startup DDL. Do not expose as-is or bypass modern quotation/receipt gates. Use modern supported quotation/order workflow; separate source remediation would change unrelated legacy functionality.",
+        "source_refs": [
+          "solar_crm_backend/controllers/dealController.js:4",
+          "solar_crm_backend/models/dealModel.js:closeOrder"
+        ],
+        "registration_source": "solar_crm_backend/routes/dealRoutes.js:10"
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "Legacy source directly upserts project_orders and changes lead to Deal Won with incomplete scoped-lead/quotation/payment/workflow guards and startup DDL. Do not expose as-is or bypass modern quotation/receipt gates. Use modern supported quotation/order workflow; separate source remediation would change unrelated legacy functionality.",
       "mapped_tools": []
     },
     {
@@ -9706,8 +10324,21 @@
       "service_dependencies": [
         "solar_crm_backend/services/loginSessions.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
+      "source_review": {
+        "method": "GET",
+        "path": "/api/deals/order/:leadId",
+        "disposition": "unsafe-legacy-source-not-exposed",
+        "capability": null,
+        "reason": "Actual getOrderByLeadId invokes ensureDealTable on every read. That helper attempts ALTER TABLE leads MODIFY status and startup CREATE TABLE, in addition to missing scoped record guard. Cannot expose as a harmless read under no production DDL/no unrelated CRM change constraints. Needs separate source maintenance decision; not an external provider blocker.",
+        "source_refs": [
+          "solar_crm_backend/controllers/dealController.js:34",
+          "solar_crm_backend/models/dealModel.js:getOrderByLeadId",
+          "solar_crm_backend/models/dealModel.js:ensureDealTable"
+        ],
+        "registration_source": "solar_crm_backend/routes/dealRoutes.js:11"
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "Actual getOrderByLeadId invokes ensureDealTable on every read. That helper attempts ALTER TABLE leads MODIFY status and startup CREATE TABLE, in addition to missing scoped record guard. Cannot expose as a harmless read under no production DDL/no unrelated CRM change constraints. Needs separate source maintenance decision; not an external provider blocker.",
       "mapped_tools": []
     },
     {
@@ -9725,9 +10356,11 @@
       "service_dependencies": [
         "../services/subsidyReconciliation"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "subsidy_reconciliation_view"
+      ]
     },
     {
       "method": "GET",
@@ -9875,8 +10508,20 @@
         "solar_crm_backend/services/salesWorkflow.js",
         "solar_crm_backend/services/leadActivityEvents.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "File-backed operation requires a real user attachment, secure upload validation and exact source-service reuse. No AI attachment bridge currently proves this endpoint; never fabricate evidence or file references.",
+      "source_review": {
+        "method": "POST",
+        "path": "/api/subsidy/upload-doc",
+        "disposition": "safe-local-upload-missing",
+        "capability": "subsidy_verified_document_upload",
+        "reason": "Fresh admin/Application Manager; source requires actual multipart req.file plus lead_id (numeric lead, project-N or tracker-N) and document_type, resolves real association and stores customer_documents metadata from randomized source upload. Needs exact existing secure multipart service bridge; generic private AI attachment does not satisfy source verified subsidy document requirements. Never fabricate file_url or document identity.",
+        "source_refs": [
+          "solar_crm_backend/controllers/subsidyController.js:110",
+          "solar_crm_backend/middleware/subsidyAccess.js"
+        ],
+        "registration_source": "solar_crm_backend/routes/subsidyRoutes.js:25"
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "Fresh admin/Application Manager; source requires actual multipart req.file plus lead_id (numeric lead, project-N or tracker-N) and document_type, resolves real association and stores customer_documents metadata from randomized source upload. Needs exact existing secure multipart service bridge; generic private AI attachment does not satisfy source verified subsidy document requirements. Never fabricate file_url or document identity.",
       "mapped_tools": []
     },
     {
@@ -9911,9 +10556,11 @@
         "solar_crm_backend/services/salesWorkflow.js",
         "solar_crm_backend/services/leadActivityEvents.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "subsidy_document_review"
+      ]
     },
     {
       "method": "POST",
@@ -9947,9 +10594,11 @@
         "solar_crm_backend/services/salesWorkflow.js",
         "solar_crm_backend/services/leadActivityEvents.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "subsidy_rejection_record"
+      ]
     },
     {
       "method": "PUT",
@@ -9983,9 +10632,11 @@
         "solar_crm_backend/services/salesWorkflow.js",
         "solar_crm_backend/services/leadActivityEvents.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "subsidy_fix_resolve"
+      ]
     },
     {
       "method": "POST",
@@ -10077,9 +10728,11 @@
         "solar_crm_backend/services/loginSessions.js",
         "solar_crm_backend/services/loanCustomer.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "loan_workspace"
+      ]
     },
     {
       "method": "GET",
@@ -10107,9 +10760,11 @@
         "solar_crm_backend/services/loginSessions.js",
         "solar_crm_backend/services/loanCustomer.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "loan_workspace"
+      ]
     },
     {
       "method": "GET",
@@ -10137,9 +10792,11 @@
         "solar_crm_backend/services/loginSessions.js",
         "solar_crm_backend/services/loanCustomer.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "loan_workspace"
+      ]
     },
     {
       "method": "GET",
@@ -10231,8 +10888,20 @@
         "solar_crm_backend/services/loginSessions.js",
         "solar_crm_backend/services/loanCustomer.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
+      "source_review": {
+        "method": "DELETE",
+        "path": "/api/loans/:id",
+        "disposition": "safe-guarded-destructive-capability-missing",
+        "capability": "loan_application_remove",
+        "reason": "Source blindly hard-deletes solar_loans by ID and returns success for nonexistent record; router only verifyToken, source manager facade limits some cases. Safe subset needs current loan existence, original allowed portal roles, linked scoped customer/lead, conservative unprocessed draft-only state, document/financial dependency checks and exact snapshot. Do not delete sanctioned/disbursed applications as routine cleanup.",
+        "source_refs": [
+          "solar_crm_backend/controllers/loanController.js:203",
+          "solar_crm_backend/models/loanModel.js:516"
+        ],
+        "registration_source": "solar_crm_backend/routes/loanRoutes.js:24"
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "Source blindly hard-deletes solar_loans by ID and returns success for nonexistent record; router only verifyToken, source manager facade limits some cases. Safe subset needs current loan existence, original allowed portal roles, linked scoped customer/lead, conservative unprocessed draft-only state, document/financial dependency checks and exact snapshot. Do not delete sanctioned/disbursed applications as routine cleanup.",
       "mapped_tools": []
     },
     {
@@ -10261,8 +10930,20 @@
         "solar_crm_backend/services/loginSessions.js",
         "solar_crm_backend/services/loanCustomer.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "File-backed operation requires a real user attachment, secure upload validation and exact source-service reuse. No AI attachment bridge currently proves this endpoint; never fabricate evidence or file references.",
+      "source_review": {
+        "method": "POST",
+        "path": "/api/loans/:id/upload-doc",
+        "disposition": "source-verification-hazard-local-upload",
+        "capability": null,
+        "reason": "Actual multipart upload source stores every uploaded loan document as verification_status Verified automatically and updates sanction_letter_url for Sanction Letter. A generic AI bridge would falsely certify evidence from upload alone, violating explicit human attestation requirement. Requires deliberate verified-human workflow or separate source fix; current private-general evidence remains unverified. No fake file paths.",
+        "source_refs": [
+          "solar_crm_backend/controllers/loanController.js:222",
+          "solar_crm_backend/models/loanModel.js:523"
+        ],
+        "registration_source": "solar_crm_backend/routes/loanRoutes.js:25"
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "Actual multipart upload source stores every uploaded loan document as verification_status Verified automatically and updates sanction_letter_url for Sanction Letter. A generic AI bridge would falsely certify evidence from upload alone, violating explicit human attestation requirement. Requires deliberate verified-human workflow or separate source fix; current private-general evidence remains unverified. No fake file paths.",
       "mapped_tools": []
     },
     {
@@ -10726,8 +11407,20 @@
         "../services/stockCorrections",
         "../services/stockFifo"
       ],
-      "classification": "safe-but-missing",
-      "reason": "File-backed operation requires a real user attachment, secure upload validation and exact source-service reuse. No AI attachment bridge currently proves this endpoint; never fabricate evidence or file references.",
+      "source_review": {
+        "method": "POST",
+        "path": "/api/stock/items/bulk-import",
+        "disposition": "safe-local-import-missing",
+        "capability": "stock_item_import",
+        "reason": "Admin/Manager source consumes items array, returns row outcomes. Add bounded user spreadsheet parsing/column mapping/duplicate preview and actual batch confirmation, original item pricing/FIFO defaults; importing opening quantity must use current source semantics. Existing create-item only is not complete bulk endpoint proof.",
+        "source_refs": [
+          "solar_crm_backend/controllers/stockController.js:216",
+          "solar_crm_backend/models/stockModel.js:bulkImportItems"
+        ],
+        "registration_source": "solar_crm_backend/routes/stockRoutes.js:63"
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "Admin/Manager source consumes items array, returns row outcomes. Add bounded user spreadsheet parsing/column mapping/duplicate preview and actual batch confirmation, original item pricing/FIFO defaults; importing opening quantity must use current source semantics. Existing create-item only is not complete bulk endpoint proof.",
       "mapped_tools": []
     },
     {
@@ -10753,8 +11446,20 @@
         "../services/stockCorrections",
         "../services/stockFifo"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
+      "source_review": {
+        "method": "POST",
+        "path": "/api/stock/items/bulk-delete",
+        "disposition": "safe-guarded-destructive-capability-missing",
+        "capability": "stock_item_remove",
+        "reason": "Admin/Manager source soft-deactivates items with transactions; otherwise hard-deletes alerts, lots, FIFO state/baselines/item. Preview exact item and ledger consequences, restrict no financial opening value loss, check source existence. Bulk swallows row failures and returns aggregate success counts, so actual per-item outcome verification needed. Existing item update/deactivate does not cover hard-delete semantics.",
+        "source_refs": [
+          "solar_crm_backend/models/stockModel.js:712",
+          "solar_crm_backend/models/stockModel.js:732"
+        ],
+        "registration_source": "solar_crm_backend/routes/stockRoutes.js:64"
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "Admin/Manager source soft-deactivates items with transactions; otherwise hard-deletes alerts, lots, FIFO state/baselines/item. Preview exact item and ledger consequences, restrict no financial opening value loss, check source existence. Bulk swallows row failures and returns aggregate success counts, so actual per-item outcome verification needed. Existing item update/deactivate does not cover hard-delete semantics.",
       "mapped_tools": []
     },
     {
@@ -10790,7 +11495,8 @@
       "classification": "covered-exact",
       "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
       "mapped_tools": [
-        "stock_item_create"
+        "stock_item_create",
+        "stock_attachment_row_create"
       ]
     },
     {
@@ -10852,8 +11558,20 @@
         "../services/stockCorrections",
         "../services/stockFifo"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
+      "source_review": {
+        "method": "DELETE",
+        "path": "/api/stock/items/:id",
+        "disposition": "safe-guarded-destructive-capability-missing",
+        "capability": "stock_item_remove",
+        "reason": "Admin/Manager source soft-deactivates items with transactions; otherwise hard-deletes alerts, lots, FIFO state/baselines/item. Preview exact item and ledger consequences, restrict no financial opening value loss, check source existence. Bulk swallows row failures and returns aggregate success counts, so actual per-item outcome verification needed. Existing item update/deactivate does not cover hard-delete semantics.",
+        "source_refs": [
+          "solar_crm_backend/models/stockModel.js:712",
+          "solar_crm_backend/models/stockModel.js:732"
+        ],
+        "registration_source": "solar_crm_backend/routes/stockRoutes.js:67"
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "Admin/Manager source soft-deactivates items with transactions; otherwise hard-deletes alerts, lots, FIFO state/baselines/item. Preview exact item and ledger consequences, restrict no financial opening value loss, check source existence. Bulk swallows row failures and returns aggregate success counts, so actual per-item outcome verification needed. Existing item update/deactivate does not cover hard-delete semantics.",
       "mapped_tools": []
     },
     {
@@ -10879,9 +11597,11 @@
         "solar_crm_backend/services/stockFifo.js",
         "solar_crm_backend/services/subsidySync.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "project_planning_overview"
+      ]
     },
     {
       "method": "GET",
@@ -10906,9 +11626,11 @@
         "solar_crm_backend/services/stockFifo.js",
         "solar_crm_backend/services/subsidySync.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "project_planning_overview"
+      ]
     },
     {
       "method": "GET",
@@ -11147,9 +11869,11 @@
         "solar_crm_backend/services/stockFifo.js",
         "solar_crm_backend/services/subsidySync.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "project_archive"
+      ]
     },
     {
       "method": "GET",
@@ -11195,8 +11919,19 @@
       "service_dependencies": [
         "solar_crm_backend/services/projectStageFlow.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
+      "source_review": {
+        "method": "POST",
+        "path": "/api/projects/:id/inspection",
+        "disposition": "existing-handler-alias",
+        "capability": "site_check_save",
+        "reason": "createInspection and updateInspection are the exact same save function. Covered PUT saves/upserts site check through projectStageFlow transaction with same cleaning and stage gates. POST route is a source alias, not missing business capability; endpoint itself still needs routing test if claimed executed.",
+        "source_refs": [
+          "solar_crm_backend/controllers/inspectionController.js:32"
+        ],
+        "registration_source": "solar_crm_backend/routes/inspectionRoutes.js:9"
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "createInspection and updateInspection are the exact same save function. Covered PUT saves/upserts site check through projectStageFlow transaction with same cleaning and stage gates. POST route is a source alias, not missing business capability; endpoint itself still needs routing test if claimed executed.",
       "mapped_tools": []
     },
     {
@@ -11319,8 +12054,19 @@
       "service_dependencies": [
         "solar_crm_backend/services/projectStageFlow.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "File-backed operation requires a real user attachment, secure upload validation and exact source-service reuse. No AI attachment bridge currently proves this endpoint; never fabricate evidence or file references.",
+      "source_review": {
+        "method": "POST",
+        "path": "/api/projects/:id/installation-logs/:logId/photos",
+        "disposition": "safe-local-upload-missing",
+        "capability": "installation_log_photo_upload",
+        "reason": "Actual original multipart photos up to10 x10MB linked to log. Must verify accessible project and log-project association before upload, magic-byte/reencode source guard, actual files and physical-work attestation; private-general upload does not populate installation photo proof. Legacy storage/public-path hazard must stay explicit.",
+        "source_refs": [
+          "solar_crm_backend/routes/installationLogRoutes.js:47"
+        ],
+        "registration_source": "solar_crm_backend/routes/installationLogRoutes.js:47"
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "Actual original multipart photos up to10 x10MB linked to log. Must verify accessible project and log-project association before upload, magic-byte/reencode source guard, actual files and physical-work attestation; private-general upload does not populate installation photo proof. Legacy storage/public-path hazard must stay explicit.",
       "mapped_tools": []
     },
     {
@@ -11763,8 +12509,8 @@
         "../services/reportBuilder",
         "../services/reportExportAudit"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
+      "classification": "covered-local-action",
+      "reason": "Authenticated local full report JSON download. Not a provider declaration. Per-action positive execution evidence remains separate from static routing.",
       "mapped_tools": []
     },
     {
@@ -11784,9 +12530,11 @@
         "../services/reportBuilder",
         "../services/reportExportAudit"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "report_workspace"
+      ]
     },
     {
       "method": "POST",
@@ -11805,9 +12553,11 @@
         "../services/reportBuilder",
         "../services/reportExportAudit"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "saved_report_change"
+      ]
     },
     {
       "method": "DELETE",
@@ -11826,9 +12576,11 @@
         "../services/reportBuilder",
         "../services/reportExportAudit"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "saved_report_change"
+      ]
     },
     {
       "method": "GET",
@@ -11902,8 +12654,8 @@
         "../services/subsidyRules",
         "../services/customerCollections"
       ],
-      "classification": "safe-but-missing",
-      "reason": "A safe generated-artifact/download bridge can reuse this exact role-scoped source export. Existing table JSON downloads do not prove this endpoint or its filters.",
+      "classification": "covered-local-action",
+      "reason": "Authenticated local billing_csv download. Not a provider declaration. Per-action positive execution evidence remains separate from static routing.",
       "mapped_tools": []
     },
     {
@@ -11941,8 +12693,17 @@
         "../services/customerCollections",
         "solar_crm_backend/services/loginSessions.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
+      "source_review": {
+        "method": "POST",
+        "path": "/api/reports/exports",
+        "disposition": "reviewed-source-limitation",
+        "reason": "Background export jobs remain unsupported: reportExportJobs uses a process-global Map; get/retry authorizes numeric user_id only, not tenant database/client scope. A same-number user in another tenant can resolve a known UUID. Jobs and retry results carry raw pack/file metadata, source packs include contact data, files are written under publicly served uploads/report-exports, and the startup worker uses defaultDb rather than a tenant-bound execution context.",
+        "source_evidence": "services/reportExportJobs.js:create/get/list/retry/run/startWorker; routes/reportRoutes.js:export routes; app.js:/uploads static mount",
+        "safe_alternative": "Use report_workspace view=pack for bounded authorized data, report_query for scoped queries, and the authenticated local report-pack/full-query JSON download actions. No background job or public file is created; local download bytes do not go to Gemini.",
+        "reopening_criteria": "Tenant-and-owner keyed persisted job lookup on every action; current role/feature/record scope at execution/download/retry; private tenant storage with authorized streaming; tenant-aware recovery worker; bounded pack allowlist; atomic claims, retry idempotency and retention. Then independently test each operation."
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "Background export jobs remain unsupported: reportExportJobs uses a process-global Map; get/retry authorizes numeric user_id only, not tenant database/client scope. A same-number user in another tenant can resolve a known UUID. Jobs and retry results carry raw pack/file metadata, source packs include contact data, files are written under publicly served uploads/report-exports, and the startup worker uses defaultDb rather than a tenant-bound execution context.",
       "mapped_tools": []
     },
     {
@@ -11980,8 +12741,17 @@
         "../services/customerCollections",
         "solar_crm_backend/services/loginSessions.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
+      "source_review": {
+        "method": "GET",
+        "path": "/api/reports/exports",
+        "disposition": "reviewed-source-limitation",
+        "reason": "Job list SQL is tenant-DB and user filtered; no independent list-query cross-tenant leak is claimed. The background-job family is withheld because its linked detail/retry/download operations and public artifacts violate isolation. Background export jobs remain unsupported: reportExportJobs uses a process-global Map; get/retry authorizes numeric user_id only, not tenant database/client scope. A same-number user in another tenant can resolve a known UUID. Jobs and retry results carry raw pack/file metadata, source packs include contact data, files are written under publicly served uploads/report-exports, and the startup worker uses defaultDb rather than a tenant-bound execution context.",
+        "source_evidence": "services/reportExportJobs.js:create/get/list/retry/run/startWorker; routes/reportRoutes.js:export routes; app.js:/uploads static mount",
+        "safe_alternative": "Use report_workspace view=pack for bounded authorized data, report_query for scoped queries, and the authenticated local report-pack/full-query JSON download actions. No background job or public file is created; local download bytes do not go to Gemini.",
+        "reopening_criteria": "Tenant-and-owner keyed persisted job lookup on every action; current role/feature/record scope at execution/download/retry; private tenant storage with authorized streaming; tenant-aware recovery worker; bounded pack allowlist; atomic claims, retry idempotency and retention. Then independently test each operation."
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "Job list SQL is tenant-DB and user filtered; no independent list-query cross-tenant leak is claimed. The background-job family is withheld because its linked detail/retry/download operations and public artifacts violate isolation. Background export jobs remain unsupported: reportExportJobs uses a process-global Map; get/retry authorizes numeric user_id only, not tenant database/client scope. A same-number user in another tenant can resolve a known UUID. Jobs and retry results carry raw pack/file metadata, source packs include contact data, files are written under publicly served uploads/report-exports, and the startup worker uses defaultDb rather than a tenant-bound execution context.",
       "mapped_tools": []
     },
     {
@@ -12019,8 +12789,17 @@
         "../services/customerCollections",
         "solar_crm_backend/services/loginSessions.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
+      "source_review": {
+        "method": "GET",
+        "path": "/api/reports/exports/audit",
+        "disposition": "reviewed-source-limitation",
+        "reason": "Export audit lists are tenant-DB and user filtered, but enabling this orphaned background-job view is withheld with the unsafe job family: it exposes IDs of artifacts whose get/retry/download service lacks tenant ownership. It is not classified as an independently demonstrated audit-query tenant leak. Background export jobs remain unsupported: reportExportJobs uses a process-global Map; get/retry authorizes numeric user_id only, not tenant database/client scope. A same-number user in another tenant can resolve a known UUID. Jobs and retry results carry raw pack/file metadata, source packs include contact data, files are written under publicly served uploads/report-exports, and the startup worker uses defaultDb rather than a tenant-bound execution context.",
+        "source_evidence": "services/reportExportJobs.js:create/get/list/retry/run/startWorker; routes/reportRoutes.js:export routes; app.js:/uploads static mount",
+        "safe_alternative": "Use report_workspace view=pack for bounded authorized data, report_query for scoped queries, and the authenticated local report-pack/full-query JSON download actions. No background job or public file is created; local download bytes do not go to Gemini.",
+        "reopening_criteria": "Tenant-and-owner keyed persisted job lookup on every action; current role/feature/record scope at execution/download/retry; private tenant storage with authorized streaming; tenant-aware recovery worker; bounded pack allowlist; atomic claims, retry idempotency and retention. Then independently test each operation."
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "Export audit lists are tenant-DB and user filtered, but enabling this orphaned background-job view is withheld with the unsafe job family: it exposes IDs of artifacts whose get/retry/download service lacks tenant ownership. It is not classified as an independently demonstrated audit-query tenant leak. Background export jobs remain unsupported: reportExportJobs uses a process-global Map; get/retry authorizes numeric user_id only, not tenant database/client scope. A same-number user in another tenant can resolve a known UUID. Jobs and retry results carry raw pack/file metadata, source packs include contact data, files are written under publicly served uploads/report-exports, and the startup worker uses defaultDb rather than a tenant-bound execution context.",
       "mapped_tools": []
     },
     {
@@ -12058,8 +12837,20 @@
         "../services/customerCollections",
         "solar_crm_backend/services/loginSessions.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
+      "source_review": {
+        "method": "POST",
+        "path": "/api/reports/exports/xlsx",
+        "disposition": "safe-local-artifact-missing",
+        "capability": "report_table_xlsx",
+        "reason": "Source converts supplied sheets through fixed Python script, not a new CRM dataset query. Local bounded real queried table export may reuse source with sanitized sheet names/cells, formula injection protection and runtime availability checks. Do not allow model-invented business values or arbitrary filenames/scripts. No external service blocker.",
+        "source_refs": [
+          "solar_crm_backend/routes/reportRoutes.js:54",
+          "solar_crm_backend/scripts/generate_report_xlsx.py"
+        ],
+        "registration_source": "solar_crm_backend/routes/reportRoutes.js:54"
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "Source converts supplied sheets through fixed Python script, not a new CRM dataset query. Local bounded real queried table export may reuse source with sanitized sheet names/cells, formula injection protection and runtime availability checks. Do not allow model-invented business values or arbitrary filenames/scripts. No external service blocker.",
       "mapped_tools": []
     },
     {
@@ -12097,8 +12888,17 @@
         "../services/customerCollections",
         "solar_crm_backend/services/loginSessions.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
+      "source_review": {
+        "method": "GET",
+        "path": "/api/reports/exports/:id",
+        "disposition": "reviewed-source-limitation",
+        "reason": "Background export jobs remain unsupported: reportExportJobs uses a process-global Map; get/retry authorizes numeric user_id only, not tenant database/client scope. A same-number user in another tenant can resolve a known UUID. Jobs and retry results carry raw pack/file metadata, source packs include contact data, files are written under publicly served uploads/report-exports, and the startup worker uses defaultDb rather than a tenant-bound execution context.",
+        "source_evidence": "services/reportExportJobs.js:create/get/list/retry/run/startWorker; routes/reportRoutes.js:export routes; app.js:/uploads static mount",
+        "safe_alternative": "Use report_workspace view=pack for bounded authorized data, report_query for scoped queries, and the authenticated local report-pack/full-query JSON download actions. No background job or public file is created; local download bytes do not go to Gemini.",
+        "reopening_criteria": "Tenant-and-owner keyed persisted job lookup on every action; current role/feature/record scope at execution/download/retry; private tenant storage with authorized streaming; tenant-aware recovery worker; bounded pack allowlist; atomic claims, retry idempotency and retention. Then independently test each operation."
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "Background export jobs remain unsupported: reportExportJobs uses a process-global Map; get/retry authorizes numeric user_id only, not tenant database/client scope. A same-number user in another tenant can resolve a known UUID. Jobs and retry results carry raw pack/file metadata, source packs include contact data, files are written under publicly served uploads/report-exports, and the startup worker uses defaultDb rather than a tenant-bound execution context.",
       "mapped_tools": []
     },
     {
@@ -12136,8 +12936,17 @@
         "../services/customerCollections",
         "solar_crm_backend/services/loginSessions.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
+      "source_review": {
+        "method": "POST",
+        "path": "/api/reports/exports/:id/retry",
+        "disposition": "reviewed-source-limitation",
+        "reason": "Background export jobs remain unsupported: reportExportJobs uses a process-global Map; get/retry authorizes numeric user_id only, not tenant database/client scope. A same-number user in another tenant can resolve a known UUID. Jobs and retry results carry raw pack/file metadata, source packs include contact data, files are written under publicly served uploads/report-exports, and the startup worker uses defaultDb rather than a tenant-bound execution context.",
+        "source_evidence": "services/reportExportJobs.js:create/get/list/retry/run/startWorker; routes/reportRoutes.js:export routes; app.js:/uploads static mount",
+        "safe_alternative": "Use report_workspace view=pack for bounded authorized data, report_query for scoped queries, and the authenticated local report-pack/full-query JSON download actions. No background job or public file is created; local download bytes do not go to Gemini.",
+        "reopening_criteria": "Tenant-and-owner keyed persisted job lookup on every action; current role/feature/record scope at execution/download/retry; private tenant storage with authorized streaming; tenant-aware recovery worker; bounded pack allowlist; atomic claims, retry idempotency and retention. Then independently test each operation."
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "Background export jobs remain unsupported: reportExportJobs uses a process-global Map; get/retry authorizes numeric user_id only, not tenant database/client scope. A same-number user in another tenant can resolve a known UUID. Jobs and retry results carry raw pack/file metadata, source packs include contact data, files are written under publicly served uploads/report-exports, and the startup worker uses defaultDb rather than a tenant-bound execution context.",
       "mapped_tools": []
     },
     {
@@ -12175,8 +12984,22 @@
         "../services/customerCollections",
         "solar_crm_backend/services/loginSessions.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "A safe generated-artifact/download bridge can reuse this exact role-scoped source export. Existing table JSON downloads do not prove this endpoint or its filters.",
+      "source_review": {
+        "method": "GET",
+        "path": "/api/reports/exports/:id/download",
+        "disposition": "safe-local-download-missing",
+        "capability": "crm_generated_artifact_download",
+        "reason": "Reuse exact role/tenant/record-scoped source export via fixed kind and authenticated local blob download. Explorer dataset/catalogue permissions,10000-row limit; billing finance rights; customer export masking must remain. Report job download also needs explicit job.client_id tenant equality because in-memory get checks owner ID only. Never expose filenames/internal paths or send artifact bytes to Gemini.",
+        "source_refs": [
+          "solar_crm_backend/routes/reportExplorerRoutes.js:6",
+          "solar_crm_backend/routes/reportRoutes.js:36",
+          "solar_crm_backend/services/reportExportJobs.js:get",
+          "solar_crm_backend/controllers/customerDeletionController.js:export"
+        ],
+        "registration_source": "solar_crm_backend/routes/reportRoutes.js:73"
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "Reuse exact role/tenant/record-scoped source export via fixed kind and authenticated local blob download. Explorer dataset/catalogue permissions,10000-row limit; billing finance rights; customer export masking must remain. Report job download also needs explicit job.client_id tenant equality because in-memory get checks owner ID only. Never expose filenames/internal paths or send artifact bytes to Gemini.",
       "mapped_tools": []
     },
     {
@@ -12357,9 +13180,11 @@
         "../services/customerCollections",
         "solar_crm_backend/services/loginSessions.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "report_workspace"
+      ]
     },
     {
       "method": "GET",
@@ -12396,9 +13221,11 @@
         "../services/customerCollections",
         "solar_crm_backend/services/loginSessions.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "report_workspace"
+      ]
     },
     {
       "method": "GET",
@@ -12435,9 +13262,11 @@
         "../services/customerCollections",
         "solar_crm_backend/services/loginSessions.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "report_workspace"
+      ]
     },
     {
       "method": "GET",
@@ -12758,9 +13587,11 @@
         }
       ],
       "service_dependencies": [],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "purchase_order_archive"
+      ]
     },
     {
       "method": "GET",
@@ -12784,9 +13615,11 @@
         "solar_crm_backend/services/customerWorkspace.js",
         "solar_crm_backend/services/customerExport.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "customer_recycle_view"
+      ]
     },
     {
       "method": "POST",
@@ -12837,9 +13670,11 @@
         "solar_crm_backend/services/customerWorkspace.js",
         "solar_crm_backend/services/customerExport.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "customer_recycle_view"
+      ]
     },
     {
       "method": "DELETE",
@@ -12887,8 +13722,8 @@
         "solar_crm_backend/services/customerWorkspace.js",
         "solar_crm_backend/services/customerExport.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "A safe generated-artifact/download bridge can reuse this exact role-scoped source export. Existing table JSON downloads do not prove this endpoint or its filters.",
+      "classification": "covered-local-action",
+      "reason": "Authenticated local customer_csv download. Not a provider declaration. Per-action positive execution evidence remains separate from static routing.",
       "mapped_tools": []
     },
     {
@@ -12914,9 +13749,11 @@
         "../services/customerCollectionSchema",
         "../services/invoiceBilling"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "collections_directory"
+      ]
     },
     {
       "method": "PUT",
@@ -12941,9 +13778,11 @@
         "../services/customerCollectionSchema",
         "../services/invoiceBilling"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "collection_alert_settings"
+      ]
     },
     {
       "method": "POST",
@@ -12968,9 +13807,11 @@
         "../services/customerCollectionSchema",
         "../services/invoiceBilling"
       ],
-      "classification": "safe-but-missing",
-      "reason": "File-backed operation requires a real user attachment, secure upload validation and exact source-service reuse. No AI attachment bridge currently proves this endpoint; never fabricate evidence or file references.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "collection_bulk_action"
+      ]
     },
     {
       "method": "GET",
@@ -13024,9 +13865,11 @@
         "../services/customerCollectionSchema",
         "../services/invoiceBilling"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "collection_followup"
+      ]
     },
     {
       "method": "POST",
@@ -13051,9 +13894,11 @@
         "../services/customerCollectionSchema",
         "../services/invoiceBilling"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "collection_receipt"
+      ]
     },
     {
       "method": "PUT",
@@ -13078,9 +13923,11 @@
         "../services/customerCollectionSchema",
         "../services/invoiceBilling"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "collection_due_date"
+      ]
     },
     {
       "method": "POST",
@@ -13105,8 +13952,19 @@
         "../services/customerCollectionSchema",
         "../services/invoiceBilling"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
+      "source_review": {
+        "method": "POST",
+        "path": "/api/customers/:id/credit-notes",
+        "disposition": "existing-service-composition-missing",
+        "capability": "invoice_credit",
+        "reason": "Finance/Admin source verifies accessible customer and invoiceForCustomer, then invokes same invoiceBilling.credit as existing invoice_credit. Resolve exact customer-owned invoice first, existing credit tool with confirmation and expected version; no redundant credit tool. Direct endpoint remains untested unless source integration exercised.",
+        "source_refs": [
+          "solar_crm_backend/routes/customerCollectionRoutes.js:163"
+        ],
+        "registration_source": "solar_crm_backend/routes/customerCollectionRoutes.js:163"
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "Finance/Admin source verifies accessible customer and invoiceForCustomer, then invokes same invoiceBilling.credit as existing invoice_credit. Resolve exact customer-owned invoice first, existing credit tool with confirmation and expected version; no redundant credit tool. Direct endpoint remains untested unless source integration exercised.",
       "mapped_tools": []
     },
     {
@@ -13128,9 +13986,11 @@
         "../services/customerLedger",
         "../services/duplicateImport"
       ],
-      "classification": "safe-but-missing",
-      "reason": "File-backed operation requires a real user attachment, secure upload validation and exact source-service reuse. No AI attachment bridge currently proves this endpoint; never fabricate evidence or file references.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "customer_attachment_import"
+      ]
     },
     {
       "method": "POST",
@@ -13151,8 +14011,8 @@
         "../services/customerLedger",
         "../services/duplicateImport"
       ],
-      "classification": "safe-but-missing",
-      "reason": "File-backed operation requires a real user attachment, secure upload validation and exact source-service reuse. No AI attachment bridge currently proves this endpoint; never fabricate evidence or file references.",
+      "classification": "covered-local-action",
+      "reason": "Explicit local customer import preview. Not a provider declaration. Per-action positive execution evidence remains separate from static routing.",
       "mapped_tools": []
     },
     {
@@ -13410,8 +14270,20 @@
         "solar_crm_backend/services/customerOpening.js",
         "solar_crm_backend/services/createProjectFromCustomer.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
+      "source_review": {
+        "method": "POST",
+        "path": "/api/customers/bulk-convert-to-project",
+        "disposition": "existing-service-composition-missing",
+        "capability": "customer_project",
+        "reason": "Bulk loops exact createProjectFromCustomer used by existing single customer_project; bounded100IDs, source returns created/skipped/errors, each current source customer visibility and completed-design gates. Can compose existing tool across reviewed IDs; report per-customer partial failure and existing project reuse truthfully. Not a new redundant capability.",
+        "source_refs": [
+          "solar_crm_backend/controllers/customerController.js:222",
+          "solar_crm_backend/services/createProjectFromCustomer.js"
+        ],
+        "registration_source": "solar_crm_backend/routes/customerRoutes.js:52"
+      },
+      "classification": "reviewed-source-limitation",
+      "reason": "Bulk loops exact createProjectFromCustomer used by existing single customer_project; bounded100IDs, source returns created/skipped/errors, each current source customer visibility and completed-design gates. Can compose existing tool across reviewed IDs; report per-customer partial failure and existing project reuse truthfully. Not a new redundant capability.",
       "mapped_tools": []
     },
     {
@@ -13435,9 +14307,11 @@
         "solar_crm_backend/services/customerWorkspace.js",
         "solar_crm_backend/services/customerExport.js"
       ],
-      "classification": "safe-but-missing",
-      "reason": "No registered tool invokes this operation. Add a bounded typed adapter to the existing authenticated business service, retaining record/role rules and explicit confirmation for writes.",
-      "mapped_tools": []
+      "classification": "covered-exact",
+      "reason": "Existing tool invokes this exact authenticated route. Only declared fields/options are supported; this is not full endpoint parameter coverage.",
+      "mapped_tools": [
+        "customer_archive"
+      ]
     },
     {
       "method": "GET",

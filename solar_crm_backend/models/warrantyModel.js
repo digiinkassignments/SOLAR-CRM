@@ -81,6 +81,7 @@ const serializeJsonField = (val) => {
 };
 
 const cleanDate = (d) => {
+  if (d instanceof Date) return require('../services/subsidyRules').dateOnly(d);
   if (!d) return null;
   const s = String(d).trim();
   if (!s || s === 'null' || s === 'undefined') return null;

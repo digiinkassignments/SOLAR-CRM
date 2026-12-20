@@ -1,9 +1,19 @@
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
+import api from '../../api/axios';
 import {Alert,Box,Button,Checkbox,Chip,FormControlLabel,MenuItem,Paper,Stack,Table,TableBody,TableCell,TableContainer,TableHead,TableRow,TextField,Typography} from '@mui/material';
 import {ResponsiveContainer,FunnelChart,Funnel,LabelList,Tooltip as ChartTooltip,Cell} from 'recharts';
 import {VerifiedChart} from '../CrmAssistantInsights';
 function Flat({value}){return <Typography component="span" sx={{fontSize:12,overflowWrap:'anywhere',whiteSpace:'pre-wrap'}}>{value===null?'Not recorded':typeof value==='object'?JSON.stringify(value).slice(0,600):String(value)}</Typography>;}
 function download(value){const blob=new Blob([JSON.stringify(value,null,2)],{type:'application/json'}),href=URL.createObjectURL(blob),a=document.createElement('a');a.href=href;a.download='solops-ai-verified-result.json';a.click();URL.revokeObjectURL(href);}
+function FullReportDownload({query}){
+ const [busy,setBusy]=useState(false),[error,setError]=useState(''),controller=useRef(null),mounted=useRef(true);
+ useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;controller.current?.abort();};},[]);
+ async function run(){controller.current?.abort();controller.current=new AbortController();setBusy(true);setError('');try{
+  const response=await api.post('/solops-ai/artifacts/report_query',query,{responseType:'blob',signal:controller.current.signal});
+  if(!mounted.current)return;const href=URL.createObjectURL(response.data),a=document.createElement('a');a.href=href;a.download='crm-custom-report.json';a.click();URL.revokeObjectURL(href);
+ }catch{if(mounted.current)setError('Report export unavailable. Narrow the filters or open Reports.');}finally{if(mounted.current)setBusy(false);}}
+ return <Box><Button size="small" disabled={busy} onClick={run}>{busy?'Preparing source export…':'Download full report (JSON)'}</Button>{error&&<Alert severity="warning">{error}</Alert>}</Box>;
+}
 export function SafeMarkdown({text=''}){return <Box sx={{overflowWrap:'anywhere'}}>{String(text).split('\n').map((line,i)=><Typography component="div" key={i} sx={{fontSize:13,lineHeight:1.8,mb:.4,fontWeight:/^#{1,3} /.test(line)?800:400}}>{line.replace(/^#{1,3} /,'').split(/(\*\*[^*]+\*\*)/g).map((v,j)=>v.startsWith('**')?<strong key={j}>{v.slice(2,-2)}</strong>:v)}</Typography>)}</Box>;}
 function MissingField({field,value,onChange}){
  const schema=field.schema||{},complex=['array','object'].includes(schema.type),[draft,setDraft]=useState(complex&&value!==undefined?JSON.stringify(value,null,2):''),[error,setError]=useState(''),[advanced,setAdvanced]=useState(false);
@@ -50,6 +60,7 @@ function Data({result,onNavigate,onSelect}){
  const entity=Array.isArray(raw)?null:raw?.lead||raw?.customer||raw?.project||raw?.quotation||raw?.invoice||raw;
  const numeric=!Array.isArray(raw)&&raw&&typeof raw==='object'?Object.entries(raw).filter(([,v])=>typeof v==='number').slice(0,8):[];
  return <Paper variant="outlined" sx={{p:1.5,minWidth:0,borderRadius:2}}><Stack direction="row" sx={{gap:1,alignItems:'center',justifyContent:'space-between',mb:1}}><Typography fontSize={11} color="text.secondary">Verified CRM result · {result.tool?.replaceAll('_',' ')}</Typography><Button size="small" onClick={()=>download(result.data)}>Export JSON</Button></Stack>
+  {result.tool==='report_query'&&raw?.query&&<FullReportDownload key={JSON.stringify(raw.query)} query={raw.query}/>}
   {result.record_id&&<Typography fontSize={12}>Record ID: {result.record_id}</Typography>}
   {!!numeric.length&&<Box sx={{display:'grid',gridTemplateColumns:'repeat(2,minmax(0,1fr))',gap:1,my:1}}>{numeric.map(([k,v])=><Box key={k} sx={{bgcolor:'#F8FAFC',p:1,borderRadius:1}}><Typography fontSize={10}>{k.replaceAll('_',' ')}</Typography><Typography fontWeight={800}>{v.toLocaleString('en-IN')}</Typography></Box>)}</Box>}
   {rows?<><Typography fontSize={11} color="text.secondary">Showing up to {rows.length} rows; a sample is not a total.</Typography><TableContainer sx={{maxHeight:280}}><Table size="small"><TableHead><TableRow>{keys.map(k=><TableCell key={k} sx={{fontSize:10,whiteSpace:'nowrap'}}>{k.replaceAll('_',' ')}</TableCell>)}<TableCell>Record</TableCell></TableRow></TableHead><TableBody>{rows.map((row,i)=><TableRow key={row.id||i}>{keys.map(k=><TableCell key={k} sx={{maxWidth:180}}><Flat value={row[k]}/></TableCell>)}<TableCell>{Number.isSafeInteger(Number(row.id))&&row.id&&<><Button size="small" onClick={()=>openRecord(row.id)}>Open</Button><Button size="small" onClick={()=>onSelect(`Use ${result.tool} record ID ${row.id}.`)}>Select</Button></>}</TableCell></TableRow>)}</TableBody></Table></TableContainer></>:<Box>{Object.entries(entity||{}).filter(([,v])=>typeof v!=='object').slice(0,18).map(([k,v])=><Box key={k} sx={{mb:.5}}><Typography component="span" fontSize={11} color="text.secondary">{k.replaceAll('_',' ')}: </Typography><Flat value={v}/></Box>)}{(entity?.id||result.record_id||result.navigation?.id)&&<Button size="small" onClick={()=>openRecord(entity?.id??result.record_id)}>Open record</Button>}</Box>}

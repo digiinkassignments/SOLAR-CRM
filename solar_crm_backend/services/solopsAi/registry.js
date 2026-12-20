@@ -40,7 +40,7 @@ add('amc_plans','Read available company service/AMC plans.','service','GET','/ap
 add('calculator_assumptions','Get current deterministic 25-year calculation assumptions.','calculator','GET','/api/calculator/assumptions');
 add('calculator_states','Get editable state assumptions and source/fallback information.','calculator','GET','/api/calculator/state-values');
 add('solar_calculate','Calculate solar capacity, whole panels, roof, savings and 25-year cashflow using the existing server engine. Supply the real state and input mode.','calculator','POST','/api/calculator/calculate',{calc_mode:E('bill','units','roof'),monthly_bill:N(),monthly_units:N(),roof_area_sqft:N(),roof_usable_percent:N(0,100),tariff_rate:N(.01,1000),panel_wattage:N(1,2000),state:S(100),property_type:E('Residential','Commercial','Industrial'),connection_phase:S(40)},['calc_mode','state']);
-add('reports_catalogue','Get the actual permitted report datasets/fields before constructing a query.','reports','GET','/api/reports/explorer/catalog',{},[],{roles:AM,feature:'has_reports'});
+add('reports_catalogue','Get the actual permitted report datasets/fields before constructing a query.','reports','GET','/api/reports/explorer/catalog',{},[],{roles:AM,feature:'has_reports',project:require('./reportCatalogue').compact});
 const object=(properties,required=[])=>({type:'object',properties,required,additionalProperties:false});
 const array=(items,maxItems=50)=>({type:'array',items,maxItems});
 const reportFields={dataset:S(80),title:S(120),mode:E('summary','records'),from:DATE,to:DATE,dateField:S(80),groups:array(object({field:S(80),interval:E('day','week','month','quarter','year'),bucket:N(.01)},['field']),2),metrics:array(object({op:E('count','sum','avg','min','max','distinct'),field:S(80)},['op']),6),columns:array(S(80),20),filters:array(object({field:S(80),op:E('eq','ne','gt','gte','lt','lte','contains','empty','not_empty'),value:S(500)},['field','op']),15),direction:E('asc','desc'),page:{type:'integer',minimum:0,maximum:100},pageSize:{type:'integer',minimum:10,maximum:25}};
@@ -140,7 +140,19 @@ require('./fieldTools')({add,write,S,N,ID,E,DATE,TIME,AM,object,registry});
 require('./operationsTools')({add,write,S,N,ID,E,DATE,AM,object,array});
 require('./workspaceTools')({add,write,S,N,ID,E,AM,SALES});
 require('./masterTools')({write,S,N,ID,BOOL,E,AM,array,object});
+require('./businessCompletionTools')({add,write,S,N,ID,E,DATE,TIME,SALES,AM});
+require('./communicationCompletionTools')({add,write,S,ID,BOOL,E,DATE,AM,ALL,object,array});
+require('./financeCompletionTools')({add,write,S,N,ID,E,DATE,AM,registry});
+require('./reportLifecycleTools')({add,write,S,ID,E,DATE,AM,SALES,array,object,registry});
+require('./acceptanceCompletionTools')({add,write,S,ID,BOOL,E,DATE,AM,ALL,object,array});
+require('./finalCompletionTools')({add,write,S,ID,BOOL,E,AM,SALES,registry,object,array});
+const reportWorkspace=registry.report_workspace;
+reportWorkspace.parameters.properties.view.enum.push('pack');
+reportWorkspace.parameters.properties.type.enum.push('executive','sales','financial');
+reportWorkspace.variants.pack={method:'GET',path:'/api/reports/pack',query:['type']};
+reportWorkspace.project=require('./finalAccess').projectReportPack;
 write('lead_attachment_import','Import a reviewed user-attached batch through the existing duplicate-aware lead importer. This local-only action is never declared to Gemini.','leads','POST','/api/leads/bulk-import',require('./importAttachment').schema.properties,['leads'],{roles:AM,localOnly:true,fixed:{duplicate_mode:'skip'}});
+require('./localRecordImports').register({write,registry});
 const CATEGORIES=[...new Set(Object.values(registry).map(d=>d.category))];
 function get(name){return Object.hasOwn(registry,name)?registry[name]:null;}
 module.exports={registry,get,CATEGORIES,ALL,S,N,ID,E,DATE,TIME};

@@ -57,10 +57,15 @@ rtest(
 rtest('five wrong attempts lock the code even if the next code is correct', async () => {
   const result = await request('wrong@example.invalid', 'wrong'),
     correct = code;
+  const beforeTtl = await protection.execute((r) => r.pTTL(protection.key('session:' + result.sid)));
   for (let n = 0; n < 5; n++)
     await assert.rejects(() => trial.verify({ code: '000000' }, 'wrong', result.sid));
   await assert.rejects(() => trial.verify({ code: correct }, 'wrong', result.sid));
   assert.equal((await trial.session(result.sid)).state, 'code');
+  const saved = JSON.parse(await protection.execute((r) => r.get(protection.key('session:' + result.sid))));
+  assert.equal(saved.attempts, 5);
+  const afterTtl = await protection.execute((r) => r.pTTL(protection.key('session:' + result.sid)));
+  assert(afterTtl > 0 && afterTtl <= beforeTtl, 'Wrong attempts preserve, never extend or remove session expiry');
 });
 rtest('OTP expires and verification cannot restore it', async () => {
   const result = await request('expires@example.invalid', 'expires');

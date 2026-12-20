@@ -12,7 +12,7 @@ function fixture({ denied = false, existing = false, plant = 5 } = {}) {
     queries.push(sql);
     if (sql.startsWith('SELECT * FROM customers')) return [[customer]];
     if (sql.includes('ORDER BY id LIMIT 1')) return [existing ? [{ id: 'P1', project_number: 'PRJ1' }] : []];
-    if (sql.startsWith('SELECT id,project_number FROM projects WHERE id=')) return [[{ id: 'P1', project_number: 'PRJ1' }]];
+    if (sql.startsWith('SELECT id, project_number FROM projects WHERE id=')) return [[{ id: 'P1', project_number: 'PRJ1' }]];
     return [{}];
   } };
   const dependencies = {
@@ -22,6 +22,10 @@ function fixture({ denied = false, existing = false, plant = 5 } = {}) {
     '../models/projectModel': { async createProject(_db, data) { created = data; return 'P1'; } },
     './customerDeletionController': { archive() {} },
   };
+  const serviceModule = { exports: {} };
+  vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../services/createProjectFromCustomer.js'), 'utf8'), { module: serviceModule, require: name => ({ './customerWorkspace': dependencies['../services/customerWorkspace'], './customerOpening': dependencies['../services/customerOpening'], '../models/projectModel': dependencies['../models/projectModel'], './subsidyRules': require('../services/subsidyRules') }[name]), Date, Intl });
+  dependencies['../services/createProjectFromCustomer'] = serviceModule.exports;
+  dependencies['../services/customerWorkspace'].validDate = require('../services/customerWorkspace').validDate;
   const module = { exports: {} };
   vm.runInNewContext(fs.readFileSync(path.join(__dirname, '../controllers/customerController.js'), 'utf8'), {
     module, require: (name) => dependencies[name] || {}, console,

@@ -1,0 +1,78 @@
+{
+  "reviewed": "2026-12-18",
+  "status": "Eight exact routes are deliberately unsupported by AI; not implemented, not production acceptance. Existing 227 provider capabilities and three local imports preserved. No new metadata disclosure.",
+  "operations": [
+    {
+      "method": "PATCH",
+      "path": "/api/leads/bulk-reassign",
+      "disposition": "reviewed-source-limitation",
+      "reason": "Unsupported employee-wide transfer: source selects a changing, unbounded open-lead cohort inside a transaction without locking the selection or accepting the exact confirmed IDs. A lead assigned after preview can be moved without appearing in the approved payload. Source/destination existence and current active status are not validated by this controller.",
+      "source_evidence": "controllers/leadController.js:bulkReassignController; models/leadModel.js:bulkReassignLeads",
+      "safe_alternative": "Search the employee's visible leads, review explicit IDs, then use existing leads_bulk_assign in bounded batches with a fresh confirmation per batch. This does not claim atomic whole-employee transfer.",
+      "reopening_criteria": "Source service must validate both active users/team, bind exact expected IDs/count/version, lock and recheck the cohort atomically, and reject drift before moving any lead."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/lead-config/lead-sources/:id",
+      "disposition": "reviewed-source-limitation",
+      "reason": "Unsupported irreversible option deletion: source counts only non-deleted leads and then hard-deletes the option without a transaction/lock or version guard. Deleted/history records are excluded from the decision, and an assignment can race the count.",
+      "source_evidence": "controllers/leadConfigController.js:deleteLeadSource/deletePipelineStatus; custom_lead_sources lookup; leads.lead_source active-only count",
+      "safe_alternative": "lead_source_save operation=deactivate preserves the option and existing historical values; existing source permissions and explicit confirmation remain required.",
+      "reopening_criteria": "Require a documented option-deletion policy, historical-reference checks, transactional reference checks and exact version-bound confirmation before exposing deletion."
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/lead-config/pipeline-statuses/:id",
+      "disposition": "reviewed-source-limitation",
+      "reason": "Unsupported irreversible option deletion: source counts only non-deleted leads and then hard-deletes the option without a transaction/lock or version guard. Deleted/history records are excluded from the decision, and an assignment can race the count.",
+      "source_evidence": "controllers/leadConfigController.js:deleteLeadSource/deletePipelineStatus; custom_lead_statuses lookup; leads.status active-only count",
+      "safe_alternative": "pipeline_option_save operation=deactivate preserves the option and existing historical values; existing source permissions and explicit confirmation remain required.",
+      "reopening_criteria": "Require a documented option-deletion policy, historical-reference checks, transactional reference checks and exact version-bound confirmation before exposing deletion."
+    },
+    {
+      "method": "POST",
+      "path": "/api/reports/exports",
+      "disposition": "reviewed-source-limitation",
+      "reason": "Background export jobs remain unsupported: reportExportJobs uses a process-global Map; get/retry authorizes numeric user_id only, not tenant database/client scope. A same-number user in another tenant can resolve a known UUID. Jobs and retry results carry raw pack/file metadata, source packs include contact data, files are written under publicly served uploads/report-exports, and the startup worker uses defaultDb rather than a tenant-bound execution context.",
+      "source_evidence": "services/reportExportJobs.js:create/get/list/retry/run/startWorker; routes/reportRoutes.js:export routes; app.js:/uploads static mount",
+      "safe_alternative": "Use report_workspace view=pack for bounded authorized data, report_query for scoped queries, and the authenticated local report-pack/full-query JSON download actions. No background job or public file is created; local download bytes do not go to Gemini.",
+      "reopening_criteria": "Tenant-and-owner keyed persisted job lookup on every action; current role/feature/record scope at execution/download/retry; private tenant storage with authorized streaming; tenant-aware recovery worker; bounded pack allowlist; atomic claims, retry idempotency and retention. Then independently test each operation."
+    },
+    {
+      "method": "GET",
+      "path": "/api/reports/exports",
+      "disposition": "reviewed-source-limitation",
+      "reason": "Job list SQL is tenant-DB and user filtered; no independent list-query cross-tenant leak is claimed. The background-job family is withheld because its linked detail/retry/download operations and public artifacts violate isolation. Background export jobs remain unsupported: reportExportJobs uses a process-global Map; get/retry authorizes numeric user_id only, not tenant database/client scope. A same-number user in another tenant can resolve a known UUID. Jobs and retry results carry raw pack/file metadata, source packs include contact data, files are written under publicly served uploads/report-exports, and the startup worker uses defaultDb rather than a tenant-bound execution context.",
+      "source_evidence": "services/reportExportJobs.js:create/get/list/retry/run/startWorker; routes/reportRoutes.js:export routes; app.js:/uploads static mount",
+      "safe_alternative": "Use report_workspace view=pack for bounded authorized data, report_query for scoped queries, and the authenticated local report-pack/full-query JSON download actions. No background job or public file is created; local download bytes do not go to Gemini.",
+      "reopening_criteria": "Tenant-and-owner keyed persisted job lookup on every action; current role/feature/record scope at execution/download/retry; private tenant storage with authorized streaming; tenant-aware recovery worker; bounded pack allowlist; atomic claims, retry idempotency and retention. Then independently test each operation."
+    },
+    {
+      "method": "GET",
+      "path": "/api/reports/exports/audit",
+      "disposition": "reviewed-source-limitation",
+      "reason": "Export audit lists are tenant-DB and user filtered, but enabling this orphaned background-job view is withheld with the unsafe job family: it exposes IDs of artifacts whose get/retry/download service lacks tenant ownership. It is not classified as an independently demonstrated audit-query tenant leak. Background export jobs remain unsupported: reportExportJobs uses a process-global Map; get/retry authorizes numeric user_id only, not tenant database/client scope. A same-number user in another tenant can resolve a known UUID. Jobs and retry results carry raw pack/file metadata, source packs include contact data, files are written under publicly served uploads/report-exports, and the startup worker uses defaultDb rather than a tenant-bound execution context.",
+      "source_evidence": "services/reportExportJobs.js:create/get/list/retry/run/startWorker; routes/reportRoutes.js:export routes; app.js:/uploads static mount",
+      "safe_alternative": "Use report_workspace view=pack for bounded authorized data, report_query for scoped queries, and the authenticated local report-pack/full-query JSON download actions. No background job or public file is created; local download bytes do not go to Gemini.",
+      "reopening_criteria": "Tenant-and-owner keyed persisted job lookup on every action; current role/feature/record scope at execution/download/retry; private tenant storage with authorized streaming; tenant-aware recovery worker; bounded pack allowlist; atomic claims, retry idempotency and retention. Then independently test each operation."
+    },
+    {
+      "method": "GET",
+      "path": "/api/reports/exports/:id",
+      "disposition": "reviewed-source-limitation",
+      "reason": "Background export jobs remain unsupported: reportExportJobs uses a process-global Map; get/retry authorizes numeric user_id only, not tenant database/client scope. A same-number user in another tenant can resolve a known UUID. Jobs and retry results carry raw pack/file metadata, source packs include contact data, files are written under publicly served uploads/report-exports, and the startup worker uses defaultDb rather than a tenant-bound execution context.",
+      "source_evidence": "services/reportExportJobs.js:create/get/list/retry/run/startWorker; routes/reportRoutes.js:export routes; app.js:/uploads static mount",
+      "safe_alternative": "Use report_workspace view=pack for bounded authorized data, report_query for scoped queries, and the authenticated local report-pack/full-query JSON download actions. No background job or public file is created; local download bytes do not go to Gemini.",
+      "reopening_criteria": "Tenant-and-owner keyed persisted job lookup on every action; current role/feature/record scope at execution/download/retry; private tenant storage with authorized streaming; tenant-aware recovery worker; bounded pack allowlist; atomic claims, retry idempotency and retention. Then independently test each operation."
+    },
+    {
+      "method": "POST",
+      "path": "/api/reports/exports/:id/retry",
+      "disposition": "reviewed-source-limitation",
+      "reason": "Background export jobs remain unsupported: reportExportJobs uses a process-global Map; get/retry authorizes numeric user_id only, not tenant database/client scope. A same-number user in another tenant can resolve a known UUID. Jobs and retry results carry raw pack/file metadata, source packs include contact data, files are written under publicly served uploads/report-exports, and the startup worker uses defaultDb rather than a tenant-bound execution context.",
+      "source_evidence": "services/reportExportJobs.js:create/get/list/retry/run/startWorker; routes/reportRoutes.js:export routes; app.js:/uploads static mount",
+      "safe_alternative": "Use report_workspace view=pack for bounded authorized data, report_query for scoped queries, and the authenticated local report-pack/full-query JSON download actions. No background job or public file is created; local download bytes do not go to Gemini.",
+      "reopening_criteria": "Tenant-and-owner keyed persisted job lookup on every action; current role/feature/record scope at execution/download/retry; private tenant storage with authorized streaming; tenant-aware recovery worker; bounded pack allowlist; atomic claims, retry idempotency and retention. Then independently test each operation."
+    }
+  ]
+}

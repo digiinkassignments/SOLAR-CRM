@@ -79,6 +79,7 @@ check(Number((await item(2)).current_stock)===5,'failed API dispatch atomic');
 const apiIssue=await fetch(url+'/transactions',{method:'POST',headers:headers(1),body:JSON.stringify({item_id:2,transaction_type:'OUT',quantity:1,reference_type:'PROJECT',reference_number:'PRJ-QA'})});const apiData=await apiIssue.json();check(apiIssue.status===201&&Number(apiData.data.total_value)===2,'dispatch API returns derived cost');
 const apiReport=await fetch(url+'/report',{headers:headers(1)});check(apiReport.status===200&&(await apiReport.json()).data.project_costs.length>0,'valuation API exposes project costs');
 
+await require(path.join(root,'services/customerWorkspace')).ensure(db);await require(path.join(root,'models/projectModel')).ensureProjectTables(db);
 for(let i=1;i<=23;i++)await seed('customers',{id:i,customer_code:'QA-C-'+i,email:'customer'+i+'@invalid.test',customer_name:'Customer '+String(i).padStart(2,'0'),mobile_number:'9876500'+String(i).padStart(3,'0'),city:'Udaipur',status:i===23?'Deleted':'Active'});
 await db.query('UPDATE projects SET customer_id=1 WHERE id=1');
 const first=await corrections.lookup(db,{});check(first.rows.length===20&&first.has_more,'customer first20');check((await corrections.lookup(db,{offset:20})).rows.length===2,'customer more excludes deleted');

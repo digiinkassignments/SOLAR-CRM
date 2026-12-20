@@ -26,6 +26,10 @@ const ok=(value,label)=>{assert(value,label);checks++;};
  app.use('/api/solops-ai',require('../../routes/solopsAiRoutes'));
  app.use(require('../../middleware/portalContext'),require('../../middleware/managerContext'),require('../../middleware/engineerContext'));
  app.use('/api/leads',require('../../routes/leadRoutes'));app.use('/api/custom-fields',require('../../routes/customFieldRoutes'));app.use('/api/lead-config',require('../../routes/leadConfigRoutes'));
+ app.use('/api/customers',require('../../routes/customerRoutes'));
+ app.use('/api/audit',require('../../routes/auditRoutes'));app.use('/api/reports',require('../../routes/reportRoutes'));
+ app.use('/api/integrations/aisensy',require('../../middleware/authMiddleware').verifyToken,require('../../routes/aisensyRoutes'));
+ app.use('/api/profile',require('../../routes/profileRoutes'));app.use('/api/settings',require('../../routes/settingsRoutes'));
  server=await new Promise(resolve=>{const s=app.listen(0,'127.0.0.1',()=>resolve(s));});
  const minted=new Map();
  async function sign(id=1,role_id=id,client_id=42,extra={}){const claims={id,role_id,client_id,sid:crypto.randomUUID(),sv:2,...extra};const token=jwt.sign(claims,process.env.JWT_SECRET,{expiresIn:'1h'});await sessions.create({db,body:{},get:()=> 'Local QA',socket:{remoteAddress:'127.0.0.1'}},jwt.decode(token),token);minted.set(token,jwt.decode(token));return token;}
@@ -69,5 +73,6 @@ const ok=(value,label)=>{assert(value,label);checks++;};
  const [[actor]]=await db.query('SELECT id,full_name,email FROM users WHERE id=1');await disclosure.withSyntheticQa(db,actor,async()=>{disclosure.assertDisclosure();checks++;});
  await assert.rejects(()=>disclosure.withSyntheticQa(db,{full_name:'Customer',email:'customer@example.invalid'},async()=>{}),e=>e.status===403);checks++;
  ok(!disclosure.disclosureStatus().approved,'Synthetic scope does not leak outside callback');
+ await require('./solopsAiAttachmentSessions.cjs')({db,seed,ok,api,sign,tokens,minted,plan,server,store,setCompanyStatus:value=>{companyStatus=value;}});
  console.log('PASS '+checks+' actual-session and disclosure assertions; no external provider calls.');
 })().catch(e=>{console.error(e);process.exitCode=1;}).finally(async()=>{if(server)await new Promise(r=>server.close(r));if(db)await db.end();if(admin){await admin.query('DROP DATABASE IF EXISTS `'+name+'`');await admin.end();}process.exit(process.exitCode||0);});

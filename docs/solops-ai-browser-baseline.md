@@ -2,6 +2,10 @@
 
 17 December 2026. Local synthetic/mock QA only; no GitHub push, deployment or release acceptance is implied.
 
+## Targeted current-source rerun - 20 December 2026
+
+All 16 formerly inconclusive scripts passed again with retained assertions through `scripts/solops-ai-legacy-browser.cjs` on isolated localhost Vite 4212. Evidence: `.tmp/solops-ai/legacy-dec20-results.json` (16 zero exits), `dec20-legacy-*.cjs.log`. The wrapper changes only local fixture mounting, loopback origin and artifact directory; external browser networking is blocked. These targeted synthetic browser results resolve those 16 inconclusive cases. They do not establish a green result for the entire older CRM browser matrix, and they do not substitute for source HTTP/database or live Gemini evidence. See [fresh web evidence](solops-ai-web-final-evidence.md).
+
 ## Comparable environment
 
 Re-ran each of the 50 previously failing or timed-out browser scripts against pre-AI HEAD `946371a52be793e232124fc085b66deb67f6f32c` on local Vite port 4199. The earlier current implementation run used port 4198. Both use the same current script files, mock API responses, installed dependencies, Chrome, three concurrent workers and a 45-second per-script cap. The same test fixtures were copied into the disposable baseline because those local fixture files are not in the archived source. All `release-reports` outputs are redirected into `.tmp` before execution. Browser external requests are blocked; baseline Vite has no production API/upload proxy.
@@ -120,3 +124,33 @@ Each case was rerun on both current and corrected baseline using two workers and
 The calculator and stock customer-control failures now reproduce the same disabled/missing controls on both versions. The lead-card case reproduces the same `1 !== 0` assertion. Login/settings cases vary between fixture import, map/control availability and navigation; they remain unresolved harness/application gates. Audit/stock scripts can hit the cap before a final assertion. The quotation scripts span multiple roles/customer types/viewports; partial `PASS` logs are not complete passes. Session-security passed its complete current rerun while its baseline was capped. No paired case showed baseline passing while current failed.
 
 For the still-capped cases, the precise reason for exceeding the overall limit is not established by stdout alone; they are explicitly **unclassified**, rather than labelled pre-existing product defects. Resolving those requires isolated phase-level fixtures/traces. Source files/tests were not modified to silence the failures. Evidence: `.tmp/solops-ai/browser-inconclusive-rerun-comparison.json`, `browser-paired-reruns.json`, `browser-timeout-paired-reruns.json` and corresponding per-case logs.
+
+
+## Targeted completion of the 16 inconclusive cases - 18 December 2026
+
+**All 16 formerly inconclusive scripts now have complete passing current-source executions across the targeted runs below.** This is not a claim that the entire historical 86-script matrix was rerun green. A new serial/local-fixture investigation follows the historical bounded comparisons above. The original failed/capped runs are retained. Browser process caps on scripts spanning many roles, viewports and exports were not useful evidence of an individual operation failure. The current follow-up retains the original assertions and Playwright operation/navigation timeouts, isolates fixture mounting from unrelated application navigation and redirects generated artifacts under `.tmp`.
+
+Reproducible runner: `SOLOPS_AI_UI_ORIGIN=http://127.0.0.1:4212 node scripts/solops-ai-legacy-browser.cjs <script>`. It only accepts the reviewed 16 scripts, requires loopback HTTP, blocks non-loopback browser traffic with a local rejecting proxy, and changes only localhost origins/output locations and fixture navigation. Source assertions are not rewritten by the runner. Existing installed Chrome/Playwright are reused. The full-app finance and manager cases still exercise actual application routing with synthetic API adapters.
+
+| Formerly inconclusive script | Current targeted result | Investigation / corrected prerequisite |
+|---|---|---|
+| audit-ui.cjs | Passed all 390/768/1024/1440 checks | Replaced fixed 500 ms debounce sleep with bounded polling for the actual search request; assertions retained. |
+| bold-lead-cards-ui.cjs | Passed all 3 roles and mobile workflow | Export expectation now matches existing admin/manager source permission; sales still denied. |
+| calculator-ui.cjs | Passed 4 widths, 4 tabs, all sizing modes, save/print/share/proposal | Old fixture deliberately returned `success:false` and then expected a valid calculation save. Response now comes from the existing pure calculator service. Disabled saving for failed calculations is preserved. |
+| customer-stock-ui.cjs | 10 checks passed at 390/1440 | Purchase correctly hides customer. Test asserts that rule, selects Customer Return, then checks dropdown/project autofill. |
+| login-sessions-ui.cjs | Passed 390/768/1440, map, revoke, role isolation | Desktop table has Details; mobile cards have Details & map. Fixture now explicitly supplies source `can_revoke`; source authorization unchanged. |
+| settings-ui.cjs | Passed 390/768/1440 tabs and dialogs | Added missing Meta workspace and SMTP response contracts. Empty `{}` responses previously crashed consumers of `settings.pages` / `events`; production endpoint contract was not changed. |
+| stock-ui.cjs | Passed 390/768/1440 | Isolated fixture mounting avoids racing the application boot/navigation. |
+| finance-ui-smoke.cjs | Passed full 2 roles x 5 widths plus payload/recovery cases | Accurate customer lookup, explicit required lender, source `can_edit`, readonly-manager assertion, enabled existing back action, and visibility filtering for hidden mobile drawers. Customer association, requested amount, zero-interest EMI, actual disbursement fields, zero subsidy and invalid-credit rejection assertions retained. |
+| late-survey-ui.cjs | Passed all 9 status/survey combinations | Isolated fixture mount; original actions and completed-report checks retained. |
+| manager-ui-smoke.cjs | Passed all 14 paths, operations tab, scoped navigation and 390/1024/1440 | Actual full-app navigation; resolved stuck development boot overlay described below. Per-operation timeouts retained. |
+| meta-leads-ui.cjs | Passed admin/manager/sales | Existing Meta source-lock, search/reset, sidebar and responsive assertions retained. |
+| quotation-form-ui.cjs | Passed all role/customer-type combinations | Isolated fixture mount; Next/pricing/equipment/editable-row assertions retained. |
+| quotation-generate-ui.cjs | Passed all role/amount combinations | Original real UI generation sequence and mocked source response assertions retained. |
+| quotation-steps-ui.cjs | Passed all role/customer-type combinations | Original step assertions retained. |
+| report-explorer-ui.cjs | Passed 390/768/1440, all chart types, CSV/Excel/PDF/PNG | Complete script finished with bounded operations; no overall multi-scenario process cap substituted for assertions. |
+| session-security-ui.cjs | Passed responsive filters/map/IST, optional-location outcomes and access-refresh deduplication | Complete current script finished. |
+
+Actual product defect: development StrictMode can replay the loader layout effects before its intermediate `visible=true` commits. The old visibility guard could leave static HTML `#workspace-boot` above an otherwise committed application. The loader now removes that initial HTML overlay when React commits; React retains control of its existing loader thereafter. `scripts/solops-ai-boot-ui.cjs` verifies that the actual fixed component permits using the committed workspace. Its optional counterfactual browser interception restores only the old guard and reproduces the occluding static overlay. No authentication, subsidy update permission or financial rule was relaxed.
+
+Evidence: `.tmp/solops-ai/acceptance-isolated-current.json`, `acceptance-isolated-*.log`, `acceptance-corrected-*.log`, `acceptance-finance-payload-debug.log`, `acceptance-boot-strict-dec18.log` and `acceptance-boot-counterfactual-dec18.log`. Current pass evidence spans targeted runs, not one invented all-CRM green batch. These 16 cases do not waive the historical other baseline failures or certify production device/provider behavior. Flutter/native remains untouched.

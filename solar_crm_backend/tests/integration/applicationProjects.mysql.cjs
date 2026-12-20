@@ -41,6 +41,9 @@ const checks = [];
     'crm_field_tasks',
     'settings',
     'quotations',
+    'stock_transactions',
+    'stock_items',
+    'stock_categories',
   ])
     await admin.query(`CREATE TABLE \`${scratch}\`.\`${table}\` LIKE \`${source}\`.\`${table}\``);
   async function seed(table, input) {
@@ -114,20 +117,20 @@ const checks = [];
   assert.equal((await request('GET',prefix)).data.notes,'Application Manager edit persisted');checks.push('project edit saves and reloads');
   await request('PUT',prefix+'/stage',{stage:'Installation In Progress',notes:'QA transition'});
   assert.equal((await request('GET',prefix)).data.stage,'Installation In Progress');checks.push('project stage save is authorized');
-  await request('PUT',prefix+'/stage',{stage:'Subsidy Received'},409);checks.push('controlled subsidy stages cannot be bypassed');
+  await request('PUT',prefix+'/stage',{stage:'Subsidy Received'},422);checks.push('controlled subsidy stages cannot be bypassed');
   await request('POST',prefix+'/inspection',{roof_condition:'Good',roof_area_sqft:450,inspector_name:'QA Application Manager',overall_status:'Pending'});
   await request('PUT',prefix+'/inspection',{roof_condition:'Good',roof_area_sqft:460,inspector_name:'QA Application Manager',overall_status:'Pending'});
   assert.equal(Number((await request('GET',prefix+'/inspection')).inspection.roof_area_sqft),460);checks.push('inspection create/update/reload persists');
   const log=await request('POST',prefix+'/installation-logs',{log_date:'2026-12-03',phase:'Structure',work_done:'QA isolated structure work',progress_percent:10},201);
-  await request('PUT',prefix+'/installation-logs/'+log.id,{log_date:'2026-12-03',phase:'Structure',work_done:'QA isolated updated work',progress_percent:20});
+  await request('PUT',prefix+'/installation-logs/'+log.logs[0].id,{log_date:'2026-12-03',phase:'Structure',work_done:'QA isolated updated work',progress_percent:20});
   assert((await request('GET',prefix+'/installation-logs')).logs.some(l=>l.work_done==='QA isolated updated work'));checks.push('installation log create/update/reload persists');
-  await request('POST',prefix+'/commissioning',{overall_result:'Pending',commissioning_engineer:'QA engineer',remarks:'Initial QA'},201);
+  await request('POST',prefix+'/commissioning',{overall_result:'Pending',commission_date:'2026-12-02',panel_output_voltage:400,ac_output_voltage:230,commissioning_engineer:'QA engineer',remarks:'Initial QA'},200);
   await request('PUT',prefix+'/commissioning',{overall_result:'Passed',commission_date:'2026-12-02',commissioning_engineer:'QA engineer',remarks:'Updated QA'});
   await request('PUT',prefix+'/stage',{stage:'Commissioning'});
   assert.equal((await request('GET',prefix+'/commissioning')).commissioning.remarks,'Updated QA');checks.push('commissioning create/update/reload persists');
   const complete={handover_status:'Completed',handover_date:'2026-12-03',training_completed:'Completed',app_demo_completed:'Completed',customer_signature:1};
   await request('POST',prefix+'/handover',complete,422);checks.push('handover prerequisites remain enforced');
-  await request('POST',prefix+'/final-inspection',{inspection_status:'Pending',remarks:'Initial final QA'},201);
+  await request('POST',prefix+'/final-inspection',{inspection_status:'Pending',remarks:'Initial final QA'},200);
   await request('PUT',prefix+'/final-inspection',{inspection_status:'Approved',remarks:'Final QA approval'});
   assert.equal((await request('GET',prefix+'/final-inspection')).finalInspection.inspection_status,'Approved');checks.push('final inspection create/update/reload persists');
   await request('POST',prefix+'/warranty',{warranty_certificate_no:'QA-WAR-201'},422);checks.push('warranty requires completed handover');
@@ -137,8 +140,9 @@ const checks = [];
   assert.equal((await request('GET',prefix+'/handover')).handover.remarks,'Completed handover QA');checks.push('handover save/reload persists');
   await request('GET','/amc-plans');await request('POST','/amc-plans',{name:'Not permitted'},403);checks.push('AMC catalogue is readable; administrator-only plan edits stay blocked');
   await request('POST',prefix+'/warranty',{warranty_certificate_no:'QA-WAR-201',panel_product_warranty_years:12,remarks:'QA warranty'});
-  await request('PUT',prefix+'/warranty',{warranty_certificate_no:'QA-WAR-201-UPDATED',panel_product_warranty_years:12});
-  assert.equal((await request('GET',prefix+'/warranty')).warranty.warranty_certificate_no,'QA-WAR-201-UPDATED');checks.push('warranty create/update/reload persists');
+  const generatedCertificate=(await request('GET',prefix+'/warranty')).warranty.warranty_certificate_no;
+  await request('PUT',prefix+'/warranty',{warranty_certificate_no:'QA-WAR-201-UPDATED',panel_product_warranty_years:12,amc_payment_status:'Paid'});
+  const savedWarranty=(await request('GET',prefix+'/warranty')).warranty;assert.equal(savedWarranty.warranty_certificate_no,generatedCertificate);assert.equal(savedWarranty.amc_payment_status,'Paid');checks.push('warranty create/update/reload persists');
   await request('POST',prefix+'/warranty/visits',{visit_date:'2026-12-03',technician:'QA engineer',issue_reported:'QA test',resolution:'QA resolved',status:'Completed'},201);checks.push('service visit saves');
   await request('DELETE',prefix,undefined,403);await request('POST','/projects',{customer_name:'Blocked'},403);checks.push('project creation/deletion remain blocked');
   await db.query('UPDATE users SET role_id=3 WHERE id=8');await request('PUT',prefix,{notes:'Must not save'},401);checks.push('role downgrade immediately revokes project editing');

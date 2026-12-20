@@ -65,3 +65,11 @@ test('AMC API isolates tenant catalogs, restricts editing and detects concurrent
     assert.equal((await call(1, 'PUT', { ...valid, version: 1 }, '/1')).status, 409);
   } finally { await new Promise(r => server.close(r)); }
 });
+
+test('warranty updates retain MySQL Date calendar days as ISO dates', async()=>{
+ const model=require('../models/warrantyModel');
+ for(const [value,expected]of [[new Date(2026,11,4),'2026-12-04'],['2026-12-04','2026-12-04'],[' 2026-12-04T00:00:00Z ','2026-12-04'],[new Date('invalid'),null],[null,null]]){
+  let bound,query;const db={query:async(sql,args)=>{bound=args;query=sql;return [{}];}};await model.updateWarranty(db,1,{amc_start_date:value});
+  const prefix=query.slice(0,query.indexOf('amc_start_date = ?'));const index=(prefix.match(/\?/g)||[]).length;assert.equal(bound[index],expected);
+ }
+});

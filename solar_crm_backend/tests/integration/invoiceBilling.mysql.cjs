@@ -4,7 +4,7 @@ const root=process.env.GST_PHASE4_BACKEND_ROOT||require('node:path').resolve(__d
 process.chdir(root);require(root+'/node_modules/dotenv').config({quiet:true});process.env.DB_NAME='crm_lead_phase6_20261127';
 const mysql=require(root+'/node_modules/mysql2/promise'),express=require(root+'/node_modules/express'),jwt=require(root+'/node_modules/jsonwebtoken');
 const fs=require('fs');const local=process.env.GST_PHASE4_LOCAL_QA ? JSON.parse(fs.readFileSync(process.env.GST_PHASE4_LOCAL_QA,'utf8').replace(/^\uFEFF/,'')):null;const db=mysql.createPool({...local,...(!local?{host:process.env.DB_HOST,user:process.env.DB_USER,password:process.env.DB_PASSWORD,database:'crm_lead_phase6_20261127'}:{}),dateStrings:true,connectionLimit:8});require.cache[require.resolve(root+'/config/db')]={exports:{db}};if(local)process.env.JWT_SECRET='local-isolated-invoice-qa-secret';
-const admin={id:1,role_id:1},sales={id:3,role_id:3},finance={id:1,role_id:6};let server,n=0;
+const admin={id:1,role_id:1},sales={id:3,role_id:3},finance={id:6,role_id:6};let server,n=0;
 (async()=>{
  const service=require(root+'/services/invoiceBilling');await service.ensure(db);await require(root+'/utils/ensureTaxColumns')(db,'quotations');
  const [stateColumns]=await db.query("SHOW COLUMNS FROM settings LIKE 'state'");if(!stateColumns.length)await db.query('ALTER TABLE settings ADD COLUMN state VARCHAR(100) NULL');await db.query("INSERT INTO settings(company_name,state) SELECT 'QA Solar','Rajasthan' WHERE NOT EXISTS(SELECT 1 FROM settings)");await db.query("UPDATE settings SET state='Rajasthan'");
@@ -38,7 +38,7 @@ const admin={id:1,role_id:1},sales={id:3,role_id:3},finance={id:1,role_id:6};let
  await db.query("UPDATE crm_customer_type_gst_rules SET gst_applicable=1 WHERE customer_type='Commercial'");
  const beforeCredit=await db.query('SELECT base_amount,gst_amount,gross_total,net_payable_amount FROM invoices WHERE id=?',[conv.id]);
  check(await req('POST','/invoices/'+conv.id+'/payments',{amount:10000,request_key:'qa-payment-'+Date.now()}),200);
- check(await req('POST','/invoices/'+conv.id+'/credit-notes',{reason:'',request_key:'qa-credit-'+Date.now()}),400);
+ check(await req('POST','/invoices/'+conv.id+'/credit-notes',{reason:'x'.repeat(1001),request_key:'qa-credit-'+Date.now()}),400);
  const creditBody={reason:'QA correction',request_key:'qa-credit-'+Date.now()};
  const note=check(await req('POST','/invoices/'+conv.id+'/credit-notes',creditBody),200);assert.equal(Number(note.gst_amount),18000);assert.equal(Number(note.gross_total),118000);assert(note.invoice_number.startsWith('CN-GST-'));
  const again=check(await req('POST','/invoices/'+conv.id+'/credit-notes',creditBody),200);assert.equal(again.public_token,note.public_token);

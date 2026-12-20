@@ -1,7 +1,7 @@
 'use strict';
 // Explicit staging/local initialization only; never loads the application .env.
 const mysql=require('mysql2/promise'),schema=require('../services/solopsAi/schema');
-async function initialize(db){await schema.ensure(db,[...schema.definitions,schema.workflowDefinition],{initialize:true});const [tables]=await db.query("SHOW TABLES LIKE 'solops_ai_%'");return {tables:tables.length,initialized:true};}
+async function initialize(db){await schema.ensure(db,[...schema.definitions,schema.workflowDefinition,require('../services/solopsAi/attachmentSchema').definition],{initialize:true});const [tables]=await db.query("SHOW TABLES LIKE 'solops_ai_%'");return {tables:tables.length,initialized:true};}
 if(require.main===module)(async()=>{
  if(process.env.SOLOPS_AI_INITIALIZATION_TARGET!=='staging')throw Error('Set an explicitly reviewed staging target; production initialization is not supported by this command.');
  const args=process.argv.slice(2),database=args[args.indexOf('--database')+1];

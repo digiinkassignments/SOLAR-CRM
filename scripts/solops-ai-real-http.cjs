@@ -21,7 +21,7 @@ async function browserJourney(){
  return {content:{role:'model',parts:[{functionCall:call}]},usage:{input:0,output:0}};};
  const nativeFetch=global.fetch;global.fetch=(url,opts)=>{const target=new URL(String(url));if(!['127.0.0.1','localhost'].includes(target.hostname))throw Error('External network blocked in browser real-HTTP QA');return nativeFetch(url,opts);};
  const {chromium}=require(path.join(process.cwd(),'.tmp/project-ui/node_modules/playwright'));const out=path.join(process.cwd(),'.tmp/solops-ai');fs.mkdirSync(out,{recursive:true});let browser;
- app.use(async(req,res,next)=>{if(req.url.startsWith('/api/'))return next();try{const response=await nativeFetch('http://127.0.0.1:4198'+req.url);res.status(response.status);response.headers.forEach((v,k)=>{if(!['content-encoding','content-length','transfer-encoding'].includes(k))res.setHeader(k,v);});res.send(Buffer.from(await response.arrayBuffer()));}catch(e){next(e);}});
+ app.use(async(req,res,next)=>{if(req.url.startsWith('/api/'))return next();try{const response=await nativeFetch((process.env.SOLOPS_AI_UI_ORIGIN||'http://127.0.0.1:4208')+req.url);res.status(response.status);response.headers.forEach((v,k)=>{if(!['content-encoding','content-length','transfer-encoding'].includes(k))res.setHeader(k,v);});res.send(Buffer.from(await response.arrayBuffer()));}catch(e){next(e);}});
  const browserOrigin='http://127.0.0.1:'+server.address().port;
  try{
   browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe',headless:true,args:['--proxy-server=http://127.0.0.1:9','--proxy-bypass-list=127.0.0.1;localhost;[::1]']});
@@ -44,3 +44,4 @@ async function browserJourney(){
  browserQa=false;
 
 }
+

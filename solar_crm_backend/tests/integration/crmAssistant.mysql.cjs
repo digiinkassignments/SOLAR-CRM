@@ -14,7 +14,7 @@ for(const [id,role_name] of [[1,'Super Admin'],[2,'Manager'],[3,'Sales']])await 
 for(const [id,role_id,manager_id]of [[1,1,null],[2,2,null],[3,3,2],[4,3,null]])await seed('users',{id,role_id,manager_id,status:'Active',is_deleted:0,email:`qa${id}@example.invalid`,full_name:'QA '+id});
 
 const store=require(path.join(root,'services/crmAssistantStore')),tools=require(path.join(root,'services/crmAssistantTools'));
-await store.ensure(db);let mails=0;require(path.join(root,'services/followupMail')).safeEnqueue=async()=>{mails++};require(path.join(root,'services/leadActivityEvents')).drain=async()=>{};
+await store.ensure(db);await require(path.join(root,'services/field/workflow')).ensure(db);await require(path.join(root,'models/surveyModel')).ensureSurveyTable(db);let mails=0;require(path.join(root,'services/followupMail')).safeEnqueue=async()=>{mails++};require(path.join(root,'services/leadActivityEvents')).drain=async()=>{};
 for(const[id,assigned_to,created_by]of [[101,3,1],[102,4,1],[103,2,1],[104,4,3]])await seed('leads',{id,lead_code:'LD'+id,customer_name:'QA Lead '+id,mobile_number:'9876500'+String(id),status:'New Lead',assigned_to,created_by,is_deleted:0,updated_at:'2026-12-01 10:00:00'});
 const express=require(path.join(root,'node_modules/express')),jwt=require(path.join(root,'node_modules/jsonwebtoken'));process.env.JWT_SECRET='isolated-assistant-secret';process.env.INTEGRATION_ENCRYPTION_KEY='ab'.repeat(32);
 const app=express();app.use(express.json());app.use((req,res,next)=>{req.db=db;req.clientInfo={id:42};req.sessionValidated=true;next()});app.use('/api/assistant',require(path.join(root,'routes/assistantRoutes')));

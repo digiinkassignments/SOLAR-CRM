@@ -323,7 +323,9 @@ const updateLeadController = async (req, res) => {
         String(payload[key] || '') !== String(existingRows[0][key] || '')
     );
     payload = { ...existingRows[0], ...payload };
+    await require('../services/leadActivityTimeline').ensure(req.db);
     if (phonesChanged) {
+      await require('../models/leadModel').ensureLeadEventColumns(req.db);
       await duplicates.locked(req.db, payload, async (connection) =>
         duplicates.transaction(connection, async () => {
           const matches = await duplicates.check(connection, payload, req.user, 'lead', id);
@@ -564,7 +566,7 @@ const bulkImportLeadsController = async (req, res) => {
 
     // Admin ko notify karo
     try {
-      await notifyBulkImport(req.user.id, result.imported, result.failed);
+      await notifyBulkImport(req.user.id, result.imported, result.failed, req.db);
     } catch (notifErr) {
       console.error('Notification trigger error in bulkImportLeads:', notifErr.message);
     }
