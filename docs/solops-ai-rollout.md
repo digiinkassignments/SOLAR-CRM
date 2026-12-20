@@ -2,7 +2,7 @@
 
 On 18 December 2026, the owner explicitly authorized publishing the current completed work to GitHub and the VPS. This is a guarded web/backend code release, not final AI production acceptance. Unresolved acceptance gates remain documented. Do not enable real-data provider transmission or perform production AI-table initialization as part of this code-only release. Flutter/native files are excluded; the supported mobile experience is the existing responsive PWA.
 
-The subsequent completion work remains local. The earlier code-release approval does not authorize another push/deploy, production initialization or real-data provider enablement. Obtain final release approval after acceptance.
+On 20 December 2026, the owner explicitly authorized GitHub and VPS release of the completed continuation. The guarded code release is deployed; see `solops-ai-deployment-2026-12-20.md`. Production AI-table initialization and real-data provider enablement remain separate unapproved gates.
 
 ## Additive migration
 

@@ -1,6 +1,6 @@
 # SolOps AI web CRM and PWA acceptance report
 
-20 December 2026. Local branch `feature/solops-ai-agent`. **Scoped local AI acceptance has passed. Production release and real-data AI use remain unapproved.** No GitHub push, VPS deployment, production initialization or real-data AI enablement has been performed in this continuation. Flutter/native remains untouched and outside scope. Pre-existing native changes already in the workspace were preserved; this continuation made no native edits, builds or tests.
+20 December 2026. Branch `feature/solops-ai-agent`. **Scoped local AI acceptance passed; owner-authorized guarded web/backend code release deployed to the VPS and pushed to GitHub. Real-data AI use remains unapproved.** Runtime commit `0b0d137`; 42 runtime source files deployed with source-drift checks and private rollback backup. Both Amprisia and Digiink HTTPS pages, 34 entry assets per tenant, manifest, service worker and unauthenticated AI 401 checks passed; PM2 backend online. No production database initialization or provider-policy changes were performed. Flutter/native was excluded and existing workspace changes preserved. See [deployment record](solops-ai-deployment-2026-12-20.md).
 
 ## Capability and operation coverage
 
