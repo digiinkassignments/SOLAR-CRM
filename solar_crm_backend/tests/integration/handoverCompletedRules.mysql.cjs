@@ -74,6 +74,10 @@ const check = (value, message) => { assert.ok(value, message); checks++; };
   assert.deepEqual((await db.query('SELECT * FROM project_stage_logs WHERE project_id=8'))[0], history); checks++;
   const [[legacy]] = await db.query('SELECT p.stage,h.handover_status,h.remarks,h.training_completed FROM projects p JOIN project_handover h ON h.project_id=p.id WHERE p.id=8');
   check(legacy.stage === 'Handover' && legacy.handover_status === 'Completed' && legacy.remarks === 'Preserved evidence' && legacy.training_completed === null, 'legacy evidence and single stage preserved without invented training');
+  const legacyEdit = await call('update', 9, complete);
+  check(legacyEdit.status === 200 && legacyEdit.data.handover.handover_status === 'Completed', 'legacy completed record with no historical date can record its actual handover details');
+  const lockedDate = await call('update', 8, { ...complete, handover_date: '2026-12-20' });
+  check(lockedDate.status === 409, 'an existing historical completed handover date remains locked');
   console.log('PASS', checks, 'actual handover completion, payment, stage and migration checks');
 })().catch(error => { console.error(error.stack); process.exitCode = 1; }).finally(async () => {
   if (db) await db.end();

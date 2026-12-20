@@ -61,7 +61,7 @@ async function save(req, res, create) {
     if (existing?.handover_status === 'Completed') {
       if (payload.handover_status !== 'Completed')
         throw Object.assign(new Error('Completed handover cannot be reopened through a subsidy correction.'), { status: 409 });
-      if (rules.dateOnly(existing.handover_date) !== rules.dateOnly(payload.handover_date))
+      if (rules.dateOnly(existing.handover_date) && rules.dateOnly(existing.handover_date) !== rules.dateOnly(payload.handover_date))
         throw Object.assign(new Error('Completed handover date is locked to protect the warranty start date.'), { status: 409 });
     }
     if (payload.handover_status === 'Completed') {

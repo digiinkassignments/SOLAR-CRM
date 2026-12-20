@@ -6,7 +6,7 @@ This migration preserves existing evidence, dates, project stage timestamps, and
 
 ## Controlled execution
 
-This function does not run on import, page reads, schema preparation or application startup. No production migration has been executed as part of this implementation.
+This function does not run on import, page reads, schema preparation or application startup. The owner-authorized 20 December release normalized one legacy project after backup and verification. No automatic migration runs on page reads; future tenants still require the controlled execution below. See `handover-deployment-2026-12-20.md`.
 
 1. Obtain explicit approval and a verified backup for the intended tenant. Apply the normal project/handover schema preparation first, outside the migration transaction.
 2. Review the active legacy-project count in that tenant database: `SELECT COUNT(*) FROM projects WHERE is_deleted = 0 AND stage = 'Handover Done'`.

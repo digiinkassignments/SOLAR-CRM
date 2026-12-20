@@ -38,4 +38,3 @@ const fs = require('node:fs');
  console.log('PASS '+checks+' handover completion/responsive checks; zero contract, unsaved training/demo, all pending reasons, signature optional, authoritative totals, save payload, no invoice lookup.');
  }finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
-

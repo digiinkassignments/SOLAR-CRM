@@ -1,6 +1,6 @@
 # Single Handover stage and completion rules
 
-Implemented locally on 20 December 2026 from the owner-approved Handover Completed Rules developer specification. This continuation has not been pushed or deployed.
+Implemented and owner-authorized release deployed on 20 December 2026 from the Handover Completed Rules developer specification. See [deployment verification](handover-deployment-2026-12-20.md).
 
 ## Behavior
 
@@ -14,12 +14,12 @@ Implemented locally on 20 December 2026 from the owner-approved Handover Complet
 
 ## Existing projects
 
-The explicit, transaction-protected [legacy normalization](handover-legacy-stage-migration.md) converts active Handover Done projects to Handover with Completed handover status. Evidence, dates and all stage history are preserved. A repeated migration is a no-op. It requires a reviewed target and backup at deployment; it does not silently run on page load. No production data was changed.
+The explicit, transaction-protected [legacy normalization](handover-legacy-stage-migration.md) converts active Handover Done projects to Handover with Completed handover status. Evidence, dates and all stage history are preserved. A repeated migration is a no-op. It does not silently run on page load. During the approved deployment, four configured databases were checked and one active legacy project was normalized after a verified private backup; history and evidence were checked unchanged.
 
 ## Verification
 
 - Full backend unit suite: **695 passed, 0 failed, 0 skipped** with isolated local Redis.
-- New actual isolated MySQL completion/payment/migration integration: **38 checks passed**. Includes spoofed browser totals, blocked-case rollback, synced/unsynced loans, residential/commercial next stages and exact history retention.
+- New actual isolated MySQL completion/payment/migration integration: **40 checks passed**. Includes editable legacy records without historical dates, preservation of existing completed dates, spoofed browser totals, blocked-case rollback, synced/unsynced loans, residential/commercial next stages and exact history retention.
 - Existing project-stage source regression: **38 checks passed**, with its retired-stage expectation updated to the new approved next stage.
 - Existing subsidy MySQL integration: **18 scenario groups passed**, including role access, manual milestone preservation, transactional rollback and commercial applicability. An initial attempt used the wrong local fixture wrapper and failed on its missing master table; the established isolated safe preloader/template rerun passed.
 - Responsive browser form tests: **36 checks passed at 390/768/1440 pixels** using the actual React form and mocked API. Checks are distinct from actual MySQL execution.
